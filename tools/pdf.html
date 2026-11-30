@@ -76,7 +76,7 @@
   .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
   .results .good { color: var(--ok); }
 
-  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
   .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
   .page.deleted { opacity: .35; border-style: dashed; }
   .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -466,7 +466,7 @@
           setStatus(status, "Done. Check the result before you delete the original.");
         } else {
           addResult(results, outBytes, stem(file.name) + "_compressed.pdf", "not smaller (" + fmt(bytes.length) + " → " + fmt(outBytes.length) + ")");
-          setStatus(status, "This file is already compact, so this level doesn't make it smaller. Keep the original" + (level === "basic" ? ", or try Strong." : "."));
+          setStatus(status, "This file is already compact, so this level doesn't make it smaller. Keep the original" + (level === "basic" ? ", or try Strong." : level === "medium" ? ", or try Smallest." : "."));
         }
       } catch (e) {
         setStatus(status, e.message || "Compression failed.", true);
@@ -484,7 +484,7 @@
       items.forEach(function (it, pos) {
         var card = document.createElement("div"); card.className = "page" + (it.del ? " deleted" : "");
         var th = document.createElement("div"); th.className = "thumb";
-        var c = thumbs[it.index]; c.style.transform = "rotate(" + it.rot + "deg)"; th.appendChild(c);
+        var c = thumbs[it.index]; c.style.transform = "rotate(" + it.rot + "deg)" + (it.rot % 180 ? " scale(0.7)" : ""); th.appendChild(c);
         var num = document.createElement("span"); num.className = "num";
         num.textContent = "Page " + (it.index + 1) + (it.del ? " (removed)" : "");
         var ctl = document.createElement("div"); ctl.className = "controls";
