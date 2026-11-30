@@ -109,8 +109,9 @@ foreach ($c in $configs) {
     } | Format-List)
 }
 
-$apipa = @($configs.IPv4Address | Where-Object { $_.IPAddress -like '169.254.*' })
-Add-Result 'No self-assigned (169.254.x.x) address' ($apipa.Count -eq 0) $(if ($apipa) { 'DHCP server not reached' } else { '' })
+$apipa = @($configs | Where-Object { $_.IPv4Address.IPAddress -like '169.254.*' } | ForEach-Object { $_.InterfaceAlias })
+$working = @($configs | Where-Object { $_.IPv4DefaultGateway -and -not ($_.IPv4Address.IPAddress -like '169.254.*') })
+Add-Result 'Working IPv4 address with a gateway' ($working.Count -gt 0) $(if ($apipa) { "169.254.x.x on: $($apipa -join ', ')" } else { '' })
 
 # ---------------------------------------------------------------------------
 Add-Section 'Default gateway'
