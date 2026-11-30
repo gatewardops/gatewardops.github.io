@@ -20,6 +20,7 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 - **CIDR / subnet calculator**: network, broadcast, host range, masks and address type for IPv4.
 - **Hash generator**: SHA-1/256/384/512 for text or files, via the Web Crypto API.
 - **JWT decoder**: header, payload and time claims. Decodes only; it does not verify signatures.
+- **PDF tools** (`tools/pdf.html`): merge, split, compress and organize PDFs in the browser, using pdf-lib and PDF.js from cdnjs.
 
 Everything runs client-side. No cookies, no analytics, and no data is sent to a server.
 
