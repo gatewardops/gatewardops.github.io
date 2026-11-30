@@ -14,24 +14,30 @@
 <style>
   /* ===== Colours and fonts: change these to restyle the whole site ===== */
   :root {
-    --bg:        #0b1424;  /* page background (dark navy) */
-    --bg-raised: #111d33;  /* cards and panels */
-    --bg-input:  #0d1829;  /* form fields */
-    --line:      #22324f;  /* borders */
-    --text:      #e6ebf4;  /* main text */
-    --text-dim:  #9aa8c0;  /* secondary text */
-    --accent:    #f2a900;  /* the one accent colour (amber) */
-    --accent-ink:#1a1200;  /* text on top of the accent */
-    --error:     #ff8a80;
+    --bg:         #0b1424;  /* page background (dark navy) */
+    --bg-deep:    #08101e;  /* alternating sections */
+    --bg-raised:  #111d33;  /* cards and panels */
+    --bg-raised-2:#16243f;  /* hover / inner surfaces */
+    --bg-input:   #0a1322;  /* form fields */
+    --line:       #22324f;  /* borders */
+    --line-soft:  #1a2842;  /* quiet dividers */
+    --text:       #e6ebf4;  /* main text */
+    --text-dim:   #9aa8c0;  /* secondary text */
+    --accent:     #f2a900;  /* the one accent colour (amber) */
+    --accent-ink: #1a1200;  /* text on top of the accent */
+    --accent-soft: rgba(242,169,0,.12);
+    --error:      #ff8a80;
+    --ok:         #7ddc9a;
     --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-    --radius: 8px;
-    --max: 1080px;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --max: 1120px;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
   body {
     margin: 0;
     background: var(--bg);
@@ -39,144 +45,249 @@
     font: 400 16px/1.6 var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--accent); }
+  a { color: var(--accent); text-underline-offset: 3px; }
   a:hover { text-decoration-thickness: 2px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   code, .mono { font-family: var(--font-mono); }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 16px; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
 
-  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); z-index: 10; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius-sm); z-index: 10; }
   .skip:focus { left: 8px; }
 
   /* Header */
-  header.site { border-bottom: 1px solid var(--line); position: sticky; top: 0; background: rgba(11,20,36,.92); backdrop-filter: blur(6px); z-index: 5; }
-  header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; flex-wrap: wrap; }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; letter-spacing: .01em; }
-  .brand-mark { width: 26px; height: 26px; }
-  .brand span { font-family: var(--font-mono); font-weight: 500; }
-  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex-wrap: wrap; }
-  nav a { color: var(--text-dim); text-decoration: none; padding: 6px 10px; border-radius: 6px; font-size: 15px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 5; }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+  .brand-mark { width: 28px; height: 28px; }
+  .brand span { font-family: var(--font-mono); font-weight: 500; font-size: 16px; }
+  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; flex-wrap: wrap; align-items: center; }
+  nav a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); text-decoration: none; padding: 7px 12px; border-radius: var(--radius-sm); font-size: 15px; transition: color .15s, background .15s; }
   nav a:hover { color: var(--text); background: var(--bg-raised); }
+  nav a.source { border: 1px solid var(--line); margin-left: 6px; }
+  nav a.source svg.i { width: 16px; height: 16px; }
 
-  /* Hero + calculator */
-  .hero { padding: 56px 0 48px; border-bottom: 1px solid var(--line); }
-  .hero-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: start; }
-  .eyebrow { font-family: var(--font-mono); font-size: 13px; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; }
-  h1 { font-size: clamp(30px, 4.5vw, 44px); line-height: 1.15; margin: 0 0 16px; font-weight: 700; letter-spacing: -.01em; }
-  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 24px; max-width: 44ch; }
+  /* Hero */
+  .hero { position: relative; overflow: hidden; padding: 72px 0 64px; border-bottom: 1px solid var(--line-soft); isolation: isolate; }
+  .hero::before { /* faint network grid, fading out towards the edges */
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image:
+      linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 30%, transparent 75%);
+            mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 30%, transparent 75%);
+  }
+  .hero::after { /* warm glow behind the shortcut tiles */
+    content: ""; position: absolute; z-index: -1; width: 760px; height: 760px; right: -200px; top: -220px;
+    background: radial-gradient(circle, rgba(242,169,0,.13), transparent 62%);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px 56px; align-items: center; }
+  h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.06; margin: 0 0 20px; font-weight: 700; letter-spacing: -.028em; max-width: 15ch; }
+  .lead { color: var(--text-dim); font-size: 19px; line-height: 1.55; margin: 0 0 28px; max-width: 42ch; }
+  .promises { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 10px; }
+  .promises li { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 15px; }
+  .promises svg.i { width: 18px; height: 18px; color: var(--accent); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
-  .chips li { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+  .chips li { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); background: rgba(17,29,51,.6); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 
+  /* Shortcut tiles in the hero */
+  .quick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .quick a { position: relative; display: flex; flex-direction: column; gap: 14px; height: 100%; padding: 20px; border-radius: var(--radius);
+    background: rgba(17,29,51,.78); border: 1px solid var(--line); color: var(--text); text-decoration: none;
+    box-shadow: 0 20px 50px -30px rgba(0,0,0,.8); transition: border-color .15s, background .15s, transform .15s; }
+  .quick a:hover { border-color: rgba(242,169,0,.5); background: var(--bg-raised-2); transform: translateY(-2px); }
+  .quick li:first-child a { border-color: rgba(242,169,0,.35); }
+  .quick b { display: block; font-size: 16px; font-weight: 600; }
+  .quick small { display: block; color: var(--text-dim); font-size: 14px; margin-top: 2px; }
+  @media (prefers-reduced-motion: reduce) { .quick a:hover { transform: none; } }
+
+  /* Panels */
   .panel { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
   .panel h2 { font-size: 18px; margin: 0 0 4px; }
   .panel .hint { color: var(--text-dim); font-size: 14px; margin: 0 0 16px; }
+
+  /* The calculator: the one panel that stands out */
+  .console { position: relative; padding: 0; background: linear-gradient(180deg, #13213b, #0f1a2f); border-color: #2b3d60;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(242,169,0,.06); }
+  .console::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .console-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line-soft); }
+  .console-bar h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; }
+  .console-bar h2 svg.i { color: var(--accent); }
+  .local { white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .local::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(125,220,154,.15); }
+  .console-body { padding: 20px 24px 22px; }
+  .wide { grid-column: 1 / -1; scroll-margin-top: 80px; }
+  .wide .console-body { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .wide dl.results { margin: 0; }
+
   label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
   .field-row { display: flex; gap: 8px; }
   input[type="text"] {
     flex: 1; min-width: 0;
     background: var(--bg-input); color: var(--text);
-    border: 1px solid var(--line); border-radius: 6px;
-    padding: 10px 12px; font: 500 16px var(--font-mono);
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 11px 13px; font: 500 16px var(--font-mono);
+    transition: border-color .15s, box-shadow .15s;
   }
-  input[type="text"]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.2); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.18); }
   input[aria-invalid="true"] { border-color: var(--error); }
-  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 16px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px var(--font-sans); cursor: pointer; transition: filter .15s; }
   .btn:hover { filter: brightness(1.08); }
   .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
-  .btn-ghost:hover { color: var(--text); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
   .examples { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .examples button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px var(--font-mono); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
   .examples button:hover { color: var(--accent); border-color: var(--accent); }
   .error { color: var(--error); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
 
-  dl.results { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 12px 0 0; border-top: 1px solid var(--line); }
-  dl.results dt, dl.results dd { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0; }
+  dl.results { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 6px 0 0; background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 4px 14px; }
+  dl.results dt, dl.results dd { padding: 7px 0; border-bottom: 1px solid var(--line-soft); margin: 0; }
+  dl.results dt:nth-last-of-type(1), dl.results dd:nth-last-of-type(1) { border-bottom: 0; }
   dl.results dt { color: var(--text-dim); font-size: 14px; padding-right: 16px; }
   dl.results dd { font-family: var(--font-mono); font-size: 15px; text-align: right; word-break: break-all; }
   dl.results dd.bin { font-size: 12px; color: var(--text-dim); }
 
   /* Sections */
-  section.block { padding: 56px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 64px; }
-  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-  .section-head h2 { font-size: 26px; margin: 0; }
-  .section-head p { color: var(--text-dim); margin: 0; max-width: 52ch; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
-  .card { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
-  .card h3 { font-size: 17px; margin: 0; }
+  section.block { padding: 72px 0; border-bottom: 1px solid var(--line-soft); scroll-margin-top: 64px; }
+  section.block.alt { background: var(--bg-deep); }
+  .section-head { display: flex; justify-content: space-between; align-items: end; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 28px; }
+  .section-head h2 { font-size: clamp(26px, 3vw, 32px); letter-spacing: -.015em; margin: 0; line-height: 1.15; }
+  .section-head p { color: var(--text-dim); margin: 0; max-width: 54ch; }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+  .card { position: relative; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s, transform .15s; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .icon { width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(242,169,0,.22); }
+  .card.planned .icon { background: rgba(154,168,192,.08); color: var(--text-dim); border-color: var(--line); }
+  .card h3 { font-size: 17px; margin: 0; line-height: 1.35; }
   .card p { color: var(--text-dim); margin: 0; font-size: 15px; flex: 1; }
   .card .meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
-  .tag { align-self: flex-start; font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--text-dim); }
-  .tag.live { border-color: var(--accent); color: var(--accent); }
-  .card.planned { border-style: dashed; }
-
-  .card a.more { font-weight: 500; }
+  .tag { font-family: var(--font-mono); font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-dim); }
+  .tag.live { border-color: rgba(125,220,154,.35); color: var(--ok); }
+  .tag.new { border-color: rgba(242,169,0,.45); color: var(--accent); background: var(--accent-soft); }
+  .card.planned { background: transparent; border-style: dashed; }
+  .card a.more { font-weight: 500; text-decoration: none; margin-top: 4px; }
+  .card a.more::after { content: ""; position: absolute; inset: 0; border-radius: inherit; } /* whole card is clickable */
+  .card:has(a.more):hover { border-color: #3a5078; background: var(--bg-raised-2); transform: translateY(-2px); }
+  .card:has(a.more):hover a.more { text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .card:has(a.more):hover { transform: none; } }
+  .checksum { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-dim); background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 6px 8px; word-break: break-all; margin: 0; flex: 0 0 auto !important; }
+  .checksum { position: relative; z-index: 1; } /* stays selectable above the card link */
+  .checksum b { color: var(--text); font-weight: 500; }
 
   /* Tool panels (hash, JWT) */
-  .tool-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
-  .tool-panels .panel { scroll-margin-top: 72px; min-width: 0; }
+  .tool-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .tool-panels .panel { scroll-margin-top: 80px; min-width: 0; }
+  .tool-panels .panel h2 { display: flex; align-items: center; gap: 10px; }
+  .tool-panels .panel h2 svg.i { color: var(--accent); }
   textarea {
     width: 100%; min-height: 96px; resize: vertical;
     background: var(--bg-input); color: var(--text);
-    border: 1px solid var(--line); border-radius: 6px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
     padding: 10px 12px; font: 400 14px/1.5 var(--font-mono);
   }
-  textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.2); }
+  textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.18); }
   textarea[aria-invalid="true"] { border-color: var(--error); }
   .file-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-size: 14px; color: var(--text-dim); flex-wrap: wrap; }
   .file-row input[type="file"] { font: 400 13px var(--font-sans); color: var(--text-dim); max-width: 100%; }
-  .file-row input[type="file"]::file-selector-button { background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
-  .hash-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
-  .hash-list li { padding: 8px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; align-items: center; }
+  .file-row input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
+  .hash-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line-soft); }
+  .hash-list li { padding: 8px 0; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; align-items: center; }
   .hash-list .alg { color: var(--text-dim); font-size: 13px; }
   .hash-list code { font-size: 12.5px; word-break: break-all; }
   .copy-sm { background: none; border: 1px solid var(--line); color: var(--text-dim); border-radius: 4px; font: 500 12px var(--font-sans); padding: 3px 8px; cursor: pointer; }
   .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
-  .jwt-out h3 { font-size: 13px; font-family: var(--font-mono); font-weight: 500; color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; margin: 16px 0 6px; }
-  .jwt-out pre { margin: 0; background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
+  .jwt-out h3 { font-size: 13px; font-family: var(--font-mono); font-weight: 500; color: var(--text-dim); margin: 16px 0 6px; }
+  .jwt-out pre { margin: 0; background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
   .claims { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
-  .claims li { padding: 4px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+  .claims li { padding: 4px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
   .claims li span:last-child { font-family: var(--font-mono); text-align: right; }
-  .status-ok { color: #7ddc9a; }
+  .status-ok { color: var(--ok); }
   .status-bad { color: var(--error); }
   .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
 
   /* News */
-  .news-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-  .news-item { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-  .news-item a { color: var(--text); text-decoration: none; font-weight: 500; line-height: 1.4; }
-  .news-item a:hover { color: var(--accent); text-decoration: underline; }
-  .news-item .meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
-  .news-updated { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin: 16px 0 0; }
+  .news-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .news-item { min-width: 0; position: relative; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s; }
+  .news-item:has(a):hover { border-color: #3a5078; background: var(--bg-raised-2); }
+  .news-item a { color: var(--text); text-decoration: none; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
+  .news-item a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .news-item:has(a):hover a { color: var(--accent); }
+  .news-item .meta { order: -1; align-self: flex-start; font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .news-updated { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin: 18px 0 0; }
 
-  footer { padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
-  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  /* Footer */
+  footer { padding: 44px 0 56px; color: var(--text-dim); font-size: 14px; }
+  .foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; }
+  .foot h2 { font-size: 13px; font-weight: 600; color: var(--text); margin: 0 0 10px; }
+  .foot p { margin: 0 0 6px; max-width: 40ch; }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .foot a { color: var(--text-dim); text-decoration: none; }
+  .foot a:hover { color: var(--accent); text-decoration: underline; }
+  .foot .brand { margin-bottom: 10px; }
 
-  @media (max-width: 820px) {
-    .hero { padding-top: 36px; }
-    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+  @media (max-width: 880px) {
+    .hero { padding: 44px 0 48px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+    .wide .console-body { grid-template-columns: 1fr; gap: 16px; }
+    h1 { max-width: 18ch; }
     .tool-panels { grid-template-columns: 1fr; }
-    nav a { padding: 6px 8px; }
     header.site { position: static; }
-    header.site .wrap { padding-top: 8px; padding-bottom: 8px; }
-    section.block { scroll-margin-top: 0; }
+    header.site .wrap { padding-top: 10px; padding-bottom: 10px; }
+    nav a { padding: 6px 9px; }
+    section.block { padding: 52px 0; scroll-margin-top: 0; }
+    .foot { grid-template-columns: 1fr 1fr; }
+    .foot > div:first-child { grid-column: 1 / -1; }
   }
   @media (max-width: 560px) {
+    .wrap { padding: 0 16px; }
     .field-row { flex-wrap: wrap; }
     .field-row input[type="text"] { flex-basis: 100%; }
     .field-row .btn { flex: 1; }
     .panel { padding: 18px; }
+    .console { padding: 0; }
+    .console-bar, .console-body { padding-left: 18px; padding-right: 18px; }
     dl.results dd { font-size: 14px; }
+    .news-list { grid-template-columns: 1fr; }
+    .lead { font-size: 17px; }
+    .quick { grid-template-columns: 1fr; }
+    .quick a { flex-direction: row; align-items: center; padding: 14px 16px; }
+    header.site .wrap { gap: 8px; }
+    nav a { padding: 6px 7px; font-size: 14px; }
+    nav a.source { margin-left: 2px; padding: 6px 8px; }
+    .source-label { display: none; }
+    .console-bar h2 { font-size: 15px; }
+    .chips li { font-size: 12px; padding: 3px 10px; }
   }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="5" rx="1"/><rect x="2.5" y="16.5" width="6" height="5" rx="1"/><rect x="15.5" y="16.5" width="6" height="5" rx="1"/><path d="M12 7.5V12M5.5 16.5V12h13v4.5"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M16.5 6.5l3 3M14 9l2.5 2.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8Z"/><path d="M14 2.5V8h5.5M8.5 13h7M8.5 17h5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h13.5v15H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h13.5"/><path d="M8.5 7.5h7"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.6 3.8 5.8 3.8 9.5S14.6 18.9 12 21.5C9.4 18.9 8.2 15.7 8.2 12S9.4 5.1 12 2.5Z"/></symbol>
+    <symbol id="i-feed" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m8 12.3 2.7 2.7L16 9.5"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  </defs>
+</svg>
+
 <header class="site">
   <div class="wrap">
     <a class="brand" href="#top" aria-label="GatewardOps home">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111d33" stroke="#2b3d60"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
       <span>gatewardops</span>
     </a>
     <nav aria-label="Main">
@@ -185,6 +296,7 @@
         <li><a href="#tools">Tools</a></li>
         <li><a href="#downloads">Downloads</a></li>
         <li><a href="#guides">Guides</a></li>
+        <li><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span class="source-label">Source</span></a></li>
       </ul>
     </nav>
   </div>
@@ -194,41 +306,33 @@
   <div class="hero" id="top">
     <div class="wrap hero-grid">
       <div>
-        <p class="eyebrow">IT operations · networking · automation</p>
         <h1>Practical IT tools that run in your browser.</h1>
-        <p class="lead">Calculators, cheat sheets and step-by-step guides for everyday admin work. Nothing is sent to a server; every tool here runs locally on your device.</p>
+        <p class="lead">Calculators, scripts and step-by-step guides for everyday admin work, plus a daily digest of IT and security news.</p>
+        <ul class="promises">
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Every tool runs on your device. Nothing is uploaded.</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>No sign-up, no cookies, no analytics.</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Open source. Read the code on GitHub.</li>
+        </ul>
         <ul class="chips" aria-label="Topics">
           <li>Networking</li><li>Linux</li><li>Windows</li><li>PowerShell</li><li>Python</li><li>DNS</li><li>Security</li>
         </ul>
       </div>
 
-      <div class="panel" id="cidr">
-        <h2>CIDR / subnet calculator</h2>
-        <p class="hint">Enter an IPv4 address with a prefix, e.g. <code>10.0.0.0/8</code>, or with a mask such as <code>192.168.1.10 255.255.255.0</code>.</p>
-        <form id="cidr-form" novalidate>
-          <label for="cidr-input">IPv4 address / prefix</label>
-          <div class="field-row">
-            <input id="cidr-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="192.168.1.10/24" aria-describedby="cidr-error">
-            <button class="btn" type="submit">Calculate</button>
-            <button class="btn btn-ghost" type="button" id="cidr-copy" title="Copy results as text">Copy</button>
-          </div>
-          <div class="examples">Try:
-            <button type="button" data-v="10.20.30.40/16">10.20.30.40/16</button>
-            <button type="button" data-v="172.16.5.130/26">172.16.5.130/26</button>
-            <button type="button" data-v="203.0.113.7/30">203.0.113.7/30</button>
-          </div>
-          <p class="error" id="cidr-error" role="alert"></p>
-        </form>
-        <dl class="results" id="cidr-results" aria-live="polite"></dl>
-      </div>
+      <ul class="quick" aria-label="Start here">
+        <li><a href="#cidr"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span><b>Subnet calculator</b><small>Network, mask and host range</small></span></a></li>
+        <li><a href="tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span><b>PDF tools</b><small>Merge, split, compress</small></span></a></li>
+        <li><a href="#downloads"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span><b>Diagnostics script</b><small>One-click network report</small></span></a></li>
+        <li><a href="#guides"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>Guides</b><small>Real setups, step by step</small></span></a></li>
+      </ul>
+
     </div>
   </div>
 
-  <section class="block" id="news" aria-labelledby="news-h">
+  <section class="block alt" id="news" aria-labelledby="news-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="news-h">News</h2>
-        <p>A short daily digest of IT and security headlines from public RSS feeds, collected each morning by a Python script on GitHub Actions. Links go to the original sources.</p>
+        <h2 id="news-h">Today in IT</h2>
+        <p>Security and IT headlines from public feeds, collected every morning by a Python script on GitHub Actions. Each link opens the original source.</p>
       </div>
       <ul class="news-list" id="news-list">
         <li class="news-item"><span class="meta">Loading headlines…</span></li>
@@ -241,29 +345,29 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="tools-h">Tools</h2>
-        <p>Small utilities that run entirely in the browser. No sign-up, no tracking.</p>
+        <p>Small utilities that run entirely in the browser.</p>
       </div>
       <ul class="cards">
         <li class="card">
-          <span class="tag live">Live</span>
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="tag live">Live</span></div>
           <h3>CIDR / subnet calculator</h3>
           <p>Network, broadcast, host range, mask and wildcard for any IPv4 block.</p>
           <a class="more" href="#cidr">Open calculator</a>
         </li>
         <li class="card">
-          <span class="tag live">Live</span>
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span><span class="tag live">Live</span></div>
           <h3>Hash generator</h3>
           <p>SHA-1, SHA-256, SHA-384 and SHA-512 for text or files, using the browser's built-in Web Crypto API.</p>
           <a class="more" href="#hash">Open hash generator</a>
         </li>
         <li class="card">
-          <span class="tag live">Live</span>
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></span><span class="tag live">Live</span></div>
           <h3>JWT decoder</h3>
           <p>Decode a token's header and payload and check its expiry time, without sending it anywhere.</p>
           <a class="more" href="#jwt">Open JWT decoder</a>
         </li>
         <li class="card">
-          <span class="tag live">New</span>
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="tag new">New</span></div>
           <h3>PDF tools</h3>
           <p>Merge, split, compress and reorganize PDFs on your device. Files are never uploaded.</p>
           <a class="more" href="tools/pdf.html">Open PDF tools</a>
@@ -271,8 +375,35 @@
       </ul>
 
       <div class="tool-panels">
+        <div class="panel console wide" id="cidr">
+          <div class="console-bar">
+            <h2><svg class="i" aria-hidden="true"><use href="#i-network"/></svg>CIDR / subnet calculator</h2>
+            <span class="local">runs locally</span>
+          </div>
+          <div class="console-body">
+            <div class="console-form">
+            <p class="hint">Enter an IPv4 address with a prefix, e.g. <code>10.0.0.0/8</code>, or with a mask such as <code>192.168.1.10 255.255.255.0</code>.</p>
+            <form id="cidr-form" novalidate>
+              <label for="cidr-input">IPv4 address / prefix</label>
+              <div class="field-row">
+                <input id="cidr-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="192.168.1.10/24" aria-describedby="cidr-error">
+                <button class="btn" type="submit">Calculate</button>
+                <button class="btn btn-ghost" type="button" id="cidr-copy" title="Copy results as text">Copy</button>
+              </div>
+              <div class="examples">Try:
+                <button type="button" data-v="10.20.30.40/16">10.20.30.40/16</button>
+                <button type="button" data-v="172.16.5.130/26">172.16.5.130/26</button>
+                <button type="button" data-v="203.0.113.7/30">203.0.113.7/30</button>
+              </div>
+              <p class="error" id="cidr-error" role="alert"></p>
+            </form>
+            </div>
+            <dl class="results" id="cidr-results" aria-live="polite"></dl>
+          </div>
+        </div>
+
         <div class="panel" id="hash">
-          <h2>Hash generator</h2>
+          <h2><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg>Hash generator</h2>
           <p class="hint">Type text or choose a file. Hashing happens on your device; files are never uploaded.</p>
           <label for="hash-text">Text (UTF-8)</label>
           <textarea id="hash-text" spellcheck="false" autocomplete="off">hello world</textarea>
@@ -286,7 +417,7 @@
         </div>
 
         <div class="panel" id="jwt">
-          <h2>JWT decoder</h2>
+          <h2><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>JWT decoder</h2>
           <p class="hint">Paste a JSON Web Token. It is decoded locally and never sent anywhere.</p>
           <label for="jwt-input">Token</label>
           <textarea id="jwt-input" spellcheck="false" autocomplete="off" aria-describedby="jwt-error"></textarea>
@@ -299,29 +430,29 @@
     </div>
   </section>
 
-  <section class="block" id="downloads" aria-labelledby="downloads-h">
+  <section class="block alt" id="downloads" aria-labelledby="downloads-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="downloads-h">Downloads</h2>
         <p>Scripts and cheat sheets, free to use. Each script is commented so you can read it before you run it.</p>
       </div>
       <ul class="cards">
+        <li class="card">
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span class="tag new">New</span></div>
+          <h3>Network diagnostics script</h3>
+          <p>Checks adapters, IP settings, gateway, DNS, ping, TCP ports and proxy, then saves everything to one text report. Read-only, no admin rights needed.</p>
+          <span class="meta">PowerShell · Windows</span>
+          <p class="checksum"><b>SHA-256</b> c87af33f7a66e849bf0d22d0ce8ed350c42800b172af74f1474773d65d8f182e</p>
+          <a class="more" href="downloads/network-diagnostics.ps1" download>Download the script</a>
+        </li>
         <li class="card planned">
-          <span class="tag">Planned</span>
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="tag">Planned</span></div>
           <h3>Subnetting cheat sheet</h3>
           <p>Prefix lengths, masks and host counts on one printable page.</p>
           <span class="meta">PDF</span>
         </li>
-        <li class="card">
-          <span class="tag live">New</span>
-          <h3>Network diagnostics script</h3>
-          <p>Checks adapters, IP settings, gateway, DNS, ping, TCP ports and proxy, then saves everything to one text report. Read-only, no admin rights needed.</p>
-          <span class="meta">PowerShell · Windows</span>
-          <p class="meta" style="word-break:break-all">SHA-256: c87af33f7a66e849bf0d22d0ce8ed350c42800b172af74f1474773d65d8f182e</p>
-          <a class="more" href="downloads/network-diagnostics.ps1" download>Download the script</a>
-        </li>
         <li class="card planned">
-          <span class="tag">Planned</span>
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="tag">Planned</span></div>
           <h3>Linux command reference</h3>
           <p>Everyday commands for files, processes, networking and permissions.</p>
           <span class="meta">PDF</span>
@@ -338,17 +469,15 @@
       </div>
       <ul class="cards">
         <li class="card">
-          <span class="tag live">New</span>
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="meta">DNS · Hosting</span></div>
           <h3>Custom domain on GitHub Pages</h3>
           <p>A, AAAA and CNAME records, domain verification, enforcing HTTPS, and keeping your email out of commits.</p>
-          <span class="meta">DNS · Hosting</span>
           <a class="more" href="guides/custom-domain-github-pages.html">Read the guide</a>
         </li>
         <li class="card">
-          <span class="tag live">New</span>
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-feed"/></svg></span><span class="meta">Python · CI</span></div>
           <h3>Automating a daily news page</h3>
           <p>Fetching RSS feeds with Python and publishing on a schedule with GitHub Actions.</p>
-          <span class="meta">Python · CI</span>
           <a class="more" href="guides/automating-daily-news.html">Read the guide</a>
         </li>
       </ul>
@@ -357,10 +486,26 @@
 </main>
 
 <footer>
-  <div class="wrap">
-    <span class="mono">gatewardops.com</span>
-    <span>Contact: <a class="mono" id="contact" data-u="contact" data-d="gatewardops.com">contact [at] gatewardops [dot] com</a></span>
-    <span>Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="#top" aria-label="GatewardOps home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#111d33" stroke="#2b3d60"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+        <span>gatewardops</span>
+      </a>
+      <p>Static site hosted on GitHub Pages. No cookies, no analytics.</p>
+    </div>
+    <div>
+      <h2>Contact</h2>
+      <p><a class="mono" id="contact" data-u="contact" data-d="gatewardops.com">contact [at] gatewardops [dot] com</a></p>
+    </div>
+    <div>
+      <h2>Site</h2>
+      <ul>
+        <li><a href="tools/pdf.html">PDF tools</a></li>
+        <li><a href="#guides">Guides</a></li>
+        <li><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></li>
+      </ul>
+    </div>
   </div>
 </footer>
 
