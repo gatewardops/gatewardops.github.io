@@ -8,6 +8,7 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 | --- | --- |
 | `index.html` | Home page. All HTML, CSS and JavaScript in one file. Colours are CSS variables at the top. |
 | `guides/` | Step-by-step guides as standalone HTML pages. |
+| `downloads/` | Scripts offered for download. The SHA-256 of each file is shown on the home page. |
 | `data/news.json` | Daily headlines, written automatically. Don't edit it by hand. |
 | `scripts/fetch_news.py` | Collects headlines from public RSS/Atom feeds. Python standard library only. |
 | `.github/workflows/news.yml` | Runs the script every day at 05:15 UTC and commits the result. |

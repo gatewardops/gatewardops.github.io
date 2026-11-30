@@ -306,11 +306,13 @@
           <p>Prefix lengths, masks and host counts on one printable page.</p>
           <span class="meta">PDF</span>
         </li>
-        <li class="card planned">
-          <span class="tag">Planned</span>
+        <li class="card">
+          <span class="tag live">New</span>
           <h3>Network diagnostics script</h3>
-          <p>Runs common connectivity checks and saves the output to a single report.</p>
-          <span class="meta">PowerShell</span>
+          <p>Checks adapters, IP settings, gateway, DNS, ping, TCP ports and proxy, then saves everything to one text report. Read-only, no admin rights needed.</p>
+          <span class="meta">PowerShell · Windows</span>
+          <p class="meta" style="word-break:break-all">SHA-256: 3a976f462f409e19f7174fc56f6974380fd6a2662268949daddaf8576ccf81b7</p>
+          <a class="more" href="downloads/network-diagnostics.ps1" download>Download the script</a>
         </li>
         <li class="card planned">
           <span class="tag">Planned</span>
@@ -336,11 +338,12 @@
           <span class="meta">DNS · Hosting</span>
           <a class="more" href="guides/custom-domain-github-pages.html">Read the guide</a>
         </li>
-        <li class="card planned">
-          <span class="tag">Planned</span>
+        <li class="card">
+          <span class="tag live">New</span>
           <h3>Automating a daily news page</h3>
           <p>Fetching RSS feeds with Python and publishing on a schedule with GitHub Actions.</p>
           <span class="meta">Python · CI</span>
+          <a class="more" href="guides/automating-daily-news.html">Read the guide</a>
         </li>
       </ul>
     </div>
@@ -350,11 +353,20 @@
 <footer>
   <div class="wrap">
     <span class="mono">gatewardops.com</span>
+    <span>Contact: <a class="mono" id="contact" data-u="contact" data-d="gatewardops.com">contact [at] gatewardops [dot] com</a></span>
     <span>Static site hosted on GitHub Pages. No cookies, no analytics.</span>
   </div>
 </footer>
 
 <script>
+/* ===== Contact address: assembled here so simple spam bots can't read it from the HTML ===== */
+(function () {
+  var a = document.getElementById("contact");
+  var addr = a.getAttribute("data-u") + "@" + a.getAttribute("data-d");
+  a.href = "mailto:" + addr;
+  a.textContent = addr;
+})();
+
 (function () {
   "use strict";
 

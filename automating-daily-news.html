@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automating a daily news page — GatewardOps</title>
+<meta name="description" content="How the daily IT news on gatewardops.com works: a standard-library Python script reads RSS and Atom feeds, and a scheduled GitHub Action commits the result.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line); }
+  header.site .wrap { max-width: 1080px; display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  article { padding: 48px 0 64px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 13px; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; }
+  h1 { font-size: clamp(28px, 4.5vw, 40px); line-height: 1.2; margin: 0 0 12px; }
+  .lead { color: var(--text-dim); font-size: 19px; margin: 0 0 8px; }
+  .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin: 0 0 32px; }
+  h2 { font-size: 24px; margin: 44px 0 12px; scroll-margin-top: 16px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { color: var(--text); }
+  code { font-family: var(--font-mono); font-size: .88em; background: var(--bg-raised); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  pre { background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font: 400 14px/1.6 var(--font-mono); }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  .callout { background: var(--bg-raised); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 18px; margin: 20px 0; }
+  .callout p { margin: 0; }
+  .toc { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin: 0 0 8px; }
+  .toc h2 { font-size: 15px; margin: 0 0 6px; color: var(--text-dim); font-weight: 500; }
+  .toc ol { margin: 0; padding-left: 20px; }
+  .toc a { color: var(--text); }
+  .toc a:hover { color: var(--accent); }
+  .flow { font-family: var(--font-mono); font-size: 14px; line-height: 1.9; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; overflow-x: auto; white-space: pre; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--text-dim); font-size: 14px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#guides">← All guides</a></nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="wrap">
+  <p class="eyebrow">Guide · Python · CI</p>
+  <h1>Automating a daily news page</h1>
+  <p class="lead">How the headlines on this site update every morning without a server, a database or anyone touching them.</p>
+  <p class="meta">The full source is in the <a href="https://github.com/gatewardops/gatewardops.github.io">site's repository</a>.</p>
+
+  <nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#design">The design</a></li>
+      <li><a href="#feeds">Reading RSS and Atom</a></li>
+      <li><a href="#filter">Filtering and de-duplicating</a></li>
+      <li><a href="#failures">Handling broken feeds</a></li>
+      <li><a href="#action">Scheduling with GitHub Actions</a></li>
+      <li><a href="#page">Showing the headlines safely</a></li>
+      <li><a href="#trouble">Troubleshooting</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="design">1. The design</h2>
+  <p>GitHub Pages only serves static files, so nothing can run when a visitor opens the page. The work happens earlier instead, once a day:</p>
+  <div class="flow">GitHub Action (05:15 UTC)
+  └─ scripts/fetch_news.py  reads 6 public feeds
+       └─ data/news.json    committed to the repository
+            └─ GitHub Pages redeploys the site
+                 └─ index.html fetches news.json in the browser</div>
+  <p>This keeps the site static, fast and free to host. Visitors never contact the news sources, and the sources get one request a day instead of one per visitor.</p>
+
+  <h2 id="feeds">2. Reading RSS and Atom</h2>
+  <p>News sites publish feeds in two XML formats. RSS 2.0 puts entries in <code>&lt;item&gt;</code> elements with a <code>&lt;pubDate&gt;</code>. Atom uses <code>&lt;entry&gt;</code> elements in the Atom namespace, with the link as an attribute and an ISO 8601 date. The script handles both with Python's built-in <code>xml.etree.ElementTree</code>, so the Action needs no <code>pip install</code>:</p>
+  <pre><code>for it in root.iter("item"):                      # RSS 2.0
+    items.append((it.findtext("title"), it.findtext("link"), it.findtext("pubDate")))
+
+for it in root.iter(ATOM + "entry"):              # Atom
+    link = next((l.get("href") for l in it.findall(ATOM + "link")
+                 if l.get("rel", "alternate") == "alternate"), None)
+    items.append((it.findtext(ATOM + "title"), link, it.findtext(ATOM + "published")))</code></pre>
+  <p>Dates come in two formats too. RSS uses the email style (<code>Fri, 28 Nov 2026 17:45:59 +0000</code>), which <code>email.utils.parsedate_to_datetime</code> reads. Atom uses ISO 8601, which <code>datetime.fromisoformat</code> reads. Everything is converted to UTC before comparing, because the feeds use different time zones.</p>
+
+  <h2 id="filter">3. Filtering and de-duplicating</h2>
+  <p>Four settings at the top of the script decide what ends up on the page:</p>
+  <pre><code>PER_SOURCE = 3      # newest items kept from each feed
+MAX_ITEMS = 15      # total items on the page
+MAX_AGE_DAYS = 4    # ignore anything older than this
+TIMEOUT = 20        # seconds per feed</code></pre>
+  <p><code>PER_SOURCE</code> stops one busy site from filling the whole list. The age limit keeps the page current, which also means a source that posts rarely sometimes has nothing on the page. Items are then sorted newest first and de-duplicated by link, because some stories appear in more than one feed.</p>
+  <p>Titles are cleaned before they are saved: HTML tags are stripped, entities such as <code>&amp;amp;</code> are decoded, whitespace is collapsed, and the length is capped at 200 characters. Links that don't start with <code>http://</code> or <code>https://</code> are dropped.</p>
+
+  <h2 id="failures">4. Handling broken feeds</h2>
+  <p>Feeds go down, change address or return invalid XML. Each feed is fetched inside its own <code>try</code> block, so one failure prints a warning and the others still run. A run's log looks like this (example):</p>
+  <pre><code>OK   BleepingComputer: 15 entries, 6 recent
+WARN SANS ISC: HTTP Error 403: Forbidden
+Wrote 9 items to data/news.json</code></pre>
+  <p>If every feed fails, for example because the runner has no network, the script exits with an error and leaves the previous <code>news.json</code> untouched. The site then shows yesterday's headlines instead of an empty list.</p>
+  <p>Two more limits protect against a misbehaving server: a 20-second timeout per request, and a 5 MB cap on how much of a response is read.</p>
+
+  <h2 id="action">5. Scheduling with GitHub Actions</h2>
+  <p>The workflow in <code>.github/workflows/news.yml</code> runs on a schedule and can also be started by hand from the Actions tab:</p>
+  <pre><code>on:
+  schedule:
+    - cron: "15 5 * * *"   # every day at 05:15 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write           # needed to commit data/news.json</code></pre>
+  <p>It checks out the repository, sets up Python, runs the script, and commits only if the file changed:</p>
+  <pre><code>git add data/news.json
+if git diff --cached --quiet; then
+  echo "No changes."
+else
+  git commit -m "Update daily news"
+  git push
+fi</code></pre>
+  <p>A few choices are deliberate:</p>
+  <ul>
+    <li><strong>05:15, not 00:00.</strong> Scheduled runs are often delayed at the top of the hour, when many workflows start at once. An odd minute avoids the rush.</li>
+    <li><strong>Least privilege.</strong> The job gets <code>contents: write</code> and nothing else.</li>
+    <li><strong>No overlapping runs.</strong> A <code>concurrency</code> group makes a manual run wait for a scheduled one instead of both pushing at the same time.</li>
+    <li><strong>Bot identity.</strong> Commits are made as <code>github-actions[bot]</code> with its noreply email, so no personal address ends up in the history.</li>
+  </ul>
+
+  <h2 id="page">6. Showing the headlines safely</h2>
+  <p>The home page loads the file with <code>fetch("data/news.json", { cache: "no-cache" })</code> and builds the list in the browser. Headlines come from other websites, so the page treats them as untrusted:</p>
+  <ul>
+    <li>Titles are inserted with <code>textContent</code>, never <code>innerHTML</code>, so a title containing HTML or a script is shown as plain text.</li>
+    <li>Each link is parsed with <code>new URL()</code> and only <code>http:</code> and <code>https:</code> are accepted. That blocks <code>javascript:</code> links.</li>
+    <li>Links open with <code>rel="noopener noreferrer"</code>, so the other site can't control this tab or see where the visitor came from.</li>
+  </ul>
+  <div class="callout"><p>Every headline links to the original article and names its source. The page shows titles only, not article text.</p></div>
+
+  <h2 id="trouble">7. Troubleshooting</h2>
+  <h3>The headlines stopped updating</h3>
+  <p>Open <strong>Actions → Daily news</strong> and check the latest run. GitHub turns off scheduled workflows in public repositories after 60 days without activity. If that happened, the Actions tab shows a button to turn it on again.</p>
+  <h3>A source never appears</h3>
+  <p>Open the run's log and look for a <code>WARN</code> line for that source. A 403 usually means the site blocks requests from cloud servers. If there is an <code>OK</code> line with <code>0 recent</code>, the feed works but has nothing newer than <code>MAX_AGE_DAYS</code>.</p>
+  <h3>The push fails with "permission denied"</h3>
+  <p>In <strong>Settings → Actions → General → Workflow permissions</strong>, allow read and write access, or keep the <code>permissions</code> block in the workflow file.</p>
+  <h3>Running it locally</h3>
+  <pre><code>python scripts/fetch_news.py</code></pre>
+  <p>It needs Python 3.9 or newer and writes <code>data/news.json</code>. Open the site with a local web server (<code>python -m http.server</code>), because browsers block <code>fetch()</code> for files opened directly from disk.</p>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.
+  </div>
+</footer>
+</body>
+</html>
