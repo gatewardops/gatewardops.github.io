@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux command reference — GatewardOps</title>
+<meta name="description" content="Everyday Linux commands for files, searching, permissions, processes, services, networking, packages and archives on one printable sheet.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f; --line-soft: #1a2842;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200;
+    --font-sans: "IBM Plex Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "DejaVu Sans Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code { font-family: var(--font-mono); font-size: .9em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 6px; }
+  .skip:focus { left: 8px; }
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); text-decoration: none; font-size: 15px; padding: 7px 12px; border-radius: 6px; }
+  header.site nav a:hover { color: var(--text); background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 52px 0 36px; margin-bottom: 32px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(242,169,0,.12), transparent 62%); }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0; max-width: 62ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 16px; font: 600 15px var(--font-sans); cursor: pointer; text-decoration: none; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn svg.i { width: 18px; height: 18px; }
+  main { padding-bottom: 72px; }
+  .sheet-title { display: none; }
+  h2 { font-size: 18px; margin: 0 0 10px; letter-spacing: -.01em; }
+  .box { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; break-inside: avoid; }
+  .box p { margin: 0 0 8px; color: var(--text-dim); font-size: 14.5px; }
+  .box p:last-child { margin-bottom: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 13px; }
+  td.mono, td code { font-family: var(--font-mono); font-size: 13px; }
+  .table-wrap { overflow-x: auto; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  .print-foot { display: none; }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } .box { padding: 14px; } th, td { padding: 5px 6px; } }
+
+  /* ===== Print: black on white, one sheet ===== */
+  @page { size: A4; margin: 11mm 12mm; }
+  @media print {
+    :root { --text: #111; --text-dim: #444; --line: #bbb; --line-soft: #ddd; --bg-raised: #fff; --accent: #8a5a00; }
+    body { background: #fff; color: #111; font-size: 10pt; line-height: 1.35; }
+    header.site, .page-head, footer, .actions, .skip { display: none !important; }
+    main { padding: 0; }
+    .wrap { max-width: none; padding: 0; }
+    .sheet-title { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #111; padding-bottom: 4px; margin-bottom: 8px; }
+    .sheet-title b { font-size: 15pt; letter-spacing: -.01em; }
+    .sheet-title span { font-family: var(--font-mono); font-size: 8pt; color: #444; }
+    .box { border: 1px solid #bbb; border-radius: 4px; padding: 6px 8px; }
+    .box p { font-size: 8.5pt; margin-bottom: 4px; color: #333; }
+    h2 { font-size: 10.5pt; margin-bottom: 4px; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 1.6pt 4pt; }
+    th { font-size: 8pt; color: #333; }
+    td.mono, td code { font-size: 8pt; }
+    .table-wrap { overflow: visible; }
+    a { color: #111; text-decoration: none; }
+    .print-foot { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 7.5pt; color: #555; text-align: right; }
+  }
+
+  .cols { columns: 2 380px; column-gap: 16px; }
+  .cols .box { margin: 0 0 16px; display: inline-block; width: 100%; }
+  .cols td:first-child { white-space: nowrap; padding-right: 14px; }
+  .cols td code { color: var(--accent); }
+  @media (max-width: 560px) { .cols td:first-child { white-space: normal; overflow-wrap: anywhere; } }
+  @media print {
+    .cols { columns: 2; column-gap: 8px; }
+    .cols .box { margin: 0 0 7px; }
+    .cols td code { color: #111; font-weight: 500; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#downloads">← All downloads</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Download · Linux</p>
+    <h1>Linux command reference</h1>
+    <p class="lead">The commands you reach for every day: files, searching, permissions, processes, services, networking, packages and archives. Prints on two A4 pages.</p>
+    <div class="actions">
+      <button class="btn" type="button" onclick="window.print()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Print or save as PDF</button>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="sheet-title"><b>Linux command reference</b><span>everyday commands</span></div>
+  <div class="cols">
+    <section class="box" aria-labelledby="l0">
+      <h2 id="l0">Files and folders</h2>
+      <table>
+        <tbody>
+          <tr><td><code>ls -lah</code></td><td>List all files with sizes and permissions</td></tr>
+          <tr><td><code>cd -</code></td><td>Go back to the previous folder</td></tr>
+          <tr><td><code>pwd</code></td><td>Show the current folder</td></tr>
+          <tr><td><code>mkdir -p a/b/c</code></td><td>Create nested folders</td></tr>
+          <tr><td><code>cp -r src/ dst/</code></td><td>Copy a folder</td></tr>
+          <tr><td><code>mv old new</code></td><td>Move or rename</td></tr>
+          <tr><td><code>rm -r folder/</code></td><td>Delete a folder and its contents (no undo)</td></tr>
+          <tr><td><code>ln -s target link</code></td><td>Create a symbolic link</td></tr>
+          <tr><td><code>touch file</code></td><td>Create an empty file or update its time</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l1">
+      <h2 id="l1">Reading files</h2>
+      <table>
+        <tbody>
+          <tr><td><code>less file</code></td><td>Scroll through a file (q to quit)</td></tr>
+          <tr><td><code>head -n 20 file</code></td><td>First 20 lines</td></tr>
+          <tr><td><code>tail -f file</code></td><td>Follow a file as it grows, e.g. a log</td></tr>
+          <tr><td><code>wc -l file</code></td><td>Count lines</td></tr>
+          <tr><td><code>diff a b</code></td><td>Show differences between two files</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l2">
+      <h2 id="l2">Searching</h2>
+      <table>
+        <tbody>
+          <tr><td><code>grep -rn &quot;text&quot; /path</code></td><td>Find text in files, with line numbers</td></tr>
+          <tr><td><code>grep -i word file</code></td><td>Case-insensitive match</td></tr>
+          <tr><td><code>find /etc -name &quot;*.conf&quot;</code></td><td>Find files by name</td></tr>
+          <tr><td><code>find . -type f -mtime -1</code></td><td>Files changed in the last 24 hours</td></tr>
+          <tr><td><code>which cmd</code></td><td>Where a command is installed</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l3">
+      <h2 id="l3">Permissions</h2>
+      <table>
+        <tbody>
+          <tr><td><code>chmod 640 file</code></td><td>rw- r-- ---  (owner, group, others)</td></tr>
+          <tr><td><code>chmod +x script.sh</code></td><td>Make a script executable</td></tr>
+          <tr><td><code>chown user:group file</code></td><td>Change owner and group</td></tr>
+          <tr><td><code>sudo cmd</code></td><td>Run one command as root</td></tr>
+          <tr><td><code>r = 4, w = 2, x = 1</code></td><td>Add them per digit: 7 = rwx, 6 = rw-, 5 = r-x</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l4">
+      <h2 id="l4">Processes</h2>
+      <table>
+        <tbody>
+          <tr><td><code>ps aux</code></td><td>All running processes</td></tr>
+          <tr><td><code>top</code></td><td>Live view of CPU and memory use (q to quit)</td></tr>
+          <tr><td><code>kill PID</code></td><td>Ask a process to stop</td></tr>
+          <tr><td><code>kill -9 PID</code></td><td>Force a process to stop</td></tr>
+          <tr><td><code>pkill name</code></td><td>Stop processes by name</td></tr>
+          <tr><td><code>cmd &amp;</code></td><td>Run in the background; jobs, fg and bg manage it</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l5">
+      <h2 id="l5">System and disks</h2>
+      <table>
+        <tbody>
+          <tr><td><code>uname -a</code></td><td>Kernel and architecture</td></tr>
+          <tr><td><code>hostnamectl</code></td><td>Host name and OS version</td></tr>
+          <tr><td><code>uptime</code></td><td>Time since boot and load average</td></tr>
+          <tr><td><code>free -h</code></td><td>Memory use</td></tr>
+          <tr><td><code>df -h</code></td><td>Free space per file system</td></tr>
+          <tr><td><code>du -sh *</code></td><td>Size of each item in the current folder</td></tr>
+          <tr><td><code>lsblk</code></td><td>Disks and partitions</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l6">
+      <h2 id="l6">Services and logs (systemd)</h2>
+      <table>
+        <tbody>
+          <tr><td><code>systemctl status nginx</code></td><td>State and recent log lines of a service</td></tr>
+          <tr><td><code>sudo systemctl restart nginx</code></td><td>Restart a service (also start, stop)</td></tr>
+          <tr><td><code>sudo systemctl enable --now nginx</code></td><td>Start now and at every boot</td></tr>
+          <tr><td><code>journalctl -u nginx -f</code></td><td>Follow the log of one service</td></tr>
+          <tr><td><code>journalctl -b -p err</code></td><td>Errors since the last boot</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l7">
+      <h2 id="l7">Networking</h2>
+      <table>
+        <tbody>
+          <tr><td><code>ip a</code></td><td>Interfaces and IP addresses</td></tr>
+          <tr><td><code>ip r</code></td><td>Routing table and default gateway</td></tr>
+          <tr><td><code>ss -tulpn</code></td><td>Listening ports and their processes</td></tr>
+          <tr><td><code>ping -c 4 host</code></td><td>Send four pings</td></tr>
+          <tr><td><code>dig example.com</code></td><td>DNS lookup (dnsutils / bind-utils)</td></tr>
+          <tr><td><code>curl -I https://example.com</code></td><td>Show HTTP response headers</td></tr>
+          <tr><td><code>ssh user@host</code></td><td>Log in to a remote machine</td></tr>
+          <tr><td><code>scp file user@host:/path</code></td><td>Copy a file over SSH</td></tr>
+          <tr><td><code>ssh-keygen -t ed25519</code></td><td>Create an SSH key pair</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l8">
+      <h2 id="l8">Packages</h2>
+      <table>
+        <tbody>
+          <tr><td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td><td>Debian / Ubuntu: update everything</td></tr>
+          <tr><td><code>sudo apt install pkg</code></td><td>Debian / Ubuntu: install a package</td></tr>
+          <tr><td><code>sudo dnf upgrade</code></td><td>Fedora / RHEL: update everything</td></tr>
+          <tr><td><code>sudo dnf install pkg</code></td><td>Fedora / RHEL: install a package</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l9">
+      <h2 id="l9">Users and groups</h2>
+      <table>
+        <tbody>
+          <tr><td><code>whoami / id</code></td><td>Current user, its ID and groups</td></tr>
+          <tr><td><code>sudo useradd -m name</code></td><td>Create a user with a home folder</td></tr>
+          <tr><td><code>sudo passwd name</code></td><td>Set a user's password</td></tr>
+          <tr><td><code>sudo usermod -aG group name</code></td><td>Add a user to a group (log in again)</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l10">
+      <h2 id="l10">Archives</h2>
+      <table>
+        <tbody>
+          <tr><td><code>tar -czf out.tar.gz folder/</code></td><td>Create a compressed archive</td></tr>
+          <tr><td><code>tar -xzf out.tar.gz</code></td><td>Extract it</td></tr>
+          <tr><td><code>tar -tzf out.tar.gz</code></td><td>List its contents</td></tr>
+          <tr><td><code>unzip file.zip</code></td><td>Extract a zip file</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l11">
+      <h2 id="l11">Shell shortcuts</h2>
+      <table>
+        <tbody>
+          <tr><td><code>cmd &gt; file</code></td><td>Write output to a file (&gt;&gt; appends)</td></tr>
+          <tr><td><code>cmd 2&gt;&amp;1</code></td><td>Send errors to the same place as output</td></tr>
+          <tr><td><code>a | b</code></td><td>Pass the output of a to b</td></tr>
+          <tr><td><code>a &amp;&amp; b</code></td><td>Run b only if a succeeded</td></tr>
+          <tr><td><code>Ctrl+R</code></td><td>Search command history</td></tr>
+          <tr><td><code>Ctrl+C</code></td><td>Stop the running command</td></tr>
+          <tr><td><code>!!</code></td><td>Repeat the last command, e.g. sudo !!</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <p class="print-foot">gatewardops.com · free to share</p>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+</body>
+</html>
