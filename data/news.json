@@ -1,89 +1,95 @@
 {
-  "updated": "2026-12-01T07:25:43Z",
+  "updated": "2026-12-02T07:27:24Z",
   "items": [
     {
-      "title": "Xerox replacing UK printer QR labels after old domain serves porn",
-      "link": "https://www.bleepingcomputer.com/news/security/xerox-replacing-uk-printer-qr-labels-after-old-domain-serves-porn/",
-      "source": "BleepingComputer",
-      "published": "2026-12-01T07:00:00Z"
-    },
-    {
-      "title": "Hackers Breach Canada's Military Export Permit System in Suspected AI-Assisted Attack",
-      "link": "https://thehackernews.com/2026/12/hackers-breach-canadas-military-export.html",
+      "title": "Microsoft Details AI-Assisted ISP Attack That Compromised Three Peer Servers in 13 Minutes",
+      "link": "https://thehackernews.com/2026/12/microsoft-details-ai-assisted-isp.html",
       "source": "The Hacker News",
-      "published": "2026-12-01T06:26:48Z"
+      "published": "2026-12-02T06:22:12Z"
     },
     {
-      "title": "Hackers Target Critical WP Rocket Flaw Allowing Unauthenticated Remote Code Execution",
-      "link": "https://thehackernews.com/2026/12/hackers-target-critical-wp-rocket-flaw.html",
-      "source": "The Hacker News",
-      "published": "2026-12-01T06:20:22Z"
-    },
-    {
-      "title": "Google to Let Users Stop AI Training on Their Data Without Losing Search History",
-      "link": "https://thehackernews.com/2026/12/google-to-let-users-stop-ai-training-on.html",
-      "source": "The Hacker News",
-      "published": "2026-12-01T05:27:31Z"
-    },
-    {
-      "title": "ISC Stormcast For Tuesday, December 1st, 2026 https://isc.sans.edu/podcastdetail/10198, (Tue, Dec 1st)",
-      "link": "https://isc.sans.edu/diary/rss/33560",
+      "title": "ISC Stormcast For Wednesday, December 2nd, 2026 https://isc.sans.edu/podcastdetail/10200, (Wed, Dec 2nd)",
+      "link": "https://isc.sans.edu/diary/rss/33566",
       "source": "SANS ISC",
-      "published": "2026-12-01T02:00:02Z"
+      "published": "2026-12-02T02:00:02Z"
     },
     {
-      "title": "VMware migration reduces Romanoff Renovations IT costs by 40 percent",
+      "title": "Docker Sandboxes bug could leak AI API keys via malicious updates",
+      "link": "https://www.bleepingcomputer.com/news/security/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates/",
+      "source": "BleepingComputer",
+      "published": "2026-12-01T21:59:05Z"
+    },
+    {
+      "title": "Fake 2FA and AI apps on Microsoft Store hide backdoors",
+      "link": "https://www.bleepingcomputer.com/news/security/fake-2fa-and-ai-apps-on-microsoft-store-hide-backdoors/",
+      "source": "BleepingComputer",
+      "published": "2026-12-01T20:35:25Z"
+    },
+    {
+      "title": "UK probes suspected AI-powered cyberattack on pensions department",
+      "link": "https://www.bleepingcomputer.com/news/security/uk-probes-suspected-ai-powered-cyberattack-on-pensions-department/",
+      "source": "BleepingComputer",
+      "published": "2026-12-01T19:59:41Z"
+    },
+    {
+      "title": "Forget the hyperbole. Here's what Anthropic's encryption paper really means.",
+      "link": "https://arstechnica.com/security/2026/12/forget-the-hyperbole-heres-what-anthropics-encryption-paper-really-means/",
+      "source": "Ars Technica",
+      "published": "2026-12-01T19:17:08Z"
+    },
+    {
+      "title": "WhatsApp to Force iPhone Users to Update iOS as Website-Based Malware Attacks Spread",
+      "link": "https://thehackernews.com/2026/12/whatsapp-to-force-iphone-users-to.html",
+      "source": "The Hacker News",
+      "published": "2026-12-01T16:50:26Z"
+    },
+    {
+      "title": "Google and Anthropic AI Found an 18-Year-Old UEFI Flaw That Can Bypass Secure Boot",
+      "link": "https://thehackernews.com/2026/12/google-and-anthropic-ai-found-18-year.html",
+      "source": "The Hacker News",
+      "published": "2026-12-01T16:31:45Z"
+    },
+    {
+      "title": "A few words about Johannes and the Internet Storm Center, (Tue, Dec 1st)",
+      "link": "https://isc.sans.edu/diary/rss/33564",
+      "source": "SANS ISC",
+      "published": "2026-12-01T13:13:06Z"
+    },
+    {
+      "title": "Nextgen Healthcare Mirth Connect",
+      "link": "https://www.cisa.gov/news-events/ics-medical-advisories/icsma-26-335-01",
+      "source": "CISA Advisories",
+      "published": "2026-12-01T12:00:00Z"
+    },
+    {
+      "title": "OFFIS DCMTK (DICOM Toolkit)",
+      "link": "https://www.cisa.gov/news-events/ics-medical-advisories/icsma-26-335-02",
+      "source": "CISA Advisories",
+      "published": "2026-12-01T12:00:00Z"
+    },
+    {
+      "title": "WAGO OS Linux",
+      "link": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-335-01",
+      "source": "CISA Advisories",
+      "published": "2026-12-01T12:00:00Z"
+    },
+    {
+      "title": "When a \"significant\" cryptographic weakness is not a critical cyber security issue, (Tue, Dec 1st)",
+      "link": "https://isc.sans.edu/diary/rss/33562",
+      "source": "SANS ISC",
+      "published": "2026-12-01T08:46:04Z"
+    },
+    {
+      "title": "VMware migration reduces Romanoff Renovations' IT costs by 40 percent",
       "link": "https://arstechnica.com/information-technology/2026/11/vmware-migration-reduces-romanoff-renovations-it-costs-by-40-percent/",
       "source": "Ars Technica",
       "published": "2026-11-30T23:29:26Z"
-    },
-    {
-      "title": "New Google Authenticator update locks iOS 27 users out of accounts",
-      "link": "https://www.bleepingcomputer.com/news/security/google-authenticator-app-crashes-on-ios-blocks-access-to-2fa-codes/",
-      "source": "BleepingComputer",
-      "published": "2026-11-30T23:16:29Z"
-    },
-    {
-      "title": "Turnitin confirms student data exposed in education platform breach",
-      "link": "https://www.bleepingcomputer.com/news/security/turnitin-confirms-student-data-exposed-in-education-platform-breach/",
-      "source": "BleepingComputer",
-      "published": "2026-11-30T21:26:26Z"
     },
     {
       "title": "Amazon takes another shot at productivity software, this time with AI agents",
       "link": "https://arstechnica.com/information-technology/2026/11/amazon-takes-another-shot-at-productivity-software-this-time-with-ai-agents/",
       "source": "Ars Technica",
       "published": "2026-11-30T20:13:36Z"
-    },
-    {
-      "title": "Backdoored PHP Obfuscator, (Sun, Nov 29th)",
-      "link": "https://isc.sans.edu/diary/rss/33556",
-      "source": "SANS ISC",
-      "published": "2026-11-30T16:34:34Z"
-    },
-    {
-      "title": "CISA Adds Two Known Exploited Vulnerabilities to Catalog",
-      "link": "https://www.cisa.gov/news-events/alerts/2026/11/30/cisa-adds-two-known-exploited-vulnerabilities-catalog",
-      "source": "CISA Advisories",
-      "published": "2026-11-30T12:00:00Z"
-    },
-    {
-      "title": "Defending Against Malicious Use of Agentic Offensive Frameworks",
-      "link": "https://www.cisa.gov/news-events/alerts/2026/11/30/defending-against-malicious-use-agentic-offensive-frameworks",
-      "source": "CISA Advisories",
-      "published": "2026-11-30T12:00:00Z"
-    },
-    {
-      "title": "ISC Stormcast For Monday, November 30th, 2026 https://isc.sans.edu/podcastdetail/10196, (Mon, Nov 30th)",
-      "link": "https://isc.sans.edu/diary/rss/33558",
-      "source": "SANS ISC",
-      "published": "2026-11-30T02:00:03Z"
-    },
-    {
-      "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
-      "link": "https://www.cisa.gov/news-events/alerts/2026/11/27/cisa-adds-three-known-exploited-vulnerabilities-catalog",
-      "source": "CISA Advisories",
-      "published": "2026-11-27T12:00:00Z"
     }
   ]
 }
