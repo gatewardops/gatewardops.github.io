@@ -1,17 +1,65 @@
 {
-  "updated": "2026-12-03T07:32:20Z",
+  "updated": "2026-12-04T06:08:47Z",
   "items": [
     {
-      "title": "Microsoft: Recent Windows updates cause boot issues on some PCs",
-      "link": "https://www.bleepingcomputer.com/news/microsoft/microsoft-recent-windows-updates-cause-boot-issues-on-some-pcs/",
-      "source": "BleepingComputer",
-      "published": "2026-12-03T07:25:58Z"
+      "title": "Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign",
+      "link": "https://thehackernews.com/2026/12/hackers-target-acronis-backup-plugin.html",
+      "source": "The Hacker News",
+      "published": "2026-12-04T04:19:14Z"
     },
     {
-      "title": "Iran-Linked Hackers Escalate Campaign Targeting U.S. and U.K. Water and Energy Systems",
-      "link": "https://thehackernews.com/2026/12/iran-linked-hackers-escalate-campaign.html",
+      "title": "ISC Stormcast For Friday, December 4th, 2026 https://isc.sans.edu/podcastdetail/10204, (Fri, Dec 4th)",
+      "link": "https://isc.sans.edu/diary/rss/33574",
+      "source": "SANS ISC",
+      "published": "2026-12-04T02:30:12Z"
+    },
+    {
+      "title": "DoorDash discloses data breach caused by AI-powered cyberattack",
+      "link": "https://www.bleepingcomputer.com/news/security/doordash-discloses-data-breach-caused-by-ai-powered-cyberattack/",
+      "source": "BleepingComputer",
+      "published": "2026-12-04T01:08:48Z"
+    },
+    {
+      "title": "'Yes!': A Look, a Nod, and a Nudge to Dig Deeper, (Thu, Dec 3rd)",
+      "link": "https://isc.sans.edu/diary/rss/33568",
+      "source": "SANS ISC",
+      "published": "2026-12-03T22:54:45Z"
+    },
+    {
+      "title": "Fake Meta Ads Manager apps in App Store stole Facebook accounts",
+      "link": "https://www.bleepingcomputer.com/news/security/fake-meta-ads-manager-apps-in-app-store-stole-facebook-accounts/",
+      "source": "BleepingComputer",
+      "published": "2026-12-03T22:14:03Z"
+    },
+    {
+      "title": "American Bar Association battles AI-powered cyberattack",
+      "link": "https://www.bleepingcomputer.com/news/security/american-bar-association-battles-ai-powered-cyberattack/",
+      "source": "BleepingComputer",
+      "published": "2026-12-03T21:39:06Z"
+    },
+    {
+      "title": "NSA advises immediate transition to quantum-safe crypto. What you should know.",
+      "link": "https://arstechnica.com/security/2026/12/nsa-advises-immediate-transition-to-quantum-safe-crypto-what-you-should-know/",
+      "source": "Ars Technica",
+      "published": "2026-12-03T19:28:02Z"
+    },
+    {
+      "title": "Critical 21-Year-Old Linux Kernel Flaw Lets Attackers Bypass Firewalls with Crafted IPv6 Packets",
+      "link": "https://thehackernews.com/2026/12/critical-21-year-old-linux-kernel-flaw.html",
       "source": "The Hacker News",
-      "published": "2026-12-03T05:44:47Z"
+      "published": "2026-12-03T18:23:43Z"
+    },
+    {
+      "title": "ThreatsDay: AI Attacks Hit 100+ Firms, GPU Root Exploit, Hackers Hack Hackers + 17 More Stories",
+      "link": "https://thehackernews.com/2026/12/threatsday-ai-attacks-hit-100-firms-gpu.html",
+      "source": "The Hacker News",
+      "published": "2026-12-03T17:45:35Z"
+    },
+    {
+      "title": "CISA Adds One Known Exploited Vulnerability to Catalog",
+      "link": "https://www.cisa.gov/news-events/alerts/2026/12/03/cisa-adds-one-known-exploited-vulnerability-catalog",
+      "source": "CISA Advisories",
+      "published": "2026-12-03T12:00:00Z"
     },
     {
       "title": "[Guest Diary] Shell probes exposed a potential honeypot fingerprint, (Thu, Dec 3rd)",
@@ -20,46 +68,10 @@
       "published": "2026-12-03T03:17:01Z"
     },
     {
-      "title": "ISC Stormcast For Thursday, December 3rd, 2026 https://isc.sans.edu/podcastdetail/10202, (Thu, Dec 3rd)",
-      "link": "https://isc.sans.edu/diary/rss/33572",
-      "source": "SANS ISC",
-      "published": "2026-12-03T02:00:03Z"
-    },
-    {
-      "title": "Osaic Wealth data breach impacts personal info of 3.3 million people",
-      "link": "https://www.bleepingcomputer.com/news/security/osaic-wealth-data-breach-impacts-personal-info-of-33-million-people/",
-      "source": "BleepingComputer",
-      "published": "2026-12-02T22:32:39Z"
-    },
-    {
-      "title": "Autonomous AI attack targeted Perplexity to steal cloud credentials",
-      "link": "https://www.bleepingcomputer.com/news/security/autonomous-ai-attack-targeted-perplexity-to-steal-cloud-credentials/",
-      "source": "BleepingComputer",
-      "published": "2026-12-02T21:06:22Z"
-    },
-    {
-      "title": "SSH Bots Are Guessing Passwords for AI Agents' Accounts, (Wed, Dec 2nd)",
-      "link": "https://isc.sans.edu/diary/rss/33570",
-      "source": "SANS ISC",
-      "published": "2026-12-02T20:15:39Z"
-    },
-    {
-      "title": "Google Fixes Android Video Decoder and IMS Flaws That Could Allow RCE Without User Interaction",
-      "link": "https://thehackernews.com/2026/12/google-fixes-android-video-decoder-and.html",
-      "source": "The Hacker News",
-      "published": "2026-12-02T15:30:43Z"
-    },
-    {
       "title": "Lawmakers Probe Data Security at ID Verification Firms",
       "link": "https://krebsonsecurity.com/2026/12/lawmakers-probe-data-security-at-id-verification-firms/",
       "source": "Krebs on Security",
       "published": "2026-12-02T15:17:48Z"
-    },
-    {
-      "title": "HPE Patches Two 10.0-Rated Flaws That Could Allow Full Appliance Takeover and Data Access",
-      "link": "https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html",
-      "source": "The Hacker News",
-      "published": "2026-12-02T14:57:04Z"
     },
     {
       "title": "Defense Critical Infrastructure Community Coordination Guide",
@@ -78,18 +90,6 @@
       "link": "https://www.cisa.gov/news-events/ics-medical-advisories/icsma-26-335-01",
       "source": "CISA Advisories",
       "published": "2026-12-01T12:00:00Z"
-    },
-    {
-      "title": "OFFIS DCMTK (DICOM Toolkit)",
-      "link": "https://www.cisa.gov/news-events/ics-medical-advisories/icsma-26-335-02",
-      "source": "CISA Advisories",
-      "published": "2026-12-01T12:00:00Z"
-    },
-    {
-      "title": "VMware migration reduces Romanoff Renovations' IT costs by 40 percent",
-      "link": "https://arstechnica.com/information-technology/2026/11/vmware-migration-reduces-romanoff-renovations-it-costs-by-40-percent/",
-      "source": "Ars Technica",
-      "published": "2026-11-30T23:29:26Z"
     }
   ]
 }
