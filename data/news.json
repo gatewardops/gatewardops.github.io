@@ -1,65 +1,47 @@
 {
-  "updated": "2026-12-05T06:07:32Z",
+  "updated": "2026-12-06T06:04:26Z",
   "items": [
     {
-      "title": "CISA Warns of 3 Critical PingIDM and Azure API Management Flaws Under Active Exploitation",
-      "link": "https://thehackernews.com/2026/12/cisa-warns-of-3-critical-pingidm-and.html",
-      "source": "The Hacker News",
-      "published": "2026-12-05T05:51:09Z"
-    },
-    {
-      "title": "G.SKILL website hacked to distribute malware in software downloads",
-      "link": "https://www.bleepingcomputer.com/news/security/gskill-website-hacked-to-distribute-malware-in-software-downloads/",
+      "title": "Mixpanel discloses new security breach impacting customers",
+      "link": "https://www.bleepingcomputer.com/news/security/mixpanel-discloses-new-security-breach-impacting-customers/",
       "source": "BleepingComputer",
-      "published": "2026-12-04T21:56:42Z"
+      "published": "2026-12-05T20:33:30Z"
     },
     {
-      "title": "Critical JetBrains TeamCity flaw exploited to hijack build agents",
-      "link": "https://www.bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents/",
+      "title": "Anthropic, OpenAI confirm flaws in cryptography securing the internet",
+      "link": "https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet/",
       "source": "BleepingComputer",
-      "published": "2026-12-04T19:18:19Z"
+      "published": "2026-12-05T19:29:11Z"
     },
     {
-      "title": "Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings",
-      "link": "https://www.bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings/",
+      "title": "OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing",
+      "link": "https://thehackernews.com/2026/12/openai-and-anthropic-confirm.html",
+      "source": "The Hacker News",
+      "published": "2026-12-05T18:12:30Z"
+    },
+    {
+      "title": "FBI Warns Hackers Are Using Autonomous AI to Attack Government and Critical Infrastructure",
+      "link": "https://thehackernews.com/2026/12/fbi-warns-hackers-are-using-autonomous.html",
+      "source": "The Hacker News",
+      "published": "2026-12-05T17:28:53Z"
+    },
+    {
+      "title": "GL.iNet admits using reverse shells on routers during breach response",
+      "link": "https://www.bleepingcomputer.com/news/security/glinet-admits-using-reverse-shells-on-routers-during-breach-response/",
       "source": "BleepingComputer",
-      "published": "2026-12-04T18:09:49Z"
+      "published": "2026-12-05T15:05:15Z"
     },
     {
-      "title": "Exposing a Vulnerable Keycloak Server to the Internet, (Fri, Dec 4th)",
-      "link": "https://isc.sans.edu/diary/rss/33576",
-      "source": "SANS ISC",
-      "published": "2026-12-04T17:26:31Z"
-    },
-    {
-      "title": "Hackers Target Russia and Belarus With EAGERBEE Backdoor Featuring 52-Command Spy Plugin",
-      "link": "https://thehackernews.com/2026/12/hackers-target-russia-and-belarus-with.html",
+      "title": "Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns",
+      "link": "https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html",
       "source": "The Hacker News",
-      "published": "2026-12-04T16:16:11Z"
-    },
-    {
-      "title": "GitHub Commit History Exposes 80,409 Espionage Commands From Chinese-Speaking Hackers",
-      "link": "https://thehackernews.com/2026/12/github-commit-history-exposes-80409.html",
-      "source": "The Hacker News",
-      "published": "2026-12-04T12:02:04Z"
+      "published": "2026-12-05T11:17:01Z"
     },
     {
       "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
       "link": "https://www.cisa.gov/news-events/alerts/2026/12/04/cisa-adds-three-known-exploited-vulnerabilities-catalog",
       "source": "CISA Advisories",
       "published": "2026-12-04T12:00:00Z"
-    },
-    {
-      "title": "ISC Stormcast For Friday, December 4th, 2026 https://isc.sans.edu/podcastdetail/10204, (Fri, Dec 4th)",
-      "link": "https://isc.sans.edu/diary/rss/33574",
-      "source": "SANS ISC",
-      "published": "2026-12-04T02:30:12Z"
-    },
-    {
-      "title": "'Yes!': A Look, a Nod, and a Nudge to Dig Deeper, (Thu, Dec 3rd)",
-      "link": "https://isc.sans.edu/diary/rss/33568",
-      "source": "SANS ISC",
-      "published": "2026-12-03T22:54:45Z"
     },
     {
       "title": "NSA advises immediate transition to quantum-safe crypto. What you should know.",
@@ -84,12 +66,6 @@
       "link": "https://www.cisa.gov/resources-tools/resources/defense-critical-infrastructure-community-coordination-guide",
       "source": "CISA Advisories",
       "published": "2026-12-02T12:00:00Z"
-    },
-    {
-      "title": "Forget the hyperbole. Here's what Anthropic's encryption paper really means.",
-      "link": "https://arstechnica.com/security/2026/12/forget-the-hyperbole-heres-what-anthropics-encryption-paper-really-means/",
-      "source": "Ars Technica",
-      "published": "2026-12-01T19:17:08Z"
     }
   ]
 }
