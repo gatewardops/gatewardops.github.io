@@ -1,17 +1,35 @@
 {
-  "updated": "2026-12-06T06:04:26Z",
+  "updated": "2026-12-07T06:24:32Z",
   "items": [
     {
-      "title": "Mixpanel discloses new security breach impacting customers",
-      "link": "https://www.bleepingcomputer.com/news/security/mixpanel-discloses-new-security-breach-impacting-customers/",
-      "source": "BleepingComputer",
-      "published": "2026-12-05T20:33:30Z"
+      "title": "ISC Stormcast For Monday, December 7th, 2026 https://isc.sans.edu/podcastdetail/10206, (Mon, Dec 7th)",
+      "link": "https://isc.sans.edu/diary/rss/33580",
+      "source": "SANS ISC",
+      "published": "2026-12-07T02:15:11Z"
     },
     {
-      "title": "Anthropic, OpenAI confirm flaws in cryptography securing the internet",
-      "link": "https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet/",
+      "title": "ArtexPot honeypot exploits ARTEX AI flaws to hack back attackers",
+      "link": "https://www.bleepingcomputer.com/news/security/artexpot-honeypot-exploits-artex-ai-flaws-to-hack-back-attackers/",
       "source": "BleepingComputer",
-      "published": "2026-12-05T19:29:11Z"
+      "published": "2026-12-06T21:27:55Z"
+    },
+    {
+      "title": "Wireshark 5.0.0 Released, (Sun, Dec 6th)",
+      "link": "https://isc.sans.edu/diary/rss/33578",
+      "source": "SANS ISC",
+      "published": "2026-12-06T21:21:01Z"
+    },
+    {
+      "title": "Liberty Mutual investigates data breach after hackers email customers",
+      "link": "https://www.bleepingcomputer.com/news/security/liberty-mutual-investigates-data-breach-after-hackers-email-customers/",
+      "source": "BleepingComputer",
+      "published": "2026-12-06T21:01:30Z"
+    },
+    {
+      "title": "Principal Financial Group hit by cyberattack, takes systems offline",
+      "link": "https://www.bleepingcomputer.com/news/security/principal-financial-group-cyberattack-forces-systems-offline/",
+      "source": "BleepingComputer",
+      "published": "2026-12-06T18:36:49Z"
     },
     {
       "title": "OpenAI and Anthropic Confirm Internet Cryptography Weaknesses Found During AI Model Testing",
@@ -26,16 +44,16 @@
       "published": "2026-12-05T17:28:53Z"
     },
     {
-      "title": "GL.iNet admits using reverse shells on routers during breach response",
-      "link": "https://www.bleepingcomputer.com/news/security/glinet-admits-using-reverse-shells-on-routers-during-breach-response/",
-      "source": "BleepingComputer",
-      "published": "2026-12-05T15:05:15Z"
-    },
-    {
       "title": "Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns",
       "link": "https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html",
       "source": "The Hacker News",
       "published": "2026-12-05T11:17:01Z"
+    },
+    {
+      "title": "Exposing a Vulnerable Keycloak Server to the Internet, (Fri, Dec 4th)",
+      "link": "https://isc.sans.edu/diary/rss/33576",
+      "source": "SANS ISC",
+      "published": "2026-12-04T17:26:31Z"
     },
     {
       "title": "CISA Adds Three Known Exploited Vulnerabilities to Catalog",
@@ -54,18 +72,6 @@
       "link": "https://www.cisa.gov/news-events/alerts/2026/12/03/cisa-adds-one-known-exploited-vulnerability-catalog",
       "source": "CISA Advisories",
       "published": "2026-12-03T12:00:00Z"
-    },
-    {
-      "title": "Lawmakers Probe Data Security at ID Verification Firms",
-      "link": "https://krebsonsecurity.com/2026/12/lawmakers-probe-data-security-at-id-verification-firms/",
-      "source": "Krebs on Security",
-      "published": "2026-12-02T15:17:48Z"
-    },
-    {
-      "title": "Defense Critical Infrastructure Community Coordination Guide",
-      "link": "https://www.cisa.gov/resources-tools/resources/defense-critical-infrastructure-community-coordination-guide",
-      "source": "CISA Advisories",
-      "published": "2026-12-02T12:00:00Z"
     }
   ]
 }
