@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GatewardOps — IT tools, guides and notes</title>
 <meta name="description" content="GatewardOps: practical IT tools that run in your browser, plus guides, downloads and daily IT news.">
+<link rel="canonical" href="https://gatewardops.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gatewardops.com/">
+<meta property="og:title" content="GatewardOps — practical IT tools that run in your browser">
+<meta property="og:description" content="Subnet calculator, PDF tools, scripts, cheat sheets and guides. Everything runs on your device: no sign-up, no tracking.">
+<meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1424">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
@@ -159,6 +165,7 @@
 
   /* Cards */
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+  .cards.duo { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } /* two wide cards fill the row */
   .card { position: relative; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s, transform .15s; }
   .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
   .icon { width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(242,169,0,.22); }
@@ -260,6 +267,7 @@
     nav a { padding: 6px 7px; font-size: 14px; }
     nav a.source { margin-left: 2px; padding: 6px 8px; }
     .source-label { display: none; }
+    nav li:has(.source) { display: none; } /* the footer links to the source on small screens */
     .console-bar h2 { font-size: 15px; }
     .chips li { font-size: 12px; padding: 3px 10px; }
   }
@@ -292,6 +300,7 @@
     </a>
     <nav aria-label="Main">
       <ul>
+        <li><a href="#projects">Projects</a></li>
         <li><a href="#news">News</a></li>
         <li><a href="#tools">Tools</a></li>
         <li><a href="#downloads">Downloads</a></li>
@@ -327,6 +336,29 @@
 
     </div>
   </div>
+
+  <section class="block" id="projects" aria-labelledby="projects-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="projects-h">Projects</h2>
+        <p>Case studies of real work on this site: the problem, the approach, what went wrong and the result.</p>
+      </div>
+      <ul class="cards duo">
+        <li class="card">
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="meta">Web · Automation · DNS</span></div>
+          <h3>Building gatewardops.com</h3>
+          <p>Static hosting on a custom domain, a news page that updates itself every morning, browser-only tools, and Lighthouse 100 on mobile.</p>
+          <a class="more" href="projects/website.html">Read the case study</a>
+        </li>
+        <li class="card">
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="meta">JavaScript · Debugging</span></div>
+          <h3>Fixing a PDF compressor that made files bigger</h3>
+          <p>Why rendering pages to images backfired, and how recompressing only the embedded images made test files up to 94% smaller.</p>
+          <a class="more" href="projects/pdf-compressor.html">Read the case study</a>
+        </li>
+      </ul>
+    </div>
+  </section>
 
   <section class="block alt" id="news" aria-labelledby="news-h">
     <div class="wrap">
@@ -503,6 +535,7 @@
     <div>
       <h2>Site</h2>
       <ul>
+        <li><a href="#projects">Projects</a></li>
         <li><a href="tools/pdf.html">PDF tools</a></li>
         <li><a href="#guides">Guides</a></li>
         <li><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></li>
