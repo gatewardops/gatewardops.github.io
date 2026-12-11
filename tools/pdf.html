@@ -180,15 +180,15 @@
   <!-- Compress -->
   <section class="panel" id="p-compress" role="tabpanel" aria-labelledby="tab-compress" hidden>
     <h2>Compress a PDF</h2>
-    <p class="hint">Make a PDF smaller. The result shows the size before and after, so you can decide which file to keep.</p>
+    <p class="hint">Make a PDF smaller by shrinking the photos and scans inside it. You only get a new file if it is actually smaller.</p>
     <div class="field">
       <label for="compress-input">PDF file</label>
       <input id="compress-input" type="file" accept="application/pdf,.pdf">
     </div>
     <div class="choices" role="radiogroup" aria-label="Compression level">
-      <label><input type="radio" name="compress-mode" value="basic" checked><span>Basic<small>Rewrites the file more compactly. Text stays selectable. Saves little on scanned or photo-heavy files.</small></span></label>
-      <label><input type="radio" name="compress-mode" value="medium"><span>Strong (150 dpi)<small>Turns each page into an image. Good for scans and photos. Text can no longer be selected or searched.</small></span></label>
-      <label><input type="radio" name="compress-mode" value="small"><span>Smallest (100 dpi)<small>Like Strong, with lower quality. Fine for reading on screen.</small></span></label>
+      <label><input type="radio" name="compress-mode" value="images" checked><span>Recommended<small>Shrinks large images and keeps text sharp and selectable. Best for most files.</small></span></label>
+      <label><input type="radio" name="compress-mode" value="images-small"><span>Smaller<small>Like Recommended, with lower image quality. Fine for email and reading on screen.</small></span></label>
+      <label><input type="radio" name="compress-mode" value="raster"><span>Scanned document<small>Turns every page into one image. Only for scans: text can no longer be selected, and text-only PDFs get bigger.</small></span></label>
     </div>
     <button class="btn" id="compress-run" type="button" disabled>Compress PDF</button>
     <p class="status" id="compress-status" role="status"></p>
@@ -441,12 +441,120 @@ document.addEventListener("DOMContentLoaded", function () {
   /* ===== Compress ===== */
   (function () {
     var input = $("compress-input"), run = $("compress-run"), status = $("compress-status"), results = $("compress-results");
+    var N = function (n) { return PDFLib.PDFName.of(n); };
     input.addEventListener("change", function () { clearResults(results); setStatus(status, ""); run.disabled = !input.files[0]; });
 
     function canvasToJpeg(canvas, quality) {
       return new Promise(function (resolve, reject) {
-        canvas.toBlob(function (b) { b ? b.arrayBuffer().then(resolve, reject) : reject(new Error("Could not encode a page.")); }, "image/jpeg", quality);
+        canvas.toBlob(function (b) { b ? b.arrayBuffer().then(resolve, reject) : reject(new Error("Could not encode an image.")); }, "image/jpeg", quality);
       });
+    }
+
+    async function pipe(bytes, stream) {
+      return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+    }
+
+    // Undo PNG row filters, which PDFs use as /Predictor 10 to 15.
+    function unpredict(data, width, comps, height) {
+      var row = width * comps, out = new Uint8Array(row * height), prev = new Uint8Array(row), pos = 0;
+      if (data.length < (row + 1) * height) throw new Error("short image data");
+      for (var y = 0; y < height; y++) {
+        var type = data[pos++], cur = out.subarray(y * row, (y + 1) * row);
+        for (var x = 0; x < row; x++) {
+          var raw = data[pos++], a = x >= comps ? cur[x - comps] : 0, b = prev[x], c = x >= comps ? prev[x - comps] : 0, v;
+          if (type === 0) v = raw;
+          else if (type === 1) v = raw + a;
+          else if (type === 2) v = raw + b;
+          else if (type === 3) v = raw + ((a + b) >> 1);
+          else if (type === 4) { var p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v = raw + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c); }
+          else throw new Error("unknown row filter");
+          cur[x] = v & 255;
+        }
+        prev = cur;
+      }
+      return out;
+    }
+
+    // Number of colour channels for the colour spaces we can safely convert, otherwise 0.
+    function channels(ctx, cs) {
+      cs = ctx.lookup(cs);
+      if (cs instanceof PDFLib.PDFName) return { "/DeviceRGB": 3, "/DeviceGray": 1 }[String(cs)] || 0;
+      if (cs instanceof PDFLib.PDFArray && String(cs.lookup(0)) === "/ICCBased") {
+        var n = ctx.lookup(cs.get(1)).dict.lookup(N("N"));
+        return n && (n.asNumber() === 3 || n.asNumber() === 1) ? n.asNumber() : 0;
+      }
+      return 0;
+    }
+
+    // Re-encode large photos and scans inside the PDF as smaller JPEGs. Text, fonts and vector graphics are untouched.
+    async function shrinkImages(doc, maxSide, quality) {
+      var ctx = doc.context, Raw = PDFLib.PDFRawStream, all = ctx.enumerateIndirectObjects(), masks = {};
+      all.forEach(function (e) {
+        if (!(e[1] instanceof Raw)) return;
+        ["SMask", "Mask"].forEach(function (k) { var r = e[1].dict.get(N(k)); if (r instanceof PDFLib.PDFRef) masks[r.toString()] = true; });
+      });
+      var images = all.filter(function (e) {
+        return e[1] instanceof Raw && String(e[1].dict.lookup(N("Subtype"))) === "/Image" && !masks[e[0].toString()];
+      });
+      var canvas = document.createElement("canvas"), g = canvas.getContext("2d"), changed = 0;
+      for (var i = 0; i < images.length; i++) {
+        setStatus(status, "Compressing image " + (i + 1) + " of " + images.length + "…");
+        var ref = images[i][0], obj = images[i][1], d = obj.dict, bytes = obj.contents;
+        try {
+          if (bytes.length < 20000 || d.get(N("Decode")) || String(d.lookup(N("ImageMask"))) === "true") continue;
+          var w = d.lookup(N("Width")).asNumber(), h = d.lookup(N("Height")).asNumber();
+          var bpc = d.lookup(N("BitsPerComponent")), comps = channels(ctx, d.get(N("ColorSpace")));
+          var filter = d.lookup(N("Filter"));
+          if (filter instanceof PDFLib.PDFArray) { if (filter.size() !== 1) continue; filter = filter.lookup(0); }
+          filter = filter ? String(filter) : "";
+          if (!comps || w * h > 60e6) continue;
+          var source;
+          if (filter === "/DCTDecode") {
+            source = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
+          } else if (filter === "/FlateDecode" && (!bpc || bpc.asNumber() === 8)) {
+            var px = await pipe(bytes, new DecompressionStream("deflate"));
+            var parms = d.lookup(N("DecodeParms"));
+            if (parms instanceof PDFLib.PDFArray) parms = parms.lookup(0);
+            var pred = parms && parms.lookup(N("Predictor")) ? parms.lookup(N("Predictor")).asNumber() : 1;
+            if (pred >= 10) px = unpredict(px, w, comps, h); else if (pred !== 1) continue;
+            if (px.length < w * h * comps) continue;
+            var id = new ImageData(w, h), o = id.data;
+            for (var k = 0, j = 0; k < w * h; k++, j += comps) {
+              o[k * 4] = px[j]; o[k * 4 + 1] = px[j + (comps === 3 ? 1 : 0)]; o[k * 4 + 2] = px[j + (comps === 3 ? 2 : 0)]; o[k * 4 + 3] = 255;
+            }
+            source = await createImageBitmap(id);
+          } else continue;
+          var s = Math.min(1, maxSide / Math.max(w, h)), nw = Math.max(1, Math.round(w * s)), nh = Math.max(1, Math.round(h * s));
+          canvas.width = nw; canvas.height = nh;
+          g.fillStyle = "#fff"; g.fillRect(0, 0, nw, nh); g.drawImage(source, 0, 0, nw, nh);
+          if (source.close) source.close();
+          var jpg = new Uint8Array(await canvasToJpeg(canvas, quality));
+          if (jpg.length >= bytes.length * 0.9) continue; // not worth it
+          var nd = ctx.obj({}), skip = ["/Filter", "/DecodeParms", "/Length", "/Width", "/Height", "/ColorSpace", "/BitsPerComponent"];
+          d.entries().forEach(function (kv) { if (skip.indexOf(String(kv[0])) < 0) nd.set(kv[0], kv[1]); });
+          nd.set(N("Width"), PDFLib.PDFNumber.of(nw)); nd.set(N("Height"), PDFLib.PDFNumber.of(nh));
+          nd.set(N("ColorSpace"), N("DeviceRGB")); nd.set(N("BitsPerComponent"), PDFLib.PDFNumber.of(8)); nd.set(N("Filter"), N("DCTDecode"));
+          ctx.assign(ref, Raw.of(nd, jpg));
+          changed++;
+        } catch (err) { /* an image we can't read is left exactly as it was */ }
+      }
+      return { images: images.length, changed: changed };
+    }
+
+    // Compress any data the PDF stores without compression (some generators do this).
+    async function deflateStreams(doc) {
+      if (typeof CompressionStream === "undefined") return;
+      var ctx = doc.context, list = ctx.enumerateIndirectObjects();
+      for (var i = 0; i < list.length; i++) {
+        var o = list[i][1];
+        if (!(o instanceof PDFLib.PDFRawStream) || o.dict.get(N("Filter")) || o.contents.length < 1024) continue;
+        var t = String(o.dict.lookup(N("Type")));
+        if (t === "/Metadata" || t === "/XRef") continue;
+        var z = await pipe(o.contents, new CompressionStream("deflate"));
+        if (z.length >= o.contents.length * 0.9) continue;
+        o.dict.set(N("Filter"), N("FlateDecode"));
+        ctx.assign(list[i][0], PDFLib.PDFRawStream.of(o.dict, z));
+      }
     }
 
     async function rasterize(bytes, dpi, quality) {
@@ -454,12 +562,10 @@ document.addEventListener("DOMContentLoaded", function () {
       var out = await PDFDocument.create();
       var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
       for (var i = 1; i <= pdf.numPages; i++) {
-        setStatus(status, "Compressing page " + i + " of " + pdf.numPages + "…");
+        setStatus(status, "Converting page " + i + " of " + pdf.numPages + "…");
         var page = await pdf.getPage(i);
         var size = page.getViewport({ scale: 1 });
-        var scale = dpi / 72;
-        var maxSide = 4000; // keeps memory use reasonable on large pages
-        scale = Math.min(scale, maxSide / Math.max(size.width, size.height));
+        var scale = Math.min(dpi / 72, 4000 / Math.max(size.width, size.height)); // caps memory use on large pages
         var vp = page.getViewport({ scale: scale });
         canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
         ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -478,22 +584,26 @@ document.addEventListener("DOMContentLoaded", function () {
       clearResults(results);
       busy(run, true, "Compressing…");
       try {
-        var bytes = await readBytes(file), level = document.querySelector('input[name="compress-mode"]:checked').value, outBytes;
-        if (level === "basic") {
-          setStatus(status, "Rewriting the file…");
-          var doc = await loadPdf(file, bytes);
+        var bytes = await readBytes(file), level = document.querySelector('input[name="compress-mode"]:checked').value;
+        var doc = await loadPdf(file, bytes), outBytes, info = null, message;
+        if (level === "raster") {
+          outBytes = await rasterize(bytes, 110, 0.6);
+          message = "Turning the pages into images didn't make this file smaller. That's normal for PDFs that are mostly text. Keep your original, or use Recommended.";
+        } else {
+          info = level === "images" ? await shrinkImages(doc, 2000, 0.72) : await shrinkImages(doc, 1300, 0.55);
+          setStatus(status, "Compressing the rest of the file…");
+          await deflateStreams(doc);
           outBytes = await doc.save({ useObjectStreams: true });
-        } else {
-          await loadPdf(file, bytes); // gives a clear error for protected files
-          outBytes = level === "medium" ? await rasterize(bytes, 150, 0.72) : await rasterize(bytes, 100, 0.55);
+          message = info.images === 0
+            ? "This PDF has no photos or scanned images to shrink, and its text and fonts are already stored compactly. Keep your original: it can't be made meaningfully smaller without losing quality."
+            : "The images in this PDF are already well compressed, so the result wasn't meaningfully smaller. Keep your original" + (level === "images" ? ", or try Smaller." : ".");
         }
-        var saved = 1 - outBytes.length / bytes.length;
-        if (outBytes.length < bytes.length) {
-          addResult(results, outBytes, stem(file.name) + "_compressed.pdf", fmt(bytes.length) + " → " + fmt(outBytes.length) + ", " + Math.round(saved * 100) + "% smaller", "good");
-          setStatus(status, "Done. Check the result before you delete the original.");
+        if (outBytes.length < bytes.length * 0.97) {
+          var pct = Math.round((1 - outBytes.length / bytes.length) * 100);
+          addResult(results, outBytes, stem(file.name) + "_compressed.pdf", fmt(bytes.length) + " → " + fmt(outBytes.length) + ", " + pct + "% smaller", "good");
+          setStatus(status, "Done" + (info ? ": " + info.changed + " of " + info.images + " image" + (info.images === 1 ? "" : "s") + " made smaller" : "") + ". Check the result before you delete the original.");
         } else {
-          addResult(results, outBytes, stem(file.name) + "_compressed.pdf", "not smaller (" + fmt(bytes.length) + " → " + fmt(outBytes.length) + ")");
-          setStatus(status, "This file is already compact, so this level doesn't make it smaller. Keep the original" + (level === "basic" ? ", or try Strong." : level === "medium" ? ", or try Smallest." : "."));
+          setStatus(status, message);
         }
       } catch (e) {
         setStatus(status, e.message || "Compression failed.", true);
