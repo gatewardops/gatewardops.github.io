@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS lookup — GatewardOps</title>
+<meta name="description" content="Look up DNS records (A, AAAA, MX, TXT, NS, CAA and more), check a domain's email setup, or do a reverse lookup, in your browser via DNS over HTTPS.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #1a2842; --bg-raised-2: #16243f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 24px; }
+  .tabs button { background: none; border: 0; border-radius: 999px; color: var(--text-dim); font: 500 15px var(--font-sans); padding: 8px 18px; cursor: pointer; transition: color .15s, background .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+
+  .panel { position: relative; background: linear-gradient(180deg, #13213b, #0f1a2f); border: 1px solid #2b3d60; border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="file"] { font: 400 14px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-right: 10px; cursor: pointer; font: 500 14px var(--font-sans); }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .choices { display: grid; gap: 8px; margin: 0 0 18px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .choices input { margin-top: 5px; accent-color: var(--accent); }
+  .choices small { display: block; color: var(--text-dim); font-size: 13px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .file-list { list-style: none; margin: 14px 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .file-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .file-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-list .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .results { list-style: none; margin: 12px 0 0; padding: 0; }
+  .results li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .results a { font-weight: 500; word-break: break-all; }
+  .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
+  .results .good { color: var(--ok); }
+
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .page.deleted { opacity: .35; border-style: dashed; }
+  .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb canvas { max-width: 100%; max-height: 140px; box-shadow: 0 0 0 1px var(--line); background: #fff; transition: transform .15s; }
+  @media (prefers-reduced-motion: reduce) { .thumb canvas { transition: none; } }
+  .page .num { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .page .controls { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(242,169,0,.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  .row { display: grid; grid-template-columns: 1fr 170px 210px; gap: 12px; align-items: end; margin: 0 0 12px; }
+  .row .field { margin: 0; }
+  select { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-sans); }
+  select:focus { border-color: var(--accent); outline: none; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px; font-size: 14px; color: var(--text-dim); }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button:hover { color: var(--accent); border-color: var(--accent); }
+  .result { margin-top: 24px; }
+  .result h3 { font-size: 16px; margin: 0 0 6px; overflow-wrap: anywhere; }
+  .result h3 code { font-family: var(--font-mono); font-size: 15px; color: var(--accent); }
+  .rmeta { margin: 0 0 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-family: var(--font-mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-dim); white-space: nowrap; }
+  .chip.ok { color: var(--ok); border-color: rgba(125,220,154,.4); }
+  .chip.bad { color: var(--error); border-color: rgba(255,138,128,.4); }
+  .chip.tag { color: var(--accent); border-color: rgba(242,169,0,.4); margin-left: 6px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 13px; }
+  td code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+  td.nw { white-space: nowrap; }
+  tbody td:first-child code { white-space: nowrap; }
+  .empty { color: var(--text-dim); margin: 0; font-size: 15px; }
+  @media (max-width: 720px) { .row { grid-template-columns: 1fr 1fr; } .row .grow { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · DNS</p>
+    <h1>DNS lookup</h1>
+    <p class="lead">Look up A, AAAA, MX, TXT, NS and other records for any domain, check a domain's email setup, or find the name behind an IP address.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="dns-h">
+    <h2 id="dns-h">Look up records</h2>
+    <p class="hint">Enter a domain such as <code>example.com</code>, or an IP address for a reverse lookup.</p>
+    <form id="dns-form" novalidate>
+      <div class="row">
+        <div class="field grow">
+          <label for="dns-name">Domain or IP address</label>
+          <input id="dns-name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" aria-describedby="dns-status">
+        </div>
+        <div class="field">
+          <label for="dns-type">Record type</label>
+          <select id="dns-type">
+            <option>A</option><option>AAAA</option><option>CNAME</option><option>MX</option><option>TXT</option><option>NS</option>
+            <option>SOA</option><option>CAA</option><option>SRV</option><option>PTR</option><option>DS</option><option>DNSKEY</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dns-resolver">Resolver</label>
+          <select id="dns-resolver">
+            <option value="cloudflare">Cloudflare (1.1.1.1)</option>
+            <option value="google">Google (8.8.8.8)</option>
+          </select>
+        </div>
+      </div>
+      <div class="presets">Quick checks:
+        <button type="button" data-preset="web">Website</button>
+        <button type="button" data-preset="mail">Email setup</button>
+        <button type="button" data-preset="all">All common records</button>
+      </div>
+      <button class="btn" type="submit">Look up</button>
+    </form>
+    <p class="status" id="dns-status" role="status"></p>
+    <div id="dns-out" aria-live="polite"></div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>Your browser sends each query over HTTPS (DNS over HTTPS) straight to the resolver you choose, Cloudflare or Google. This site never sees or stores your lookups.</li>
+      <li>Results show what that public resolver sees. A company network, a VPN or a local hosts file can give different answers.</li>
+      <li>"DNSSEC validated" means the resolver checked the records' digital signatures.</li>
+      <li>The address bar updates with every lookup, so you can bookmark or share a result.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("dns-form"), nameIn = $("dns-name"), typeSel = $("dns-type"), resSel = $("dns-resolver"), status = $("dns-status"), out = $("dns-out");
+  var TYPES = { 1: "A", 2: "NS", 5: "CNAME", 6: "SOA", 12: "PTR", 15: "MX", 16: "TXT", 28: "AAAA", 33: "SRV", 43: "DS", 46: "RRSIG", 48: "DNSKEY", 257: "CAA" };
+  var RCODES = { 0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN", 4: "NOTIMP", 5: "REFUSED" };
+  var RESOLVERS = {
+    cloudflare: { label: "Cloudflare", url: "https://cloudflare-dns.com/dns-query" },
+    google: { label: "Google", url: "https://dns.google/resolve" }
+  };
+  var PRESETS = {
+    web: ["A", "AAAA", "CNAME", "CAA"],
+    mail: ["MX", "TXT", "TXT@_dmarc"],
+    all: ["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SOA", "CAA"]
+  };
+
+  function setStatus(text, isError) { status.textContent = text; status.className = "status" + (isError ? " error" : ""); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function ipv4(s) {
+    var m = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (!m) return null;
+    var p = m.slice(1).map(Number);
+    return p.every(function (x) { return x < 256; }) ? p : null;
+  }
+
+  // Expands an IPv6 address to 32 hex digits, or returns null.
+  function ipv6(s) {
+    if (!/^[0-9a-f:.]+$/i.test(s) || s.indexOf(":") < 0) return null;
+    var halves = s.split("::");
+    if (halves.length > 2) return null;
+    var head = halves[0] ? halves[0].split(":") : [], tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+    var last = tail.length ? tail : head;
+    if (last.length && last[last.length - 1].indexOf(".") >= 0) {
+      var v4 = ipv4(last.pop()); if (!v4) return null;
+      last.push(((v4[0] << 8) | v4[1]).toString(16), ((v4[2] << 8) | v4[3]).toString(16));
+    }
+    var fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
+    if ((halves.length === 2 && fill < 1) || (halves.length === 1 && head.length !== 8)) return null;
+    var groups = head.concat(new Array(fill).fill("0"), tail);
+    if (groups.length !== 8 || !groups.every(function (g) { return /^[0-9a-f]{1,4}$/i.test(g); })) return null;
+    return groups.map(function (g) { return ("000" + g).slice(-4).toLowerCase(); }).join("");
+  }
+
+  function reverseName(s) {
+    var v4 = ipv4(s); if (v4) return v4.slice().reverse().join(".") + ".in-addr.arpa";
+    var v6 = ipv6(s); if (v6) return v6.split("").reverse().join(".") + ".ip6.arpa";
+    return null;
+  }
+
+  // Accepts "Example.com", "https://example.com/page" or an internationalised name; returns the ASCII hostname.
+  function cleanDomain(raw) {
+    var s = raw.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").split(/[\/?#]/)[0].replace(/\.$/, "");
+    if (!s) return null;
+    var host;
+    try { host = new URL("http://" + s).hostname; } catch (e) { return null; }
+    return /^(?=.{1,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9])?\.)*[a-z0-9_]([a-z0-9-]{0,61}[a-z0-9])?$/i.test(host) ? host : null;
+  }
+
+  function ttl(s) {
+    if (s < 120) return s + " s";
+    if (s < 7200) return Math.round(s / 60) + " min";
+    if (s < 172800) return Math.round(s / 3600) + " h";
+    return Math.round(s / 86400) + " d";
+  }
+
+  function tagFor(type, data) {
+    if (type !== "TXT") return "";
+    var d = data.replace(/^"/, "");
+    if (/^v=spf1/i.test(d)) return "SPF";
+    if (/^v=DMARC1/i.test(d)) return "DMARC";
+    if (/^v=DKIM1/i.test(d)) return "DKIM";
+    if (/^google-site-verification=/i.test(d)) return "Google verification";
+    return "";
+  }
+
+  async function query(name, type) {
+    var r = RESOLVERS[resSel.value];
+    var res = await fetch(r.url + "?name=" + encodeURIComponent(name) + "&type=" + encodeURIComponent(type), { headers: { accept: "application/dns-json" } });
+    if (!res.ok) throw new Error(r.label + " answered with HTTP " + res.status + ". Try again or switch the resolver.");
+    return res.json();
+  }
+
+  function render(name, type, data) {
+    var sec = el("section", "result");
+    var h = el("h3"); h.appendChild(document.createTextNode(type + " records for ")); h.appendChild(el("code", null, name)); sec.appendChild(h);
+    var meta = el("p", "rmeta"), rc = RCODES[data.Status] || "code " + data.Status;
+    meta.appendChild(el("span", "chip" + (data.Status === 0 ? "" : " bad"), rc));
+    if (data.AD) meta.appendChild(el("span", "chip ok", "DNSSEC validated"));
+    sec.appendChild(meta);
+    var rows = data.Answer || [];
+    if (!rows.length) {
+      sec.appendChild(el("p", "empty", data.Status === 3 ? "This name does not exist (NXDOMAIN)." : data.Status === 0 ? "No " + type + " records." : "The resolver could not answer (" + rc + ")."));
+    } else {
+      var wrap = el("div", "table-wrap"), t = el("table"), thead = el("thead"), hr = el("tr");
+      ["Name", "Type", "TTL", "Value"].forEach(function (c) { var th = el("th", null, c); th.scope = "col"; hr.appendChild(th); });
+      thead.appendChild(hr); t.appendChild(thead);
+      var tb = el("tbody");
+      rows.forEach(function (a) {
+        var tr = el("tr"), rt = TYPES[a.type] || String(a.type);
+        var n = el("td"); n.appendChild(el("code", null, a.name.replace(/\.$/, ""))); tr.appendChild(n);
+        tr.appendChild(el("td", "nw", rt));
+        tr.appendChild(el("td", "nw", ttl(a.TTL)));
+        var v = el("td"); v.appendChild(el("code", null, a.data));
+        var tag = tagFor(rt, a.data); if (tag) v.appendChild(el("span", "chip tag", tag));
+        tr.appendChild(v); tb.appendChild(tr);
+      });
+      t.appendChild(tb); wrap.appendChild(t); sec.appendChild(wrap);
+    }
+    out.appendChild(sec);
+  }
+
+  async function lookup(preset) {
+    var input = nameIn.value.trim(), jobs;
+    var rev = reverseName(input);
+    if (rev) jobs = [{ name: rev, type: "PTR" }];
+    else {
+      var d = cleanDomain(input);
+      if (!d) {
+        setStatus("Enter a domain such as example.com, or an IP address such as 192.0.2.1.", true);
+        nameIn.setAttribute("aria-invalid", "true"); nameIn.focus(); return;
+      }
+      jobs = (preset ? PRESETS[preset] : [typeSel.value]).map(function (t) {
+        var p = t.split("@"); return { name: (p[1] ? p[1] + "." : "") + d, type: p[0] };
+      });
+    }
+    nameIn.removeAttribute("aria-invalid");
+    history.replaceState(null, "", "#" + new URLSearchParams({ q: input, type: preset ? "preset:" + preset : typeSel.value, via: resSel.value }).toString());
+    out.innerHTML = ""; setStatus("Looking up…");
+    try {
+      var results = await Promise.all(jobs.map(function (j) { return query(j.name, j.type).then(function (d) { return { j: j, d: d }; }); }));
+      results.forEach(function (r) { render(r.j.name, r.j.type, r.d); });
+      setStatus("Answered by " + RESOLVERS[resSel.value].label + " at " + new Date().toLocaleTimeString() + ".");
+    } catch (e) {
+      setStatus(e && e.message && !/fetch|network/i.test(e.message) ? e.message : "The lookup failed. Check your connection, or whether a content blocker or company network blocks DNS over HTTPS.", true);
+    }
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); lookup(null); });
+  document.querySelectorAll("[data-preset]").forEach(function (b) { b.addEventListener("click", function () { lookup(b.getAttribute("data-preset")); }); });
+
+  // Restore a lookup from a shared link, e.g. #q=example.com&type=MX&via=google
+  var p = new URLSearchParams(location.hash.slice(1));
+  if (p.get("q")) {
+    nameIn.value = p.get("q");
+    if (RESOLVERS[p.get("via")]) resSel.value = p.get("via");
+    var t = p.get("type") || "A";
+    if (t.indexOf("preset:") === 0 && PRESETS[t.slice(7)]) lookup(t.slice(7));
+    else { if (Array.prototype.some.call(typeSel.options, function (o) { return o.value === t; })) typeSel.value = t; lookup(null); }
+  }
+})();
+</script>
+</body>
+</html>
