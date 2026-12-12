@@ -26,6 +26,7 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 - **Password generator** (`tools/password.html`): random passwords and passphrases (BIP-39 word list, MIT licence) using `crypto.getRandomValues`, with a strength estimate.
 - **Timestamp converter** (`tools/timestamp.html`): Unix seconds/ms/µs/ns, ISO 8601 and Windows FILETIME (Active Directory) across time zones, including DST gaps and overlaps.
 - **IPv6 subnet calculator** (`tools/ipv6.html`): network, range, size, address type, reverse DNS zone, EUI-64 detection and subnet splitting, with RFC 5952 address formatting.
+- **Cron explainer** (`tools/cron.html`): plain-English description of a crontab schedule (Vixie/cronie rules, including the day-of-month OR day-of-week rule), field breakdown and next run times in any time zone.
 
 Everything runs client-side. No cookies, no analytics, and no data is sent to a server.
 
