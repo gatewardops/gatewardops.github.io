@@ -30,6 +30,7 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 - **QR code generator** (`tools/qr.html`): links, Wi-Fi, vCard contacts, email, phone and SMS, with PNG and SVG download. The QR encoder (all 40 versions, L/M/Q/H, Reed-Solomon, mask selection) is written from scratch for this site and tested by decoding with OpenCV.
 - **What's my IP** (`tools/myip.html`): public IPv4 and IPv6 via Cloudflare's trace endpoint over forced IPv4/IPv6, reverse DNS over DoH, optional provider and location lookup (ipwho.is, only on click), browser and device details, and a copyable summary for IT support.
 - **Image compressor** (`tools/image.html`): resize and re-encode to JPG, WebP or PNG in the browser; reports and removes EXIF data such as GPS, keeps orientation, strips metadata losslessly when re-encoding would not help, and downloads several images as a ZIP.
+- **PDF converter** (`tools/pdf-converter.html`): Word (.docx), pictures, text, Markdown and CSV to PDF, and PDF to Word, plain text, JPG or PNG. The .docx reader and page layout (styles, lists, tables, pictures, page breaks) and the .docx writer are written for this site on top of pdf-lib and PDF.js; non-Latin text loads fontkit and DejaVu fonts on demand, all with SRI hashes.
 
 Everything runs client-side. No cookies, no analytics, and no data is sent to a server.
 
