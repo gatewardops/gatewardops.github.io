@@ -28,6 +28,8 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 - **IPv6 subnet calculator** (`tools/ipv6.html`): network, range, size, address type, reverse DNS zone, EUI-64 detection and subnet splitting, with RFC 5952 address formatting.
 - **Cron explainer** (`tools/cron.html`): plain-English description of a crontab schedule (Vixie/cronie rules, including the day-of-month OR day-of-week rule), field breakdown and next run times in any time zone.
 - **QR code generator** (`tools/qr.html`): links, Wi-Fi, vCard contacts, email, phone and SMS, with PNG and SVG download. The QR encoder (all 40 versions, L/M/Q/H, Reed-Solomon, mask selection) is written from scratch for this site and tested by decoding with OpenCV.
+- **What's my IP** (`tools/myip.html`): public IPv4 and IPv6 via Cloudflare's trace endpoint over forced IPv4/IPv6, reverse DNS over DoH, optional provider and location lookup (ipwho.is, only on click), browser and device details, and a copyable summary for IT support.
+- **Image compressor** (`tools/image.html`): resize and re-encode to JPG, WebP or PNG in the browser; reports and removes EXIF data such as GPS, keeps orientation, strips metadata losslessly when re-encoding would not help, and downloads several images as a ZIP.
 
 Everything runs client-side. No cookies, no analytics, and no data is sent to a server.
 
