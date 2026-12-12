@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR code generator — GatewardOps</title>
+<meta name="description" content="Make QR codes for links, Wi-Fi logins, contact cards, email, phone numbers and text messages. Download as PNG or SVG. Made in your browser; nothing is uploaded.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #1a2842; --bg-raised-2: #16243f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 24px; }
+  .tabs button { background: none; border: 0; border-radius: 999px; color: var(--text-dim); font: 500 15px var(--font-sans); padding: 8px 18px; cursor: pointer; transition: color .15s, background .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+
+  .panel { position: relative; background: linear-gradient(180deg, #13213b, #0f1a2f); border: 1px solid #2b3d60; border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="file"] { font: 400 14px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-right: 10px; cursor: pointer; font: 500 14px var(--font-sans); }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .choices { display: grid; gap: 8px; margin: 0 0 18px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .choices input { margin-top: 5px; accent-color: var(--accent); }
+  .choices small { display: block; color: var(--text-dim); font-size: 13px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .file-list { list-style: none; margin: 14px 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .file-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .file-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-list .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .results { list-style: none; margin: 12px 0 0; padding: 0; }
+  .results li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .results a { font-weight: 500; word-break: break-all; }
+  .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
+  .results .good { color: var(--ok); }
+
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .page.deleted { opacity: .35; border-style: dashed; }
+  .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb canvas { max-width: 100%; max-height: 140px; box-shadow: 0 0 0 1px var(--line); background: #fff; transition: transform .15s; }
+  @media (prefers-reduced-motion: reduce) { .thumb canvas { transition: none; } }
+  .page .num { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .page .controls { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(242,169,0,.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .qr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+  .qr-layout .panel { margin: 0; }
+  textarea, input[type="email"], input[type="tel"], input[type="url"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px/1.4 var(--font-mono); }
+  textarea { resize: vertical; min-height: 80px; }
+  input:disabled { opacity: .45; cursor: not-allowed; }
+  textarea:focus, input[type="email"]:focus, input[type="tel"]:focus, input[type="url"]:focus, select:focus { border-color: var(--accent); outline: none; }
+  select { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font: 500 15px/1.4 var(--font-sans); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .field.check { display: flex; align-items: flex-end; padding-bottom: 12px; }
+  .field.check label { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 400; cursor: pointer; }
+  .field.check input, .opts input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+  .colors input[type="color"] { width: 100%; height: 42px; padding: 3px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  details.opts { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+  details.opts summary, details.payload summary { cursor: pointer; font-weight: 500; color: var(--text-dim); }
+  details.opts[open] summary { margin-bottom: 14px; }
+  details.opts summary:hover, details.payload summary:hover { color: var(--accent); }
+  .preview { position: sticky; top: 84px; text-align: center; }
+  .canvas-wrap { background: #fff; border-radius: 10px; padding: 0; display: inline-block; line-height: 0; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+  #qr-canvas { width: 280px; height: 280px; border-radius: 10px; image-rendering: pixelated; }
+  .info { color: var(--text-dim); font-size: 14px; margin: 10px 0 0; min-height: 1.4em; }
+  .preview .status { margin: 10px 0 0; text-align: left; }
+  .preview .status:empty { display: none; }
+  .dl { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); filter: none; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  details.payload { margin-top: 16px; text-align: left; }
+  details.payload pre { margin: 8px 0 0; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; color: var(--text-dim); }
+  @media (max-width: 880px) { .qr-layout { grid-template-columns: 1fr; } .preview { position: static; } }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } #qr-canvas { width: 240px; height: 240px; } .tabs button { flex: 1 1 30%; } }
+  /* Fixed line heights, so nothing moves when the web fonts arrive */
+  input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Everyday</p>
+    <h1>QR code generator</h1>
+    <p class="lead">Make a QR code for a link, your Wi-Fi, a contact card, an email, a phone number or a text message. Download it as PNG or SVG. Everything is made on your device, so even a Wi-Fi password never leaves it.</p>
+  </div>
+</div>
+<div class="wrap">
+  <div class="tabs" role="tablist" aria-label="What the QR code contains">
+    <button type="button" role="tab" id="tab-text" aria-selected="true" aria-controls="qr-panel" data-kind="text">Link or text</button>
+    <button type="button" role="tab" id="tab-wifi" aria-selected="false" aria-controls="qr-panel" data-kind="wifi" tabindex="-1">Wi-Fi</button>
+    <button type="button" role="tab" id="tab-vcard" aria-selected="false" aria-controls="qr-panel" data-kind="vcard" tabindex="-1">Contact</button>
+    <button type="button" role="tab" id="tab-email" aria-selected="false" aria-controls="qr-panel" data-kind="email" tabindex="-1">Email</button>
+    <button type="button" role="tab" id="tab-tel" aria-selected="false" aria-controls="qr-panel" data-kind="tel" tabindex="-1">Phone</button>
+    <button type="button" role="tab" id="tab-sms" aria-selected="false" aria-controls="qr-panel" data-kind="sms" tabindex="-1">SMS</button>
+  </div>
+
+  <div class="qr-layout">
+    <section class="panel" id="qr-panel" role="tabpanel" aria-labelledby="tab-text">
+      <h2 class="sr-only">Content</h2>
+      <div class="kind" data-kind="text">
+        <label for="f-text">Link or text</label>
+        <textarea id="f-text" rows="3" spellcheck="false" autocomplete="off">https://gatewardops.com/</textarea>
+        <p class="hint" id="f-text-hint"></p>
+      </div>
+      <div class="kind" data-kind="wifi" hidden>
+        <div class="grid2">
+          <div class="field"><label for="f-ssid">Network name (SSID)</label><input id="f-ssid" type="text" autocomplete="off" spellcheck="false" placeholder="My Home Wi-Fi"></div>
+          <div class="field"><label for="f-wpass">Password</label><input id="f-wpass" type="text" autocomplete="off" spellcheck="false"></div>
+          <div class="field"><label for="f-wsec">Security</label>
+            <select id="f-wsec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP (old)</option><option value="nopass">None (open network)</option></select></div>
+          <div class="field check"><label><input type="checkbox" id="f-whidden"> Hidden network</label></div>
+        </div>
+        <p class="hint">Phones join the network when they scan it: handy for guests or a printed card by the router.</p>
+      </div>
+      <div class="kind" data-kind="vcard" hidden>
+        <div class="grid2">
+          <div class="field"><label for="f-first">First name</label><input id="f-first" type="text" autocomplete="off"></div>
+          <div class="field"><label for="f-last">Last name</label><input id="f-last" type="text" autocomplete="off"></div>
+          <div class="field"><label for="f-phone">Phone</label><input id="f-phone" type="tel" autocomplete="off"></div>
+          <div class="field"><label for="f-mail">Email</label><input id="f-mail" type="email" autocomplete="off"></div>
+          <div class="field"><label for="f-org">Company</label><input id="f-org" type="text" autocomplete="off"></div>
+          <div class="field"><label for="f-url">Website</label><input id="f-url" type="url" autocomplete="off"></div>
+        </div>
+        <p class="hint">Scanning it offers to save the contact (vCard 3.0). Fill in only what you want to share.</p>
+      </div>
+      <div class="kind" data-kind="email" hidden>
+        <div class="field"><label for="f-to">To</label><input id="f-to" type="email" autocomplete="off" placeholder="name@example.com"></div>
+        <div class="field"><label for="f-subj">Subject</label><input id="f-subj" type="text" autocomplete="off"></div>
+        <div class="field"><label for="f-body">Message</label><textarea id="f-body" rows="3"></textarea></div>
+      </div>
+      <div class="kind" data-kind="tel" hidden>
+        <div class="field"><label for="f-tel">Phone number</label><input id="f-tel" type="tel" autocomplete="off" placeholder="+49 30 1234567"></div>
+        <p class="hint">Use the international format (+country code) so it works from any phone.</p>
+      </div>
+      <div class="kind" data-kind="sms" hidden>
+        <div class="field"><label for="f-smsto">Phone number</label><input id="f-smsto" type="tel" autocomplete="off" placeholder="+49 151 1234567"></div>
+        <div class="field"><label for="f-smsmsg">Message</label><textarea id="f-smsmsg" rows="3"></textarea></div>
+      </div>
+
+      <details class="opts">
+        <summary>Options</summary>
+        <div class="grid2">
+          <div class="field"><label for="o-ecl">Error correction</label>
+            <select id="o-ecl"><option value="L">Low (7%)</option><option value="M" selected>Medium (15%)</option><option value="Q">High (25%)</option><option value="H">Highest (30%)</option></select></div>
+          <div class="field"><label for="o-size">PNG size</label>
+            <select id="o-size"><option value="256">Small (~256 px)</option><option value="512">Medium (~512 px)</option><option value="1024" selected>Large (~1024 px)</option><option value="2048">Print (~2048 px)</option></select></div>
+          <div class="field colors"><label for="o-fg">Code colour</label><input id="o-fg" type="color" value="#0b1424"></div>
+          <div class="field colors"><label for="o-bg">Background</label><input id="o-bg" type="color" value="#ffffff"></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel preview" aria-labelledby="pv-h">
+      <h2 id="pv-h" class="sr-only">Preview and download</h2>
+      <div class="canvas-wrap"><canvas id="qr-canvas" width="320" height="320" role="img" aria-label="QR code preview"></canvas></div>
+      <p class="status" id="qr-status" role="status"></p>
+      <p class="info" id="qr-info"></p>
+      <div class="dl">
+        <button class="btn" type="button" id="dl-png">Download PNG</button>
+        <button class="btn btn-ghost" type="button" id="dl-svg">Download SVG</button>
+      </div>
+      <details class="payload"><summary>Encoded text</summary><pre id="qr-payload"></pre></details>
+    </section>
+  </div>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>The code is built on your device by a QR encoder written for this site, following the QR standard (ISO/IEC 18004): it picks the smallest size, adds Reed-Solomon error correction, and chooses the mask pattern that scans most reliably. No data is sent anywhere, and nothing goes in the address bar.</li>
+      <li>Error correction lets a code still scan when part of it is dirty, scratched or covered. Higher levels make the code denser; when there is room, a higher level is used automatically.</li>
+      <li>Wi-Fi codes use the common <code>WIFI:</code> format that iPhone and Android cameras understand. Contact codes use vCard 3.0.</li>
+      <li>Keep dark modules on a light background with good contrast, and leave the white border around the code: many scanners need it. SVG stays sharp at any print size.</li>
+      <li>QR Code is a registered trademark of DENSO WAVE INCORPORATED.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  // ===== QR code encoder (ISO/IEC 18004), written for this page =====
+  // Supports numeric, alphanumeric and byte (UTF-8) mode, versions 1-40, error correction L/M/Q/H.
+  var QR = (function () {
+    var ECL = { L: { ord: 0, bits: 1 }, M: { ord: 1, bits: 0 }, Q: { ord: 2, bits: 3 }, H: { ord: 3, bits: 2 } };
+    // Error correction codewords per block, and number of blocks, by level then version (index 0 unused).
+    var ECC_PER_BLOCK = [
+      [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+      [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+      [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+      [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30]
+    ];
+    var BLOCKS = [
+      [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+      [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+      [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+      [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]
+    ];
+    var ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+    var MODES = { numeric: { ind: 1, cc: [10, 12, 14] }, alnum: { ind: 2, cc: [9, 11, 13] }, byte: { ind: 4, cc: [8, 16, 16] } };
+
+    function rawModules(ver) {
+      var r = (16 * ver + 128) * ver + 64;
+      if (ver >= 2) { var n = Math.floor(ver / 7) + 2; r -= (25 * n - 10) * n - 55; if (ver >= 7) r -= 36; }
+      return r;
+    }
+    function dataCodewords(ver, e) { return Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[e.ord][ver] * BLOCKS[e.ord][ver]; }
+    function ccBits(mode, ver) { return mode.cc[ver <= 9 ? 0 : ver <= 26 ? 1 : 2]; }
+
+    // ----- one segment for the whole text, in the most compact mode that fits it -----
+    function segment(text) {
+      var bits = [], mode, count;
+      function put(v, n) { for (var i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); }
+      if (/^\d*$/.test(text)) {
+        mode = MODES.numeric; count = text.length;
+        for (var i = 0; i < text.length; i += 3) { var g = text.substr(i, 3); put(Number(g), g.length * 3 + 1); }
+      } else if (text.split("").every(function (c) { return ALNUM.indexOf(c) >= 0; })) {
+        mode = MODES.alnum; count = text.length;
+        for (var j = 0; j + 1 < text.length; j += 2) put(ALNUM.indexOf(text[j]) * 45 + ALNUM.indexOf(text[j + 1]), 11);
+        if (text.length % 2) put(ALNUM.indexOf(text[text.length - 1]), 6);
+      } else {
+        mode = MODES.byte;
+        var bytes = new TextEncoder().encode(text); count = bytes.length;
+        for (var k = 0; k < bytes.length; k++) put(bytes[k], 8);
+      }
+      return { mode: mode, count: count, bits: bits };
+    }
+
+    // ----- Reed-Solomon over GF(256), polynomial 0x11D -----
+    function gfMul(x, y) {
+      var z = 0;
+      for (var i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; }
+      return z;
+    }
+    function rsDivisor(degree) {
+      var r = []; for (var i = 0; i < degree - 1; i++) r.push(0); r.push(1);
+      var root = 1;
+      for (var i2 = 0; i2 < degree; i2++) {
+        for (var j = 0; j < r.length; j++) { r[j] = gfMul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; }
+        root = gfMul(root, 2);
+      }
+      return r;
+    }
+    function rsRemainder(data, div) {
+      var r = div.map(function () { return 0; });
+      data.forEach(function (b) {
+        var f = b ^ r.shift(); r.push(0);
+        div.forEach(function (c, i) { r[i] ^= gfMul(c, f); });
+      });
+      return r;
+    }
+
+    function encode(text, minEcl) {
+      var seg = segment(text), e = ECL[minEcl] || ECL.M, ver, used;
+      for (ver = 1; ver <= 40; ver++) {
+        used = 4 + ccBits(seg.mode, ver) + seg.bits.length;
+        if (seg.count < (1 << ccBits(seg.mode, ver)) && used <= dataCodewords(ver, e) * 8) break;
+      }
+      if (ver > 40) return null;
+      // Use a stronger level for free when the data still fits in the same size.
+      ["M", "Q", "H"].forEach(function (k) { if (ECL[k].ord > e.ord && used <= dataCodewords(ver, ECL[k]) * 8) e = ECL[k]; });
+
+      var bits = [];
+      function put(v, n) { for (var i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); }
+      put(seg.mode.ind, 4); put(seg.count, ccBits(seg.mode, ver)); bits = bits.concat(seg.bits);
+      var cap = dataCodewords(ver, e) * 8;
+      put(0, Math.min(4, cap - bits.length));
+      put(0, (8 - bits.length % 8) % 8);
+      for (var pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) put(pad, 8);
+      var data = [];
+      for (var i = 0; i < bits.length; i += 8) { var b = 0; for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+
+      // Split into blocks, add error correction, interleave.
+      var nBlocks = BLOCKS[e.ord][ver], eccLen = ECC_PER_BLOCK[e.ord][ver], raw = Math.floor(rawModules(ver) / 8);
+      var nShort = nBlocks - raw % nBlocks, shortLen = Math.floor(raw / nBlocks), div = rsDivisor(eccLen), blocks = [], k = 0;
+      for (var bi = 0; bi < nBlocks; bi++) {
+        var dat = data.slice(k, k + shortLen - eccLen + (bi < nShort ? 0 : 1)); k += dat.length;
+        var ecc = rsRemainder(dat, div);
+        if (bi < nShort) dat.push(-1); // placeholder so all blocks line up
+        blocks.push(dat.concat(ecc));
+      }
+      var words = [];
+      for (var c = 0; c < blocks[0].length; c++) blocks.forEach(function (bl, bi2) { if (c !== shortLen - eccLen || bi2 >= nShort) words.push(bl[c]); });
+
+      // ----- draw the symbol -----
+      var size = ver * 4 + 17, mod = [], fn = [];
+      for (var y = 0; y < size; y++) { mod.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+      function set(x, y, dark) { mod[y][x] = dark; fn[y][x] = true; }
+      for (var t = 0; t < size; t++) { set(6, t, t % 2 === 0); set(t, 6, t % 2 === 0); }
+      function finder(cx, cy) {
+        for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+          var d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+          if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+        }
+      }
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      var al = alignmentPositions(ver), n = al.length;
+      for (var ai = 0; ai < n; ai++) for (var aj = 0; aj < n; aj++) {
+        if ((ai === 0 && aj === 0) || (ai === 0 && aj === n - 1) || (ai === n - 1 && aj === 0)) continue;
+        for (var dy2 = -2; dy2 <= 2; dy2++) for (var dx2 = -2; dx2 <= 2; dx2++) set(al[ai] + dx2, al[aj] + dy2, Math.max(Math.abs(dx2), Math.abs(dy2)) !== 1);
+      }
+      drawFormat(0);
+      if (ver >= 7) {
+        var rem = ver; for (var vi = 0; vi < 12; vi++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+        var vbits = ver << 12 | rem;
+        for (var v = 0; v < 18; v++) { var bit = ((vbits >>> v) & 1) === 1, a = size - 11 + v % 3, bb = Math.floor(v / 3); set(a, bb, bit); set(bb, a, bit); }
+      }
+      function drawFormat(mask) {
+        var d = e.bits << 3 | mask, r = d;
+        for (var i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+        var f = (d << 10 | r) ^ 0x5412, gb = function (i) { return ((f >>> i) & 1) === 1; };
+        for (var i1 = 0; i1 <= 5; i1++) set(8, i1, gb(i1));
+        set(8, 7, gb(6)); set(8, 8, gb(7)); set(7, 8, gb(8));
+        for (var i2 = 9; i2 < 15; i2++) set(14 - i2, 8, gb(i2));
+        for (var i3 = 0; i3 < 8; i3++) set(size - 1 - i3, 8, gb(i3));
+        for (var i4 = 8; i4 < 15; i4++) set(8, size - 15 + i4, gb(i4));
+        set(8, size - 8, true);
+      }
+      // Codewords, in the zig-zag order.
+      var idx = 0;
+      for (var right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (var vert = 0; vert < size; vert++) for (var jj = 0; jj < 2; jj++) {
+          var x = right - jj, up = ((right + 1) & 2) === 0, yy = up ? size - 1 - vert : vert;
+          if (!fn[yy][x] && idx < words.length * 8) { mod[yy][x] = ((words[idx >>> 3] >>> (7 - (idx & 7))) & 1) === 1; idx++; }
+        }
+      }
+      // Try all 8 masks and keep the one with the lowest penalty.
+      var best = -1, bestScore = Infinity;
+      for (var m = 0; m < 8; m++) {
+        applyMask(m); drawFormat(m);
+        var s = penalty(mod, size);
+        if (s < bestScore) { best = m; bestScore = s; }
+        applyMask(m);
+      }
+      applyMask(best); drawFormat(best);
+      function applyMask(m) {
+        for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+          if (fn[y][x]) continue;
+          var inv;
+          switch (m) {
+            case 0: inv = (x + y) % 2 === 0; break;
+            case 1: inv = y % 2 === 0; break;
+            case 2: inv = x % 3 === 0; break;
+            case 3: inv = (x + y) % 3 === 0; break;
+            case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+            case 5: inv = x * y % 2 + x * y % 3 === 0; break;
+            case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break;
+            default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0;
+          }
+          if (inv) mod[y][x] = !mod[y][x];
+        }
+      }
+      return { size: size, modules: mod, version: ver, ecl: Object.keys(ECL).filter(function (k2) { return ECL[k2] === e; })[0], mask: best, mode: seg.mode === MODES.byte ? "byte" : seg.mode === MODES.alnum ? "alphanumeric" : "numeric", dataBits: used, capacityBits: dataCodewords(ver, e) * 8 };
+    }
+
+    function alignmentPositions(ver) {
+      if (ver === 1) return [];
+      var n = Math.floor(ver / 7) + 2, step = ver === 32 ? 26 : Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2, r = [6];
+      for (var pos = ver * 4 + 10; r.length < n; pos -= step) r.splice(1, 0, pos);
+      return r;
+    }
+
+    // Standard penalty rules: runs, 2x2 blocks, finder-like patterns, dark/light balance.
+    function penalty(mod, size) {
+      var score = 0, dark = 0;
+      function lines(get) {
+        for (var a = 0; a < size; a++) {
+          var run = 1, line = [];
+          for (var b = 0; b < size; b++) {
+            var v = get(a, b); line.push(v);
+            if (b > 0) { if (v === get(a, b - 1)) { run++; if (run === 5) score += 3; else if (run > 5) score++; } else run = 1; }
+          }
+          var s = line.map(function (v2) { return v2 ? 1 : 0; }).join("");
+          var re = /(?=(10111010000|00001011101))/g, mm;
+          while ((mm = re.exec(s)) !== null) { score += 40; re.lastIndex++; }
+        }
+      }
+      lines(function (y, x) { return mod[y][x]; });
+      lines(function (x, y) { return mod[y][x]; });
+      for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+        if (mod[y][x]) dark++;
+        if (x < size - 1 && y < size - 1) { var c = mod[y][x]; if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) score += 3; }
+      }
+      var total = size * size, k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+      return score + Math.max(0, k) * 10;
+    }
+
+    return { encode: encode, alignmentPositions: alignmentPositions, maxBytes: function (e) { return Math.floor((dataCodewords(40, ECL[e]) * 8 - 4 - 16) / 8); } };
+  })();
+
+
+  var $ = function (id) { return document.getElementById(id); };
+  var kind = "text", current = null, payload = "";
+  var canvas = $("qr-canvas"), status = $("qr-status"), info = $("qr-info"), pre = $("qr-payload");
+  var QUIET = 4; // modules of white border the standard asks for
+
+  // ----- payloads -----
+  function wifiEsc(s) { return s.replace(/([\\;,:"])/g, "\\$1"); }
+  function vEsc(s) { return s.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n"); }
+  function v(id) { return $(id).value; }
+  function build() {
+    switch (kind) {
+      case "wifi":
+        var sec = v("f-wsec");
+        $("f-wpass").disabled = sec === "nopass";
+        if (!v("f-ssid")) return { need: "Enter the network name." };
+        return { text: "WIFI:T:" + sec + ";S:" + wifiEsc(v("f-ssid")) + ";" + (sec !== "nopass" ? "P:" + wifiEsc(v("f-wpass")) + ";" : "") + ($("f-whidden").checked ? "H:true;" : "") + ";" };
+      case "vcard":
+        var first = v("f-first").trim(), last = v("f-last").trim();
+        if (!first && !last && !v("f-org").trim()) return { need: "Enter a name or a company." };
+        var lines = ["BEGIN:VCARD", "VERSION:3.0", "N:" + vEsc(last) + ";" + vEsc(first) + ";;;", "FN:" + vEsc((first + " " + last).trim() || v("f-org").trim())];
+        if (v("f-org").trim()) lines.push("ORG:" + vEsc(v("f-org").trim()));
+        if (v("f-phone").trim()) lines.push("TEL:" + vEsc(v("f-phone").trim()));
+        if (v("f-mail").trim()) lines.push("EMAIL:" + vEsc(v("f-mail").trim()));
+        if (v("f-url").trim()) lines.push("URL:" + vEsc(v("f-url").trim()));
+        lines.push("END:VCARD");
+        return { text: lines.join("\n") };
+      case "email":
+        if (!v("f-to").trim()) return { need: "Enter an email address." };
+        var q = [];
+        if (v("f-subj")) q.push("subject=" + encodeURIComponent(v("f-subj")));
+        if (v("f-body")) q.push("body=" + encodeURIComponent(v("f-body")));
+        return { text: "mailto:" + v("f-to").trim() + (q.length ? "?" + q.join("&") : "") };
+      case "tel":
+        var t = v("f-tel").replace(/[^\d+]/g, "");
+        return t ? { text: "tel:" + t } : { need: "Enter a phone number." };
+      case "sms":
+        var n = v("f-smsto").replace(/[^\d+]/g, "");
+        return n ? { text: "SMSTO:" + n + ":" + v("f-smsmsg") } : { need: "Enter a phone number." };
+      default:
+        var s = v("f-text");
+        return s ? { text: s } : { need: "Enter a link or some text." };
+    }
+  }
+
+  // ----- drawing -----
+  function draw(target, qr, scale, fg, bg) {
+    var n = qr.size + QUIET * 2;
+    target.width = n * scale; target.height = n * scale;
+    var ctx = target.getContext("2d");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, target.width, target.height);
+    ctx.fillStyle = fg;
+    for (var y = 0; y < qr.size; y++) for (var x = 0; x < qr.size; x++)
+      if (qr.modules[y][x]) ctx.fillRect((x + QUIET) * scale, (y + QUIET) * scale, scale, scale);
+  }
+  function svg(qr, fg, bg) {
+    var n = qr.size + QUIET * 2, d = [];
+    for (var y = 0; y < qr.size; y++) {
+      var x = 0;
+      while (x < qr.size) {
+        if (!qr.modules[y][x]) { x++; continue; }
+        var start = x; while (x < qr.size && qr.modules[y][x]) x++;
+        d.push("M" + (start + QUIET) + " " + (y + QUIET) + "h" + (x - start) + "v1h-" + (x - start) + "z");
+      }
+    }
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + " " + n + '" width="' + n * 8 + '" height="' + n * 8 + '" shape-rendering="crispEdges">\n' +
+      '<rect width="100%" height="100%" fill="' + bg + '"/>\n<path fill="' + fg + '" d="' + d.join("") + '"/>\n</svg>\n';
+  }
+
+  // Relative luminance contrast (WCAG formula) between the two colours.
+  function lum(hex) {
+    var c = [1, 3, 5].map(function (i) { var v2 = parseInt(hex.substr(i, 2), 16) / 255; return v2 <= 0.03928 ? v2 / 12.92 : Math.pow((v2 + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+
+  var ECL_NAMES = { L: "Low (7%)", M: "Medium (15%)", Q: "High (25%)", H: "Highest (30%)" };
+  function update() {
+    var b = build(), notes = [];
+    status.className = "status"; status.textContent = "";
+    $("dl-png").disabled = $("dl-svg").disabled = true;
+    current = null;
+    if (b.need) { clear(); info.textContent = b.need; pre.textContent = ""; return; }
+    payload = b.text; pre.textContent = payload;
+    var qr = QR.encode(payload, v("o-ecl"));
+    if (!qr) {
+      clear();
+      var bytes = new TextEncoder().encode(payload).length;
+      status.textContent = "Too long for a QR code: " + bytes + " bytes, but the limit at " + ECL_NAMES[v("o-ecl")].toLowerCase() + " error correction is " + QR.maxBytes(v("o-ecl")) + ". Shorten the text or choose a lower error correction level.";
+      status.className = "status error"; info.textContent = ""; return;
+    }
+    current = qr;
+    var fg = v("o-fg"), bg = v("o-bg"), l1 = lum(fg), l2 = lum(bg);
+    var ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    if (l1 > l2) notes.push("Light code on a dark background: many phone cameras can't read inverted codes.");
+    else if (ratio < 4) notes.push("Low contrast between the colours: the code may not scan reliably.");
+    if (qr.version > 15) notes.push("This is a large, dense code. Print it big or shorten the content so phones can read it easily.");
+    if (kind === "text" && /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(payload.trim())) notes.push("Tip: start it with https:// so phones open it as a link.");
+    if (notes.length) { status.textContent = notes.join(" "); status.className = "status error"; }
+    var scale = Math.max(1, Math.floor(320 / (qr.size + QUIET * 2)));
+    draw(canvas, qr, scale, fg, bg);
+    info.textContent = qr.size + " × " + qr.size + " modules (version " + qr.version + "), error correction " + ECL_NAMES[qr.ecl] + (qr.ecl !== v("o-ecl") ? ", raised for free because there was room" : "") + ".";
+    $("dl-png").disabled = $("dl-svg").disabled = false;
+  }
+  function clear() { var ctx = canvas.getContext("2d"); canvas.width = canvas.height = 320; ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 320, 320); }
+
+  function fileName(ext) {
+    var base = { text: "qr-code", wifi: "wifi-qr", vcard: "contact-qr", email: "email-qr", tel: "phone-qr", sms: "sms-qr" }[kind];
+    return base + "." + ext;
+  }
+  function save(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  $("dl-png").addEventListener("click", function () {
+    if (!current) return;
+    var c = document.createElement("canvas"), scale = Math.max(1, Math.round(Number(v("o-size")) / (current.size + QUIET * 2)));
+    draw(c, current, scale, v("o-fg"), v("o-bg"));
+    c.toBlob(function (blob) { save(blob, fileName("png")); }, "image/png");
+  });
+  $("dl-svg").addEventListener("click", function () {
+    if (!current) return;
+    save(new Blob([svg(current, v("o-fg"), v("o-bg"))], { type: "image/svg+xml" }), fileName("svg"));
+  });
+
+  // ----- tabs -----
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab, focus) {
+    tabs.forEach(function (t) { var on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+    kind = tab.dataset.kind;
+    $("qr-panel").setAttribute("aria-labelledby", tab.id);
+    document.querySelectorAll(".kind").forEach(function (k) { k.hidden = k.dataset.kind !== kind; });
+    if (focus) tab.focus();
+    update();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(t); });
+    t.addEventListener("keydown", function (e) {
+      var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+      if (j === null) return;
+      e.preventDefault(); select(tabs[(j + tabs.length) % tabs.length], true);
+    });
+  });
+  document.querySelectorAll("#qr-panel input, #qr-panel textarea, #qr-panel select").forEach(function (el) {
+    el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" || el.type === "color" ? "change" : "input", update);
+    if (el.type === "color") el.addEventListener("input", update);
+  });
+  update();
+})();
+</script>
+</body>
+</html>
