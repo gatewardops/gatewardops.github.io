@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hash generator — GatewardOps</title>
+<meta name="description" content="Generate SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text or files in your browser. Files are never uploaded.">
+<link rel="canonical" href="https://gatewardops.com/tools/hash.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #1a2842; --bg-raised-2: #16243f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(242,169,0,.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :root { --radius-sm: 6px; }
+  .panel { position: relative; background: linear-gradient(180deg, #13213b, #0f1a2f); border: 1px solid #2b3d60; border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0 0 16px; }
+  .panel h2 svg.i { width: 20px; height: 20px; color: var(--accent); }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  code { font-family: var(--font-mono); }
+  label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .cols > * { min-width: 0; }
+  .field-row { display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; min-width: 0; width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 11px 13px; font: 500 16px/1.3 var(--font-mono); transition: border-color .15s, box-shadow .15s; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.18); }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px/1.3 var(--font-sans); cursor: pointer; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+  .examples { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .examples button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px/1.5 var(--font-mono); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+  .examples button:hover { color: var(--accent); border-color: var(--accent); }
+  .error { color: var(--error); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
+  dl.results { display: grid; grid-template-columns: auto 1fr; margin: 0; background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 4px 14px; }
+  dl.results dt, dl.results dd { padding: 7px 0; border-bottom: 1px solid var(--line-soft); margin: 0; }
+  dl.results dt:nth-last-of-type(1), dl.results dd:nth-last-of-type(1) { border-bottom: 0; }
+  dl.results dt { color: var(--text-dim); font-size: 14px; padding-right: 16px; }
+  dl.results dd { font-family: var(--font-mono); font-size: 15px; text-align: right; word-break: break-all; }
+  dl.results dd.bin { font-size: 12px; color: var(--text-dim); }
+  textarea { width: 100%; min-height: 120px; resize: vertical; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px 12px; font: 400 14px/1.5 var(--font-mono); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; color: var(--text-dim); flex-wrap: wrap; }
+  .file-row label { margin: 0; }
+  .file-row input[type="file"] { font: 400 13px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  .file-row input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
+  .hash-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-soft); }
+  .hash-list li { padding: 10px 0; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; }
+  .hash-list .alg { color: var(--text-dim); font-size: 13px; }
+  .hash-list code { font-size: 13px; word-break: break-all; }
+  .copy-sm { background: none; border: 1px solid var(--line); color: var(--text-dim); border-radius: 4px; font: 500 12px/1.4 var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
+  .jwt-out h3 { font-size: 13px; font-family: var(--font-mono); font-weight: 500; color: var(--text-dim); margin: 0 0 6px; }
+  .jwt-out h3 ~ h3 { margin-top: 16px; }
+  .jwt-out pre { margin: 0; background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; }
+  .jwt-empty { color: var(--text-dim); font-size: 14px; margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+  .claims { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .claims li { padding: 5px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
+  .claims li span:last-child { font-family: var(--font-mono); text-align: right; overflow-wrap: anywhere; }
+  .status-ok { color: var(--ok); }
+  .status-bad { color: var(--error); }
+  .about li { margin: 0 0 6px; }
+  .related { margin-top: 24px; font-size: 15px; color: var(--text-dim); }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 560px) { .panel { padding: 18px; } .field-row { flex-wrap: wrap; } .field-row input[type="text"] { flex-basis: 100%; } .field-row .btn { flex: 1; } dl.results dd { font-size: 14px; } .hash-list li { grid-template-columns: 1fr auto; } .hash-list code { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Security</p>
+    <h1>Hash generator</h1>
+    <p class="lead">SHA-1 and SHA-2 checksums for text or a file, for example to check a download against the hash its publisher lists. Files are read on your device and never uploaded.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="hash-h">
+    <h2 id="hash-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7 21M17 3l-2 18M4 8.5h17M3 15.5h17"/></svg> Text or file</h2>
+    <div class="cols">
+      <div>
+        <label for="hash-text">Text (UTF-8)</label>
+        <textarea id="hash-text" spellcheck="false" autocomplete="off">hello world</textarea>
+        <div class="file-row">
+          <label for="hash-file">Or a file:</label>
+          <input id="hash-file" type="file">
+        </div>
+        <p class="error" id="hash-error" role="alert"></p>
+      </div>
+      <div>
+        <p class="note" id="hash-source" style="margin:0 0 10px">Hashing the text above.</p>
+        <ul class="hash-list" id="hash-out" aria-live="polite"></ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>Hashes are calculated with the browser's built-in Web Crypto API (<code>crypto.subtle.digest</code>).</li>
+      <li>Text is hashed as UTF-8 exactly as typed, including spaces and line breaks. A trailing newline changes the hash.</li>
+      <li>To check a download, choose the file and compare the SHA-256 value with the one on the publisher's site. If even one character differs, the file is not the same.</li>
+      <li>SHA-1 is shown for older checksums only. It is no longer safe against deliberate collisions, so prefer SHA-256.</li>
+      <li>Files up to 512 MB can be hashed. The whole file is read into memory first.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+/* ===== Hash generator ===== */
+(function () {
+  "use strict";
+  var text = document.getElementById("hash-text");
+  var file = document.getElementById("hash-file");
+  var out = document.getElementById("hash-out");
+  var src = document.getElementById("hash-source");
+  var err = document.getElementById("hash-error");
+  var ALGS = ["SHA-1", "SHA-256", "SHA-384", "SHA-512"];
+  var MAX_FILE = 512 * 1024 * 1024; // 512 MB
+  var token = 0;
+
+  function hex(buf) {
+    var b = new Uint8Array(buf), s = "";
+    for (var i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, "0");
+    return s;
+  }
+
+  function show(results) {
+    out.innerHTML = "";
+    results.forEach(function (r) {
+      var li = document.createElement("li");
+      var a = document.createElement("span"); a.className = "alg"; a.textContent = r[0];
+      var c = document.createElement("code"); c.textContent = r[1];
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "copy-sm"; btn.textContent = "Copy";
+      btn.setAttribute("aria-label", "Copy " + r[0] + " hash");
+      btn.addEventListener("click", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(r[1]).then(function () {
+          btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+        });
+      });
+      li.appendChild(a); li.appendChild(c); li.appendChild(btn);
+      out.appendChild(li);
+    });
+  }
+
+  function hashBytes(bytes) {
+    var my = ++token;
+    if (!window.crypto || !crypto.subtle) {
+      err.textContent = "Your browser does not provide the Web Crypto API on this page (it needs HTTPS).";
+      return;
+    }
+    err.textContent = "";
+    Promise.all(ALGS.map(function (a) { return crypto.subtle.digest(a, bytes); })).then(function (digests) {
+      if (my !== token) return; // a newer input arrived
+      show(ALGS.map(function (a, i) { return [a, hex(digests[i])]; }));
+    }, function (e) { err.textContent = "Hashing failed: " + e.message; });
+  }
+
+  function fromText() {
+    file.value = "";
+    var bytes = new TextEncoder().encode(text.value);
+    src.textContent = "Hashing the text above (" + bytes.length.toLocaleString("en-US") + " bytes).";
+    hashBytes(bytes);
+  }
+
+  text.addEventListener("input", fromText);
+  file.addEventListener("change", function () {
+    var f = file.files && file.files[0];
+    if (!f) { fromText(); return; }
+    if (f.size > MAX_FILE) { err.textContent = "That file is larger than 512 MB, which is too big to hash in the browser."; return; }
+    src.textContent = "Reading " + f.name + "…";
+    f.arrayBuffer().then(function (buf) {
+      src.textContent = "Hashing file " + f.name + " (" + f.size.toLocaleString("en-US") + " bytes).";
+      hashBytes(buf);
+    }, function () { err.textContent = "Could not read that file."; });
+  });
+
+  fromText();
+})();
+</script>
+</body>
+</html>
