@@ -1,65 +1,83 @@
 {
-  "updated": "2026-12-11T06:45:31Z",
+  "updated": "2026-12-12T06:37:17Z",
   "items": [
     {
-      "title": "Microsoft Releases Emergency Patch for Another Actively Exploited IIS Remote Code Execution Flaw",
-      "link": "https://thehackernews.com/2026/12/microsoft-releases-emergency-patch-for.html",
-      "source": "The Hacker News",
-      "published": "2026-12-11T05:03:54Z"
+      "title": "VMware now requires “entitlement-verified logins” to access support articles",
+      "link": "https://arstechnica.com/information-technology/2026/12/vmware-now-requires-entitlement-verified-logins-to-access-support-articles/",
+      "source": "Ars Technica",
+      "published": "2026-12-11T21:21:37Z"
     },
     {
-      "title": "ISC Stormcast For Friday, December 11th, 2026 https://isc.sans.edu/podcastdetail/10214, (Fri, Dec 11th)",
-      "link": "https://isc.sans.edu/diary/rss/33606",
+      "title": "Ryanair data breach at payment provider impacts 500,000 passengers",
+      "link": "https://www.bleepingcomputer.com/news/security/ryanair-data-breach-at-payment-provider-impacts-500-000-passengers/",
+      "source": "BleepingComputer",
+      "published": "2026-12-11T20:16:48Z"
+    },
+    {
+      "title": "Logitech Harmony cloud outage leaves TV remotes unusable for days",
+      "link": "https://www.bleepingcomputer.com/news/technology/logitech-harmony-cloud-outage-leaves-tv-remotes-unusable-for-days/",
+      "source": "BleepingComputer",
+      "published": "2026-12-11T19:28:28Z"
+    },
+    {
+      "title": "NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon \"Green\", (Fri, Dec 11th)",
+      "link": "https://isc.sans.edu/diary/rss/33616",
       "source": "SANS ISC",
-      "published": "2026-12-11T02:00:03Z"
+      "published": "2026-12-11T18:57:58Z"
+    },
+    {
+      "title": "Czech government shuts down IT systems to contain cyberattack",
+      "link": "https://www.bleepingcomputer.com/news/security/czech-government-shuts-down-it-systems-to-contain-cyberattack/",
+      "source": "BleepingComputer",
+      "published": "2026-12-11T18:20:25Z"
+    },
+    {
+      "title": "Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data",
+      "link": "https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html",
+      "source": "The Hacker News",
+      "published": "2026-12-11T16:41:37Z"
+    },
+    {
+      "title": "Hackers Begin Probing Microsoft IIS2Bleed Flaw as NemesIIS Attacks Hit Over 3,200 Servers",
+      "link": "https://thehackernews.com/2026/12/hackers-begin-probing-microsoft.html",
+      "source": "The Hacker News",
+      "published": "2026-12-11T13:37:18Z"
+    },
+    {
+      "title": "Sanctioned Exchange Cryptomus Rebrands, Embraces Botnet Model",
+      "link": "https://krebsonsecurity.com/2026/12/sanctioned-exchange-cryptomus-rebrands-embraces-botnet-model/",
+      "source": "Krebs on Security",
+      "published": "2026-12-11T13:07:34Z"
+    },
+    {
+      "title": "Inside Pentera Apps: How an AI Agent Reasons Through an Attack",
+      "link": "https://thehackernews.com/2026/12/inside-pentera-apps-how-ai-agent.html",
+      "source": "The Hacker News",
+      "published": "2026-12-11T12:40:00Z"
     },
     {
       "title": "The Best Gift You Can Give This Holiday Season: A Secure Network, (Thu, Dec 10th)",
       "link": "https://isc.sans.edu/diary/rss/33604",
       "source": "SANS ISC",
-      "published": "2026-12-11T00:05:04Z"
+      "published": "2026-12-11T12:37:07Z"
     },
     {
-      "title": "NemesiIIS Malware Upload, (Thu, Dec 10th)",
-      "link": "https://isc.sans.edu/diary/rss/33602",
+      "title": "A Hat Tip to Dr. Johannes Ullrich, (Fri, Dec 11th)",
+      "link": "https://isc.sans.edu/diary/rss/33608",
       "source": "SANS ISC",
-      "published": "2026-12-11T00:04:25Z"
+      "published": "2026-12-11T12:00:14Z"
     },
     {
-      "title": "Exposed ransomware server reveals 238 compromised FortiGate firewalls",
-      "link": "https://www.bleepingcomputer.com/news/security/exposed-ransomware-server-reveals-238-compromised-fortigate-firewalls/",
-      "source": "BleepingComputer",
-      "published": "2026-12-10T23:15:51Z"
-    },
-    {
-      "title": "New Palo Alto Networks PAN-OS flaw actively targeted in attacks",
-      "link": "https://www.bleepingcomputer.com/news/security/new-palo-alto-networks-pan-os-flaw-actively-targeted-in-attacks/",
-      "source": "BleepingComputer",
-      "published": "2026-12-10T22:37:40Z"
-    },
-    {
-      "title": "New TurnTag ICS malware changed settings in attacks on water utilities",
-      "link": "https://www.bleepingcomputer.com/news/security/new-turntag-ics-malware-changed-settings-in-attacks-on-water-utilities/",
-      "source": "BleepingComputer",
-      "published": "2026-12-10T21:38:10Z"
+      "title": "CISA Adds One Known Exploited Vulnerability to Catalog",
+      "link": "https://www.cisa.gov/news-events/alerts/2026/12/11/cisa-adds-one-known-exploited-vulnerability-catalog",
+      "source": "CISA Advisories",
+      "published": "2026-12-11T12:00:00Z"
     },
     {
       "title": "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all",
       "link": "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/",
       "source": "Ars Technica",
       "published": "2026-12-10T21:02:53Z"
-    },
-    {
-      "title": "Critical Fortinet Flaw Allowing Unauthenticated Code Execution Under Active Exploitation",
-      "link": "https://thehackernews.com/2026/12/critical-fortinet-flaw-allowing.html",
-      "source": "The Hacker News",
-      "published": "2026-12-10T18:44:25Z"
-    },
-    {
-      "title": "Palo Alto Networks Warns of Exploited PAN-OS SAML Flaw That Can Disrupt Firewalls",
-      "link": "https://thehackernews.com/2026/12/palo-alto-networks-warns-of-exploited.html",
-      "source": "The Hacker News",
-      "published": "2026-12-10T18:18:28Z"
     },
     {
       "title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
@@ -72,24 +90,6 @@
       "link": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-06",
       "source": "CISA Advisories",
       "published": "2026-12-10T12:00:00Z"
-    },
-    {
-      "title": "Sunhillo Sureline",
-      "link": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-05",
-      "source": "CISA Advisories",
-      "published": "2026-12-10T12:00:00Z"
-    },
-    {
-      "title": "Backblaze customer found a tracking pixel that sent user file names to LinkedIn",
-      "link": "https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/",
-      "source": "Ars Technica",
-      "published": "2026-12-09T19:24:38Z"
-    },
-    {
-      "title": "Microsoft Patches 1,300+ Flaws, Warns of Exchange Zero-Day",
-      "link": "https://krebsonsecurity.com/2026/12/microsoft-patches-1300-flaws-warns-of-exchange-zero-day/",
-      "source": "Krebs on Security",
-      "published": "2026-12-09T00:42:14Z"
     }
   ]
 }
