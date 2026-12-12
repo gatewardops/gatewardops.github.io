@@ -15,6 +15,10 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 | `CNAME` | Custom domain for GitHub Pages. |
 | `.nojekyll` | Serves the files as they are, without a Jekyll build. |
 
+## Colour themes
+
+Visitors can pick one of six colour schemes with the palette button in the header: Signal Coral (default), Violet Ops, Amber Night, Terminal Green, Ice Blue and Paper Light. The colours are CSS variables in `assets/themes.css`; `assets/theme.js` adds the button and remembers the choice in the browser's localStorage (no cookies). The logo and favicon follow the chosen accent colour.
+
 ## Tools
 
 - **IPv4 subnet calculator** (`tools/subnet.html`): network, broadcast, host range, masks and address type for IPv4.
