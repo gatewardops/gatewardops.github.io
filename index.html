@@ -113,52 +113,6 @@
   .quick small { display: block; color: var(--text-dim); font-size: 14px; line-height: 1.5; margin-top: 4px; }
   @media (prefers-reduced-motion: reduce) { .quick a:hover { transform: none; } }
 
-  /* Panels */
-  .panel { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
-  .panel h2 { font-size: 18px; margin: 0 0 4px; }
-  .panel .hint { color: var(--text-dim); font-size: 14px; margin: 0 0 16px; }
-
-  /* The calculator: the one panel that stands out */
-  .console { position: relative; padding: 0; background: linear-gradient(180deg, #13213b, #0f1a2f); border-color: #2b3d60;
-    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(242,169,0,.06); }
-  .console::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent); }
-  .console-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line-soft); }
-  .console-bar h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; }
-  .console-bar h2 svg.i { color: var(--accent); }
-  .local { white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
-  .local::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(125,220,154,.15); }
-  .console-body { padding: 20px 24px 22px; }
-  .wide { grid-column: 1 / -1; scroll-margin-top: 80px; }
-  .wide .console-body { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
-  .wide dl.results { margin: 0; }
-
-  label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
-  .field-row { display: flex; gap: 8px; }
-  input[type="text"] {
-    flex: 1; min-width: 0;
-    background: var(--bg-input); color: var(--text);
-    border: 1px solid var(--line); border-radius: var(--radius-sm);
-    padding: 11px 13px; font: 500 16px var(--font-mono);
-    transition: border-color .15s, box-shadow .15s;
-  }
-  input[type="text"]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.18); }
-  input[aria-invalid="true"] { border-color: var(--error); }
-  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px var(--font-sans); cursor: pointer; transition: filter .15s; }
-  .btn:hover { filter: brightness(1.08); }
-  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
-  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
-  .examples { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .examples button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px var(--font-mono); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
-  .examples button:hover { color: var(--accent); border-color: var(--accent); }
-  .error { color: var(--error); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
-
-  dl.results { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 6px 0 0; background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 4px 14px; }
-  dl.results dt, dl.results dd { padding: 7px 0; border-bottom: 1px solid var(--line-soft); margin: 0; }
-  dl.results dt:nth-last-of-type(1), dl.results dd:nth-last-of-type(1) { border-bottom: 0; }
-  dl.results dt { color: var(--text-dim); font-size: 14px; padding-right: 16px; }
-  dl.results dd { font-family: var(--font-mono); font-size: 15px; text-align: right; word-break: break-all; }
-  dl.results dd.bin { font-size: 12px; color: var(--text-dim); }
 
   /* Sections */
   section.block { padding: 72px 0; border-bottom: 1px solid var(--line-soft); scroll-margin-top: 64px; }
@@ -190,8 +144,6 @@
   .checksum { position: relative; z-index: 1; } /* stays selectable above the card link */
   .checksum b { color: var(--text); font-weight: 500; }
 
-  /* Tool panels (hash, JWT) */
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* Tools: grouped list */
   .tool-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .tool-group { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 12px 10px; }
@@ -205,38 +157,8 @@
   .tool-list .t small { display: block; color: var(--text-dim); font-size: 14px; line-height: 1.45; margin-top: 2px; }
   .tool-list svg.go { color: var(--text-dim); transition: transform .15s, color .15s; }
   .tool-list a:hover svg.go { color: var(--accent); transform: translateX(3px); }
-  .panels-head { font-size: 17px; margin: 40px 0 0; }
   @media (max-width: 760px) { .tool-groups { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .tool-list svg.go, .tool-list a { transition: none; } }
-  .tool-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
-  .tool-panels .panel { scroll-margin-top: 80px; min-width: 0; }
-  .tool-panels .panel h2 { display: flex; align-items: center; gap: 10px; }
-  .tool-panels .panel h2 svg.i { color: var(--accent); }
-  textarea {
-    width: 100%; min-height: 96px; resize: vertical;
-    background: var(--bg-input); color: var(--text);
-    border: 1px solid var(--line); border-radius: var(--radius-sm);
-    padding: 10px 12px; font: 400 14px/1.5 var(--font-mono);
-  }
-  textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.18); }
-  textarea[aria-invalid="true"] { border-color: var(--error); }
-  .file-row { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-size: 14px; color: var(--text-dim); flex-wrap: wrap; }
-  .file-row input[type="file"] { font: 400 13px var(--font-sans); color: var(--text-dim); max-width: 100%; }
-  .file-row input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
-  .hash-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line-soft); }
-  .hash-list li { padding: 8px 0; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; align-items: center; }
-  .hash-list .alg { color: var(--text-dim); font-size: 13px; }
-  .hash-list code { font-size: 12.5px; word-break: break-all; }
-  .copy-sm { background: none; border: 1px solid var(--line); color: var(--text-dim); border-radius: 4px; font: 500 12px var(--font-sans); padding: 3px 8px; cursor: pointer; }
-  .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
-  .jwt-out h3 { font-size: 13px; font-family: var(--font-mono); font-weight: 500; color: var(--text-dim); margin: 16px 0 6px; }
-  .jwt-out pre { margin: 0; background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
-  .claims { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
-  .claims li { padding: 4px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
-  .claims li span:last-child { font-family: var(--font-mono); text-align: right; }
-  .status-ok { color: var(--ok); }
-  .status-bad { color: var(--error); }
-  .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
 
   /* News */
   .news-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: news; }
@@ -249,8 +171,6 @@
   .news-item:has(a):hover h3 a { color: var(--accent); }
   .news-item p { margin: 0; color: var(--text-dim); font-size: 15px; line-height: 1.55; }
   .news-item .meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
-  .news-item .pop { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--text-dim); }
-  .news-item .pop b { color: var(--text); font-weight: 500; }
   .news-updated { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin: 18px 0 0; }
 
   /* Footer */
@@ -266,9 +186,7 @@
   @media (max-width: 880px) {
     .hero { padding: 44px 0 48px; }
     .hero-grid { grid-template-columns: 1fr; gap: 32px; }
-    .wide .console-body { grid-template-columns: 1fr; gap: 16px; }
     h1 { max-width: 18ch; }
-    .tool-panels { grid-template-columns: 1fr; }
     .news-list { grid-template-columns: 1fr; }
     header.site { position: static; }
     header.site .wrap { padding-top: 10px; padding-bottom: 10px; }
@@ -279,13 +197,6 @@
   }
   @media (max-width: 560px) {
     .wrap { padding: 0 16px; }
-    .field-row { flex-wrap: wrap; }
-    .field-row input[type="text"] { flex-basis: 100%; }
-    .field-row .btn { flex: 1; }
-    .panel { padding: 18px; }
-    .console { padding: 0; }
-    .console-bar, .console-body { padding-left: 18px; padding-right: 18px; }
-    dl.results dd { font-size: 14px; }
     .news-list { grid-template-columns: 1fr; }
     .news-item h3 { font-size: 17px; }
     .lead { font-size: 17px; }
@@ -299,7 +210,6 @@
     header.site nav { width: 100%; }
     nav ul { justify-content: space-between; gap: 0; }
     nav a { padding: 6px 4px; font-size: 13.5px; }
-    .console-bar h2 { font-size: 15px; }
   }
   @media (max-width: 380px) { nav a { padding: 6px 2px; font-size: 13px; } }
 </style>
@@ -421,61 +331,6 @@
           </ul>
         </section>
       </div>
-      <h3 class="panels-head" id="quick">Try it here</h3>
-
-      <div class="tool-panels">
-        <div class="panel console wide" id="cidr">
-          <div class="console-bar">
-            <h2><svg class="i" aria-hidden="true"><use href="#i-network"/></svg>CIDR / subnet calculator</h2>
-            <span class="local">runs locally</span>
-          </div>
-          <div class="console-body">
-            <div class="console-form">
-            <p class="hint">Enter an IPv4 address with a prefix, e.g. <code>10.0.0.0/8</code>, or with a mask such as <code>192.168.1.10 255.255.255.0</code>.</p>
-            <form id="cidr-form" novalidate>
-              <label for="cidr-input">IPv4 address / prefix</label>
-              <div class="field-row">
-                <input id="cidr-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="192.168.1.10/24" aria-describedby="cidr-error">
-                <button class="btn" type="submit">Calculate</button>
-                <button class="btn btn-ghost" type="button" id="cidr-copy" title="Copy results as text">Copy</button>
-              </div>
-              <div class="examples">Try:
-                <button type="button" data-v="10.20.30.40/16">10.20.30.40/16</button>
-                <button type="button" data-v="172.16.5.130/26">172.16.5.130/26</button>
-                <button type="button" data-v="203.0.113.7/30">203.0.113.7/30</button>
-              </div>
-              <p class="error" id="cidr-error" role="alert"></p>
-            </form>
-            </div>
-            <dl class="results" id="cidr-results" aria-live="polite"></dl>
-          </div>
-        </div>
-
-        <div class="panel" id="hash">
-          <h2><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg>Hash generator</h2>
-          <p class="hint">Type text or choose a file. Hashing happens on your device; files are never uploaded.</p>
-          <label for="hash-text">Text (UTF-8)</label>
-          <textarea id="hash-text" spellcheck="false" autocomplete="off">hello world</textarea>
-          <div class="file-row">
-            <label for="hash-file" style="margin:0">Or a file:</label>
-            <input id="hash-file" type="file">
-          </div>
-          <p class="error" id="hash-error" role="alert"></p>
-          <p class="note" id="hash-source">Hashing the text above.</p>
-          <ul class="hash-list" id="hash-out" aria-live="polite"></ul>
-        </div>
-
-        <div class="panel" id="jwt">
-          <h2><svg class="i" aria-hidden="true"><use href="#i-key"/></svg>JWT decoder</h2>
-          <p class="hint">Paste a JSON Web Token. It is decoded locally and never sent anywhere.</p>
-          <label for="jwt-input">Token</label>
-          <textarea id="jwt-input" spellcheck="false" autocomplete="off" aria-describedby="jwt-error"></textarea>
-          <div class="examples"><button type="button" id="jwt-sample">Load a sample token</button></div>
-          <p class="error" id="jwt-error" role="alert"></p>
-          <div class="jwt-out" id="jwt-out" aria-live="polite"></div>
-          <p class="note">This tool only decodes. It does not verify the signature, so do not trust a token's claims based on this alone.</p>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -593,332 +448,6 @@
   a.textContent = addr;
 })();
 
-(function () {
-  "use strict";
-
-  var form = document.getElementById("cidr-form");
-  var input = document.getElementById("cidr-input");
-  var errorEl = document.getElementById("cidr-error");
-  var out = document.getElementById("cidr-results");
-  var copyBtn = document.getElementById("cidr-copy");
-  var lastRows = [];
-
-  function parseIp(s) {
-    var parts = s.split(".");
-    if (parts.length !== 4) return null;
-    var n = 0;
-    for (var i = 0; i < 4; i++) {
-      if (!/^\d{1,3}$/.test(parts[i])) return null;
-      var v = Number(parts[i]);
-      if (v > 255) return null;
-      n = n * 256 + v;
-    }
-    return n >>> 0;
-  }
-
-  function toIp(n) {
-    return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
-  }
-
-  function toBin(n) {
-    var b = (n >>> 0).toString(2).padStart(32, "0");
-    return b.match(/.{8}/g).join(".");
-  }
-
-  function maskFromPrefix(p) {
-    return p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0;
-  }
-
-  function prefixFromMask(m) {
-    // Valid masks are a run of 1s followed by 0s.
-    var inv = (~m) >>> 0;
-    if ((inv & (inv + 1)) !== 0) return -1;
-    var p = 0;
-    while (p < 32 && (m & (0x80000000 >>> p))) p++;
-    return p;
-  }
-
-  function classify(ip) {
-    var a = ip >>> 24, b = (ip >>> 16) & 255;
-    if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "Private (RFC 1918)";
-    if (a === 127) return "Loopback";
-    if (a === 169 && b === 254) return "Link-local";
-    if (a === 100 && b >= 64 && b <= 127) return "Shared / CGNAT (RFC 6598)";
-    if (a >= 224 && a <= 239) return "Multicast";
-    if (a >= 240) return "Reserved";
-    if (a === 0) return "\"This\" network";
-    if ((a === 192 && b === 0 && ((ip >>> 8) & 255) === 2) ||
-        (a === 198 && b === 51 && ((ip >>> 8) & 255) === 100) ||
-        (a === 203 && b === 0 && ((ip >>> 8) & 255) === 113)) return "Documentation (TEST-NET)";
-    return "Public";
-  }
-
-  function parseInput(raw) {
-    var s = raw.trim();
-    var ipStr, prefix;
-    var m = s.match(/^([\d.]+)\s*\/\s*(\d{1,2})$/);
-    if (m) {
-      ipStr = m[1]; prefix = Number(m[2]);
-      if (prefix > 32) return { error: "The prefix must be between 0 and 32." };
-    } else {
-      m = s.match(/^([\d.]+)\s+([\d.]+)$/);
-      if (m) {
-        ipStr = m[1];
-        var mask = parseIp(m[2]);
-        if (mask === null) return { error: "That subnet mask is not a valid IPv4 address." };
-        prefix = prefixFromMask(mask);
-        if (prefix < 0) return { error: "That subnet mask is not contiguous (for example 255.255.0.255 is not valid)." };
-      } else if (/^[\d.]+$/.test(s)) {
-        ipStr = s; prefix = 32;
-      } else {
-        return { error: "Use the form 192.168.1.0/24 or 192.168.1.0 255.255.255.0." };
-      }
-    }
-    var ip = parseIp(ipStr);
-    if (ip === null) return { error: "Each part of the address must be a number from 0 to 255." };
-    return { ip: ip, prefix: prefix };
-  }
-
-  function calculate(ip, prefix) {
-    var mask = maskFromPrefix(prefix);
-    var wildcard = (~mask) >>> 0;
-    var network = (ip & mask) >>> 0;
-    var broadcast = (network | wildcard) >>> 0;
-    var total = Math.pow(2, 32 - prefix);
-    var first, last, usable;
-    if (prefix === 32) { first = last = network; usable = 1; }
-    else if (prefix === 31) { first = network; last = broadcast; usable = 2; } // RFC 3021 point-to-point
-    else { first = network + 1; last = broadcast - 1; usable = total - 2; }
-
-    var rows = [
-      ["Address", toIp(ip)],
-      ["Network", toIp(network) + "/" + prefix],
-      ["Subnet mask", toIp(mask)],
-      ["Wildcard mask", toIp(wildcard)],
-      ["Broadcast", prefix >= 31 ? "n/a" : toIp(broadcast)],
-      ["First usable host", toIp(first)],
-      ["Last usable host", toIp(last)],
-      ["Usable hosts", usable.toLocaleString("en-US") + (prefix === 31 ? " (point-to-point)" : "")],
-      ["Total addresses", total.toLocaleString("en-US")],
-      ["Address type", classify(ip)],
-      ["Mask in binary", toBin(mask), true]
-    ];
-    return rows;
-  }
-
-  function render(rows) {
-    out.innerHTML = "";
-    rows.forEach(function (r) {
-      var dt = document.createElement("dt");
-      dt.textContent = r[0];
-      var dd = document.createElement("dd");
-      dd.textContent = r[1];
-      if (r[2]) dd.className = "bin";
-      out.appendChild(dt);
-      out.appendChild(dd);
-    });
-  }
-
-  function run() {
-    var res = parseInput(input.value);
-    if (res.error) {
-      errorEl.textContent = res.error;
-      input.setAttribute("aria-invalid", "true");
-      return;
-    }
-    errorEl.textContent = "";
-    input.removeAttribute("aria-invalid");
-    lastRows = calculate(res.ip, res.prefix);
-    render(lastRows);
-  }
-
-  form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
-  input.addEventListener("input", function () {
-    if (!parseInput(input.value).error) run();
-  });
-  document.querySelectorAll(".examples button").forEach(function (b) {
-    b.addEventListener("click", function () { input.value = b.getAttribute("data-v"); run(); input.focus(); });
-  });
-  copyBtn.addEventListener("click", function () {
-    if (!lastRows.length) return;
-    var text = lastRows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n");
-    var done = function () { copyBtn.textContent = "Copied"; setTimeout(function () { copyBtn.textContent = "Copy"; }, 1500); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, function () { copyBtn.textContent = "Copy failed"; });
-    }
-  });
-
-  run();
-})();
-
-/* ===== Hash generator ===== */
-(function () {
-  "use strict";
-  var text = document.getElementById("hash-text");
-  var file = document.getElementById("hash-file");
-  var out = document.getElementById("hash-out");
-  var src = document.getElementById("hash-source");
-  var err = document.getElementById("hash-error");
-  var ALGS = ["SHA-1", "SHA-256", "SHA-384", "SHA-512"];
-  var MAX_FILE = 512 * 1024 * 1024; // 512 MB
-  var token = 0;
-
-  function hex(buf) {
-    var b = new Uint8Array(buf), s = "";
-    for (var i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, "0");
-    return s;
-  }
-
-  function show(results) {
-    out.innerHTML = "";
-    results.forEach(function (r) {
-      var li = document.createElement("li");
-      var a = document.createElement("span"); a.className = "alg"; a.textContent = r[0];
-      var c = document.createElement("code"); c.textContent = r[1];
-      var btn = document.createElement("button"); btn.type = "button"; btn.className = "copy-sm"; btn.textContent = "Copy";
-      btn.setAttribute("aria-label", "Copy " + r[0] + " hash");
-      btn.addEventListener("click", function () {
-        if (navigator.clipboard) navigator.clipboard.writeText(r[1]).then(function () {
-          btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1400);
-        });
-      });
-      li.appendChild(a); li.appendChild(c); li.appendChild(btn);
-      out.appendChild(li);
-    });
-  }
-
-  function hashBytes(bytes) {
-    var my = ++token;
-    if (!window.crypto || !crypto.subtle) {
-      err.textContent = "Your browser does not provide the Web Crypto API on this page (it needs HTTPS).";
-      return;
-    }
-    err.textContent = "";
-    Promise.all(ALGS.map(function (a) { return crypto.subtle.digest(a, bytes); })).then(function (digests) {
-      if (my !== token) return; // a newer input arrived
-      show(ALGS.map(function (a, i) { return [a, hex(digests[i])]; }));
-    }, function (e) { err.textContent = "Hashing failed: " + e.message; });
-  }
-
-  function fromText() {
-    file.value = "";
-    var bytes = new TextEncoder().encode(text.value);
-    src.textContent = "Hashing the text above (" + bytes.length.toLocaleString("en-US") + " bytes).";
-    hashBytes(bytes);
-  }
-
-  text.addEventListener("input", fromText);
-  file.addEventListener("change", function () {
-    var f = file.files && file.files[0];
-    if (!f) { fromText(); return; }
-    if (f.size > MAX_FILE) { err.textContent = "That file is larger than 512 MB, which is too big to hash in the browser."; return; }
-    src.textContent = "Reading " + f.name + "…";
-    f.arrayBuffer().then(function (buf) {
-      src.textContent = "Hashing file " + f.name + " (" + f.size.toLocaleString("en-US") + " bytes).";
-      hashBytes(buf);
-    }, function () { err.textContent = "Could not read that file."; });
-  });
-
-  fromText();
-})();
-
-/* ===== JWT decoder ===== */
-(function () {
-  "use strict";
-  var input = document.getElementById("jwt-input");
-  var out = document.getElementById("jwt-out");
-  var err = document.getElementById("jwt-error");
-
-  function b64urlToText(seg) {
-    var s = seg.replace(/-/g, "+").replace(/_/g, "/");
-    while (s.length % 4) s += "=";
-    var bin = atob(s);
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  }
-
-  function textToB64url(str) {
-    var bytes = new TextEncoder().encode(str), bin = "";
-    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-
-  function fmtTime(sec) {
-    var d = new Date(sec * 1000);
-    if (isNaN(d.getTime())) return String(sec);
-    return d.toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
-  }
-
-  function rel(sec) {
-    var diff = Math.round(sec - Date.now() / 1000), a = Math.abs(diff), u;
-    if (a < 90) u = a + " s";
-    else if (a < 5400) u = Math.round(a / 60) + " min";
-    else if (a < 172800) u = Math.round(a / 3600) + " h";
-    else u = Math.round(a / 86400) + " days";
-    return diff >= 0 ? "in " + u : u + " ago";
-  }
-
-  function section(title, node) {
-    var h = document.createElement("h3"); h.textContent = title;
-    out.appendChild(h); out.appendChild(node);
-  }
-
-  function pre(obj) {
-    var p = document.createElement("pre"); p.textContent = JSON.stringify(obj, null, 2); return p;
-  }
-
-  function decode() {
-    out.innerHTML = "";
-    var raw = input.value.trim().replace(/^Bearer\s+/i, "");
-    if (!raw) { err.textContent = ""; input.removeAttribute("aria-invalid"); return; }
-    var parts = raw.split(".");
-    var fail = function (msg) { err.textContent = msg; input.setAttribute("aria-invalid", "true"); };
-    if (parts.length === 5) return fail("This looks like an encrypted token (JWE). Only signed tokens (JWS, three parts) can be decoded without the key.");
-    if (parts.length !== 3) return fail("A JWT has three parts separated by dots: header.payload.signature.");
-    var header, payload;
-    try { header = JSON.parse(b64urlToText(parts[0])); } catch (e) { return fail("The header is not valid Base64URL-encoded JSON."); }
-    try { payload = JSON.parse(b64urlToText(parts[1])); } catch (e) { return fail("The payload is not valid Base64URL-encoded JSON."); }
-    err.textContent = ""; input.removeAttribute("aria-invalid");
-
-    section("Header", pre(header));
-    section("Payload", pre(payload));
-
-    var ul = document.createElement("ul"); ul.className = "claims";
-    function row(k, v, cls) {
-      var li = document.createElement("li");
-      var a = document.createElement("span"); a.textContent = k;
-      var b = document.createElement("span"); b.textContent = v; if (cls) b.className = cls;
-      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
-    }
-    row("Algorithm", header.alg || "not set", header.alg === "none" ? "status-bad" : "");
-    var now = Date.now() / 1000;
-    if (typeof payload.iat === "number") row("Issued (iat)", fmtTime(payload.iat) + " · " + rel(payload.iat));
-    if (typeof payload.nbf === "number") row("Not before (nbf)", fmtTime(payload.nbf) + " · " + rel(payload.nbf), payload.nbf > now ? "status-bad" : "");
-    if (typeof payload.exp === "number") {
-      var expired = payload.exp < now;
-      row("Expires (exp)", fmtTime(payload.exp) + " · " + rel(payload.exp), expired ? "status-bad" : "status-ok");
-      row("Status", expired ? "Expired" : "Not expired", expired ? "status-bad" : "status-ok");
-    } else {
-      row("Expires (exp)", "No expiry claim", "status-bad");
-    }
-    if (payload.iss) row("Issuer (iss)", String(payload.iss));
-    if (payload.aud) row("Audience (aud)", Array.isArray(payload.aud) ? payload.aud.join(", ") : String(payload.aud));
-    row("Signature", parts[2] ? parts[2].length + " characters, not verified" : "Empty (unsigned token)", parts[2] ? "" : "status-bad");
-    section("Summary", ul);
-  }
-
-  document.getElementById("jwt-sample").addEventListener("click", function () {
-    var now = Math.floor(Date.now() / 1000);
-    var h = textToB64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-    var p = textToB64url(JSON.stringify({ sub: "demo-user", name: "Example User", role: "reader", iss: "https://auth.example.com", aud: "example-api", iat: now, exp: now + 3600 }));
-    input.value = h + "." + p + ".c2FtcGxlLXNpZ25hdHVyZS1ub3QtdmFsaWQ";
-    decode();
-    input.focus();
-  });
-  input.addEventListener("input", decode);
-})();
-
 /* ===== Daily news (data/news.json is written by a GitHub Action) ===== */
 (function () {
   "use strict";
@@ -957,14 +486,6 @@
       h.appendChild(a);
       li.appendChild(top); li.appendChild(h);
       if (it.summary) { var p = document.createElement("p"); p.textContent = it.summary; li.appendChild(p); }
-      var pop = [];
-      if (it.hn_points) pop.push(["" + it.hn_points, " points, " + (it.hn_comments || 0) + " comments on Hacker News"]);
-      if (it.also && it.also.length) pop.push(["" + (it.also.length + 1), " outlets: also " + it.also.join(", ")]);
-      if (pop.length) {
-        var d = document.createElement("div"); d.className = "pop";
-        pop.forEach(function (x) { var s = document.createElement("span"); var b = document.createElement("b"); b.textContent = x[0]; s.appendChild(b); s.appendChild(document.createTextNode(x[1])); d.appendChild(s); });
-        li.appendChild(d);
-      }
       list.appendChild(li);
     });
     if (data.updated) {
