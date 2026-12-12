@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shutdown timer — GatewardOps</title>
+<meta name="description" content="Schedule a shutdown, restart, sleep or hibernate on Windows, macOS or Linux. Pick a countdown or a time and get the command to run and to cancel it.">
+<link rel="canonical" href="https://gatewardops.com/tools/shutdown.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #1a2842; --bg-raised-2: #16243f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(242,169,0,.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :root { --radius-sm: 6px; }
+  [hidden] { display: none !important; }
+  code { font-family: var(--font-mono); }
+  .panel { position: relative; background: linear-gradient(180deg, #13213b, #0f1a2f); border: 1px solid #2b3d60; border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 32px; align-items: start; }
+  .step { margin: 0 0 22px; border: 0; padding: 0; min-width: 0; }
+  .step:last-child { margin-bottom: 0; }
+  .step legend, .step .legend { display: block; padding: 0; font-size: 13px; font-family: var(--font-mono); color: var(--text-dim); margin: 0 0 8px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg label { position: relative; margin: 0; cursor: pointer; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-input); color: var(--text-dim); font: 500 15px/1.3 var(--font-sans); transition: color .15s, border-color .15s, background .15s; }
+  .seg label:hover span { color: var(--text); border-color: var(--text-dim); }
+  .seg input:checked + span { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .seg input:disabled + span { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+  .seg.os span { padding: 9px 18px; }
+  .when-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+  .num { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); font-size: 15px; }
+  .num input, input[type="time"], input[type="text"] { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 10px; font: 500 16px/1.3 var(--font-mono); }
+  .num input { width: 76px; }
+  input[type="time"] { color-scheme: dark; }
+  input[type="text"] { width: 100%; font: 400 15px/1.3 var(--font-sans); }
+  .num input:focus, input[type="time"]:focus, input[type="text"]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.18); }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px/1.5 var(--font-mono); padding: 2px 9px; border-radius: 4px; cursor: pointer; }
+  .presets button:hover { color: var(--accent); border-color: var(--accent); }
+  .msg-row[hidden] { display: none; }
+  .out { background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 18px; }
+  .summary { margin: 0 0 16px; font-size: 16px; line-height: 1.5; }
+  .summary b { color: var(--accent); font-weight: 600; }
+  .cmd-label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; color: var(--text-dim); margin: 0 0 6px; }
+  .cmd-label { flex-wrap: wrap; }
+  .cmd-label span:first-child { white-space: nowrap; }
+  .cmd-label .where { font-family: var(--font-mono); font-size: 12px; }
+  .cmd { display: flex; gap: 8px; align-items: stretch; margin: 0 0 16px; }
+  .cmd code { flex: 1; min-width: 0; display: block; background: #060d18; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 11px 12px; font-size: 14px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; }
+  .cmd.main code { border-color: rgba(242,169,0,.45); color: #ffe7b0; }
+  .copy { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 0 14px; font: 600 14px/1.3 var(--font-sans); cursor: pointer; }
+  .copy.ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
+  .copy:hover { filter: brightness(1.08); }
+  .copy.ghost:hover { color: var(--text); border-color: var(--text-dim); filter: none; }
+  .cancel-text { margin: 0 0 16px; font-size: 14px; color: var(--text-dim); }
+  .howto { margin: 0; padding-left: 20px; font-size: 14.5px; color: var(--text-dim); }
+  .howto li { margin: 0 0 5px; }
+  .howto kbd { font: 500 12.5px var(--font-mono); color: var(--text); background: var(--bg-raised); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+  .warn { margin: 14px 0 0; font-size: 13.5px; color: var(--text-dim); border-left: 2px solid var(--accent); padding: 2px 0 2px 10px; }
+  .warn:empty { display: none; }
+  .error { color: var(--error); font-size: 14px; margin: 8px 0 0; }
+  .error:empty { margin: 0; }
+  .about h2 { margin-top: 28px; }
+  .about h2:first-child { margin-top: 0; }
+  .about li { margin: 0 0 6px; }
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .phones div { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .phones h3 { color: var(--text); font-size: 16px; margin: 0 0 6px; }
+  .phones p { margin: 0 0 8px; }
+  .phones p:last-child { margin: 0; }
+  @media (max-width: 820px) { .cols { grid-template-columns: 1fr; gap: 24px; } }
+  @media (max-width: 560px) { .panel { padding: 18px; } .phones { grid-template-columns: 1fr; } .seg span { padding: 7px 12px; font-size: 14.5px; } .cmd { flex-direction: column; } .copy { padding: 9px 14px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Windows · macOS · Linux</p>
+    <h1>Shutdown timer</h1>
+    <p class="lead">Shut down, restart, sleep or hibernate your computer after a countdown or at a set time. Pick your system and the page writes the command to run, and the one to cancel it.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-label="Shutdown timer">
+    <div class="cols">
+      <form id="f" novalidate>
+        <fieldset class="step">
+          <legend>1 · Your system</legend>
+          <div class="seg os">
+            <label><input type="radio" name="os" value="win" checked><span>Windows</span></label>
+            <label><input type="radio" name="os" value="mac"><span>macOS</span></label>
+            <label><input type="radio" name="os" value="linux"><span>Linux</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="step">
+          <legend>2 · What should happen</legend>
+          <div class="seg">
+            <label><input type="radio" name="act" value="shutdown" checked><span>Shut down</span></label>
+            <label><input type="radio" name="act" value="restart"><span>Restart</span></label>
+            <label><input type="radio" name="act" value="sleep"><span>Sleep</span></label>
+            <label><input type="radio" name="act" value="hibernate"><span>Hibernate</span></label>
+            <label><input type="radio" name="act" value="signout"><span>Sign out</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="step">
+          <legend>3 · When</legend>
+          <div class="seg">
+            <label><input type="radio" name="mode" value="in" checked><span>After a countdown</span></label>
+            <label><input type="radio" name="mode" value="at"><span>At a time</span></label>
+          </div>
+          <div class="when-row" id="in-row">
+            <label class="num"><input id="h" type="number" min="0" max="720" value="1" inputmode="numeric" aria-label="Hours"> h</label>
+            <label class="num"><input id="m" type="number" min="0" max="59" value="0" inputmode="numeric" aria-label="Minutes"> min</label>
+          </div>
+          <div class="presets" id="presets">
+            <button type="button" data-min="15">15 min</button>
+            <button type="button" data-min="30">30 min</button>
+            <button type="button" data-min="60">1 h</button>
+            <button type="button" data-min="90">1 h 30</button>
+            <button type="button" data-min="120">2 h</button>
+          </div>
+          <div class="when-row" id="at-row" hidden>
+            <label class="num" for="at">At</label>
+            <input id="at" type="time" value="23:30">
+          </div>
+          <p class="error" id="err" role="alert"></p>
+        </fieldset>
+        <fieldset class="step msg-row" id="msg-row">
+          <legend>4 · Warning message <span style="font-family:var(--font-sans)">(optional)</span></legend>
+          <input id="msg" type="text" maxlength="200" placeholder="e.g. Save your work, the PC turns off soon" autocomplete="off">
+        </fieldset>
+      </form>
+
+      <div class="out" aria-live="polite">
+        <p class="summary" id="summary"></p>
+        <div class="cmd-label"><span>Run this command</span><span class="where" id="where"></span></div>
+        <div class="cmd main"><code id="cmd"></code><button class="copy" type="button" id="copy-cmd">Copy</button></div>
+        <div class="cmd-label"><span>Changed your mind?</span></div>
+        <div class="cmd" id="cancel-box"><code id="cancel"></code><button class="copy ghost" type="button" id="copy-cancel">Copy</button></div>
+        <p class="cancel-text" id="cancel-text" hidden></p>
+        <div class="cmd-label"><span>How to run it</span></div>
+        <ol class="howto" id="howto"></ol>
+        <p class="warn" id="warn"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="about">
+    <h2>Why a command and not a button?</h2>
+    <ul>
+      <li>For security, browsers do not let any website turn off, restart or sleep your computer. The command runs on your own machine, with your permission, using the tools your system already has.</li>
+      <li>Nothing is installed and nothing is sent anywhere. The commands are built in your browser.</li>
+      <li>A countdown starts when you run the command, not when you open this page. A set time on Windows is turned into seconds, so run the command soon after copying it.</li>
+      <li>Shut down, restart and sign out close all open apps, so unsaved work can be lost. Save everything before the timer ends.</li>
+    </ul>
+
+    <h2>On a phone</h2>
+    <div class="phones">
+      <div>
+        <h3>iPhone and iPad</h3>
+        <p>Open <b>Shortcuts</b> → <b>Automation</b> → <b>New Automation</b> → <b>Time of Day</b>, then add the <b>Shut Down</b> action.</p>
+        <p>iOS always asks you to confirm before it shuts down, so this works as a reminder rather than a fully automatic switch-off.</p>
+      </div>
+      <div>
+        <h3>Android</h3>
+        <p>Many phones (for example Xiaomi and OnePlus) have <b>Scheduled power on/off</b> in Settings; search Settings for "schedule power".</p>
+        <p>Many newer Samsung phones only offer <b>Auto restart</b> under Device care, which restarts the phone instead of turning it off.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("f");
+  var NAMES = { shutdown: "shut down", restart: "restart", sleep: "go to sleep", hibernate: "hibernate", signout: "sign you out" };
+  var SUPPORTED = {
+    win: { shutdown: 1, restart: 1, sleep: 1, hibernate: 1, signout: 1 },
+    mac: { shutdown: 1, restart: 1, sleep: 1 },
+    linux: { shutdown: 1, restart: 1, sleep: 1, hibernate: 1 }
+  };
+  var SYS = { win: "PC", mac: "Mac", linux: "computer" };
+
+  function val(name) { var el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ""; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function fmtDur(sec) {
+    var m = Math.round(sec / 60), h = Math.floor(m / 60); m = m % 60;
+    if (h && m) return h + " h " + m + " min";
+    if (h) return h + (h === 1 ? " hour" : " hours");
+    return m + " min";
+  }
+
+  // Target time for "at" mode: today at HH:MM, or tomorrow if that has passed.
+  function target(at) {
+    var p = /^(\d{1,2}):(\d{2})$/.exec(at || "");
+    if (!p) return null;
+    var now = new Date(), t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +p[1], +p[2], 0, 0);
+    if (t <= now) t.setDate(t.getDate() + 1);
+    return t;
+  }
+
+  function quoteWin(s) { return s.replace(/["%^&|<>]/g, "").replace(/\s+/g, " ").trim(); }
+  function quoteSh(s) { return "'" + s.replace(/'/g, "'\\''") + "'"; }
+
+  function build() {
+    var os = val("os"), act = val("act"), mode = val("mode");
+    // Disable actions the chosen system can't do.
+    form.querySelectorAll('input[name="act"]').forEach(function (r) {
+      var ok = !!SUPPORTED[os][r.value];
+      r.disabled = !ok;
+      r.parentNode.title = ok ? "" : "Not available on " + (os === "mac" ? "macOS" : os === "linux" ? "Linux" : "Windows");
+    });
+    if (!SUPPORTED[os][act]) { form.querySelector('input[name="act"][value="shutdown"]').checked = true; act = "shutdown"; }
+
+    $("in-row").hidden = mode !== "in"; $("presets").hidden = mode !== "in"; $("at-row").hidden = mode !== "at";
+    var msgOk = (act === "shutdown" || act === "restart") && os !== "mac";
+    $("msg-row").hidden = !msgOk;
+    var msg = msgOk ? $("msg").value.trim() : "";
+
+    var sec, when, t = null, err = "";
+    if (mode === "in") {
+      var h = parseInt($("h").value, 10) || 0, m = parseInt($("m").value, 10) || 0;
+      if (h < 0 || m < 0 || h > 720 || m > 59) err = "Use 0–720 hours and 0–59 minutes.";
+      h = Math.max(0, Math.min(720, h)); m = Math.max(0, Math.min(59, m));
+      sec = h * 3600 + m * 60;
+      when = sec === 0 ? "<b>right away</b>" : "<b>" + fmtDur(sec) + "</b> after you run the command";
+    } else {
+      t = target($("at").value);
+      if (!t) { err = "Pick a time."; t = target("23:30"); }
+      sec = Math.max(0, Math.ceil((t - Date.now()) / 1000));
+      var today = t.getDate() === new Date().getDate();
+      when = "at <b>" + pad(t.getHours()) + ":" + pad(t.getMinutes()) + "</b> " + (today ? "today" : "tomorrow") + " (in " + fmtDur(sec) + ")";
+    }
+    $("err").textContent = err;
+    $("summary").innerHTML = "Your " + SYS[os] + " will " + NAMES[act] + " " + when + ".";
+
+    var cmd = "", where = "", cancel = "", cancelText = "", howto = [], warn = "";
+    var mins = Math.ceil(sec / 60);
+
+    if (os === "win") {
+      if (act === "shutdown" || act === "restart") {
+        cmd = "shutdown /" + (act === "shutdown" ? "s" : "r") + " /t " + sec + (msg ? ' /c "' + quoteWin(msg) + '"' : "");
+        where = "Run box or Command Prompt";
+        cancel = "shutdown /a";
+        howto = ["Press <kbd>Win</kbd> + <kbd>R</kbd>, paste the command and press <kbd>Enter</kbd>.", "Windows shows a notice with the time it will " + (act === "shutdown" ? "shut down" : "restart") + ". You can keep working until then.", "To cancel, run <code>shutdown /a</code> the same way."];
+        if (sec > 315360000) err = "Windows allows at most 10 years.";
+      } else {
+        var actionPs = act === "sleep"
+          ? "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)"
+          : act === "hibernate" ? "shutdown /h" : "shutdown /l";
+        cmd = (sec ? "Start-Sleep -Seconds " + sec + "; " : "") + actionPs;
+        where = "PowerShell";
+        cancelText = "Close the PowerShell window, or press Ctrl + C in it. The timer only runs while that window is open.";
+        howto = ["Right-click the Start button and choose <b>Terminal</b> or <b>Windows PowerShell</b>.", "Paste the command and press <kbd>Enter</kbd>.", "Leave the window open (you can minimise it). Closing it cancels the timer."];
+        if (act === "hibernate") warn = "If Hibernate is turned off, enable it once in an administrator terminal with powercfg /hibernate on.";
+        if (act === "signout") warn = "Signing out closes all your apps. Unsaved work is lost.";
+      }
+    } else if (os === "mac") {
+      var flag = act === "shutdown" ? "-h" : act === "restart" ? "-r" : "-s";
+      var tm;
+      if (sec === 0) tm = "now";
+      else if (mode === "at") tm = String(t.getFullYear()).slice(2) + pad(t.getMonth() + 1) + pad(t.getDate()) + pad(t.getHours()) + pad(t.getMinutes());
+      else tm = "+" + mins;
+      cmd = "sudo shutdown " + flag + " " + tm;
+      where = "Terminal";
+      cancel = "sudo killall shutdown";
+      howto = ["Open <b>Terminal</b> (press <kbd>Cmd</kbd> + <kbd>Space</kbd> and type Terminal).", "Paste the command, press <kbd>Enter</kbd> and type your Mac password. It stays invisible while you type.", "The timer keeps running in the background, so you can close Terminal."];
+      if (mode === "in" && sec % 60) warn = "macOS counts in whole minutes.";
+    } else {
+      if (act === "shutdown" || act === "restart") {
+        var tl = sec === 0 ? "now" : mode === "at" ? pad(t.getHours()) + ":" + pad(t.getMinutes()) : "+" + mins;
+        cmd = "sudo shutdown " + (act === "shutdown" ? "-h" : "-r") + " " + tl + (msg ? " " + quoteSh(msg) : "");
+        cancel = "sudo shutdown -c";
+        howto = ["Open a terminal (often <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>).", "Paste the command, press <kbd>Enter</kbd> and type your password.", "The timer keeps running in the background, so you can close the terminal. Logged-in users get a warning before it happens."];
+      } else {
+        var verb = act === "sleep" ? "suspend" : "hibernate", unit = "gw-" + verb;
+        if (sec === 0) cmd = "systemctl " + verb;
+        else if (mode === "at") cmd = "sudo systemd-run --unit=" + unit + " --on-calendar='" + t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate()) + " " + pad(t.getHours()) + ":" + pad(t.getMinutes()) + ":00' systemctl " + verb;
+        else cmd = "sudo systemd-run --unit=" + unit + " --on-active=" + sec + "s systemctl " + verb;
+        cancel = sec === 0 ? "" : "sudo systemctl stop " + unit + ".timer";
+        if (!cancel) cancelText = "It happens straight away, so there is nothing to cancel.";
+        howto = ["Open a terminal (often <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>).", "Paste the command, press <kbd>Enter</kbd> and type your password.", "systemd keeps the timer, so you can close the terminal."];
+        warn = act === "hibernate" ? "Hibernate needs a swap partition or file at least as large as your RAM, and some distributions turn it off. Works on systemd distributions such as Ubuntu, Debian, Fedora and Arch." : "Works on systemd distributions such as Ubuntu, Debian, Fedora and Arch.";
+      }
+      where = "Terminal";
+    }
+    if (err) $("err").textContent = err;
+
+    $("cmd").textContent = cmd;
+    $("where").textContent = where;
+    $("cancel-box").hidden = !cancel;
+    $("cancel").textContent = cancel;
+    $("cancel-text").hidden = !cancelText;
+    $("cancel-text").textContent = cancelText;
+    $("howto").innerHTML = howto.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+    $("warn").textContent = warn;
+  }
+
+  function copy(btn, getText) {
+    btn.addEventListener("click", function () {
+      var text = getText();
+      if (!text || !navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(function () {
+        var old = btn.textContent; btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      });
+    });
+  }
+  copy($("copy-cmd"), function () { build(); return $("cmd").textContent; });
+  copy($("copy-cancel"), function () { return $("cancel").textContent; });
+
+  form.addEventListener("input", build);
+  form.addEventListener("change", build);
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  $("presets").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var n = +b.getAttribute("data-min");
+    $("h").value = Math.floor(n / 60); $("m").value = n % 60; build();
+  });
+  // Detect the visitor's system for the first view.
+  var ua = navigator.userAgent || "";
+  var guess = /Mac OS X|Macintosh/.test(ua) && !/iPhone|iPad/.test(ua) ? "mac" : /Linux|X11|CrOS/.test(ua) && !/Android/.test(ua) ? "linux" : "win";
+  form.querySelector('input[name="os"][value="' + guess + '"]').checked = true;
+  // A set time changes every minute, so keep the command current.
+  setInterval(function () { if (val("mode") === "at") build(); }, 15000);
+  build();
+})();
+</script>
+</body>
+</html>
