@@ -124,7 +124,7 @@
   .grid tbody th { text-align: left; font-weight: 500; }
   .grid tbody th small { display: block; color: var(--text-dim); font-weight: 400; font-size: 13px; font-family: var(--font-mono); }
   .grid input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
-  .grid td.d { font: 600 22px var(--font-mono); color: var(--accent); }
+  .grid td.d { font: 600 22px/1.4 var(--font-mono); color: var(--accent); }
   .grid th.d { width: 70px; }
   .v { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
   .special { border: 1px solid var(--line); border-radius: 6px; margin: 18px 0 0; padding: 10px 16px 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 18px; }
@@ -135,14 +135,14 @@
   .out { margin-top: 8px; border-top: 1px solid var(--line); }
   .out .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .out .k { width: 150px; color: var(--text-dim); font-size: 14px; }
-  .out code { font: 500 16px var(--font-mono); color: var(--accent); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .out code { font: 500 16px/1.4 var(--font-mono); color: var(--accent); flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .out .filename { margin: 14px 0 0; max-width: 340px; }
   .out .filename input { font-size: 15px; }
   .explain { margin: 18px 0; padding-left: 20px; color: var(--text); font-size: 15px; }
   .explain li { margin: 4px 0; }
   .explain li.warn { color: var(--error); }
   .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--text-dim); }
-  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px/1.4 var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
   .presets button:hover { color: var(--accent); border-color: var(--accent); }
   .panel.umask { margin-top: 24px; }
   .um-res { font-size: 15px; align-self: center; }
@@ -150,6 +150,8 @@
   .um-res code { font-family: var(--font-mono); color: var(--accent); }
   @media (max-width: 720px) { .special { grid-template-columns: 1fr; } .out .k { width: 100%; } }
   @media (max-width: 480px) { .modes { grid-template-columns: 1fr; } .grid th, .grid td { padding: 8px 6px; } }
+  /* Fixed line heights, so nothing moves when the web fonts arrive */
+  input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
 </style>
 </head>
 <body>
