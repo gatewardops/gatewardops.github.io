@@ -296,8 +296,12 @@
     nav a.source { margin-left: 2px; padding: 6px 8px; }
     .source-label { display: none; }
     nav li:has(.source) { display: none; } /* the footer links to the source on small screens */
+    header.site nav { width: 100%; }
+    nav ul { justify-content: space-between; gap: 0; }
+    nav a { padding: 6px 4px; font-size: 13.5px; }
     .console-bar h2 { font-size: 15px; }
   }
+  @media (max-width: 380px) { nav a { padding: 6px 2px; font-size: 13px; } }
 </style>
 </head>
 <body>
@@ -327,11 +331,12 @@
     </a>
     <nav aria-label="Main">
       <ul>
-        <li><a href="#projects">Projects</a></li>
         <li><a href="#news">News</a></li>
         <li><a href="#tools">Tools</a></li>
         <li><a href="#downloads">Downloads</a></li>
+        <li><a href="#projects">Projects</a></li>
         <li><a href="#guides">Guides</a></li>
+        <li><a href="#contact-h">Contact</a></li>
         <li><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span class="source-label">Source</span></a></li>
       </ul>
     </nav>
@@ -401,13 +406,13 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="tools-h">Tools</h2>
-        <p>14 small tools for IT work and everyday jobs. They all run in your browser, so nothing you type or upload leaves your device.</p>
+        <p>They all run in your browser, so nothing you type or upload leaves your device.</p>
       </div>
       <div class="tool-groups">
         <section class="tool-group" aria-labelledby="tg-net">
           <div class="tool-group-head"><h3 id="tg-net">Networking</h3><span>Addresses, subnets and DNS.</span></div>
           <ul class="tool-list">
-            <li><a href="#cidr"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="t"><b>IPv4 subnet calculator</b><small>Network, broadcast, host range and mask for any IPv4 block. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/subnet.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="t"><b>IPv4 subnet calculator</b><small>Network, broadcast, host range and mask for any IPv4 block.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
             <li><a href="tools/ipv6.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="t"><b>IPv6 subnet calculator</b><small>Prefixes, address types, reverse DNS zones and subnet splitting.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
             <li><a href="tools/dns.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="t"><b>DNS lookup</b><small>A, AAAA, MX, TXT and more, plus an email check for SPF and DMARC.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
             <li><a href="tools/myip.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg></span><span class="t"><b>What's my IP?</b><small>Your public IPv4 and IPv6 address, an IPv6 check and device details.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
@@ -417,8 +422,8 @@
           <div class="tool-group-head"><h3 id="tg-sec">Security</h3><span>Passwords, hashes and tokens.</span></div>
           <ul class="tool-list">
             <li><a href="tools/password.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="t"><b>Password generator</b><small>Strong passwords and easy-to-type passphrases, with a strength estimate.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="#hash"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span><span class="t"><b>Hash generator</b><small>SHA-1 and SHA-2 checksums for text or files. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="#jwt"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></span><span class="t"><b>JWT decoder</b><small>Read a token's header and payload and check when it expires. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/hash.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span><span class="t"><b>Hash generator</b><small>SHA-1 and SHA-2 checksums for text or files, e.g. to check a download.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/jwt.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></span><span class="t"><b>JWT decoder</b><small>Read a token's header and payload and check when it expires.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
         <section class="tool-group" aria-labelledby="tg-admin">
@@ -564,7 +569,7 @@
       <p>Static site hosted on GitHub Pages. No cookies, no analytics.</p>
     </div>
     <div>
-      <h2>Contact</h2>
+      <h2 id="contact-h">Contact</h2>
       <p><a class="mono" id="contact" data-u="contact" data-d="gatewardops.com">contact [at] gatewardops [dot] com</a></p>
     </div>
     <div>
