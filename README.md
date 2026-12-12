@@ -10,7 +10,7 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 | `guides/` | Step-by-step guides as standalone HTML pages. |
 | `downloads/` | Scripts offered for download (the SHA-256 of each is shown on the home page) and printable cheat sheets. |
 | `data/news.json` | Daily headlines, written automatically. Don't edit it by hand. |
-| `scripts/fetch_news.py` | Collects headlines from public RSS/Atom feeds. Python standard library only. |
+| `scripts/fetch_news.py` | Picks the day's three most talked-about stories from public RSS/Atom feeds and Hacker News. Python standard library only. |
 | `.github/workflows/news.yml` | Runs the script every day at 05:15 UTC and commits the result. |
 | `CNAME` | Custom domain for GitHub Pages. |
 | `.nojekyll` | Serves the files as they are, without a Jekyll build. |
@@ -35,6 +35,8 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 Everything runs client-side. No cookies, no analytics, and no data is sent to a server.
 
 ## Daily news
+
+Every morning `scripts/fetch_news.py` reads eight RSS/Atom feeds and keeps the three most talked-about stories of the last 36 hours, ranked by Hacker News points and comments (free Algolia API, no key) and by how many outlets covered the same story. Each story is saved with a short summary from its feed.
 
 The workflow can also be started by hand: **Actions → Daily news → Run workflow**. To change the sources, edit `FEEDS` in `scripts/fetch_news.py`.
 
