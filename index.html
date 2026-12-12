@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GatewardOps — IT tools, guides and notes</title>
-<meta name="description" content="GatewardOps: practical IT tools that run in your browser, plus guides, downloads and daily IT news.">
+<meta name="description" content="Free IT tools that run in your browser: subnet and IPv6 calculators, DNS lookup, PDF tools and converter, image compressor, password generator, plus guides and daily IT news.">
 <link rel="canonical" href="https://gatewardops.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gatewardops.com/">
 <meta property="og:title" content="GatewardOps — practical IT tools that run in your browser">
-<meta property="og:description" content="Subnet calculator, PDF tools, scripts, cheat sheets and guides. Everything runs on your device: no sign-up, no tracking.">
+<meta property="og:description" content="14 free IT tools, scripts, cheat sheets and guides: subnet calculators, DNS lookup, PDF tools and converter and more. Everything runs on your device: no sign-up, no tracking.">
 <meta property="og:image" content="https://gatewardops.com/e8e58e0e-e505-410d-b458-2b1f1f497681.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="gatewardops.com: practical IT tools that run in your browser">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"GatewardOps","url":"https://gatewardops.com/","description":"Free IT tools that run in your browser, plus guides, scripts and daily IT news."}</script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b1424">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
@@ -110,8 +111,16 @@
   .quick a:hover { border-color: rgba(242,169,0,.5); background: var(--bg-raised-2); transform: translateY(-2px); }
   .quick li:first-child a { border-color: rgba(242,169,0,.35); }
   .quick b { display: block; font-size: 16px; font-weight: 600; }
-  .quick small { display: block; color: var(--text-dim); font-size: 14px; margin-top: 2px; }
-  @media (prefers-reduced-motion: reduce) { .quick a:hover { transform: none; } }
+  .quick small { display: block; color: var(--text-dim); font-size: 14px; line-height: 1.5; margin-top: 4px; }
+  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .q-tag { font: 500 12px/1.4 var(--font-mono); color: var(--text-dim); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .quick li:first-child .q-tag { color: var(--accent); border-color: rgba(242,169,0,.35); }
+  .quick .q-all { grid-column: 1 / -1; }
+  .quick .q-all a { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; font-size: 14px; color: var(--text-dim); background: rgba(17,29,51,.5); }
+  .quick .q-all a:hover { color: var(--text); }
+  .quick .q-all svg.i { color: var(--accent); flex: none; transition: transform .15s; }
+  .quick .q-all a:hover svg.i { transform: translateX(3px); }
+  @media (prefers-reduced-motion: reduce) { .quick a:hover, .quick .q-all a:hover svg.i { transform: none; } }
 
   /* Panels */
   .panel { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
@@ -192,27 +201,19 @@
 
   /* Tool panels (hash, JWT) */
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  /* Tools: grouped list with search */
-  .tool-search { position: relative; display: flex; align-items: center; gap: 10px; max-width: 560px; margin: 0 0 22px; }
-  .tool-search svg.i { position: absolute; left: 14px; color: var(--text-dim); pointer-events: none; }
-  .tool-search input { flex: 1; min-width: 0; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 11px 16px 11px 40px; font: 400 15px/1.4 var(--font-sans); }
-  .tool-search input:focus { border-color: var(--accent); outline: none; }
-  .tool-count { color: var(--text-dim); font: 500 13px/1.4 var(--font-mono); white-space: nowrap; }
+  /* Tools: grouped list */
   .tool-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .tool-group { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 12px 10px; }
-  .tool-group[hidden] { display: none; }
   .tool-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 0 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
   .tool-group-head h3 { margin: 0; font-size: 17px; line-height: 1.35; }
   .tool-group-head span { color: var(--text-dim); font-size: 14px; }
   .tool-list { list-style: none; margin: 0; padding: 0; }
-  .tool-list li[hidden] { display: none; }
   .tool-list a { display: grid; grid-template-columns: 40px minmax(0, 1fr) 16px; gap: 14px; align-items: center; padding: 12px 10px; border-radius: 8px; color: var(--text); text-decoration: none; transition: background .15s; }
   .tool-list a:hover, .tool-list a:focus-visible { background: var(--bg-raised-2); }
   .tool-list .t b { display: block; font-weight: 600; font-size: 15.5px; line-height: 1.35; }
   .tool-list .t small { display: block; color: var(--text-dim); font-size: 14px; line-height: 1.45; margin-top: 2px; }
   .tool-list svg.go { color: var(--text-dim); transition: transform .15s, color .15s; }
   .tool-list a:hover svg.go { color: var(--accent); transform: translateX(3px); }
-  .no-match { color: var(--text-dim); margin: 6px 0 0; }
   .panels-head { font-size: 17px; margin: 40px 0 0; }
   @media (max-width: 760px) { .tool-groups { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .tool-list svg.go, .tool-list a { transition: none; } }
@@ -291,7 +292,9 @@
     .news-list { grid-template-columns: 1fr; }
     .lead { font-size: 17px; }
     .quick { grid-template-columns: 1fr; }
-    .quick a { flex-direction: row; align-items: center; padding: 14px 16px; }
+    .quick a { flex-direction: row; align-items: flex-start; gap: 14px; padding: 14px 16px; }
+    .q-tag { display: none; }
+    .quick .q-all a { padding: 12px 16px; }
     header.site .wrap { gap: 8px; }
     nav a { padding: 6px 7px; font-size: 14px; }
     nav a.source { margin-left: 2px; padding: 6px 8px; }
@@ -345,7 +348,7 @@
     <div class="wrap hero-grid">
       <div>
         <h1>Practical IT tools that run in your browser.</h1>
-        <p class="lead">Calculators, scripts and step-by-step guides for everyday admin work, plus a daily digest of IT and security news.</p>
+        <p class="lead">14 browser tools, scripts and step-by-step guides for everyday admin work, plus a daily digest of IT and security news.</p>
         <ul class="promises">
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Every tool runs on your device. Nothing is uploaded.</li>
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>No sign-up, no cookies, no analytics.</li>
@@ -357,10 +360,11 @@
       </div>
 
       <ul class="quick" aria-label="Start here">
-        <li><a href="#cidr"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span><b>Subnet calculator</b><small>Network, mask and host range</small></span></a></li>
-        <li><a href="tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span><b>PDF tools</b><small>Merge, split, compress</small></span></a></li>
-        <li><a href="#downloads"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span><b>Diagnostics script</b><small>One-click network report</small></span></a></li>
-        <li><a href="#guides"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>Guides</b><small>Real setups, step by step</small></span></a></li>
+        <li><a href="#cidr"><span class="q-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="q-tag">Networking</span></span><span class="q-txt"><b>Subnet calculator</b><small>Network, broadcast, host range and mask for any IPv4 block, right on this page.</small></span></a></li>
+        <li><a href="tools/pdf.html"><span class="q-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="q-tag">5 tools in one</span></span><span class="q-txt"><b>PDF tools</b><small>Merge, split, compress and reorder PDFs, and convert Word, pictures and text to PDF and back.</small></span></a></li>
+        <li><a href="#downloads"><span class="q-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span class="q-tag">PowerShell</span></span><span class="q-txt"><b>Diagnostics script</b><small>Checks IP, gateway, DNS, ports and proxy, and saves one text report. No admin rights.</small></span></a></li>
+        <li><a href="#guides"><span class="q-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="q-tag">Step by step</span></span><span class="q-txt"><b>Guides</b><small>A custom domain on GitHub Pages and a self-updating news page, including what went wrong.</small></span></a></li>
+        <li class="q-all"><a href="#tools"><span>See all 14 tools, from DNS lookup to QR codes</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
       </ul>
 
     </div>
@@ -408,49 +412,42 @@
         <h2 id="tools-h">Tools</h2>
         <p>14 small tools for IT work and everyday jobs. They all run in your browser, so nothing you type or upload leaves your device.</p>
       </div>
-      <div class="tool-search">
-        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-        <label for="tool-q" class="sr-only">Search the tools</label>
-        <input id="tool-q" type="search" placeholder="Search tools…" autocomplete="off" spellcheck="false">
-        <span class="tool-count" id="tool-count" aria-live="polite">14 tools</span>
-      </div>
       <div class="tool-groups">
         <section class="tool-group" aria-labelledby="tg-net">
           <div class="tool-group-head"><h3 id="tg-net">Networking</h3><span>Addresses, subnets and DNS.</span></div>
           <ul class="tool-list">
-            <li data-k="cidr ipv4 subnet mask network broadcast wildcard calculator"><a href="#cidr"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="t"><b>IPv4 subnet calculator</b><small>Network, broadcast, host range and mask for any IPv4 block. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="ipv6 subnet prefix calculator reverse"><a href="tools/ipv6.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="t"><b>IPv6 subnet calculator</b><small>Prefixes, address types, reverse DNS zones and subnet splitting.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="dns lookup mx txt spf dmarc dkim nameserver domain"><a href="tools/dns.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="t"><b>DNS lookup</b><small>A, AAAA, MX, TXT and more, plus an email check for SPF and DMARC.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="ip address ipv4 ipv6 my ip public internet provider browser"><a href="tools/myip.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg></span><span class="t"><b>What's my IP?</b><small>Your public IPv4 and IPv6 address, an IPv6 check and device details.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="#cidr"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="t"><b>IPv4 subnet calculator</b><small>Network, broadcast, host range and mask for any IPv4 block. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/ipv6.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="t"><b>IPv6 subnet calculator</b><small>Prefixes, address types, reverse DNS zones and subnet splitting.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/dns.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="t"><b>DNS lookup</b><small>A, AAAA, MX, TXT and more, plus an email check for SPF and DMARC.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/myip.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg></span><span class="t"><b>What's my IP?</b><small>Your public IPv4 and IPv6 address, an IPv6 check and device details.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
         <section class="tool-group" aria-labelledby="tg-sec">
           <div class="tool-group-head"><h3 id="tg-sec">Security</h3><span>Passwords, hashes and tokens.</span></div>
           <ul class="tool-list">
-            <li data-k="password passphrase generator random strong secure"><a href="tools/password.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="t"><b>Password generator</b><small>Strong passwords and easy-to-type passphrases, with a strength estimate.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="hash sha256 sha1 sha512 checksum file"><a href="#hash"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span><span class="t"><b>Hash generator</b><small>SHA-1 and SHA-2 checksums for text or files. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="jwt token decode json web token oauth"><a href="#jwt"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></span><span class="t"><b>JWT decoder</b><small>Read a token's header and payload and check when it expires. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/password.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="t"><b>Password generator</b><small>Strong passwords and easy-to-type passphrases, with a strength estimate.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="#hash"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span><span class="t"><b>Hash generator</b><small>SHA-1 and SHA-2 checksums for text or files. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="#jwt"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></span><span class="t"><b>JWT decoder</b><small>Read a token's header and payload and check when it expires. Works right on this page.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
         <section class="tool-group" aria-labelledby="tg-admin">
           <div class="tool-group-head"><h3 id="tg-admin">Linux and sysadmin</h3><span>Permissions, schedules and timestamps.</span></div>
           <ul class="tool-list">
-            <li data-k="chmod permissions linux unix umask rwx"><a href="tools/chmod.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span class="t"><b>chmod calculator</b><small>File permissions as checkboxes, numbers or letters, with a umask helper.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="cron crontab schedule linux job"><a href="tools/cron.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="t"><b>Cron explainer</b><small>Any crontab schedule in plain English, with its next run times.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="timestamp unix epoch time date iso active directory filetime timezone"><a href="tools/timestamp.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="t"><b>Timestamp converter</b><small>Unix time, ISO dates and Active Directory values in any time zone.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/chmod.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span class="t"><b>chmod calculator</b><small>File permissions as checkboxes, numbers or letters, with a umask helper.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/cron.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="t"><b>Cron explainer</b><small>Any crontab schedule in plain English, with its next run times.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/timestamp.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="t"><b>Timestamp converter</b><small>Unix time, ISO dates and Active Directory values in any time zone.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
         <section class="tool-group" aria-labelledby="tg-files">
           <div class="tool-group-head"><h3 id="tg-files">Everyday files</h3><span>PDFs, conversions, photos and QR codes.</span></div>
           <ul class="tool-list">
-            <li data-k="pdf merge split compress combine pages"><a href="tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="t"><b>PDF tools</b><small>Merge, split, compress and reorder PDFs.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="pdf converter convert word docx doc to pdf from pdf jpg png image picture text txt markdown csv"><a href="tools/pdf.html#convert"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-convert"/></svg></span><span class="t"><b>PDF converter</b><small>Word, pictures and text to PDF, and PDF to Word, text or images.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="image photo compress resize jpg jpeg png webp convert exif gps"><a href="tools/image.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="t"><b>Image compressor</b><small>Shrink, resize and convert photos, and remove hidden GPS data.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li data-k="qr code generator wifi vcard link"><a href="tools/qr.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></span><span class="t"><b>QR code generator</b><small>QR codes for links, Wi-Fi, contacts, email and text messages.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="t"><b>PDF tools</b><small>Merge, split, compress and reorder PDFs.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/pdf.html#convert"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-convert"/></svg></span><span class="t"><b>PDF converter</b><small>Word, pictures and text to PDF, and PDF to Word, text or images.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/image.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="t"><b>Image compressor</b><small>Shrink, resize and convert photos, and remove hidden GPS data.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="tools/qr.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></span><span class="t"><b>QR code generator</b><small>QR codes for links, Wi-Fi, contacts, email and text messages.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
       </div>
-      <p class="no-match" id="no-match" hidden>No tool matches that. Try a shorter word, or <a href="mailto:contact@gatewardops.com">suggest a tool</a>.</p>
       <h3 class="panels-head" id="quick">Try it here</h3>
 
       <div class="tool-panels">
@@ -966,24 +963,6 @@
     }
   }).catch(function () {
     message("Headlines could not be loaded right now.");
-  });
-})();
-</script>
-<script>
-/* Tool search: filters the grouped list as you type. */
-(function () {
-  var q = document.getElementById("tool-q"); if (!q) return;
-  var items = Array.prototype.slice.call(document.querySelectorAll(".tool-list li")), count = document.getElementById("tool-count"), none = document.getElementById("no-match");
-  q.addEventListener("input", function () {
-    var words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean), shown = 0;
-    items.forEach(function (li) {
-      var hay = (li.textContent + " " + li.dataset.k).toLowerCase();
-      var hit = words.every(function (w) { return hay.indexOf(w) >= 0; });
-      li.hidden = !hit; if (hit) shown++;
-    });
-    document.querySelectorAll(".tool-group").forEach(function (g) { g.hidden = !g.querySelector("li:not([hidden])"); });
-    count.textContent = words.length ? shown + " of " + items.length : items.length + " tools";
-    none.hidden = shown > 0;
   });
 })();
 </script>
