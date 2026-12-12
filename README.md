@@ -17,9 +17,9 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 
 ## Tools
 
-- **CIDR / subnet calculator**: network, broadcast, host range, masks and address type for IPv4.
-- **Hash generator**: SHA-1/256/384/512 for text or files, via the Web Crypto API.
-- **JWT decoder**: header, payload and time claims. Decodes only; it does not verify signatures.
+- **IPv4 subnet calculator** (`tools/subnet.html`, also on the home page): network, broadcast, host range, masks and address type for IPv4.
+- **Hash generator** (`tools/hash.html`, also on the home page): SHA-1/256/384/512 for text or files, via the Web Crypto API.
+- **JWT decoder** (`tools/jwt.html`, also on the home page): header, payload and time claims. Decodes only; it does not verify signatures.
 - **PDF tools** (`tools/pdf.html`): merge, split, compress and organize PDFs in the browser, using pdf-lib and PDF.js from cdnjs.
 - **DNS lookup** (`tools/dns.html`): DNS records, email-setup check and reverse lookups via DNS over HTTPS (Cloudflare or Google).
 - **chmod calculator** (`tools/chmod.html`): Linux permissions between checkboxes, octal and symbolic modes, with special bits and a umask helper.
