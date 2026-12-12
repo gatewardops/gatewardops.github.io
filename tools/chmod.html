@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chmod calculator — GatewardOps</title>
+<meta name="description" content="Work out Linux file permissions: tick boxes or type 755 or rwxr-xr-x and get the chmod command, the ls -l view and a plain-English explanation.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #1a2842; --bg-raised-2: #16243f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 24px; }
+  .tabs button { background: none; border: 0; border-radius: 999px; color: var(--text-dim); font: 500 15px var(--font-sans); padding: 8px 18px; cursor: pointer; transition: color .15s, background .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+
+  .panel { position: relative; background: linear-gradient(180deg, #13213b, #0f1a2f); border: 1px solid #2b3d60; border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="file"] { font: 400 14px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-right: 10px; cursor: pointer; font: 500 14px var(--font-sans); }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .choices { display: grid; gap: 8px; margin: 0 0 18px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .choices input { margin-top: 5px; accent-color: var(--accent); }
+  .choices small { display: block; color: var(--text-dim); font-size: 13px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .file-list { list-style: none; margin: 14px 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .file-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .file-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-list .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .results { list-style: none; margin: 12px 0 0; padding: 0; }
+  .results li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .results a { font-weight: 500; word-break: break-all; }
+  .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
+  .results .good { color: var(--ok); }
+
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .page.deleted { opacity: .35; border-style: dashed; }
+  .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb canvas { max-width: 100%; max-height: 140px; box-shadow: 0 0 0 1px var(--line); background: #fff; transition: transform .15s; }
+  @media (prefers-reduced-motion: reduce) { .thumb canvas { transition: none; } }
+  .page .num { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .page .controls { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(242,169,0,.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modes .field { margin: 0 0 18px; }
+  .modes input { font-size: 20px; letter-spacing: .04em; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .table-wrap { overflow-x: auto; }
+  table.grid { border-collapse: collapse; width: 100%; font-size: 15px; }
+  .grid th, .grid td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: center; }
+  .grid thead th { font-weight: 500; color: var(--text-dim); font-size: 14px; }
+  .grid tbody th { text-align: left; font-weight: 500; }
+  .grid tbody th small { display: block; color: var(--text-dim); font-weight: 400; font-size: 13px; font-family: var(--font-mono); }
+  .grid input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+  .grid td.d { font: 600 22px var(--font-mono); color: var(--accent); }
+  .grid th.d { width: 70px; }
+  .v { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .special { border: 1px solid var(--line); border-radius: 6px; margin: 18px 0 0; padding: 10px 16px 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 18px; }
+  .special legend { font-size: 14px; font-weight: 500; padding: 0 6px; }
+  .special label { font-weight: 500; font-size: 15px; margin: 0; cursor: pointer; }
+  .special input { accent-color: var(--accent); margin-right: 4px; }
+  .special small { display: block; color: var(--text-dim); font-weight: 400; font-size: 13px; margin-top: 2px; }
+  .out { margin-top: 8px; border-top: 1px solid var(--line); }
+  .out .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .out .k { width: 150px; color: var(--text-dim); font-size: 14px; }
+  .out code { font: 500 16px var(--font-mono); color: var(--accent); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .out .filename { margin: 14px 0 0; max-width: 340px; }
+  .out .filename input { font-size: 15px; }
+  .explain { margin: 18px 0; padding-left: 20px; color: var(--text); font-size: 15px; }
+  .explain li { margin: 4px 0; }
+  .explain li.warn { color: var(--error); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--text-dim); }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button:hover { color: var(--accent); border-color: var(--accent); }
+  .panel.umask { margin-top: 24px; }
+  .um-res { font-size: 15px; align-self: center; }
+  .um-res div { padding: 3px 0; }
+  .um-res code { font-family: var(--font-mono); color: var(--accent); }
+  @media (max-width: 720px) { .special { grid-template-columns: 1fr; } .out .k { width: 100%; } }
+  @media (max-width: 480px) { .modes { grid-template-columns: 1fr; } .grid th, .grid td { padding: 8px 6px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Linux</p>
+    <h1>chmod calculator</h1>
+    <p class="lead">Tick the permissions you want, or type a mode such as <code>755</code> or <code>rwxr-xr-x</code>. You get the chmod command, the <code>ls -l</code> view and what it means in plain English.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="cm-h">
+    <h2 id="cm-h">Permissions</h2>
+    <p class="hint">Every change updates the other fields straight away.</p>
+
+    <div class="modes">
+      <div class="field">
+        <label for="cm-oct">Numeric (octal)</label>
+        <input id="cm-oct" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="4" value="755" aria-describedby="cm-status">
+      </div>
+      <div class="field">
+        <label for="cm-sym">Symbolic</label>
+        <input id="cm-sym" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="10" value="rwxr-xr-x" aria-describedby="cm-status">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="grid" aria-label="Permission checkboxes">
+        <thead><tr><th scope="col"><span class="sr-only">Who</span></th><th scope="col">Read <span class="v">4</span></th><th scope="col">Write <span class="v">2</span></th><th scope="col">Execute <span class="v">1</span></th><th scope="col" class="d">Digit</th></tr></thead>
+        <tbody id="cm-grid"></tbody>
+      </table>
+    </div>
+
+    <fieldset class="special">
+      <legend>Special bits</legend>
+      <label><input type="checkbox" id="cm-suid"> setuid <span class="v">4000</span><small>A program runs as its owner</small></label>
+      <label><input type="checkbox" id="cm-sgid"> setgid <span class="v">2000</span><small>Runs as the group; in a folder, new files get the folder's group</small></label>
+      <label><input type="checkbox" id="cm-sticky"> sticky <span class="v">1000</span><small>In a folder, only a file's owner can delete it</small></label>
+    </fieldset>
+
+    <p class="status" id="cm-status" role="status"></p>
+
+    <div class="out">
+      <div class="line"><span class="k">Command</span><code id="cm-cmd"></code><button type="button" class="icon-btn" data-copy="cm-cmd">Copy</button></div>
+      <div class="line"><span class="k">Symbolic command</span><code id="cm-cmd2"></code><button type="button" class="icon-btn" data-copy="cm-cmd2">Copy</button></div>
+      <div class="line"><span class="k">ls -l shows</span><code id="cm-ls"></code></div>
+      <div class="field filename">
+        <label for="cm-file">File or folder name in the command</label>
+        <input id="cm-file" type="text" autocomplete="off" spellcheck="false" value="file">
+      </div>
+    </div>
+    <ul class="explain" id="cm-explain"></ul>
+
+    <div class="presets">Common modes:
+      <button type="button" data-mode="644">644 file</button>
+      <button type="button" data-mode="755">755 script / folder</button>
+      <button type="button" data-mode="600">600 private key</button>
+      <button type="button" data-mode="700">700 private folder</button>
+      <button type="button" data-mode="775">775 shared folder</button>
+      <button type="button" data-mode="1777">1777 like /tmp</button>
+    </div>
+  </section>
+
+  <section class="panel umask" aria-labelledby="um-h">
+    <h2 id="um-h">umask</h2>
+    <p class="hint">The umask removes permissions from new files and folders. Enter one to see what new items get.</p>
+    <div class="modes">
+      <div class="field">
+        <label for="um-in">umask</label>
+        <input id="um-in" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="4" value="022">
+      </div>
+      <div class="um-res" id="um-out" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>Each digit adds up read (4), write (2) and execute (1): 7 = rwx, 5 = r-x, 4 = r--. The three digits are for the owner, the group and everyone else.</li>
+      <li>On a folder, read lets you list it, write lets you create and delete files in it, and execute lets you enter it.</li>
+      <li>In <code>ls -l</code>, a lowercase <code>s</code> or <code>t</code> means the special bit and execute are both set; uppercase <code>S</code> or <code>T</code> means the special bit is set without execute.</li>
+      <li>On Linux, <code>chmod 755</code> on a folder keeps any setuid or setgid bit it already has. To clear them, use five digits, such as <code>chmod 00755</code>, or <code>chmod g-s</code>.</li>
+      <li>Everything runs in your browser. The address bar updates, so you can bookmark or share a mode.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var oct = $("cm-oct"), sym = $("cm-sym"), grid = $("cm-grid"), status = $("cm-status"), file = $("cm-file");
+  var WHO = [["Owner", "u", "user who owns it", 6], ["Group", "g", "members of its group", 3], ["Others", "o", "everyone else", 0]];
+  var BITS = [["r", 4, "read"], ["w", 2, "write"], ["x", 1, "execute"]];
+  var SPECIAL = [["cm-suid", 2048], ["cm-sgid", 1024], ["cm-sticky", 512]];
+  var mode = 493; // 0755
+  var boxes = [];
+
+  // Build the 3 x 3 checkbox grid.
+  WHO.forEach(function (w) {
+    var tr = document.createElement("tr"), th = document.createElement("th");
+    th.scope = "row"; th.textContent = w[0];
+    var sm = document.createElement("small"); sm.textContent = w[1]; th.appendChild(sm);
+    tr.appendChild(th);
+    BITS.forEach(function (b) {
+      var td = document.createElement("td"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.value = (b[1] << w[3]);
+      cb.setAttribute("aria-label", w[0] + " " + b[2]);
+      td.appendChild(cb); tr.appendChild(td); boxes.push(cb);
+    });
+    var d = document.createElement("td"); d.className = "d"; d.dataset.shift = w[3]; tr.appendChild(d);
+    grid.appendChild(tr);
+  });
+
+  function pad(n, len) { n = String(n); while (n.length < len) n = "0" + n; return n; }
+  function octal(m) { return (m >> 9 ? (m >> 9).toString(8) : "") + pad((m & 511).toString(8), 3); }
+
+  function symbolic(m) {
+    var s = "";
+    WHO.forEach(function (w, i) {
+      var t = (m >> w[3]) & 7, special = m & (2048 >> i);
+      s += (t & 4 ? "r" : "-") + (t & 2 ? "w" : "-");
+      var x = t & 1, ch = i === 2 ? "t" : "s";
+      s += special ? (x ? ch : ch.toUpperCase()) : (x ? "x" : "-");
+    });
+    return s;
+  }
+
+  function parseOctal(s) {
+    s = s.trim();
+    if (!/^[0-7]{1,4}$/.test(s)) return null;
+    return parseInt(s, 8);
+  }
+
+  function parseSymbolic(s) {
+    s = s.trim();
+    if (s.length === 10) s = s.slice(1); // drop the file-type character from ls -l output
+    if (s.length !== 9) return null;
+    var m = 0;
+    for (var i = 0; i < 3; i++) {
+      var p = s.substr(i * 3, 3), shift = WHO[i][3], sp = i === 2 ? "t" : "s";
+      if (!/^[r-]$/.test(p[0]) || !/^[w-]$/.test(p[1])) return null;
+      if (p[0] === "r") m |= 4 << shift;
+      if (p[1] === "w") m |= 2 << shift;
+      var c = p[2];
+      if (c === "x") m |= 1 << shift;
+      else if (c === sp) m |= (1 << shift) | (2048 >> i);
+      else if (c === sp.toUpperCase()) m |= 2048 >> i;
+      else if (c !== "-") return null;
+    }
+    return m;
+  }
+
+  function letters(t) { return (t & 4 ? "r" : "") + (t & 2 ? "w" : "") + (t & 1 ? "x" : ""); }
+
+  function symCommand(m) {
+    return WHO.map(function (w, i) {
+      var spec = m & (2048 >> i) ? (i === 2 ? "t" : "s") : "";
+      return w[1] + "=" + letters((m >> w[3]) & 7) + spec;
+    }).join(",");
+  }
+
+  function quote(name) {
+    name = name.trim() || "file";
+    return /^[\w.\/@%+=:,-]+$/.test(name) ? name : "'" + name.replace(/'/g, "'\\''") + "'";
+  }
+
+  function describe(t) {
+    var can = [];
+    if (t & 4) can.push("read");
+    if (t & 2) can.push("change");
+    if (t & 1) can.push("run or enter");
+    if (!can.length) return "no access";
+    if (can.length === 1) return "can " + can[0] + " it";
+    return "can " + can.slice(0, -1).join(", ") + " and " + can[can.length - 1] + " it";
+  }
+
+  function explain(m) {
+    var ul = $("cm-explain"); ul.textContent = "";
+    function add(text, warn) { var li = document.createElement("li"); li.textContent = text; if (warn) li.className = "warn"; ul.appendChild(li); }
+    WHO.forEach(function (w) {
+      var d = describe((m >> w[3]) & 7);
+      add(w[0] + " (" + w[2] + "): " + d + ".");
+    });
+    if (m & 2048) add("setuid: when run, the program gets the owner's rights. Use with care, especially if the owner is root.", true);
+    if (m & 1024) add("setgid: a program runs with the group's rights; in a folder, new files get the folder's group.");
+    if (m & 512) add("sticky: in a shared folder, people can only delete or rename their own files.");
+    if ((m & 2) && !(m & 512)) add("Anyone on the system can change or delete this. That is rarely what you want.", true);
+    else if (m & 2) add("Anyone can create files here, but the sticky bit stops them deleting other people's files.");
+    if (!(m & 256) && (m & 63)) add("The owner can't read it, but others can. This is unusual.", true);
+  }
+
+  function render(from) {
+    if (from !== "oct") { oct.value = octal(mode); oct.removeAttribute("aria-invalid"); }
+    if (from !== "sym") { sym.value = symbolic(mode); sym.removeAttribute("aria-invalid"); }
+    boxes.forEach(function (cb) { cb.checked = !!(mode & cb.value); });
+    SPECIAL.forEach(function (s) { $(s[0]).checked = !!(mode & s[1]); });
+    grid.querySelectorAll("td.d").forEach(function (td) { td.textContent = (mode >> td.dataset.shift) & 7; });
+    var name = quote(file.value);
+    $("cm-cmd").textContent = "chmod " + octal(mode) + " " + name;
+    $("cm-cmd2").textContent = "chmod " + symCommand(mode) + " " + name;
+    $("cm-ls").textContent = "-" + symbolic(mode) + "  (folder: d" + symbolic(mode) + ")";
+    explain(mode);
+    status.textContent = ""; status.className = "status";
+    try { history.replaceState(null, "", "#m=" + octal(mode)); } catch (e) {}
+  }
+
+  function bad(input, msg) {
+    input.setAttribute("aria-invalid", "true");
+    status.textContent = msg; status.className = "status error";
+  }
+
+  oct.addEventListener("input", function () {
+    var m = parseOctal(oct.value);
+    if (m === null) return bad(oct, "Use 1 to 4 digits from 0 to 7, for example 644 or 2775.");
+    oct.removeAttribute("aria-invalid"); mode = m; render("oct");
+  });
+  sym.addEventListener("input", function () {
+    var m = parseSymbolic(sym.value);
+    if (m === null) return bad(sym, "Use 9 characters like rwxr-xr-x (r, w, x, s, t or -). A leading - or d from ls -l is fine.");
+    sym.removeAttribute("aria-invalid"); mode = m; render("sym");
+  });
+  boxes.forEach(function (cb) {
+    cb.addEventListener("change", function () { mode = cb.checked ? mode | cb.value : mode & ~cb.value; render(); });
+  });
+  SPECIAL.forEach(function (s) {
+    $(s[0]).addEventListener("change", function (e) { mode = e.target.checked ? mode | s[1] : mode & ~s[1]; render(); });
+  });
+  file.addEventListener("input", function () { render("both"); });
+  document.querySelectorAll("[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () { mode = parseInt(b.dataset.mode, 8); render(); });
+  });
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = $(b.dataset.copy).textContent;
+      function done() { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+    });
+  });
+
+  // umask
+  var umIn = $("um-in"), umOut = $("um-out");
+  function umask() {
+    var u = parseOctal(umIn.value);
+    umOut.textContent = "";
+    if (u === null) { umIn.setAttribute("aria-invalid", "true"); umOut.textContent = "Use 3 or 4 octal digits, for example 022 or 077."; return; }
+    umIn.removeAttribute("aria-invalid");
+    [["New files", 438], ["New folders", 511]].forEach(function (r) {
+      var m = r[1] & ~u & 511, div = document.createElement("div"), c = document.createElement("code");
+      div.appendChild(document.createTextNode(r[0] + ": "));
+      c.textContent = pad(m.toString(8), 3) + "  " + (r[1] === 511 ? "d" : "-") + symbolic(m);
+      div.appendChild(c); umOut.appendChild(div);
+    });
+  }
+  umIn.addEventListener("input", umask);
+
+  var h = /[#&]m=([0-7]{1,4})/.exec(location.hash);
+  if (h) mode = parseInt(h[1], 8);
+  render(); umask();
+})();
+</script>
+</body>
+</html>
