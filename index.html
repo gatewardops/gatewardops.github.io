@@ -249,13 +249,18 @@
   .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
 
   /* News */
-  .news-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-  .news-item { min-width: 0; position: relative; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s; }
+  .news-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: news; }
+  .news-item { min-width: 0; position: relative; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s; }
   .news-item:has(a):hover { border-color: #3a5078; background: var(--bg-raised-2); }
-  .news-item a { color: var(--text); text-decoration: none; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; }
-  .news-item a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .news-item:has(a):hover a { color: var(--accent); }
-  .news-item .meta { order: -1; align-self: flex-start; font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .news-item .rank { font: 600 13px/1 var(--font-mono); color: var(--accent); }
+  .news-item h3 { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; }
+  .news-item h3 a { color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+  .news-item h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .news-item:has(a):hover h3 a { color: var(--accent); }
+  .news-item p { margin: 0; color: var(--text-dim); font-size: 15px; line-height: 1.55; }
+  .news-item .meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .news-item .pop { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--text-dim); }
+  .news-item .pop b { color: var(--text); font-weight: 500; }
   .news-updated { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin: 18px 0 0; }
 
   /* Footer */
@@ -274,6 +279,7 @@
     .wide .console-body { grid-template-columns: 1fr; gap: 16px; }
     h1 { max-width: 18ch; }
     .tool-panels { grid-template-columns: 1fr; }
+    .news-list { grid-template-columns: 1fr; }
     header.site { position: static; }
     header.site .wrap { padding-top: 10px; padding-bottom: 10px; }
     nav a { padding: 6px 9px; }
@@ -291,6 +297,7 @@
     .console-bar, .console-body { padding-left: 18px; padding-right: 18px; }
     dl.results dd { font-size: 14px; }
     .news-list { grid-template-columns: 1fr; }
+    .news-item h3 { font-size: 17px; }
     .lead { font-size: 17px; }
     .quick { grid-template-columns: 1fr; }
     .quick a { flex-direction: row; align-items: flex-start; gap: 14px; padding: 14px 16px; }
@@ -398,10 +405,10 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="news-h">Today in IT</h2>
-        <p>Security and IT headlines from public feeds, collected every morning by a Python script on GitHub Actions. Each link opens the original source.</p>
+        <p>The three most talked-about IT and security stories of the day, ranked every morning by Hacker News discussion and how many news sites covered them.</p>
       </div>
       <ul class="news-list" id="news-list">
-        <li class="news-item"><span class="meta">Loading headlines…</span></li>
+        <li class="news-item"><span class="meta">Loading today's top stories…</span></li>
       </ul>
       <p class="news-updated" id="news-updated"></p>
     </div>
@@ -945,25 +952,39 @@
     if (!r.ok) throw new Error(r.status);
     return r.json();
   }).then(function (data) {
-    var items = (data && data.items) || [];
-    if (!items.length) { message("No headlines yet. The first digest is collected on the next scheduled run."); return; }
+    var items = ((data && data.items) || []).slice(0, 3);
+    if (!items.length) { message("No stories yet. The first digest is collected on the next scheduled run."); return; }
     list.innerHTML = "";
-    items.forEach(function (it) {
+    items.forEach(function (it, n) {
       var url = safeUrl(it.link);
       if (!url || !it.title) return;
       var li = document.createElement("li"); li.className = "news-item";
-      var a = document.createElement("a"); a.href = url; a.textContent = it.title; a.rel = "noopener noreferrer"; a.target = "_blank";
-      var m = document.createElement("span"); m.className = "meta";
+      var top = document.createElement("span"); top.className = "meta";
+      var rank = document.createElement("span"); rank.className = "rank"; rank.textContent = "#" + (n + 1) + "  ";
       var when = it.published ? new Date(it.published) : null;
-      m.textContent = (it.source || "") + (when && !isNaN(when) ? " · " + when.toISOString().slice(0, 10) : "");
-      li.appendChild(a); li.appendChild(m); list.appendChild(li);
+      top.appendChild(rank);
+      top.appendChild(document.createTextNode((it.source || "") + (when && !isNaN(when) ? " · " + when.toISOString().slice(0, 10) : "")));
+      var h = document.createElement("h3");
+      var a = document.createElement("a"); a.href = url; a.textContent = it.title; a.rel = "noopener noreferrer"; a.target = "_blank";
+      h.appendChild(a);
+      li.appendChild(top); li.appendChild(h);
+      if (it.summary) { var p = document.createElement("p"); p.textContent = it.summary; li.appendChild(p); }
+      var pop = [];
+      if (it.hn_points) pop.push(["" + it.hn_points, " points, " + (it.hn_comments || 0) + " comments on Hacker News"]);
+      if (it.also && it.also.length) pop.push(["" + (it.also.length + 1), " outlets: also " + it.also.join(", ")]);
+      if (pop.length) {
+        var d = document.createElement("div"); d.className = "pop";
+        pop.forEach(function (x) { var s = document.createElement("span"); var b = document.createElement("b"); b.textContent = x[0]; s.appendChild(b); s.appendChild(document.createTextNode(x[1])); d.appendChild(s); });
+        li.appendChild(d);
+      }
+      list.appendChild(li);
     });
     if (data.updated) {
       var d = new Date(data.updated);
       upd.textContent = "Last updated " + (isNaN(d) ? data.updated : d.toISOString().replace("T", " ").slice(0, 16) + " UTC") + ".";
     }
   }).catch(function () {
-    message("Headlines could not be loaded right now.");
+    message("The news could not be loaded right now.");
   });
 })();
 </script>
