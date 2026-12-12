@@ -117,28 +117,29 @@
   .field-row input { flex: 1; min-width: 0; }
   .field-row.narrow { flex-wrap: wrap; }
   label.inline { margin: 0; }
-  select { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font: 500 15px var(--font-mono); }
+  select { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font: 500 15px/1.4 var(--font-mono); }
   select:focus { border-color: var(--accent); outline: none; }
   input[aria-invalid="true"] { border-color: var(--error); }
   .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); margin-top: 14px; }
   .btn-ghost:hover { border-color: var(--accent); color: var(--accent); filter: none; }
   .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--text-dim); }
-  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px/1.4 var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
   .presets button:hover { color: var(--accent); border-color: var(--accent); }
   dl.out { margin: 6px 0 0; border-top: 1px solid var(--line); }
   dl.out:empty { border: 0; }
-  dl.out div { display: grid; grid-template-columns: 190px 1fr auto; gap: 6px 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  dl.out div { display: grid; grid-template-columns: 190px 1fr; gap: 6px 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
   dl.out dt { color: var(--text-dim); font-size: 14px; }
-  dl.out dd { margin: 0; font: 500 15px var(--font-mono); overflow-wrap: anywhere; min-width: 0; }
+  dl.out dd { margin: 0; font: 500 15px/1.4 var(--font-mono); min-width: 0; display: flex; align-items: center; gap: 14px; }
+  dl.out dd .val { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   dl.out div.main dd { color: var(--accent); font-size: 17px; }
-  dl.out dd small { display: block; font: 400 13px var(--font-sans); color: var(--text-dim); margin-top: 2px; }
-  dl.out .icon-btn { justify-self: end; }
+  dl.out dd small { display: block; font: 400 13px/1.4 var(--font-sans); color: var(--text-dim); margin-top: 2px; }
+  dl.out .icon-btn { flex: none; }
   .bits { margin-top: 18px; font: 500 13px/1.9 var(--font-mono); display: flex; flex-wrap: wrap; gap: 4px 10px; }
   .bits:empty { display: none; }
   .bits span { padding: 1px 6px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--line); color: var(--text-dim); }
   .bits span.n { color: var(--accent); border-color: rgba(242,169,0,.45); }
   .bits span.p { background: linear-gradient(90deg, rgba(242,169,0,.18) var(--cut), transparent var(--cut)); color: var(--text); border-color: rgba(242,169,0,.45); }
-  .bits span.legend { width: 100%; padding: 0; background: none; border: 0; font: 400 13px var(--font-sans); color: var(--text-dim); }
+  .bits span.legend { width: 100%; padding: 0; background: none; border: 0; font: 400 13px/1.4 var(--font-sans); color: var(--text-dim); }
   .table-wrap { overflow-x: auto; }
   table.subs { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 6px; }
   .subs th, .subs td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
@@ -152,7 +153,9 @@
     .subs td { border: 0; padding: 0; overflow-wrap: anywhere; } .subs td:first-child { grid-row: span 2; }
     .subs td:nth-child(3) { color: var(--text-dim); font-size: 13px; } .subs td:nth-child(3)::before { content: "to "; font-family: var(--font-sans); }
     .subs tr.gap { display: block; text-align: center; } }
-  @media (max-width: 560px) { .field-row { flex-wrap: wrap; } .field-row .btn { width: 100%; } dl.out div { grid-template-columns: 1fr auto; } dl.out dt { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .field-row { flex-wrap: wrap; } .field-row .btn { width: 100%; } dl.out div { grid-template-columns: 1fr; } }
+  /* Fixed line heights, so nothing moves when the web fonts arrive */
+  input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
 </style>
 </head>
 <body>
@@ -358,10 +361,11 @@
   function row(label, value, note, main, copy) {
     var div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
     if (main) div.className = "main";
-    dt.textContent = label; dd.textContent = value;
-    if (note) { var sm = document.createElement("small"); sm.textContent = note; dd.appendChild(sm); }
+    var val = document.createElement("span"); val.className = "val"; val.textContent = value;
+    if (note) { var sm = document.createElement("small"); sm.textContent = note; val.appendChild(sm); }
+    dt.textContent = label; dd.appendChild(val);
+    if (copy !== false) dd.appendChild(copyBtn(value, label)); // inside <dd>: a <dl> row may only hold <dt> and <dd>
     div.appendChild(dt); div.appendChild(dd);
-    div.appendChild(copy === false ? document.createElement("span") : copyBtn(value, label));
     out.appendChild(div);
   }
 
