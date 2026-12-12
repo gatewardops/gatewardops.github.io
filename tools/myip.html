@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is my IP address? — GatewardOps</title>
+<meta name="description" content="See your public IPv4 and IPv6 address, check whether IPv6 works, and view your browser and device details. Copy a summary for IT support in one click.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #1a2842; --bg-raised-2: #16243f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 24px; }
+  .tabs button { background: none; border: 0; border-radius: 999px; color: var(--text-dim); font: 500 15px var(--font-sans); padding: 8px 18px; cursor: pointer; transition: color .15s, background .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+
+  .panel { position: relative; background: linear-gradient(180deg, #13213b, #0f1a2f); border: 1px solid #2b3d60; border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="file"] { font: 400 14px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-right: 10px; cursor: pointer; font: 500 14px var(--font-sans); }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .choices { display: grid; gap: 8px; margin: 0 0 18px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .choices input { margin-top: 5px; accent-color: var(--accent); }
+  .choices small { display: block; color: var(--text-dim); font-size: 13px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .file-list { list-style: none; margin: 14px 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .file-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .file-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-list .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .results { list-style: none; margin: 12px 0 0; padding: 0; }
+  .results li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .results a { font-weight: 500; word-break: break-all; }
+  .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
+  .results .good { color: var(--ok); }
+
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .page.deleted { opacity: .35; border-style: dashed; }
+  .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb canvas { max-width: 100%; max-height: 140px; box-shadow: 0 0 0 1px var(--line); background: #fff; transition: transform .15s; }
+  @media (prefers-reduced-motion: reduce) { .thumb canvas { transition: none; } }
+  .page .num { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .page .controls { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(242,169,0,.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .panel + .panel { margin-top: 24px; }
+  .ips { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ipcard { position: relative; background: var(--bg-input); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+  .ipcard .k { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
+  .ipcard .ip { display: block; font: 600 22px/1.3 var(--font-mono); color: var(--accent); overflow-wrap: anywhere; padding-right: 56px; }
+  .ipcard .ip.long { font-size: 18px; }
+  .ipcard.none .ip { color: var(--text-dim); font-size: 17px; font-weight: 500; }
+  .ipcard .sub { display: block; font-size: 14px; color: var(--text-dim); margin-top: 6px; overflow-wrap: anywhere; min-height: 1.4em; }
+  .ipcard .icon-btn { position: absolute; top: 14px; right: 14px; }
+  .verdict { margin: 16px 0 4px; font-size: 16px; font-weight: 500; min-height: 1.5em; }
+  .verdict.good { color: var(--ok); }
+  .verdict.meh { color: #e8b04b; }
+  dl.out { margin: 8px 0 0; }
+  dl.out:empty { display: none; }
+  dl.out div { display: grid; grid-template-columns: 200px 1fr; gap: 4px 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  dl.out div:first-child { border-top: 1px solid var(--line); }
+  dl.out dt { color: var(--text-dim); font-size: 14px; }
+  dl.out dd { margin: 0; font: 500 15px/1.4 var(--font-mono); overflow-wrap: anywhere; min-width: 0; }
+  .more { margin-top: 20px; }
+  .more .hint { margin: 8px 0 0; font-size: 14px; }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); filter: none; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 18px; }
+  .actions .status { margin: 0; min-height: 0; }
+  @media (max-width: 720px) { .ips { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { dl.out div { grid-template-columns: 1fr; } .ipcard .ip { font-size: 19px; } }
+  /* Fixed line heights, so nothing moves when the web fonts arrive */
+  input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Everyday</p>
+    <h1>What's my IP address?</h1>
+    <p class="lead">Your public IPv4 and IPv6 address, whether IPv6 works on your connection, and the details of your browser and device. Handy when IT support asks "what's your IP?".</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="ip-h">
+    <h2 id="ip-h" class="sr-only">Your IP addresses</h2>
+    <div class="ips">
+      <div class="ipcard" id="card4">
+        <span class="k">IPv4 address</span>
+        <code class="ip" id="ip4">Checking…</code>
+        <span class="sub" id="ip4-sub"></span>
+        <button type="button" class="icon-btn" data-copy="ip4" hidden>Copy</button>
+      </div>
+      <div class="ipcard" id="card6">
+        <span class="k">IPv6 address</span>
+        <code class="ip" id="ip6">Checking…</code>
+        <span class="sub" id="ip6-sub"></span>
+        <button type="button" class="icon-btn" data-copy="ip6" hidden>Copy</button>
+      </div>
+    </div>
+    <p class="verdict" id="verdict" role="status"></p>
+    <dl class="out" id="conn"></dl>
+
+    <div class="more">
+      <button class="btn btn-ghost" type="button" id="geo-btn">Show internet provider and approximate location</button>
+      <p class="hint" id="geo-note">This asks <a href="https://ipwho.is/">ipwho.is</a> about your IP address. Nothing happens until you click.</p>
+      <dl class="out" id="geo"></dl>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="dev-h">
+    <h2 id="dev-h">Your browser and device</h2>
+    <p class="hint">Read from your browser itself; none of this is sent anywhere.</p>
+    <dl class="out" id="dev"></dl>
+    <div class="actions">
+      <button class="btn" type="button" id="copy-all">Copy summary for IT support</button>
+      <span class="status" id="copy-status" role="status"></span>
+    </div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>Your public IP address is the address websites see when you connect. At home it usually belongs to your router, so every device in the house shares the same IPv4 address; with IPv6 each device often gets its own.</li>
+      <li>To find both addresses, the page asks Cloudflare's servers once over IPv4 (<code>1.1.1.1</code>) and once over IPv6 (<code>2606:4700:4700::1111</code>). If the IPv6 request can't connect, your connection doesn't support IPv6 yet. The host name comes from a reverse DNS lookup over DNS-over-HTTPS.</li>
+      <li>The country comes from Cloudflare. The provider and city are only looked up if you click the button, and are an estimate: with mobile data or a VPN they can be far off.</li>
+      <li>This site stores nothing: no cookies, no logs, no analytics. Cloudflare and ipwho.is see your IP address when your browser asks them, as any website you visit does.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var data = { v4: null, v6: null, ptr4: "", ptr6: "", trace: null, geo: null };
+  var regionName = (function () { try { var d = new Intl.DisplayNames(["en"], { type: "region" }); return function (c) { try { return d.of(c); } catch (e) { return c; } }; } catch (e) { return function (c) { return c; }; } })();
+
+  function get(url, opts, ms) {
+    var ctl = "AbortController" in window ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 6000);
+    return fetch(url, Object.assign({ cache: "no-store", signal: ctl && ctl.signal }, opts || {}))
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .finally(function () { clearTimeout(timer); });
+  }
+  function parseTrace(t) { var o = {}; t.split("\n").forEach(function (l) { var i = l.indexOf("="); if (i > 0) o[l.slice(0, i)] = l.slice(i + 1).trim(); }); return o.ip ? o : null; }
+
+  // Ask Cloudflare over a forced IPv4 / IPv6 connection; fall back to ipify.
+  function lookup(family) {
+    var cf = family === 4 ? "https://1.1.1.1/cdn-cgi/trace" : "https://[2606:4700:4700::1111]/cdn-cgi/trace";
+    var alt = family === 4 ? "https://api.ipify.org?format=json" : "https://api6.ipify.org?format=json";
+    return get(cf, null, 5000).then(parseTrace).then(function (t) { if (!t) throw new Error("bad trace"); return t; })
+      .catch(function () { return get(alt, null, 5000).then(function (j) { return { ip: JSON.parse(j).ip }; }); })
+      .then(function (t) { var ok = family === 4 ? /^\d+\.\d+\.\d+\.\d+$/.test(t.ip) : t.ip.indexOf(":") >= 0; return ok ? t : null; })
+      .catch(function () { return null; });
+  }
+
+  function reverseName(ip) {
+    if (ip.indexOf(":") < 0) return ip.split(".").reverse().join(".") + ".in-addr.arpa";
+    var halves = ip.split("::"), head = halves[0] ? halves[0].split(":") : [], tail = halves[1] ? halves[1].split(":") : [];
+    var groups = head.concat(new Array(8 - head.length - tail.length).fill("0"), tail);
+    return groups.map(function (g) { return ("000" + g).slice(-4); }).join("").split("").reverse().join(".") + ".ip6.arpa";
+  }
+  function ptr(ip) {
+    return get("https://cloudflare-dns.com/dns-query?type=PTR&name=" + encodeURIComponent(reverseName(ip)), { headers: { accept: "application/dns-json" } }, 5000)
+      .then(function (t) { var a = (JSON.parse(t).Answer || []).filter(function (x) { return x.type === 12; }); return a.length ? a[0].data.replace(/\.$/, "") : ""; })
+      .catch(function () { return ""; });
+  }
+
+  function row(dl, label, value) {
+    if (value === undefined || value === null || value === "") return;
+    var div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = label; dd.textContent = value; div.appendChild(dt); div.appendChild(dd); dl.appendChild(div);
+  }
+
+  function showIP(family, t) {
+    var card = $("card" + family), el = $("ip" + family), sub = $("ip" + family + "-sub"), btn = card.querySelector("[data-copy]");
+    if (t) { el.textContent = t.ip; el.classList.toggle("long", t.ip.length > 24); btn.hidden = false; card.classList.remove("none"); sub.textContent = "Looking up host name…"; }
+    else { el.textContent = family === 6 ? "Not available" : "Not available"; card.classList.add("none"); btn.hidden = true;
+      sub.textContent = family === 6 ? "Your connection didn't reach the IPv6 internet." : "Your connection didn't reach the IPv4 internet."; }
+  }
+
+  Promise.all([lookup(4), lookup(6)]).then(function (r) {
+    data.v4 = r[0]; data.v6 = r[1]; data.trace = r[0] || r[1];
+    showIP(4, r[0]); showIP(6, r[1]);
+    var v = $("verdict");
+    if (r[0] && r[1]) { v.textContent = "✓ IPv6 works. Your connection supports both IPv4 and IPv6."; v.className = "verdict good"; }
+    else if (r[0]) { v.textContent = "IPv4 only. Your connection or router doesn't use IPv6 yet. Websites still work; check your router's IPv6 setting or ask your provider."; v.className = "verdict meh"; }
+    else if (r[1]) { v.textContent = "IPv6 only. Your provider probably shares or translates IPv4 for you (for example DS-Lite or NAT64)."; v.className = "verdict good"; }
+    else { v.textContent = "Couldn't reach the lookup service. Are you offline, or is a content blocker stopping it?"; v.className = "verdict"; }
+    var t = data.trace, conn = $("conn");
+    if (t && t.loc) {
+      row(conn, "Country", t.loc === "XX" ? "Unknown" : t.loc === "T1" ? "Tor network" : regionName(t.loc) + " (" + t.loc + ")");
+      if (t.colo) row(conn, "Nearest Cloudflare site", t.colo + " (airport code)");
+      if (t.http) row(conn, "HTTP version", t.http.replace("http/", "HTTP/"));
+      if (t.tls) row(conn, "Encryption", t.tls.replace("TLSv", "TLS "));
+      if (t.warp) row(conn, "Cloudflare WARP VPN", t.warp === "off" ? "Off" : "On (" + t.warp + ")");
+    }
+    [[4, r[0]], [6, r[1]]].forEach(function (p) {
+      if (!p[1]) return;
+      ptr(p[1].ip).then(function (name) {
+        data["ptr" + p[0]] = name;
+        $("ip" + p[0] + "-sub").textContent = name ? "Host name: " + name : "No host name (reverse DNS) set.";
+      });
+    });
+    $("geo-btn").disabled = !(r[0] || r[1]);
+  });
+
+  // ----- provider and location (only on request) -----
+  $("geo-btn").addEventListener("click", function () {
+    var btn = this, out = $("geo");
+    btn.disabled = true; btn.textContent = "Looking up…"; out.textContent = "";
+    get("https://ipwho.is/", null, 8000).then(function (t) {
+      var j = JSON.parse(t);
+      if (!j.success) throw new Error(j.message || "lookup failed");
+      data.geo = j;
+      var c = j.connection || {}, tz = j.timezone || {};
+      row(out, "Looked up for", j.ip);
+      row(out, "Internet provider", c.isp || c.org);
+      if (c.org && c.org !== c.isp) row(out, "Organisation", c.org);
+      if (c.asn) row(out, "Network (ASN)", "AS" + c.asn + (c.domain ? " · " + c.domain : ""));
+      row(out, "Approximate location", [j.city, j.region, j.country].filter(Boolean).join(", "));
+      if (tz.id) {
+        var mine = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        row(out, "Time zone of that location", tz.id + (mine && mine !== tz.id ? " (your device uses " + mine + "; a VPN or mobile data can cause this)" : ""));
+      }
+      btn.textContent = "Provider and location shown";
+      $("geo-note").textContent = "Data from ipwho.is. City-level location is an estimate and can be far off.";
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = "Try again";
+      $("geo-note").textContent = "The lookup didn't work (the service may be busy or blocked). Try again later.";
+    });
+  });
+
+  // ----- browser and device -----
+  function browserInfo() {
+    var ua = navigator.userAgent, m;
+    if ((m = ua.match(/Edg\/([\d.]+)/))) return "Microsoft Edge " + m[1];
+    if ((m = ua.match(/OPR\/([\d.]+)/))) return "Opera " + m[1];
+    if ((m = ua.match(/SamsungBrowser\/([\d.]+)/))) return "Samsung Internet " + m[1];
+    if ((m = ua.match(/Firefox\/([\d.]+)/))) return "Firefox " + m[1];
+    if ((m = ua.match(/CriOS\/([\d.]+)/))) return "Chrome " + m[1] + " (iOS)";
+    if ((m = ua.match(/Chrome\/([\d.]+)/))) return "Chrome " + m[1];
+    if ((m = ua.match(/Version\/([\d.]+).*Safari/))) return "Safari " + m[1];
+    return "Unknown";
+  }
+  function osInfo(hi) {
+    var ua = navigator.userAgent, m;
+    if (hi && hi.platform) {
+      var pv = hi.platformVersion || "";
+      if (hi.platform === "Windows") return Number(pv.split(".")[0]) >= 13 ? "Windows 11" : "Windows 10";
+      if (hi.platform === "macOS") return "macOS" + (pv ? " " + pv.split(".").slice(0, 2).join(".") : "");
+      if (hi.platform === "Android") return "Android " + pv;
+      if (hi.platform === "Chrome OS" || hi.platform === "ChromeOS") return "ChromeOS";
+      return hi.platform + (pv ? " " + pv : "");
+    }
+    if ((m = ua.match(/iPhone OS ([\d_]+)/)) || (m = ua.match(/CPU OS ([\d_]+)/))) return (/iPad/.test(ua) ? "iPadOS " : "iOS ") + m[1].replace(/_/g, ".");
+    if ((m = ua.match(/Android ([\d.]+)/))) return "Android " + m[1];
+    if (/Windows NT 10/.test(ua)) return "Windows 10 or 11";
+    if ((m = ua.match(/Windows NT ([\d.]+)/))) return "Windows NT " + m[1];
+    if (/Mac OS X/.test(ua)) return navigator.maxTouchPoints > 1 ? "iPadOS" : "macOS";
+    if (/CrOS/.test(ua)) return "ChromeOS";
+    if (/Linux/.test(ua)) return "Linux";
+    return "Unknown";
+  }
+  function offsetText() {
+    var o = -new Date().getTimezoneOffset(), s = o < 0 ? "-" : "+", a = Math.abs(o);
+    return "UTC" + s + ("0" + Math.floor(a / 60)).slice(-2) + ":" + ("0" + a % 60).slice(-2);
+  }
+  var hiEntropy = null;
+  function device() {
+    var dl = $("dev"); dl.textContent = "";
+    var dpr = window.devicePixelRatio || 1, c = navigator.connection;
+    row(dl, "Browser", browserInfo());
+    row(dl, "Operating system", osInfo(hiEntropy));
+    row(dl, "Device type", (navigator.userAgentData ? navigator.userAgentData.mobile : /Mobi|iPhone|Android.*Mobile/.test(navigator.userAgent)) ? "Phone or tablet" : (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent) ? "Tablet" : "Computer"));
+    row(dl, "Screen", screen.width + " × " + screen.height + (dpr !== 1 ? " (" + Math.round(screen.width * dpr) + " × " + Math.round(screen.height * dpr) + " physical pixels, scale " + Math.round(dpr * 100) / 100 + ")" : "") + ", " + screen.colorDepth + "-bit colour");
+    row(dl, "Browser window", window.innerWidth + " × " + window.innerHeight);
+    row(dl, "Languages", (navigator.languages || [navigator.language]).join(", "));
+    row(dl, "Time zone", (Intl.DateTimeFormat().resolvedOptions().timeZone || "") + " (" + offsetText() + "), local time " + new Date().toLocaleTimeString("en-GB"));
+    if (navigator.hardwareConcurrency) row(dl, "CPU threads", String(navigator.hardwareConcurrency));
+    if (navigator.deviceMemory) row(dl, "Memory", "at least " + navigator.deviceMemory + " GB (the browser rounds this)");
+    row(dl, "Touch screen", navigator.maxTouchPoints > 0 ? "Yes (" + navigator.maxTouchPoints + " touch points)" : "No");
+    if (c && c.effectiveType) row(dl, "Connection quality", c.effectiveType.toUpperCase() + "-like" + (c.downlink ? ", about " + c.downlink + " Mbit/s" : "") + (c.rtt ? ", " + c.rtt + " ms delay" : "") + " (browser estimate)");
+    row(dl, "Cookies", navigator.cookieEnabled ? "Enabled" : "Disabled");
+    row(dl, "Dark mode", window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "On" : "Off");
+    row(dl, "User agent", navigator.userAgent);
+  }
+  device();
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(["platformVersion"]).then(function (v) { hiEntropy = { platform: navigator.userAgentData.platform, platformVersion: v.platformVersion }; device(); }).catch(function () {});
+  }
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(device, 200); });
+
+  // ----- copy -----
+  function copyText(text, done) {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(done, function () {});
+  }
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () { copyText($(b.dataset.copy).textContent, function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }); });
+  });
+  $("copy-all").addEventListener("click", function () {
+    var lines = ["Connection check from gatewardops.com/tools/myip.html, " + new Date().toISOString().replace(/\.\d+Z$/, "Z"), ""];
+    lines.push("IPv4: " + (data.v4 ? data.v4.ip + (data.ptr4 ? " (" + data.ptr4 + ")" : "") : "not available"));
+    lines.push("IPv6: " + (data.v6 ? data.v6.ip + (data.ptr6 ? " (" + data.ptr6 + ")" : "") : "not available"));
+    $("conn").querySelectorAll("div").forEach(function (d) { lines.push(d.firstChild.textContent + ": " + d.lastChild.textContent); });
+    $("geo").querySelectorAll("div").forEach(function (d) { lines.push(d.firstChild.textContent + ": " + d.lastChild.textContent); });
+    lines.push("");
+    $("dev").querySelectorAll("div").forEach(function (d) { lines.push(d.firstChild.textContent + ": " + d.lastChild.textContent); });
+    var st = $("copy-status");
+    copyText(lines.join("\n"), function () { st.textContent = "Copied. Paste it into your email or support ticket."; setTimeout(function () { st.textContent = ""; }, 4000); });
+  });
+})();
+</script>
+</body>
+</html>
