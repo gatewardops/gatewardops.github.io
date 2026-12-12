@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timestamp converter — GatewardOps</title>
+<meta name="description" content="Convert Unix timestamps (seconds, milliseconds, microseconds, nanoseconds), ISO 8601 dates and Windows FILETIME / Active Directory values between time zones.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1424">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1424'/%3E%3Cpath d='M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z' fill='%23f2a900'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1424; --bg-raised: #111d33; --bg-input: #0d1829; --line: #22324f;
+    --text: #e6ebf4; --text-dim: #9aa8c0; --accent: #f2a900; --accent-ink: #1a1200; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #1a2842; --bg-raised-2: #16243f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(11,20,36,.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(242,169,0,.1); border: 1px solid rgba(242,169,0,.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 24px; }
+  .tabs button { background: none; border: 0; border-radius: 999px; color: var(--text-dim); font: 500 15px var(--font-sans); padding: 8px 18px; cursor: pointer; transition: color .15s, background .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+
+  .panel { position: relative; background: linear-gradient(180deg, #13213b, #0f1a2f); border: 1px solid #2b3d60; border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="file"] { font: 400 14px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-right: 10px; cursor: pointer; font: 500 14px var(--font-sans); }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .choices { display: grid; gap: 8px; margin: 0 0 18px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .choices input { margin-top: 5px; accent-color: var(--accent); }
+  .choices small { display: block; color: var(--text-dim); font-size: 13px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .file-list { list-style: none; margin: 14px 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .file-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .file-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-list .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .results { list-style: none; margin: 12px 0 0; padding: 0; }
+  .results li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .results a { font-weight: 500; word-break: break-all; }
+  .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
+  .results .good { color: var(--ok); }
+
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .page.deleted { opacity: .35; border-style: dashed; }
+  .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb canvas { max-width: 100%; max-height: 140px; box-shadow: 0 0 0 1px var(--line); background: #fff; transition: transform .15s; }
+  @media (prefers-reduced-motion: reduce) { .thumb canvas { transition: none; } }
+  .page .num { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .page .controls { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(154,168,192,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(154,168,192,.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(242,169,0,.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  .panel + .panel { margin-top: 24px; }
+  .row { display: grid; grid-template-columns: 1fr 210px 230px; gap: 12px; align-items: end; margin: 0 0 12px; }
+  .row.two { grid-template-columns: 260px 260px; }
+  .row .field { margin: 0; }
+  select, input[type="datetime-local"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-sans); color-scheme: dark; }
+  input[type="datetime-local"] { font-family: var(--font-mono); }
+  select:focus, input[type="datetime-local"]:focus { border-color: var(--accent); outline: none; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--text-dim); }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button:hover { color: var(--accent); border-color: var(--accent); }
+  .now-grid { display: grid; grid-template-columns: 1fr 1.15fr 1.5fr; gap: 12px; margin-top: 14px; }
+  .now-grid > div { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .now-grid .k { width: 100%; font-size: 13px; color: var(--text-dim); }
+  .now-grid code { flex: 1; font: 600 18px var(--font-mono); color: var(--accent); white-space: nowrap; }
+  dl.out { margin: 6px 0 0; border-top: 1px solid var(--line); }
+  dl.out:empty { border: 0; }
+  dl.out div { display: grid; grid-template-columns: 210px 1fr auto; gap: 6px 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  dl.out dt { color: var(--text-dim); font-size: 14px; }
+  dl.out dd { margin: 0; font: 500 15px var(--font-mono); overflow-wrap: anywhere; min-width: 0; }
+  dl.out div.main dd { color: var(--accent); font-size: 17px; }
+  dl.out .icon-btn { justify-self: end; }
+  @media (max-width: 820px) { .row { grid-template-columns: 1fr 1fr; } .row .grow { grid-column: 1 / -1; } .now-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .row, .row.two { grid-template-columns: 1fr; } dl.out div { grid-template-columns: 1fr auto; } dl.out dt { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#111d33" stroke="#22324f"/><path d="M9 8h14v4H13v8h6v-3h-3v-4h7v11H9z" fill="#f2a900"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Time</p>
+    <h1>Timestamp converter</h1>
+    <p class="lead">Turn Unix timestamps, ISO dates and Windows FILETIME values (as used in Active Directory) into readable dates in any time zone, and back again.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel now" aria-labelledby="now-h">
+    <h2 id="now-h">Right now</h2>
+    <div class="now-grid">
+      <div><span class="k">Unix seconds</span><code id="now-s"></code><button type="button" class="icon-btn" data-copy="now-s">Copy</button></div>
+      <div><span class="k">Milliseconds</span><code id="now-ms"></code><button type="button" class="icon-btn" data-copy="now-ms">Copy</button></div>
+      <div><span class="k">ISO 8601 (UTC)</span><code id="now-iso"></code><button type="button" class="icon-btn" data-copy="now-iso">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="ts-h">
+    <h2 id="ts-h">Convert a timestamp or date</h2>
+    <p class="hint">Paste a number such as <code>1735689600</code>, a date such as <code>2026-03-29T01:30:00Z</code>, or an Active Directory value such as <code>134105472000000000</code>.</p>
+    <form id="ts-form" novalidate>
+      <div class="row">
+        <div class="field grow">
+          <label for="ts-in">Timestamp or date</label>
+          <input id="ts-in" type="text" autocomplete="off" spellcheck="false" aria-describedby="ts-status">
+        </div>
+        <div class="field">
+          <label for="ts-unit">Read numbers as</label>
+          <select id="ts-unit">
+            <option value="auto">Detect automatically</option>
+            <option value="s">Seconds</option>
+            <option value="ms">Milliseconds</option>
+            <option value="us">Microseconds</option>
+            <option value="ns">Nanoseconds</option>
+            <option value="ft">Windows FILETIME / AD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ts-zone">Show in time zone</label>
+          <select id="ts-zone" class="zone"></select>
+        </div>
+      </div>
+      <div class="presets">Try:
+        <button type="button" data-v="now">Now</button>
+        <button type="button" data-v="0">0 (the Unix epoch)</button>
+        <button type="button" data-v="2147483647">2147483647 (year 2038)</button>
+        <button type="button" data-v="133800000000000000">AD lastLogonTimestamp</button>
+      </div>
+    </form>
+    <p class="status" id="ts-status" role="status"></p>
+    <dl class="out" id="ts-out"></dl>
+  </section>
+
+  <section class="panel" aria-labelledby="dt-h">
+    <h2 id="dt-h">Date and time to timestamp</h2>
+    <p class="hint">Pick a date and time and the time zone it is in.</p>
+    <div class="row two">
+      <div class="field">
+        <label for="dt-in">Date and time</label>
+        <input id="dt-in" type="datetime-local" step="1">
+      </div>
+      <div class="field">
+        <label for="dt-zone">Time zone</label>
+        <select id="dt-zone" class="zone"></select>
+      </div>
+    </div>
+    <p class="status" id="dt-status" role="status"></p>
+    <dl class="out" id="dt-out"></dl>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>A Unix timestamp counts seconds since 1 January 1970 00:00 UTC. JavaScript and many APIs use milliseconds; some logs and databases use micro- or nanoseconds.</li>
+      <li>Automatic detection goes by size: up to 11 digits is seconds, 12–14 milliseconds, 15–17 microseconds, 18 Windows FILETIME and 19 nanoseconds. Pick a unit if it guesses wrong.</li>
+      <li>Windows FILETIME counts 100-nanosecond steps since 1 January 1601 UTC. Active Directory uses it for <code>pwdLastSet</code>, <code>lastLogonTimestamp</code> and <code>accountExpires</code>, where 0 or 9223372036854775807 means "never".</li>
+      <li>Signed 32-bit Unix time runs out at 2147483647, on 19 January 2038 at 03:14:07 UTC.</li>
+      <li>Time zones and daylight saving come from your browser's built-in time zone data. Everything runs on your device.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var NS_PER_MS = 1000000n, FT_EPOCH = 116444736000000000n; // 100 ns steps from 1601 to 1970
+  var MAX_MS = 8640000000000000; // the range JavaScript dates support
+  var LOCAL = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+  function fdiv(a, b) { var q = a / b; return (a % b !== 0n && (a < 0n) !== (b < 0n)) ? q - 1n : q; }
+  function fmod(a, b) { return a - fdiv(a, b) * b; }
+
+  // ----- time zones -----
+  // Browsers still list some zones under old names; show the current ones (both work in Intl).
+  var RENAMED = { "Asia/Calcutta": "Asia/Kolkata", "Asia/Saigon": "Asia/Ho_Chi_Minh", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Rangoon": "Asia/Yangon",
+    "Europe/Kiev": "Europe/Kyiv", "America/Godthab": "America/Nuuk", "Atlantic/Faeroe": "Atlantic/Faroe", "Pacific/Truk": "Pacific/Chuuk",
+    "Pacific/Ponape": "Pacific/Pohnpei", "Pacific/Enderbury": "Pacific/Kanton", "America/Buenos_Aires": "America/Argentina/Buenos_Aires" };
+  function current(z) { return RENAMED[z] || z; }
+  LOCAL = current(LOCAL);
+  var zones = [];
+  try { zones = Intl.supportedValuesOf("timeZone").map(current).sort(); } catch (e) {}
+  if (!zones.length) zones = ["UTC", "Europe/London", "Europe/Berlin", "Europe/Istanbul", "America/New_York", "America/Chicago", "America/Los_Angeles", "Asia/Tokyo", "Asia/Kolkata", "Australia/Sydney"];
+  zones = zones.filter(function (z) { return z !== "UTC" && z !== LOCAL; });
+  document.querySelectorAll("select.zone").forEach(function (sel) {
+    [["UTC", "UTC"], [LOCAL, LOCAL + " (your zone)"]].concat(zones.map(function (z) { return [z, z.replace(/_/g, " ")]; }))
+      .forEach(function (o, i) { if (i === 1 && LOCAL === "UTC") return; var opt = document.createElement("option"); opt.value = o[0]; opt.textContent = o[1]; sel.appendChild(opt); });
+    sel.value = LOCAL;
+  });
+
+  var fmtCache = {};
+  function partsAt(zone, ms) {
+    var f = fmtCache[zone] || (fmtCache[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", weekday: "long", era: "short" }));
+    var p = {};
+    f.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    var y = Number(p.year); if (p.era === "BC" || p.era === "B") y = 1 - y;
+    return { y: y, mo: Number(p.month), d: Number(p.day), h: Number(p.hour), mi: Number(p.minute), s: Number(p.second), wd: p.weekday };
+  }
+  function wallMs(p) { var d = new Date(0); d.setUTCFullYear(p.y, p.mo - 1, p.d); d.setUTCHours(p.h, p.mi, p.s, 0); return d.getTime(); }
+  function offsetAt(zone, ms) { var whole = Math.floor(ms / 1000) * 1000; return wallMs(partsAt(zone, whole)) - whole; }
+
+  // Wall-clock time in a zone -> list of matching instants (0 in a DST gap, 2 in an overlap).
+  function wallToInstants(p, msFrac, zone) {
+    var guess = wallMs(p), found = [];
+    [-86400000, 0, 86400000].forEach(function (shift) {
+      var t = guess - offsetAt(zone, guess + shift);
+      var q = partsAt(zone, t);
+      if (q.y === p.y && q.mo === p.mo && q.d === p.d && q.h === p.h && q.mi === p.mi && q.s === p.s && found.indexOf(t) < 0) found.push(t);
+    });
+    found.sort(function (a, b) { return a - b; });
+    return { list: found.map(function (t) { return t + msFrac; }), gap: guess - offsetAt(zone, guess - 86400000) + msFrac };
+  }
+
+  function pad(n, w) { var s = String(Math.abs(n)); while (s.length < (w || 2)) s = "0" + s; return (n < 0 ? "-" : "") + s; }
+  function yearStr(y) { return y >= 0 && y <= 9999 ? pad(y, 4) : (y < 0 ? "-" : "+") + pad(Math.abs(y), 6); }
+  function offStr(off) {
+    var sign = off < 0 ? "-" : "+", a = Math.abs(Math.round(off / 1000)), h = Math.floor(a / 3600), m = Math.floor(a % 3600 / 60), s = a % 60;
+    return sign + pad(h) + ":" + pad(m) + (s ? ":" + pad(s) : "");
+  }
+  function fracStr(nsInSecond) { // nanoseconds within the second -> ".123" / ".123456" / ".123456789" / ""
+    if (nsInSecond === 0n) return "";
+    var s = pad(Number(nsInSecond), 9).replace(/0+$/, "");
+    return "." + s.padEnd(s.length <= 3 ? 3 : s.length <= 6 ? 6 : 9, "0");
+  }
+
+  // ISO week number and day of the year from a calendar date.
+  function isoWeek(y, mo, d) {
+    var t = new Date(0); t.setUTCFullYear(y, mo - 1, d);
+    var day = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - day + 3);
+    var wy = t.getUTCFullYear(), first = new Date(0); first.setUTCFullYear(wy, 0, 4);
+    return { week: 1 + Math.round(((t - first) / 86400000 - 3 + (first.getUTCDay() + 6) % 7) / 7), year: wy };
+  }
+  function dayOfYear(y, mo, d) { var a = new Date(0), b = new Date(0); a.setUTCFullYear(y, 0, 1); b.setUTCFullYear(y, mo - 1, d); return Math.round((b - a) / 86400000) + 1; }
+
+  var rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  function relative(ms) {
+    var diff = (ms - Date.now()) / 1000, a = Math.abs(diff);
+    var u = a < 60 ? ["second", 1] : a < 3600 ? ["minute", 60] : a < 86400 ? ["hour", 3600] : a < 86400 * 30 ? ["day", 86400] : a < 86400 * 365.25 ? ["month", 86400 * 30.44] : ["year", 86400 * 365.25];
+    return rtf.format(Math.round(diff / u[1]), u[0]);
+  }
+
+  function readable(ms, zone) {
+    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short" }).format(new Date(ms));
+  }
+  function isoIn(ns, zone) {
+    var ms = Number(fdiv(ns, NS_PER_MS)), p = partsAt(zone, ms), frac = fracStr(fmod(ns, 1000000000n));
+    var off = offsetAt(zone, ms);
+    return yearStr(p.y) + "-" + pad(p.mo) + "-" + pad(p.d) + "T" + pad(p.h) + ":" + pad(p.mi) + ":" + pad(p.s) + frac + (zone === "UTC" ? "Z" : offStr(off));
+  }
+
+  // ----- output -----
+  function rows(dl, list) {
+    dl.textContent = "";
+    list.forEach(function (r) {
+      var div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      if (r[2]) div.className = "main";
+      dt.textContent = r[0]; dd.textContent = r[1];
+      div.appendChild(dt); div.appendChild(dd);
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "icon-btn"; b.textContent = "Copy"; b.setAttribute("aria-label", "Copy " + r[0]);
+      b.addEventListener("click", function () { copy(r[1], b); });
+      div.appendChild(b);
+      dl.appendChild(div);
+    });
+  }
+  function copy(text, b) {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(text).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }, function () {});
+  }
+
+  function results(ns, zone) {
+    var ms = Number(fdiv(ns, NS_PER_MS));
+    var secs = fdiv(ns, 1000000000n), frac = fracStr(fmod(ns, 1000000000n));
+    var p = partsAt(zone, ms), wk = isoWeek(p.y, p.mo, p.d);
+    var list = [
+      ["In " + (zone === LOCAL ? "your time zone" : zone.replace(/_/g, " ")), readable(ms, zone), true],
+      ["ISO 8601 (" + (zone === "UTC" ? "UTC" : "with offset") + ")", isoIn(ns, zone)]
+    ];
+    if (zone !== "UTC") list.push(["ISO 8601 (UTC)", isoIn(ns, "UTC")]);
+    if (zone !== LOCAL) list.push(["Your time zone (" + LOCAL.replace(/_/g, " ") + ")", readable(ms, LOCAL)]);
+    list.push(
+      ["Relative", relative(ms)],
+      ["Unix seconds", secs.toString() + frac],
+      ["Unix milliseconds", fdiv(ns, NS_PER_MS).toString()],
+      ["Unix nanoseconds", ns.toString()],
+      ["Windows FILETIME / AD", (fdiv(ns, 100n) + FT_EPOCH).toString()],
+      ["HTTP / RFC 7231 date", new Date(ms).toUTCString()],
+      ["Calendar (" + (zone === "UTC" ? "UTC" : "this zone") + ")", p.wd + ", day " + dayOfYear(p.y, p.mo, p.d) + " of the year, ISO week " + wk.week + (wk.year !== p.y ? " of " + wk.year : "")]
+    );
+    return list;
+  }
+
+  // ----- right now -----
+  function tick() {
+    var now = Date.now();
+    $("now-s").textContent = Math.floor(now / 1000);
+    $("now-ms").textContent = now;
+    $("now-iso").textContent = new Date(Math.floor(now / 1000) * 1000).toISOString().replace(".000Z", "Z");
+  }
+  tick();
+  setTimeout(function () { tick(); setInterval(tick, 1000); }, 1000 - Date.now() % 1000);
+  document.querySelectorAll("[data-copy]").forEach(function (b) { b.addEventListener("click", function () { copy($(b.dataset.copy).textContent, b); }); });
+
+  // ----- convert a timestamp or date -----
+  var tsIn = $("ts-in"), tsUnit = $("ts-unit"), tsZone = $("ts-zone"), tsStatus = $("ts-status"), tsOut = $("ts-out");
+  var UNITS = { s: ["seconds", 1000000000n], ms: ["milliseconds", 1000000n], us: ["microseconds", 1000n], ns: ["nanoseconds", 1n], ft: ["Windows FILETIME (100 ns steps since 1601)", 100n] };
+  var ISO = /^([+-]\d{6}|\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,9}))?)?)?\s*(Z|UTC|[+-]\d{2}(?::?\d{2})?)?$/i;
+
+  function parseInput(raw, unit, zone) {
+    var s = raw.trim();
+    if (/^[+-]?\d[\d\s_']*\d$/.test(s)) s = s.replace(/[\s_']/g, ""); // allow 1 735 689 600 or 1_735_689_600
+    if (!s) return null;
+    if (/^now$/i.test(s)) return { ns: BigInt(Date.now()) * NS_PER_MS, note: "Read as the current time." };
+    var num = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(s);
+    if (num) {
+      var digits = num[2].replace(/^0+(?=\d)/, "").length, u = unit;
+      if (u === "auto") u = digits <= 11 ? "s" : digits <= 14 ? "ms" : digits <= 17 ? "us" : digits === 18 ? "ft" : "ns";
+      var whole = BigInt(num[2]), fracDigits = num[3] || "", scale = UNITS[u][1];
+      var ns = whole * scale;
+      if (fracDigits) { var f = (fracDigits + "000000000").slice(0, 9); ns += BigInt(f) * scale / 1000000000n; }
+      if (num[1] === "-") ns = -ns;
+      if (whole === 9223372036854775807n && !fracDigits) u = "ft";
+      if (u === "ft") {
+        if (whole === 0n || whole === 9223372036854775807n) return { error: "In Active Directory, " + whole + " means \"never\" (for example an account that never expires or a user who has never logged on)." };
+        ns = (ns / 100n - FT_EPOCH) * 100n;
+      }
+      return { ns: ns, note: "Read as " + UNITS[u][0] + (unit === "auto" ? " (detected from " + digits + (digits === 1 ? " digit)." : " digits).") : ".") };
+    }
+    var m = ISO.exec(s);
+    if (m) {
+      var p = { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]), h: Number(m[4] || 0), mi: Number(m[5] || 0), s: Number(m[6] || 0) };
+      if (p.mo < 1 || p.mo > 12 || p.d < 1 || p.d > 31 || p.h > 23 || p.mi > 59 || p.s > 59) return { error: "That date has a value out of range." };
+      var chk = new Date(0); chk.setUTCFullYear(p.y, p.mo - 1, p.d);
+      if (chk.getUTCDate() !== p.d) return { error: "That day doesn't exist in that month." };
+      var fracNs = m[7] ? BigInt((m[7] + "000000000").slice(0, 9)) : 0n;
+      var tz = m[8], ms, note;
+      if (tz) {
+        var off = 0;
+        if (!/^(z|utc)$/i.test(tz)) { var t = tz.replace(":", ""); off = (t[0] === "-" ? -1 : 1) * (Number(t.slice(1, 3)) * 60 + Number(t.slice(3, 5) || 0)) * 60000; }
+        ms = wallMs(p) - off; note = "Read as an ISO 8601 date with its own offset.";
+      } else {
+        var r = wallToInstants(p, 0, zone);
+        if (!r.list.length) { ms = r.gap; note = "That time doesn't exist in " + zone + " because the clocks skip forward; shown as the moment after the jump."; }
+        else { ms = r.list[0]; note = "No offset given, so read as " + (zone === "UTC" ? "UTC" : zone.replace(/_/g, " ") + " time") + (r.list.length > 1 ? ". That time happens twice when the clocks go back; showing the first." : "."); }
+      }
+      return { ns: BigInt(ms) * NS_PER_MS + fracNs, note: note };
+    }
+    var parsed = Date.parse(s);
+    if (!isNaN(parsed)) return { ns: BigInt(parsed) * NS_PER_MS, note: "Read by the browser's date parser. For exact results use ISO 8601, such as 2026-03-29T01:30:00Z." };
+    return { error: "Not recognised. Enter a number, a date such as 2026-03-29 14:30 or 2026-03-29T14:30:00Z, or \"now\"." };
+  }
+
+  function convert() {
+    var r = parseInput(tsIn.value, tsUnit.value, tsZone.value);
+    tsOut.textContent = ""; tsIn.removeAttribute("aria-invalid"); tsStatus.className = "status";
+    if (!r) { tsStatus.textContent = ""; return; }
+    if (r.error) { tsStatus.textContent = r.error; tsStatus.className = "status error"; tsIn.setAttribute("aria-invalid", "true"); return; }
+    var ms = Number(fdiv(r.ns, NS_PER_MS));
+    if (!(Math.abs(ms) <= MAX_MS)) { tsStatus.textContent = "That is outside the range browsers can show (about 270,000 years either side of 1970). Check the unit."; tsStatus.className = "status error"; tsIn.setAttribute("aria-invalid", "true"); return; }
+    tsStatus.textContent = r.note;
+    rows(tsOut, results(r.ns, tsZone.value));
+    try { history.replaceState(null, "", "#" + new URLSearchParams({ t: tsIn.value.trim(), u: tsUnit.value, z: tsZone.value }).toString()); } catch (e) {}
+  }
+  tsIn.addEventListener("input", convert);
+  tsUnit.addEventListener("change", convert);
+  tsZone.addEventListener("change", convert);
+  $("ts-form").addEventListener("submit", function (e) { e.preventDefault(); convert(); });
+  document.querySelectorAll("[data-v]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      tsIn.value = b.dataset.v === "now" ? String(Math.floor(Date.now() / 1000)) : b.dataset.v;
+      tsUnit.value = "auto"; convert();
+    });
+  });
+
+  // ----- date and time to timestamp -----
+  var dtIn = $("dt-in"), dtZone = $("dt-zone"), dtStatus = $("dt-status"), dtOut = $("dt-out");
+  function fromDate() {
+    dtOut.textContent = ""; dtStatus.className = "status"; dtStatus.textContent = "";
+    var m = /^(\d{4,6})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?$/.exec(dtIn.value);
+    if (!m) { if (dtIn.value) { dtStatus.textContent = "Enter a full date and time."; dtStatus.className = "status error"; } return; }
+    var p = { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]), h: Number(m[4]), mi: Number(m[5]), s: Number(m[6] || 0) };
+    var r = wallToInstants(p, 0, dtZone.value), ms;
+    if (!r.list.length) { ms = r.gap; dtStatus.textContent = "That time doesn't exist in this zone because the clocks skip forward; shown as the moment after the jump."; }
+    else { ms = r.list[0]; if (r.list.length > 1) dtStatus.textContent = "That time happens twice when the clocks go back; showing the first. The second is " + Math.round((r.list[1] - r.list[0]) / 60000) + " minutes later (" + Math.floor(r.list[1] / 1000) + ")."; }
+    var ns = BigInt(ms) * NS_PER_MS;
+    rows(dtOut, [
+      ["Unix seconds", String(Math.floor(ms / 1000)), true],
+      ["Unix milliseconds", String(ms)],
+      ["ISO 8601 (with offset)", isoIn(ns, dtZone.value)],
+      ["ISO 8601 (UTC)", isoIn(ns, "UTC")],
+      ["Windows FILETIME / AD", (fdiv(ns, 100n) + FT_EPOCH).toString()]
+    ]);
+  }
+  dtIn.addEventListener("input", fromDate);
+  dtZone.addEventListener("change", fromDate);
+
+  // ----- start -----
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("z") && Array.prototype.some.call(tsZone.options, function (o) { return o.value === h.get("z"); })) tsZone.value = h.get("z");
+  if (h.get("u") && UNITS[h.get("u")]) tsUnit.value = h.get("u");
+  tsIn.value = h.has("t") ? h.get("t") : String(Math.floor(Date.now() / 1000));
+  convert();
+  var n = new Date(), lp = partsAt(LOCAL, n.getTime());
+  dtIn.value = yearStr(lp.y) + "-" + pad(lp.mo) + "-" + pad(lp.d) + "T" + pad(lp.h) + ":" + pad(lp.mi) + ":00";
+  fromDate();
+})();
+</script>
+</body>
+</html>
