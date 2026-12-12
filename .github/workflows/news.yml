@@ -35,5 +35,7 @@ jobs:
             echo "No changes."
           else
             git commit -m "Update daily news"
+            # Someone may have pushed while the script ran: rebase on top, then push.
+            git pull --rebase origin main
             git push
           fi
