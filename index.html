@@ -165,7 +165,7 @@
   section.block.alt { background: var(--bg-deep); }
   .section-head { display: flex; justify-content: space-between; align-items: end; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 28px; }
   .section-head h2 { font-size: clamp(26px, 3vw, 32px); letter-spacing: -.015em; margin: 0; line-height: 1.15; }
-  .section-head p { color: var(--text-dim); margin: 0; max-width: 54ch; }
+  .section-head p { color: var(--text-dim); margin: 0; }
 
   /* Cards */
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
@@ -366,34 +366,11 @@
     </div>
   </div>
 
-  <section class="block" id="projects" aria-labelledby="projects-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="projects-h">Projects</h2>
-        <p>Case studies of real work on this site: the problem, the approach, what went wrong and the result.</p>
-      </div>
-      <ul class="cards duo">
-        <li class="card">
-          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="meta">Web · Automation · DNS</span></div>
-          <h3>Building gatewardops.com</h3>
-          <p>Static hosting on a custom domain, a news page that updates itself every morning, browser-only tools, and Lighthouse 100 on mobile.</p>
-          <a class="more" href="projects/website.html">Read the case study</a>
-        </li>
-        <li class="card">
-          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="meta">JavaScript · Debugging</span></div>
-          <h3>Fixing a PDF compressor that made files bigger</h3>
-          <p>Why rendering pages to images backfired, and how recompressing only the embedded images made test files up to 94% smaller.</p>
-          <a class="more" href="projects/pdf-compressor.html">Read the case study</a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
   <section class="block alt" id="news" aria-labelledby="news-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="news-h">Today in IT</h2>
-        <p>The three most talked-about IT and security stories of the day, ranked every morning by Hacker News discussion and how many news sites covered them.</p>
+        <p>The three most talked-about IT and security stories of the day, updated every morning.</p>
       </div>
       <ul class="news-list" id="news-list">
         <li class="news-item"><span class="meta">Loading today's top stories…</span></li>
@@ -506,7 +483,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="downloads-h">Downloads</h2>
-        <p>Scripts and cheat sheets, free to use. Each script is commented so you can read it before you run it.</p>
+        <p>Free scripts and cheat sheets. Each script is commented so you can read it before you run it.</p>
       </div>
       <ul class="cards">
         <li class="card">
@@ -535,7 +512,30 @@
     </div>
   </section>
 
-  <section class="block" id="guides" aria-labelledby="guides-h">
+  <section class="block" id="projects" aria-labelledby="projects-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="projects-h">Projects</h2>
+        <p>Case studies of real work on this site: the problem, the approach, what went wrong and the result.</p>
+      </div>
+      <ul class="cards duo">
+        <li class="card">
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="meta">Web · Automation · DNS</span></div>
+          <h3>Building gatewardops.com</h3>
+          <p>Static hosting on a custom domain, a news page that updates itself every morning, browser-only tools, and Lighthouse 100 on mobile.</p>
+          <a class="more" href="projects/website.html">Read the case study</a>
+        </li>
+        <li class="card">
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="meta">JavaScript · Debugging</span></div>
+          <h3>Fixing a PDF compressor that made files bigger</h3>
+          <p>Why rendering pages to images backfired, and how recompressing only the embedded images made test files up to 94% smaller.</p>
+          <a class="more" href="projects/pdf-compressor.html">Read the case study</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block alt" id="guides" aria-labelledby="guides-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="guides-h">Guides</h2>
