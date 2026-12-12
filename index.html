@@ -101,8 +101,6 @@
   .promises { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 10px; }
   .promises li { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 15px; }
   .promises svg.i { width: 18px; height: 18px; color: var(--accent); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
-  .chips li { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); background: rgba(17,29,51,.6); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 
   /* Shortcut tiles in the hero */
   .quick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -113,15 +111,7 @@
   .quick li:first-child a { border-color: rgba(242,169,0,.35); }
   .quick b { display: block; font-size: 16px; font-weight: 600; }
   .quick small { display: block; color: var(--text-dim); font-size: 14px; line-height: 1.5; margin-top: 4px; }
-  .q-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .q-tag { font: 500 12px/1.4 var(--font-mono); color: var(--text-dim); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
-  .quick li:first-child .q-tag { color: var(--accent); border-color: rgba(242,169,0,.35); }
-  .quick .q-all { grid-column: 1 / -1; }
-  .quick .q-all a { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; font-size: 14px; color: var(--text-dim); background: rgba(17,29,51,.5); }
-  .quick .q-all a:hover { color: var(--text); }
-  .quick .q-all svg.i { color: var(--accent); flex: none; transition: transform .15s; }
-  .quick .q-all a:hover svg.i { transform: translateX(3px); }
-  @media (prefers-reduced-motion: reduce) { .quick a:hover, .quick .q-all a:hover svg.i { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .quick a:hover { transform: none; } }
 
   /* Panels */
   .panel { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
@@ -301,15 +291,12 @@
     .lead { font-size: 17px; }
     .quick { grid-template-columns: 1fr; }
     .quick a { flex-direction: row; align-items: flex-start; gap: 14px; padding: 14px 16px; }
-    .q-tag { display: none; }
-    .quick .q-all a { padding: 12px 16px; }
     header.site .wrap { gap: 8px; }
     nav a { padding: 6px 7px; font-size: 14px; }
     nav a.source { margin-left: 2px; padding: 6px 8px; }
     .source-label { display: none; }
     nav li:has(.source) { display: none; } /* the footer links to the source on small screens */
     .console-bar h2 { font-size: 15px; }
-    .chips li { font-size: 12px; padding: 3px 10px; }
   }
 </style>
 </head>
@@ -362,17 +349,13 @@
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>No sign-up, no cookies, no analytics.</li>
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Open source. Read the code on GitHub.</li>
         </ul>
-        <ul class="chips" aria-label="Topics">
-          <li>Networking</li><li>Linux</li><li>Windows</li><li>PowerShell</li><li>Python</li><li>DNS</li><li>Security</li>
-        </ul>
       </div>
 
       <ul class="quick" aria-label="Start here">
-        <li><a href="#cidr"><span class="q-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="q-tag">Networking</span></span><span class="q-txt"><b>Subnet calculator</b><small>Network, broadcast, host range and mask for any IPv4 block, right on this page.</small></span></a></li>
-        <li><a href="tools/pdf.html"><span class="q-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="q-tag">5 tools in one</span></span><span class="q-txt"><b>PDF tools</b><small>Merge, split, compress and reorder PDFs, and convert Word, pictures and text to PDF and back.</small></span></a></li>
-        <li><a href="#downloads"><span class="q-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span class="q-tag">PowerShell</span></span><span class="q-txt"><b>Diagnostics script</b><small>Checks IP, gateway, DNS, ports and proxy, and saves one text report. No admin rights.</small></span></a></li>
-        <li><a href="#guides"><span class="q-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></span><span class="q-tag">Step by step</span></span><span class="q-txt"><b>Guides</b><small>A custom domain on GitHub Pages and a self-updating news page, including what went wrong.</small></span></a></li>
-        <li class="q-all"><a href="#tools"><span>See all 14 tools, from DNS lookup to QR codes</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        <li><a href="tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="q-txt"><b>PDF tools</b><small>Merge, split, compress, reorder. Convert Word, pictures or text to PDF and back.</small></span></a></li>
+        <li><a href="tools/myip.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg></span><span class="q-txt"><b>What's my IP?</b><small>Your public IPv4 and IPv6 address, an IPv6 check and your device details.</small></span></a></li>
+        <li><a href="tools/image.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="q-txt"><b>Image compressor</b><small>Shrink, resize and convert photos, and remove hidden GPS location data.</small></span></a></li>
+        <li><a href="tools/qr.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></span><span class="q-txt"><b>QR code generator</b><small>QR codes for links, Wi-Fi logins, contacts, email and text messages.</small></span></a></li>
       </ul>
 
     </div>
