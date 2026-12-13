@@ -27,9 +27,10 @@
     var box = document.createElement("div"); box.className = "theme-pick";
     var btn = document.createElement("button");
     btn.type = "button"; btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
-    btn.setAttribute("aria-label", "Colour theme"); btn.title = "Colour theme";
+    var label = /^de/i.test(root.lang || "") ? "Farbschema" : "Colour theme";
+    btn.setAttribute("aria-label", label); btn.title = label;
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.2" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>';
-    var menu = document.createElement("ul"); menu.className = "theme-menu"; menu.hidden = true; menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "Colour theme");
+    var menu = document.createElement("ul"); menu.className = "theme-menu"; menu.hidden = true; menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", label);
     ORDER.forEach(function (k) {
       var c = THEMES[k], li = document.createElement("li"); li.setAttribute("role", "none");
       var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("data-theme", k);
