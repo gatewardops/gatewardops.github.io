@@ -6,6 +6,9 @@
 <title>GatewardOps — IT tools, guides and notes</title>
 <meta name="description" content="Free IT tools that run in your browser: subnet and IPv6 calculators, DNS lookup, PDF tools and converter, image compressor, password generator, plus guides and daily IT news.">
 <link rel="canonical" href="https://gatewardops.com/">
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gatewardops.com/">
 <meta property="og:title" content="GatewardOps — practical IT tools that run in your browser">
@@ -77,6 +80,9 @@
   header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
   .brand-mark { width: 28px; height: 28px; }
+  .lang-switch { order: 2; margin-left: 8px; display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px; color: var(--text-dim); font: 500 13px/1 var(--font-mono); text-decoration: none; letter-spacing: .04em; }
+  .lang-switch:hover { color: var(--text); background: var(--bg-raised); }
+  @media (max-width: 560px) { .lang-switch { order: 0; height: 34px; margin-left: 0; margin-right: 8px; } }
   .brand span { font-family: var(--font-mono); font-weight: 500; font-size: 16px; }
   nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; flex-wrap: wrap; align-items: center; }
   nav a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); text-decoration: none; padding: 7px 12px; border-radius: var(--radius-sm); font-size: 15px; transition: color .15s, background .15s; }
@@ -253,6 +259,7 @@
         <li><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg><span class="source-label">Source</span></a></li>
       </ul>
     </nav>
+    <a class="lang-switch" href="/de/" hreflang="de" lang="de" title="Deutsche Version">DE</a>
   </div>
 </header>
 
