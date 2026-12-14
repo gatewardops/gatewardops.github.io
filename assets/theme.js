@@ -50,6 +50,16 @@
     });
     document.addEventListener("click", function (e) { if (!box.contains(e.target)) close(); });
     box.appendChild(btn); box.appendChild(menu); header.appendChild(box);
+    // Language switch: every page has an English and a German version (/de/...). Pages can opt out with <html data-nolang>.
+    if (!header.querySelector(".lang-switch") && !root.hasAttribute("data-nolang")) {
+      var de = /^\/de(\/|$)/.test(location.pathname), sw = document.createElement("a");
+      sw.className = "lang-switch";
+      sw.href = de ? (location.pathname.replace(/^\/de/, "") || "/") : "/de" + location.pathname;
+      sw.hreflang = sw.lang = de ? "en" : "de";
+      sw.title = de ? "English version" : "Deutsche Version";
+      sw.textContent = de ? "EN" : "DE";
+      header.insertBefore(sw, box);
+    }
   }
   apply(current(), false);
 })();
