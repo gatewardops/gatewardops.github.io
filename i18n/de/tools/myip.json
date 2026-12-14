@@ -1,0 +1,222 @@
+{
+ "seg": {
+  "f2e6fece65": "Wie ist meine IP-Adresse? — GatewardOps",
+  "18458d1a77": "Die eigene öffentliche IPv4- und IPv6-Adresse sehen, prüfen, ob IPv6 funktioniert, und die Browser- und Gerätedaten anzeigen. Mit einem Klick eine Zusammenfassung für den IT-Support kopieren.",
+  "2613bc52d8": "Wie ist meine IP-Adresse?",
+  "c858c36481": "Die öffentliche IPv4- und IPv6-Adresse, ob IPv6 auf dieser Verbindung funktioniert, und die Daten von Browser und Gerät. Praktisch, wenn der IT-Support nach der IP fragt.",
+  "c813e40026": "Die eigenen IP-Adressen",
+  "2b9b3d70d5": "IPv4-Adresse</span> <code class=\"ip\" id=\"ip4\">Wird geprüft …",
+  "50f1735e0b": "IPv6-Adresse</span> <code class=\"ip\" id=\"ip6\">Wird geprüft …",
+  "ac87a541f1": "Internetanbieter und ungefähren Standort anzeigen",
+  "bc54eb9b29": "Dabei wird <a href=\"https://ipwho.is/\">ipwho.is</a> nach der IP-Adresse gefragt. Erst ein Klick löst das aus.",
+  "01f3c02866": "Browser und Gerät",
+  "a1a86d2452": "Direkt aus dem Browser gelesen; nichts davon wird irgendwohin gesendet.",
+  "b1e34ab496": "Zusammenfassung für den IT-Support kopieren",
+  "cf661857ae": "Die öffentliche IP-Adresse ist die Adresse, die Websites bei einer Verbindung sehen. Zu Hause gehört sie meist zum Router, sodass sich alle Geräte im Haushalt dieselbe IPv4-Adresse teilen; bei IPv6 bekommt oft jedes Gerät eine eigene.",
+  "63cf25e569": "Für beide Adressen fragt die Seite die Server von Cloudflare einmal über IPv4 (<code>1.1.1.1</code>) und einmal über IPv6 (<code>2606:4700:4700::1111</code>). Kommt die IPv6-Anfrage nicht durch, unterstützt die Verbindung noch kein IPv6. Der Hostname stammt aus einer Rückwärtsauflösung per DNS over HTTPS.",
+  "53c921443c": "Das Land kommt von Cloudflare. Anbieter und Stadt werden nur nach Klick auf den Button abgefragt und sind eine Schätzung: Bei mobilen Daten oder einem VPN können sie weit danebenliegen.",
+  "b8db31e0a5": "Diese Website speichert nichts: keine Cookies, keine Logs, kein Tracking. Cloudflare und ipwho.is sehen die IP-Adresse, wenn der Browser sie fragt – wie jede besuchte Website."
+ },
+ "pairs": [
+  [
+   ">Copy</button>",
+   ">Kopieren</button>"
+  ],
+  [
+   "new Intl.DisplayNames([\"en\"]",
+   "new Intl.DisplayNames([\"de\"]"
+  ],
+  [
+   "sub.textContent = \"Looking up host name…\";",
+   "sub.textContent = \"Hostname wird abgefragt …\";"
+  ],
+  [
+   "family === 6 ? \"Not available\" : \"Not available\"",
+   "\"Nicht verfügbar\""
+  ],
+  [
+   "\"Your connection didn't reach the IPv6 internet.\" : \"Your connection didn't reach the IPv4 internet.\"",
+   "\"Die Verbindung hat das IPv6-Internet nicht erreicht.\" : \"Die Verbindung hat das IPv4-Internet nicht erreicht.\""
+  ],
+  [
+   "\"✓ IPv6 works. Your connection supports both IPv4 and IPv6.\"",
+   "\"✓ IPv6 funktioniert. Die Verbindung unterstützt IPv4 und IPv6.\""
+  ],
+  [
+   "\"IPv4 only. Your connection or router doesn't use IPv6 yet. Websites still work; check your router's IPv6 setting or ask your provider.\"",
+   "\"Nur IPv4. Verbindung oder Router nutzen noch kein IPv6. Websites funktionieren trotzdem; die IPv6-Einstellung des Routers prüfen oder beim Provider nachfragen.\""
+  ],
+  [
+   "\"IPv6 only. Your provider probably shares or translates IPv4 for you (for example DS-Lite or NAT64).\"",
+   "\"Nur IPv6. Der Provider teilt oder übersetzt IPv4 vermutlich für die Verbindung (zum Beispiel DS-Lite oder NAT64).\""
+  ],
+  [
+   "\"Couldn't reach the lookup service. Are you offline, or is a content blocker stopping it?\"",
+   "\"Der Abfragedienst war nicht erreichbar. Besteht keine Verbindung, oder blockiert ein Inhaltsblocker ihn?\""
+  ],
+  [
+   "row(conn, \"Country\", t.loc === \"XX\" ? \"Unknown\" : t.loc === \"T1\" ? \"Tor network\"",
+   "row(conn, \"Land\", t.loc === \"XX\" ? \"Unbekannt\" : t.loc === \"T1\" ? \"Tor-Netzwerk\""
+  ],
+  [
+   "row(conn, \"Nearest Cloudflare site\", t.colo + \" (airport code)\")",
+   "row(conn, \"Nächster Cloudflare-Standort\", t.colo + \" (Flughafencode)\")"
+  ],
+  [
+   "row(conn, \"Encryption\"",
+   "row(conn, \"Verschlüsselung\""
+  ],
+  [
+   "t.warp === \"off\" ? \"Off\" : \"On (\"",
+   "t.warp === \"off\" ? \"Aus\" : \"An (\""
+  ],
+  [
+   "name ? \"Host name: \" + name : \"No host name (reverse DNS) set.\"",
+   "name ? \"Hostname: \" + name : \"Kein Hostname (Reverse DNS) eingetragen.\""
+  ],
+  [
+   "btn.disabled = true; btn.textContent = \"Looking up…\";",
+   "btn.disabled = true; btn.textContent = \"Wird abgefragt …\";"
+  ],
+  [
+   "row(out, \"Looked up for\"",
+   "row(out, \"Abgefragt für\""
+  ],
+  [
+   "row(out, \"Internet provider\"",
+   "row(out, \"Internetanbieter\""
+  ],
+  [
+   "row(out, \"Organisation\"",
+   "row(out, \"Organisation\""
+  ],
+  [
+   "row(out, \"Network (ASN)\"",
+   "row(out, \"Netz (ASN)\""
+  ],
+  [
+   "row(out, \"Approximate location\"",
+   "row(out, \"Ungefährer Standort\""
+  ],
+  [
+   "row(out, \"Time zone of that location\", tz.id + (mine && mine !== tz.id ? \" (your device uses \" + mine + \"; a VPN or mobile data can cause this)\" : \"\"));",
+   "row(out, \"Zeitzone dieses Standorts\", tz.id + (mine && mine !== tz.id ? \" (das Gerät nutzt \" + mine + \"; ein VPN oder mobile Daten können das verursachen)\" : \"\"));"
+  ],
+  [
+   "btn.textContent = \"Provider and location shown\";",
+   "btn.textContent = \"Anbieter und Standort angezeigt\";"
+  ],
+  [
+   "\"Data from ipwho.is. City-level location is an estimate and can be far off.\"",
+   "\"Daten von ipwho.is. Der Standort auf Stadtebene ist eine Schätzung und kann weit danebenliegen.\""
+  ],
+  [
+   "btn.textContent = \"Try again\";",
+   "btn.textContent = \"Erneut versuchen\";"
+  ],
+  [
+   "\"The lookup didn't work (the service may be busy or blocked). Try again later.\"",
+   "\"Die Abfrage hat nicht funktioniert (der Dienst ist eventuell ausgelastet oder blockiert). Bitte später erneut versuchen.\""
+  ],
+  [
+   "return \"Unknown\";",
+   "return \"Unbekannt\";"
+  ],
+  [
+   "return \"Windows 10 or 11\";",
+   "return \"Windows 10 oder 11\";"
+  ],
+  [
+   "row(dl, \"Browser\",",
+   "row(dl, \"Browser\","
+  ],
+  [
+   "row(dl, \"Operating system\"",
+   "row(dl, \"Betriebssystem\""
+  ],
+  [
+   "row(dl, \"Device type\"",
+   "row(dl, \"Gerätetyp\""
+  ],
+  [
+   "? \"Phone or tablet\" : (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent) ? \"Tablet\" : \"Computer\")",
+   "? \"Smartphone oder Tablet\" : (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent) ? \"Tablet\" : \"Computer\")"
+  ],
+  [
+   "row(dl, \"Screen\"",
+   "row(dl, \"Bildschirm\""
+  ],
+  [
+   "\" physical pixels, scale \"",
+   "\" physische Pixel, Skalierung \""
+  ],
+  [
+   "\"-bit colour\"",
+   "\" Bit Farbtiefe\""
+  ],
+  [
+   "row(dl, \"Browser window\"",
+   "row(dl, \"Browserfenster\""
+  ],
+  [
+   "row(dl, \"Languages\"",
+   "row(dl, \"Sprachen\""
+  ],
+  [
+   "row(dl, \"Time zone\"",
+   "row(dl, \"Zeitzone\""
+  ],
+  [
+   "\"), local time \" + new Date().toLocaleTimeString(\"en-GB\")",
+   "\"), Ortszeit \" + new Date().toLocaleTimeString(\"de-DE\")"
+  ],
+  [
+   "row(dl, \"Memory\", \"at least \" + navigator.deviceMemory + \" GB (the browser rounds this)\")",
+   "row(dl, \"Arbeitsspeicher\", \"mindestens \" + navigator.deviceMemory + \" GB (vom Browser gerundet)\")"
+  ],
+  [
+   "row(dl, \"Touch screen\", navigator.maxTouchPoints > 0 ? \"Yes (\" + navigator.maxTouchPoints + \" touch points)\" : \"No\")",
+   "row(dl, \"Touchscreen\", navigator.maxTouchPoints > 0 ? \"Ja (\" + navigator.maxTouchPoints + \" Berührungspunkte)\" : \"Nein\")"
+  ],
+  [
+   "row(dl, \"Connection quality\"",
+   "row(dl, \"Verbindungsqualität\""
+  ],
+  [
+   "\"-like\" + (c.downlink ? \", about \"",
+   "\"-ähnlich\" + (c.downlink ? \", etwa \""
+  ],
+  [
+   "\" ms delay\" : \"\") + \" (browser estimate)\"",
+   "\" ms Verzögerung\" : \"\") + \" (Schätzung des Browsers)\""
+  ],
+  [
+   "row(dl, \"Cookies\", navigator.cookieEnabled ? \"Enabled\" : \"Disabled\")",
+   "row(dl, \"Cookies\", navigator.cookieEnabled ? \"Aktiviert\" : \"Deaktiviert\")"
+  ],
+  [
+   "row(dl, \"Dark mode\", window.matchMedia && matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"On\" : \"Off\")",
+   "row(dl, \"Dunkelmodus\", window.matchMedia && matchMedia(\"(prefers-color-scheme: dark)\").matches ? \"An\" : \"Aus\")"
+  ],
+  [
+   "b.textContent = \"Copied\"; setTimeout(function () { b.textContent = \"Copy\"; }",
+   "b.textContent = \"Kopiert\"; setTimeout(function () { b.textContent = \"Kopieren\"; }"
+  ],
+  [
+   "\"Connection check from gatewardops.com/tools/myip.html, \"",
+   "\"Verbindungsprüfung von gatewardops.com/de/tools/myip.html, \""
+  ],
+  [
+   "\")\" : \"\") : \"not available\"));\n    lines.push(\"IPv6: \"",
+   "\")\" : \"\") : \"nicht verfügbar\"));\n    lines.push(\"IPv6: \""
+  ],
+  [
+   "data.ptr6 + \")\" : \"\") : \"not available\"));",
+   "data.ptr6 + \")\" : \"\") : \"nicht verfügbar\"));"
+  ],
+  [
+   "\"Copied. Paste it into your email or support ticket.\"",
+   "\"Kopiert. Jetzt in die E-Mail oder das Support-Ticket einfügen.\""
+  ]
+ ]
+}
