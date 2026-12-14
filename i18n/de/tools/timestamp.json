@@ -1,0 +1,174 @@
+{
+ "seg": {
+  "d820666bf5": "Zeitstempel-Umrechner — GatewardOps",
+  "45096e747b": "Unix-Zeitstempel (Sekunden, Millisekunden, Mikrosekunden, Nanosekunden), ISO-8601-Daten und Windows-FILETIME- bzw. Active-Directory-Werte zwischen Zeitzonen umrechnen.",
+  "b3a45687b3": "Tool · Zeit",
+  "e96bc90640": "Zeitstempel-Umrechner",
+  "d93e6ec56e": "Unix-Zeitstempel, ISO-Daten und Windows-FILETIME-Werte (wie in Active Directory) in lesbare Daten in jeder Zeitzone umwandeln – und zurück.",
+  "afc65daa8f": "Jetzt gerade",
+  "bf5ad37222": "Unix-Sekunden",
+  "5bc93878c3": "Millisekunden",
+  "fd4fede3ca": "ISO 8601 (UTC)",
+  "3e5e2247d8": "Zeitstempel oder Datum umrechnen",
+  "a14559005f": "Eine Zahl wie <code>1735689600</code>, ein Datum wie <code>2026-03-29T01:30:00Z</code> oder einen Active-Directory-Wert wie <code>134105472000000000</code> einfügen.",
+  "a7cd86b0e3": "Zeitstempel oder Datum",
+  "f462c4c590": "Zahlen lesen als",
+  "25a360333e": "Automatisch erkennen",
+  "5fb1db5278": "Sekunden",
+  "c51b97dfe7": "Mikrosekunden",
+  "d081bf458b": "Nanosekunden",
+  "7f0b095d9e": "Windows FILETIME / AD",
+  "b9a8d8bb20": "In Zeitzone anzeigen",
+  "e3b8204056": "Jetzt",
+  "1f9438d98f": "0 (die Unix-Epoche)",
+  "010a0586b6": "2147483647 (Jahr 2038)",
+  "c5e2f531f3": "AD lastLogonTimestamp",
+  "7f4a9f4869": "Datum und Uhrzeit in Zeitstempel",
+  "5fd8de817e": "Datum und Uhrzeit wählen und die Zeitzone, in der sie gelten.",
+  "07c9c3a5e0": "Datum und Uhrzeit",
+  "eea79afd83": "Zeitzone",
+  "5de9cc7c10": "Ein Unix-Zeitstempel zählt die Sekunden seit dem 1. Januar 1970, 00:00 UTC. JavaScript und viele APIs verwenden Millisekunden, manche Logs und Datenbanken Mikro- oder Nanosekunden.",
+  "971a50dc93": "Die automatische Erkennung richtet sich nach der Länge: bis 11 Ziffern Sekunden, 12–14 Millisekunden, 15–17 Mikrosekunden, 18 Windows FILETIME und 19 Nanosekunden. Liegt sie daneben, die Einheit selbst wählen.",
+  "e70445573a": "Windows FILETIME zählt 100-Nanosekunden-Schritte seit dem 1. Januar 1601 UTC. Active Directory nutzt es für <code>pwdLastSet</code>, <code>lastLogonTimestamp</code> und <code>accountExpires</code>; dort bedeutet 0 oder 9223372036854775807 „nie“.",
+  "854d1a57ab": "Vorzeichenbehaftete 32-Bit-Unix-Zeit endet bei 2147483647, am 19. Januar 2038 um 03:14:07 UTC.",
+  "c8adc18c3d": "Zeitzonen und Sommerzeit stammen aus den eingebauten Zeitzonendaten des Browsers. Alles läuft auf dem eigenen Gerät."
+ },
+ "pairs": [
+  [
+   "LOCAL + \" (your zone)\"",
+   "LOCAL + \" (eigene Zeitzone)\""
+  ],
+  [
+   "new Intl.RelativeTimeFormat(\"en\"",
+   "new Intl.RelativeTimeFormat(\"de\""
+  ],
+  [
+   "return new Intl.DateTimeFormat(\"en-GB\"",
+   "return new Intl.DateTimeFormat(\"de-DE\""
+  ],
+  [
+   "b.textContent = \"Copy\"; b.setAttribute(\"aria-label\", \"Copy \" + r[0]);",
+   "b.textContent = \"Kopieren\"; b.setAttribute(\"aria-label\", r[0] + \" kopieren\");"
+  ],
+  [
+   "b.textContent = \"Copied\"; setTimeout(function () { b.textContent = \"Copy\"; }",
+   "b.textContent = \"Kopiert\"; setTimeout(function () { b.textContent = \"Kopieren\"; }"
+  ],
+  [
+   "[\"In \" + (zone === LOCAL ? \"your time zone\" : zone.replace(/_/g, \" \"))",
+   "[\"In \" + (zone === LOCAL ? \"eigener Zeitzone\" : zone.replace(/_/g, \" \"))"
+  ],
+  [
+   "(zone === \"UTC\" ? \"UTC\" : \"with offset\")",
+   "(zone === \"UTC\" ? \"UTC\" : \"mit Versatz\")"
+  ],
+  [
+   "list.push([\"Your time zone (\"",
+   "list.push([\"Eigene Zeitzone (\""
+  ],
+  [
+   "[\"Relative\", relative(ms)]",
+   "[\"Relativ\", relative(ms)]"
+  ],
+  [
+   "[\"Unix seconds\"",
+   "[\"Unix-Sekunden\""
+  ],
+  [
+   "[\"Unix milliseconds\"",
+   "[\"Unix-Millisekunden\""
+  ],
+  [
+   "[\"Unix nanoseconds\"",
+   "[\"Unix-Nanosekunden\""
+  ],
+  [
+   "[\"ISO 8601 (with offset)\"",
+   "[\"ISO 8601 (mit Versatz)\""
+  ],
+  [
+   "\"Calendar (\" + (zone === \"UTC\" ? \"UTC\" : \"this zone\") + \")\", p.wd + \", day \"",
+   "\"Kalender (\" + (zone === \"UTC\" ? \"UTC\" : \"diese Zeitzone\") + \")\", \"Tag \""
+  ],
+  [
+   "\" of the year, ISO week \"",
+   "\" des Jahres, Kalenderwoche \""
+  ],
+  [
+   "(wk.year !== p.y ? \" of \" + wk.year",
+   "(wk.year !== p.y ? \" von \" + wk.year"
+  ],
+  [
+   "s: [\"seconds\", 1000000000n], ms: [\"milliseconds\", 1000000n], us: [\"microseconds\", 1000n], ns: [\"nanoseconds\", 1n], ft: [\"Windows FILETIME (100 ns steps since 1601)\", 100n]",
+   "s: [\"Sekunden\", 1000000000n], ms: [\"Millisekunden\", 1000000n], us: [\"Mikrosekunden\", 1000n], ns: [\"Nanosekunden\", 1n], ft: [\"Windows FILETIME (100-ns-Schritte seit 1601)\", 100n]"
+  ],
+  [
+   "note: \"Read as the current time.\"",
+   "note: \"Als aktuelle Zeit gelesen.\""
+  ],
+  [
+   "\"In Active Directory, \" + whole + \" means ",
+   "\"In Active Directory bedeutet \" + whole + \" "
+  ],
+  [
+   "never",
+   "nie"
+  ],
+  [
+   " (for example an account that never expires or a user who has never logged on).\"",
+   " (zum Beispiel ein Konto, das nie abläuft, oder ein Benutzer, der sich nie angemeldet hat).\""
+  ],
+  [
+   "note: \"Read as \" + UNITS[u][0] + (unit === \"auto\" ? \" (detected from \" + digits + (digits === 1 ? \" digit).\" : \" digits).\") : \".\")",
+   "note: \"Gelesen als \" + UNITS[u][0] + (unit === \"auto\" ? \" (erkannt an \" + digits + (digits === 1 ? \" Ziffer).\" : \" Ziffern).\") : \".\")"
+  ],
+  [
+   "\"That date has a value out of range.\"",
+   "\"Ein Wert in diesem Datum liegt außerhalb des gültigen Bereichs.\""
+  ],
+  [
+   "\"That day doesn't exist in that month.\"",
+   "\"Diesen Tag gibt es in diesem Monat nicht.\""
+  ],
+  [
+   "note = \"Read as an ISO 8601 date with its own offset.\";",
+   "note = \"Als ISO-8601-Datum mit eigenem Versatz gelesen.\";"
+  ],
+  [
+   "note = \"That time doesn't exist in \" + zone + \" because the clocks skip forward; shown as the moment after the jump.\";",
+   "note = \"Diese Uhrzeit gibt es in \" + zone + \" nicht, weil die Uhren vorgestellt werden; angezeigt wird der Moment nach dem Sprung.\";"
+  ],
+  [
+   "note = \"No offset given, so read as \" + (zone === \"UTC\" ? \"UTC\" : zone.replace(/_/g, \" \") + \" time\") + (r.list.length > 1 ? \". That time happens twice when the clocks go back; showing the first.\" : \".\");",
+   "note = \"Kein Versatz angegeben, daher gelesen als \" + (zone === \"UTC\" ? \"UTC\" : \"Zeit in \" + zone.replace(/_/g, \" \")) + (r.list.length > 1 ? \". Diese Uhrzeit kommt bei der Zeitumstellung zweimal vor; angezeigt wird die erste.\" : \".\");"
+  ],
+  [
+   "note: \"Read by the browser's date parser. For exact results use ISO 8601, such as 2026-03-29T01:30:00Z.\"",
+   "note: \"Vom Datumsparser des Browsers gelesen. Für genaue Ergebnisse ISO 8601 verwenden, etwa 2026-03-29T01:30:00Z.\""
+  ],
+  [
+   "error: \"Not recognised. Enter a number, a date such as 2026-03-29 14:30 or 2026-03-29T14:30:00Z, or ",
+   "error: \"Nicht erkannt. Bitte eine Zahl, ein Datum wie 2026-03-29 14:30 oder 2026-03-29T14:30:00Z oder "
+  ],
+  [
+   "now",
+   "now"
+  ],
+  [
+   "\"That is outside the range browsers can show (about 270,000 years either side of 1970). Check the unit.\"",
+   "\"Das liegt außerhalb dessen, was Browser darstellen können (etwa 270.000 Jahre vor und nach 1970). Bitte die Einheit prüfen.\""
+  ],
+  [
+   "\"Enter a full date and time.\"",
+   "\"Bitte ein vollständiges Datum mit Uhrzeit eingeben.\""
+  ],
+  [
+   "\"That time doesn't exist in this zone because the clocks skip forward; shown as the moment after the jump.\"",
+   "\"Diese Uhrzeit gibt es in dieser Zeitzone nicht, weil die Uhren vorgestellt werden; angezeigt wird der Moment nach dem Sprung.\""
+  ],
+  [
+   "\"That time happens twice when the clocks go back; showing the first. The second is \" + Math.round((r.list[1] - r.list[0]) / 60000) + \" minutes later (\"",
+   "\"Diese Uhrzeit kommt bei der Zeitumstellung zweimal vor; angezeigt wird die erste. Die zweite folgt \" + Math.round((r.list[1] - r.list[0]) / 60000) + \" Minuten später (\""
+  ]
+ ]
+}
