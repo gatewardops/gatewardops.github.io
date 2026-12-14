@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cron-Erklärer — GatewardOps</title>
+<meta name="description" content="Einen Crontab-Zeitplan Feld für Feld in Klartext erklärt bekommen und die nächsten Ausführungszeiten in jeder Zeitzone sehen.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 24px; }
+  .tabs button { background: none; border: 0; border-radius: 999px; color: var(--text-dim); font: 500 15px var(--font-sans); padding: 8px 18px; cursor: pointer; transition: color .15s, background .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="file"] { font: 400 14px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-right: 10px; cursor: pointer; font: 500 14px var(--font-sans); }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .choices { display: grid; gap: 8px; margin: 0 0 18px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .choices input { margin-top: 5px; accent-color: var(--accent); }
+  .choices small { display: block; color: var(--text-dim); font-size: 13px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .file-list { list-style: none; margin: 14px 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .file-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .file-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-list .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .results { list-style: none; margin: 12px 0 0; padding: 0; }
+  .results li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .results a { font-weight: 500; word-break: break-all; }
+  .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
+  .results .good { color: var(--ok); }
+
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .page.deleted { opacity: .35; border-style: dashed; }
+  .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb canvas { max-width: 100%; max-height: 140px; box-shadow: 0 0 0 1px var(--line); background: #fff; transition: transform .15s; }
+  @media (prefers-reduced-motion: reduce) { .thumb canvas { transition: none; } }
+  .page .num { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .page .controls { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .panel + .panel { margin-top: 24px; }
+  #cr-in { font-size: 22px; letter-spacing: .06em; padding: 12px 14px; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 16px; font: 500 12px/1.4 var(--font-mono); color: var(--text-dim); }
+  .legend span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: middle; opacity: .7; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--text-dim); }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px/1.4 var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button:hover { color: var(--accent); border-color: var(--accent); }
+  .say { font-size: 22px; line-height: 1.4; font-weight: 600; margin: 8px 0 6px; color: var(--accent); }
+  .say:empty, .note:empty { display: none; }
+  .note { color: var(--text-dim); font-size: 15px; margin: 0 0 12px; }
+  .table-wrap { overflow-x: auto; }
+  table.fields { border-collapse: collapse; width: 100%; font-size: 15px; margin-top: 8px; }
+  .fields th, .fields td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .fields th { color: var(--text-dim); font-weight: 500; font-size: 14px; }
+  .fields td:nth-child(2) { font-family: var(--font-mono); color: var(--accent); white-space: nowrap; }
+  .fields td:nth-child(4) { font-family: var(--font-mono); color: var(--text-dim); font-size: 13px; white-space: nowrap; }
+  .zone-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 12px; }
+  .zone-row label { margin: 0; }
+  select { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font: 500 15px/1.4 var(--font-sans); }
+  select:focus { border-color: var(--accent); outline: none; }
+  ol.runs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); counter-reset: run; }
+  ol.runs:empty { border: 0; }
+  ol.runs li { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); counter-increment: run; }
+  ol.runs li::before { content: counter(run); width: 22px; color: var(--text-dim); font: 500 13px/1.4 var(--font-mono); }
+  ol.runs .when { font: 500 15px/1.4 var(--font-mono); }
+  ol.runs .rel { color: var(--text-dim); font-size: 14px; }
+  @media (max-width: 560px) { #cr-in { font-size: 18px; } .say { font-size: 19px; } .fields td:nth-child(4), .fields th:nth-child(4) { display: none; } }
+  /* Fixed line heights, so nothing moves when the web fonts arrive */
+  input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/tools/cron.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/tools/cron.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/tools/cron.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#tools">← Alle Tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Linux</p>
+    <h1>Cron-Erklärer</h1>
+    <p class="lead">Einen Crontab-Zeitplan wie <code>*/15 9-17 * * 1-5</code> einfügen, um ihn in Klartext zu lesen, die Bedeutung jedes Felds zu sehen und zu prüfen, wann er als Nächstes läuft.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="cr-h">
+    <h2 id="cr-h">Zeitplan</h2>
+    <p class="hint">Fünf Felder: Minute, Stunde, Tag des Monats, Monat, Wochentag. Eine ganze Crontab-Zeile mit Befehl funktioniert auch.</p>
+    <form id="cr-form" novalidate>
+      <label for="cr-in" class="sr-only">Cron-Ausdruck</label>
+      <input id="cr-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="*/15 9-17 * * 1-5" aria-describedby="cr-status">
+      <div class="legend" aria-hidden="true"><span>Minute</span><span>Stunde</span><span>Tag des Monats</span><span>Monat</span><span>Wochentag</span></div>
+      <div class="presets">Beispiele:
+        <button type="button" data-v="0 3 * * *">Täglich um 03:00</button>
+        <button type="button" data-v="30 8 * * 1-5">Werktags 08:30</button>
+        <button type="button" data-v="0 */6 * * *">Alle 6 Stunden</button>
+        <button type="button" data-v="0 0 1 * *">Monatlich</button>
+        <button type="button" data-v="0 2 * * sun">Sonntags 02:00</button>
+        <button type="button" data-v="0 0 1,15 * 5">Am 1., am 15. oder freitags</button>
+        <button type="button" data-v="@reboot">@reboot</button>
+      </div>
+    </form>
+    <p class="status" id="cr-status" role="status"></p>
+    <p class="say" id="cr-say" aria-live="polite"></p>
+    <p class="note" id="cr-note"></p>
+    <div class="table-wrap">
+      <table class="fields" id="cr-fields" hidden>
+        <thead><tr><th scope="col">Feld</th><th scope="col">Wert</th><th scope="col">Bedeutung</th><th scope="col">Erlaubt</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="nx-h">
+    <h2 id="nx-h">Nächste Läufe</h2>
+    <div class="zone-row">
+      <label for="cr-zone">Zeitzone des Servers</label>
+      <select id="cr-zone" class="zone"></select>
+    </div>
+    <ol class="runs" id="cr-runs"></ol>
+    <p class="hint" id="cr-runs-note"></p>
+  </section>
+
+  <div class="about">
+    <h2>So funktioniert es</h2>
+    <ul>
+      <li>Jedes Feld kann <code>*</code> (beliebig), eine Zahl, eine Liste <code>1,15</code>, ein Bereich <code>1-5</code> oder eine Schrittweite <code>*/10</code> bzw. <code>9-17/2</code> sein. Monate und Wochentage gehen auch als englische Namen wie <code>jan</code> oder <code>mon</code>. Sonntag ist 0 oder 7.</li>
+      <li>Sind Tag des Monats und Wochentag beide eingeschränkt, läuft cron, sobald <em>einer</em> der beiden passt. <code>0 0 1 * 1</code> bedeutet am 1. des Monats und jeden Montag – nicht „Montage, die auf den 1. fallen“.</li>
+      <li>Cron verwendet die Zeitzone des Servers, also die Zone wählen, in der der Server läuft. Rund um die Zeitumstellung verhalten sich die Implementierungen unterschiedlich: Jobs in einer übersprungenen Stunde laufen eventuell später oder gar nicht.</li>
+      <li>Erklärt wird die übliche Crontab-Syntax von Vixie / cronie unter Linux. Quartz, Spring und manche Cloud-Scheduler nutzen zusätzliche Felder (Sekunden, Jahr) und Zeichen wie <code>?</code>, <code>L</code> und <code>#</code>.</li>
+      <li>Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Zeitplan lässt sich also als Lesezeichen speichern oder teilen.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $("cr-in"), status = $("cr-status"), say = $("cr-say"), note = $("cr-note"), table = $("cr-fields"), runsEl = $("cr-runs"), runsNote = $("cr-runs-note"), zoneSel = $("cr-zone");
+
+  var MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+  var DAYS = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+  var FIELDS = [
+    { label: "Minute", unit: "Minute", min: 0, max: 59 },
+    { label: "Stunde", unit: "Stunde", min: 0, max: 23, fmt: function (h) { return ("0" + h).slice(-2) + ":00"; } },
+    { label: "Tag des Monats", unit: "Tag des Monats", min: 1, max: 31 },
+    { label: "Monat", unit: "Monat", min: 1, max: 12, names: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], fmt: function (m) { return MONTHS[m - 1]; } },
+    { label: "Wochentag", unit: "Wochentag", min: 0, max: 7, names: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], fmt: function (d) { return DAYS[d]; } }
+  ];
+  var MACROS = { "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *", "@monthly": "0 0 1 * *", "@weekly": "0 0 * * 0", "@daily": "0 0 * * *", "@midnight": "0 0 * * *", "@hourly": "0 * * * *" };
+
+  function ordinal(n) { var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function joinAnd(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; }
+
+  // ----- parsing -----
+  function value(tok, f) {
+    var t = tok.toLowerCase();
+    if (f.names) { var i = f.names.indexOf(t); if (i >= 0) return i + (f.min === 1 ? 1 : 0); }
+    if (!/^\d+$/.test(t)) throw f.label + ": \"" + tok + "\" ist keine Zahl" + (f.names ? " und kein Name wie " + f.names[1] : "") + ".";
+    var n = Number(t);
+    if (n < f.min || n > f.max) throw f.label + ": " + n + " liegt außerhalb des Bereichs (" + f.min + "–" + f.max + ").";
+    return n;
+  }
+
+  function parseField(str, f) {
+    if (/[?LW#]/i.test(str.replace(/[a-z]{3}/gi, function (w) { return f.names && f.names.indexOf(w.toLowerCase()) >= 0 ? "" : w; })))
+      throw f.label + ": \"" + str + "\" nutzt Quartz-Syntax (? L W #), die das normale cron nicht kennt.";
+    var set = new Set(), terms = [], extra = [];
+    str.split(",").forEach(function (part) {
+      var m = /^(\*|[a-z0-9]+)(?:-([a-z0-9]+))?(?:\/(\d+))?$/i.exec(part);
+      if (!m || (m[1] === "*" && m[2])) throw f.label + ": \"" + part + "\" ist ungültig. Erlaubt sind *, eine Zahl, ein Bereich wie 1-5, eine Liste wie 1,15 oder eine Schrittweite wie */10.";
+      var a, b, step = m[3] ? Number(m[3]) : 1;
+      if (m[3] && step < 1) throw f.label + ": Die Schrittweite muss mindestens 1 sein.";
+      if (m[1] === "*") { a = f.min; b = f.max === 7 ? 6 : f.max; }
+      else {
+        a = value(m[1], f);
+        b = m[2] ? value(m[2], f) : (m[3] ? (f.max === 7 ? 6 : f.max) : a);
+        if (m[3] && !m[2]) extra.push("\"" + part + "\" (Start mit Schrittweite, aber ohne Bereich) ist kein Standard; gelesen als " + m[1] + "-" + (f.max === 7 ? 6 : f.max) + "/" + step + ".");
+        if (b < a) throw f.label + ": Der Bereich " + part.split("/")[0] + " ist rückwärts angegeben. Normales cron braucht die kleinere Zahl zuerst.";
+      }
+      for (var v = a; v <= b; v += step) set.add(f.max === 7 && v === 7 ? 0 : v);
+      terms.push({ star: m[1] === "*", a: a, b: b, step: step, range: !!m[2] || m[1] === "*" || !!m[3] });
+    });
+    var full = (f.max === 7 ? 7 : f.max - f.min + 1);
+    return { raw: str, star: str[0] === "*", set: set, vals: Array.from(set).sort(function (x, y) { return x - y; }), terms: terms, all: set.size === full, f: f, extra: extra };
+  }
+
+  // ----- words -----
+  // German wording: these replace the English setText, timeText and describe further down.
+  var PLURAL = { "Minute": "Minuten", "Stunde": "Stunden", "Tag des Monats": "Tage", "Monat": "Monate", "Wochentag": "Wochentage" };
+  var ANY = { "Minute": "jede Minute", "Stunde": "jede Stunde", "Tag des Monats": "jeder Tag", "Monat": "jeder Monat", "Wochentag": "jeder Wochentag" };
+  function joinUnd(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " und " + a[a.length - 1]; }
+  function adv(p) { return { f: { unit: p.f.unit, min: p.f.min, max: p.f.max, fmt: function (d) { return DAYS[d].toLowerCase() + "s"; } }, terms: p.terms, vals: p.vals }; }
+  function setTextDE(p, or) {
+    var f = p.f, t = p.terms;
+    if (t.length === 1 && t[0].step > 1 && f.max !== 7 && f.max !== 12) {
+      var base = "alle " + t[0].step + " " + (PLURAL[f.unit] || f.unit);
+      return t[0].star ? base : base + " von " + fmt(f, t[0].a) + " bis " + fmt(f, t[0].b);
+    }
+    var v = p.vals, out = [], i = 0;
+    if (f.max === 7 && v.join() === "1,2,3,4,5") return fmt(f, 1) + " bis " + fmt(f, 5);
+    if (f.max === 7 && v.join() === "0,6") return fmt(f, 6) + " und " + fmt(f, 0);
+    while (i < v.length) {
+      var j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++;
+      if (j - i >= 2) { out.push(fmt(f, v[i]) + " bis " + fmt(f, v[j])); i = j + 1; }
+      else { out.push(fmt(f, v[i])); i++; }
+    }
+    return or ? joinUnd(out).replace(/ und ([^,]+)$/, " oder $1") : joinUnd(out);
+  }
+  function timeTextDE(M, H) {
+    if (M.all && H.all) return "Jede Minute";
+    if (!M.all && !H.all && M.vals.length * H.vals.length <= 6) {
+      var times = [];
+      H.vals.forEach(function (h) { M.vals.forEach(function (m) { times.push(hhmm(h, m)); }); });
+      return "Um " + joinUnd(times) + " Uhr";
+    }
+    var single = M.vals.length === 1, s;
+    if (M.all) s = "Jede Minute";
+    else if (M.terms.length === 1 && M.terms[0].step > 1) s = "Alle " + M.terms[0].step + " Minuten" + (M.terms[0].star ? "" : " von Minute " + M.terms[0].a + " bis " + M.terms[0].b);
+    else if (single) s = "Zur Minute " + M.vals[0];
+    else s = "Zu den Minuten " + setTextDE(M);
+    if (H.all) return single ? s + " jeder Stunde" : s;
+    var ht = H.terms.length === 1 && H.terms[0].step > 1;
+    var hours = { f: { unit: "Stunde", max: 23 }, terms: H.terms, vals: H.vals };
+    if (single) {
+      if (ht) return s + ", " + setTextDE(H);
+      return s + (contiguous(H.vals) ? " jeder Stunde von " : (H.vals.length > 1 ? " der Stunden " : " der Stunde ")) + setTextDE(hours);
+    }
+    if (ht && H.terms[0].star) return s + ", " + setTextDE(H);
+    if (contiguous(H.vals)) return s + ", zwischen " + hhmm(H.vals[0], 0) + " und " + hhmm(H.vals[H.vals.length - 1], 59) + " Uhr";
+    if (H.vals.length === 1) return s + ", zwischen " + hhmm(H.vals[0], 0) + " und " + hhmm(H.vals[0], 59) + " Uhr";
+    return s + ", in den Stunden " + setTextDE(hours);
+  }
+  function describeDE(P) {
+    var M = P[0], H = P[1], D = P[2], Mo = P[3], W = P[4], parts = [timeTextDE(M, H)], notes = [];
+    var dText = D.all ? "" : (D.terms.length === 1 && D.terms[0].step > 1 ? setTextDE(D) : D.vals.length > 1 ? "an den Tagen " + setTextDE(D) + " des Monats" : "am " + D.vals[0] + ". des Monats");
+    var wText = W.all ? "" : setTextDE(adv(W));
+    if (dText && wText) {
+      if (!D.star && !W.star) { parts.push(dText + " oder " + wText); notes.push("Tag des Monats und Wochentag sind beide gesetzt, daher läuft es, sobald einer von beiden passt."); }
+      else parts.push(dText + ", aber nur " + setTextDE(adv(W), true));
+    } else if (dText || wText) parts.push(dText || wText);
+    if (!Mo.all) parts.push((Mo.vals.length === 1 ? "im " : "in den Monaten ") + setTextDE(Mo));
+    [M, H].forEach(function (p) {
+      var t = p.terms[0];
+      if (p.terms.length === 1 && t.star && t.step > 1 && (p.f.max + 1) % t.step) {
+        var lastV = p.vals[p.vals.length - 1], gap = p.f.max + 1 - lastV;
+        notes.push(p.raw + " beginnt " + (p.f.unit === "Minute" ? "jede Stunde" : "jeden Tag") + " neu: Nach " + lastV + " folgt der nächste Lauf schon bei " + p.f.min + ", nur " + gap + " " + (gap > 1 ? PLURAL[p.f.unit] : p.f.unit) + " später.");
+      }
+    });
+    P.forEach(function (p) { notes = notes.concat(p.extra); });
+    return { text: parts.join(", ") + ".", notes: notes };
+  }
+  function fmt(f, v) { return f.fmt ? f.fmt(v) : String(v); }
+  function setText(p, or) { return setTextDE(p, or); }
+  function setTextEN(p, or) {
+    var f = p.f, t = p.terms;
+    if (t.length === 1 && t[0].step > 1 && f.max !== 7 && f.max !== 12) {
+      var base = "every " + ordinal(t[0].step) + " " + f.unit;
+      return t[0].star ? base : base + " from " + fmt(f, t[0].a) + " through " + fmt(f, t[0].b);
+    }
+    var v = p.vals, out = [], i = 0;
+    if (f.max === 7 && v.join() === "1,2,3,4,5") return "Monday through Friday";
+    if (f.max === 7 && v.join() === "0,6") return "Saturday and Sunday";
+    while (i < v.length) {
+      var j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++;
+      if (j - i >= 2) { out.push(fmt(f, v[i]) + " through " + fmt(f, v[j])); i = j + 1; }
+      else { out.push(fmt(f, v[i])); i++; }
+    }
+    return or ? joinAnd(out).replace(/ and ([^,]+)$/, " or $1") : joinAnd(out);
+  }
+  function hhmm(h, m) { return ("0" + h).slice(-2) + ":" + ("0" + m).slice(-2); }
+  function contiguous(v) { for (var i = 1; i < v.length; i++) if (v[i] !== v[i - 1] + 1) return false; return v.length > 1; }
+
+  function timeText(M, H) { return timeTextDE(M, H); }
+  function timeTextEN(M, H) {
+    if (M.all && H.all) return "Every minute";
+    if (!M.all && !H.all && M.vals.length * H.vals.length <= 6) {
+      var times = [];
+      H.vals.forEach(function (h) { M.vals.forEach(function (m) { times.push(hhmm(h, m)); }); });
+      return "At " + joinAnd(times);
+    }
+    var single = M.vals.length === 1, s;
+    if (M.all) s = "Every minute";
+    else if (M.terms.length === 1 && M.terms[0].step > 1) s = "Every " + M.terms[0].step + " minutes" + (M.terms[0].star ? "" : " from minute " + M.terms[0].a + " through " + M.terms[0].b);
+    else if (single) s = "At minute " + M.vals[0];
+    else s = "At minutes " + setText(M).replace(/^every/, "every");
+    if (H.all) return single ? s + " past every hour" : s;
+    var ht = H.terms.length === 1 && H.terms[0].step > 1;
+    if (single) {
+      if (ht) return s + " past " + setText(H).replace(/^every (\d+\w+) hour/, "every $1 hour");
+      var hs = setText({ f: { unit: "hour", max: 23 }, terms: H.terms, vals: H.vals });
+      return s + (contiguous(H.vals) ? " past every hour from " : " past hour" + (H.vals.length > 1 ? "s " : " ")) + hs;
+    }
+    if (ht && H.terms[0].star) return s + ", " + setText(H);
+    if (contiguous(H.vals)) return s + ", between " + hhmm(H.vals[0], 0) + " and " + hhmm(H.vals[H.vals.length - 1], 59);
+    if (H.vals.length === 1) return s + ", between " + hhmm(H.vals[0], 0) + " and " + hhmm(H.vals[0], 59);
+    return s + ", during hours " + setText({ f: { unit: "hour", max: 23 }, terms: H.terms, vals: H.vals });
+  }
+
+  function describe(P) { return describeDE(P); }
+  function describeEN(P) {
+    var M = P[0], H = P[1], D = P[2], Mo = P[3], W = P[4], parts = [timeText(M, H)], notes = [];
+    var dText = D.all ? "" : (D.terms.length === 1 && D.terms[0].step > 1 ? "on " + setText(D) : "on day" + (D.vals.length > 1 ? "s " : " ") + setText(D) + " of the month");
+    var wText = W.all ? "" : "on " + setText(W);
+    if (dText && wText) {
+      if (!D.star && !W.star) { parts.push(dText + " or " + wText); notes.push("Day of month and day of week are both set, so it runs when either one matches."); }
+      else parts.push(dText + ", only if it is a " + setText(W, true));
+    } else if (dText || wText) parts.push(dText || wText);
+    if (!Mo.all) parts.push("in " + setText(Mo));
+    [M, H].forEach(function (p) {
+      var t = p.terms[0];
+      if (p.terms.length === 1 && t.star && t.step > 1 && (p.f.max + 1) % t.step) {
+        var lastV = p.vals[p.vals.length - 1];
+        notes.push(p.raw + " restarts every " + (p.f.unit === "minute" ? "hour" : "day") + ": after " + lastV + " the next run is at " + p.f.min + ", only " + (p.f.max + 1 - lastV) + " " + p.f.unit + (p.f.max + 1 - lastV > 1 ? "s" : "") + " later.");
+      }
+    });
+    P.forEach(function (p) { notes = notes.concat(p.extra); });
+    return { text: parts.join(", ") + ".", notes: notes };
+  }
+
+  // ----- time zones (as in the timestamp converter) -----
+  var RENAMED = { "Asia/Calcutta": "Asia/Kolkata", "Asia/Saigon": "Asia/Ho_Chi_Minh", "Asia/Katmandu": "Asia/Kathmandu", "Asia/Rangoon": "Asia/Yangon", "Europe/Kiev": "Europe/Kyiv", "America/Godthab": "America/Nuuk", "Atlantic/Faeroe": "Atlantic/Faroe", "America/Buenos_Aires": "America/Argentina/Buenos_Aires" };
+  var LOCAL = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; LOCAL = RENAMED[LOCAL] || LOCAL;
+  var zones = [];
+  try { zones = Intl.supportedValuesOf("timeZone").map(function (z) { return RENAMED[z] || z; }).sort(); } catch (e) { zones = ["Europe/London", "Europe/Berlin", "America/New_York", "America/Los_Angeles", "Asia/Tokyo"]; }
+  [["UTC", "UTC"], [LOCAL, LOCAL.replace(/_/g, " ") + " (eigene Zeitzone)"]].concat(zones.filter(function (z) { return z !== "UTC" && z !== LOCAL; }).map(function (z) { return [z, z.replace(/_/g, " ")]; }))
+    .forEach(function (o, i) { if (i === 1 && LOCAL === "UTC") return; var opt = document.createElement("option"); opt.value = o[0]; opt.textContent = o[1]; zoneSel.appendChild(opt); });
+  zoneSel.value = LOCAL;
+
+  var fmtCache = {};
+  function partsAt(zone, ms) {
+    var f = fmtCache[zone] || (fmtCache[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+    var p = {}; f.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return { y: Number(p.year), mo: Number(p.month), d: Number(p.day), h: Number(p.hour), mi: Number(p.minute), s: Number(p.second) };
+  }
+  function wallMs(p) { return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s || 0); }
+  function offsetAt(zone, ms) { var w = Math.floor(ms / 1000) * 1000; return wallMs(partsAt(zone, w)) - w; }
+  function firstInstant(p, zone) { // null when the wall time doesn't exist (DST gap); the earlier one when it happens twice
+    var guess = wallMs(p), best = null;
+    [-86400000, 0, 86400000].forEach(function (shift) {
+      var t = guess - offsetAt(zone, guess + shift), q = partsAt(zone, t);
+      if (q.y === p.y && q.mo === p.mo && q.d === p.d && q.h === p.h && q.mi === p.mi && (best === null || t < best)) best = t;
+    });
+    return best;
+  }
+
+  function nextRuns(P, zone, count) {
+    var now = Date.now(), np = partsAt(zone, now), out = [];
+    var D = P[2], W = P[4], either = !D.star && !W.star;
+    var day = Date.UTC(np.y, np.mo - 1, np.d);
+    for (var i = 0; i < 366 * 8 && out.length < count; i++, day += 86400000) {
+      var dt = new Date(day), y = dt.getUTCFullYear(), mo = dt.getUTCMonth() + 1, d = dt.getUTCDate(), wd = dt.getUTCDay();
+      if (!P[3].set.has(mo)) continue;
+      var dm = D.set.has(d), wm = W.set.has(wd);
+      if (either ? !(dm || wm) : !(dm && wm)) continue;
+      for (var hi = 0; hi < P[1].vals.length && out.length < count; hi++) {
+        var h = P[1].vals[hi];
+        if (i === 0 && h < np.h - 1) continue;
+        for (var mi = 0; mi < P[0].vals.length && out.length < count; mi++) {
+          var t = firstInstant({ y: y, mo: mo, d: d, h: h, mi: P[0].vals[mi] }, zone);
+          if (t !== null && t > now) out.push(t);
+        }
+      }
+    }
+    return out;
+  }
+
+  var rtf = new Intl.RelativeTimeFormat("de", { numeric: "auto" });
+  function relative(ms) {
+    var s = (ms - Date.now()) / 1000;
+    var u = s < 3600 ? ["minute", 60] : s < 86400 * 2 ? ["hour", 3600] : s < 86400 * 60 ? ["day", 86400] : s < 86400 * 730 ? ["month", 2629800] : ["year", 31557600];
+    return rtf.format(Math.max(1, Math.round(s / u[1])), u[0]);
+  }
+
+  // ----- render -----
+  var lastParsed = null;
+  function clearOut() { say.textContent = ""; note.textContent = ""; table.hidden = true; runsEl.textContent = ""; runsNote.textContent = ""; lastParsed = null; }
+  function error(msg) { clearOut(); status.textContent = msg; status.className = "status error"; input.setAttribute("aria-invalid", "true"); }
+
+  function run() {
+    var raw = input.value.trim();
+    input.removeAttribute("aria-invalid"); status.textContent = ""; status.className = "status";
+    if (!raw) { clearOut(); return; }
+    var tokens = raw.split(/\s+/), expr, command = "", pre = [];
+    if (tokens[0][0] === "@") {
+      var mac = tokens[0].toLowerCase();
+      command = tokens.slice(1).join(" ");
+      if (mac === "@reboot") {
+        clearOut();
+        say.textContent = "Einmal bei jedem Start des Systems (oder des cron-Dienstes).";
+        note.textContent = command ? "Befehl: " + command : "";
+        runsNote.textContent = "@reboot hat keinen Zeitplan nach Uhrzeit, daher gibt es keine Ausführungszeiten.";
+        share(); return;
+      }
+      if (!MACROS[mac]) return error("Unbekannte Abkürzung " + tokens[0] + ". Bekannt sind: @reboot, @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly.");
+      pre.push(tokens[0] + " steht für " + MACROS[mac] + ".");
+      expr = MACROS[mac].split(" ");
+    } else {
+      if (tokens.length < 5) return error("Ein Cron-Zeitplan braucht 5 Felder (Minute, Stunde, Tag des Monats, Monat, Wochentag); dieser hat " + tokens.length + ".");
+      expr = tokens.slice(0, 5);
+      command = tokens.slice(5).join(" ");
+      if ((tokens.length === 6 || tokens.length === 7) && /^([\d*?\/,#LW-]+|(mon|tue|wed|thu|fri|sat|sun)(-[a-z]{3})?)$/i.test(tokens[5]))
+        return error("Dieser Zeitplan hat " + tokens.length + " Felder, wie das Quartz- oder Spring-Format, das mit Sekunden beginnt. Normales crontab hat 5: Minute, Stunde, Tag des Monats, Monat, Wochentag.");
+      if (tokens.length >= 7 && (tokens[5] === "root" || tokens[6][0] === "/") && /^[a-z_][a-z0-9_-]*$/i.test(tokens[5]))
+        pre.push("Stammt diese Zeile aus /etc/crontab oder /etc/cron.d, ist " + tokens[5] + " der Benutzer, unter dem sie läuft.");
+    }
+    var P;
+    try { P = expr.map(function (s, i) { return parseField(s, FIELDS[i]); }); }
+    catch (e) { return error(String(e)); }
+    lastParsed = P;
+    var d = describe(P);
+    say.textContent = d.text;
+    var notes = pre.concat(d.notes);
+    if (command) notes.push("Befehl: " + command + (/(^|[^\\])%/.test(command) ? " (in crontab beginnt ein unmaskiertes % eine neue Eingabezeile; für ein wörtliches % \\% schreiben)" : ""));
+    note.textContent = notes.join(" ");
+
+    var tb = table.tBodies[0]; tb.textContent = "";
+    P.forEach(function (p, i) {
+      var f = FIELDS[i], tr = document.createElement("tr");
+      var allowed = f.min + "–" + f.max + (f.names ? ", " + f.names[0] + "–" + f.names[f.names.length - 1] : "") + (f.max === 7 ? " (0 und 7 = Sonntag)" : "");
+      [f.label, p.raw, p.all ? ANY[f.unit] : (p.vals.length === 1 && !f.fmt ? f.unit.split(" ")[0] + " " + p.vals[0] : setText(p)).replace(/^./, function (c) { return c.toUpperCase(); }), allowed].forEach(function (t) { var td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    table.hidden = false;
+    showRuns();
+    share();
+  }
+
+  function showRuns() {
+    runsEl.textContent = ""; runsNote.textContent = "";
+    if (!lastParsed) return;
+    var zone = zoneSel.value, list = nextRuns(lastParsed, zone, 10);
+    var f = new Intl.DateTimeFormat("de-DE", { timeZone: zone, weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short" });
+    list.forEach(function (t) {
+      var li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+      a.className = "when"; a.textContent = f.format(new Date(t));
+      b.className = "rel"; b.textContent = relative(t);
+      li.appendChild(a); li.appendChild(b); runsEl.appendChild(li);
+    });
+    if (!list.length) runsNote.textContent = "Dieser Zeitplan läuft in den nächsten 8 Jahren nie. Bitte auf Daten prüfen, die es nicht gibt, etwa den 30. Februar.";
+    else if (list.length < 10) runsNote.textContent = "Nur " + list.length + " Lauf" + (list.length > 1 ? "e" : "") + " in den nächsten 8 Jahren.";
+  }
+
+  function share() { try { history.replaceState(null, "", "#" + new URLSearchParams({ c: input.value.trim(), z: zoneSel.value }).toString()); } catch (e) {} }
+
+  input.addEventListener("input", run);
+  $("cr-form").addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  zoneSel.addEventListener("change", function () { showRuns(); share(); });
+  document.querySelectorAll("[data-v]").forEach(function (b) { b.addEventListener("click", function () { input.value = b.dataset.v; run(); }); });
+
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("c")) input.value = h.get("c");
+  if (h.get("z") && Array.prototype.some.call(zoneSel.options, function (o) { return o.value === h.get("z"); })) zoneSel.value = h.get("z");
+  run();
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
