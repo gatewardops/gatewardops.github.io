@@ -1,0 +1,57 @@
+{
+ "seg": {
+  "7247a485ef": "DNS-Abfrage — GatewardOps",
+  "55f153c701": "DNS-Einträge abfragen (A, AAAA, MX, TXT, NS, CAA und mehr), die E-Mail-Einrichtung einer Domain prüfen oder eine Rückwärtsauflösung machen – im Browser per DNS over HTTPS.",
+  "a51f551e70": "Tool · DNS",
+  "3e414de2dd": "DNS-Abfrage",
+  "ffdc9a9346": "A-, AAAA-, MX-, TXT-, NS- und andere Einträge für jede Domain abfragen, die E-Mail-Einrichtung einer Domain prüfen oder den Namen hinter einer IP-Adresse finden.",
+  "096ed5c704": "Einträge abfragen",
+  "ac37481839": "Eine Domain wie <code>example.com</code> eingeben oder eine IP-Adresse für die Rückwärtsauflösung.",
+  "7d5063c708": "Domain oder IP-Adresse",
+  "db83f96c32": "Eintragstyp",
+  "3628ac7243": "Resolver",
+  "c38364b5e0": "Schnellprüfungen:",
+  "2e8a57cc5c": "Website",
+  "dc35794834": "E-Mail-Einrichtung",
+  "a2182ed967": "Alle üblichen Einträge",
+  "6d7049b885": "Abfragen",
+  "7800835c1d": "Der Browser schickt jede Abfrage per HTTPS (DNS over HTTPS) direkt an den gewählten Resolver, Cloudflare oder Google. Diese Website sieht und speichert die Abfragen nie.",
+  "595ae0f8d4": "Die Ergebnisse zeigen, was dieser öffentliche Resolver sieht. Ein Firmennetz, ein VPN oder eine lokale hosts-Datei können andere Antworten liefern.",
+  "612666bfca": "„DNSSEC validiert“ bedeutet, dass der Resolver die digitalen Signaturen der Einträge geprüft hat.",
+  "013ff97dba": "Die Adresszeile wird bei jeder Abfrage aktualisiert, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen."
+ },
+ "pairs": [
+  [
+   "return \"Google verification\";",
+   "return \"Google-Verifizierung\";"
+  ],
+  [
+   "el(\"span\", \"chip ok\", \"DNSSEC validated\")",
+   "el(\"span\", \"chip ok\", \"DNSSEC validiert\")"
+  ],
+  [
+   "\"This name does not exist (NXDOMAIN).\" : data.Status === 0 ? \"No \" + type + \" records.\" : \"The resolver could not answer (\" + rc + \").\"",
+   "\"Diesen Namen gibt es nicht (NXDOMAIN).\" : data.Status === 0 ? \"Keine \" + type + \"-Einträge.\" : \"Der Resolver konnte nicht antworten (\" + rc + \").\""
+  ],
+  [
+   "[\"Name\", \"Type\", \"TTL\", \"Value\"]",
+   "[\"Name\", \"Typ\", \"TTL\", \"Wert\"]"
+  ],
+  [
+   "\"Enter a domain such as example.com, or an IP address such as 192.0.2.1.\"",
+   "\"Bitte eine Domain wie example.com oder eine IP-Adresse wie 192.0.2.1 eingeben.\""
+  ],
+  [
+   "setStatus(\"Looking up…\")",
+   "setStatus(\"Wird abgefragt …\")"
+  ],
+  [
+   "\"Answered by \" + RESOLVERS[resSel.value].label + \" at \" + new Date().toLocaleTimeString() + \".\"",
+   "\"Antwort von \" + RESOLVERS[resSel.value].label + \" um \" + new Date().toLocaleTimeString(\"de-DE\") + \".\""
+  ],
+  [
+   "\"The lookup failed. Check your connection, or whether a content blocker or company network blocks DNS over HTTPS.\"",
+   "\"Die Abfrage ist fehlgeschlagen. Bitte die Verbindung prüfen und ob ein Inhaltsblocker oder ein Firmennetz DNS over HTTPS sperrt.\""
+  ]
+ ]
+}
