@@ -63,6 +63,7 @@ html[data-theme="paper"] { /* Paper Light */
 /* Theme switcher (added to the header by /assets/theme.js) */
 header.site .brand { margin-right: auto; }
 header.site nav { order: 1; }
+html header.site { z-index: 30; } /* keep the colour menu above page content */
 .theme-pick { order: 2; position: relative; margin-left: 8px; }
 .theme-pick > button { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border-radius: 6px;
   background: transparent; border: 1px solid var(--line); color: var(--text-dim); cursor: pointer; }
@@ -82,4 +83,16 @@ header.site nav { order: 1; }
   header.site .wrap:has(nav > ul) .theme-pick { order: 0; margin-left: 0; } /* home page: next to the logo, above the wrapped menu */
   .theme-pick > button { width: 34px; height: 34px; }
 }
-@media print { .theme-pick { display: none; } }
+/* Language switch (EN/DE) */
+.lang-switch { order: 2; margin-left: 8px; display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 6px;
+  color: var(--text-dim); font: 500 13px/1 var(--font-mono, ui-monospace, monospace); letter-spacing: .04em; text-decoration: none; }
+.lang-switch:hover { color: var(--text); background: var(--bg-raised); }
+@media (max-width: 560px) {
+  .lang-switch { height: 34px; padding: 0 10px; }
+  /* tool and article pages: keep logo, back link, language and colour buttons on one line */
+  header.site .wrap:not(:has(nav > ul)) { gap: 6px; }
+  header.site .wrap:not(:has(nav > ul)) nav a { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+  header.site .wrap:not(:has(nav > ul)) nav a.source { display: none; } /* the footer links to the source */
+  header.site .wrap:not(:has(nav > ul)) .lang-switch, header.site .wrap:not(:has(nav > ul)) .theme-pick { margin-left: 0; }
+}
+@media print { .theme-pick, .lang-switch { display: none; } }
