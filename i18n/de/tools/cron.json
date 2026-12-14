@@ -1,0 +1,176 @@
+{
+ "seg": {
+  "7d792c6f0d": "Cron-Erklärer — GatewardOps",
+  "92f3f383e1": "Einen Crontab-Zeitplan Feld für Feld in Klartext erklärt bekommen und die nächsten Ausführungszeiten in jeder Zeitzone sehen.",
+  "6186149b81": "Tool · Linux",
+  "d985d8e0df": "Cron-Erklärer",
+  "a1c255213d": "Einen Crontab-Zeitplan wie <code>*/15 9-17 * * 1-5</code> einfügen, um ihn in Klartext zu lesen, die Bedeutung jedes Felds zu sehen und zu prüfen, wann er als Nächstes läuft.",
+  "0a8adac9d6": "Zeitplan",
+  "42998d12b4": "Fünf Felder: Minute, Stunde, Tag des Monats, Monat, Wochentag. Eine ganze Crontab-Zeile mit Befehl funktioniert auch.",
+  "0a2e9455d0": "Cron-Ausdruck",
+  "b0ab890b44": "Minute</span><span>Stunde</span><span>Tag des Monats</span><span>Monat</span><span>Wochentag",
+  "f78f5f4b7a": "Täglich um 03:00",
+  "b30a6f11e3": "Werktags 08:30",
+  "d146d2a201": "Alle 6 Stunden",
+  "d31edb7b8a": "Monatlich",
+  "294f70ae9a": "Sonntags 02:00",
+  "f3bd3e8ac6": "Am 1., am 15. oder freitags",
+  "c326a4660b": "Feld",
+  "8dce170de2": "Wert",
+  "8d6b32dbdc": "Bedeutung",
+  "77c7b4909d": "Erlaubt",
+  "b052a7408a": "Nächste Läufe",
+  "45252942c0": "Zeitzone des Servers",
+  "b971eedcdd": "Jedes Feld kann <code>*</code> (beliebig), eine Zahl, eine Liste <code>1,15</code>, ein Bereich <code>1-5</code> oder eine Schrittweite <code>*/10</code> bzw. <code>9-17/2</code> sein. Monate und Wochentage gehen auch als englische Namen wie <code>jan</code> oder <code>mon</code>. Sonntag ist 0 oder 7.",
+  "44d38e98f4": "Sind Tag des Monats und Wochentag beide eingeschränkt, läuft cron, sobald <em>einer</em> der beiden passt. <code>0 0 1 * 1</code> bedeutet am 1. des Monats und jeden Montag – nicht „Montage, die auf den 1. fallen“.",
+  "0795e36267": "Cron verwendet die Zeitzone des Servers, also die Zone wählen, in der der Server läuft. Rund um die Zeitumstellung verhalten sich die Implementierungen unterschiedlich: Jobs in einer übersprungenen Stunde laufen eventuell später oder gar nicht.",
+  "dffb025cf7": "Erklärt wird die übliche Crontab-Syntax von Vixie / cronie unter Linux. Quartz, Spring und manche Cloud-Scheduler nutzen zusätzliche Felder (Sekunden, Jahr) und Zeichen wie <code>?</code>, <code>L</code> und <code>#</code>.",
+  "4d73b1e30f": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Zeitplan lässt sich also als Lesezeichen speichern oder teilen."
+ },
+ "pairs": [
+  [
+   "  // ----- words -----\n",
+   "  // ----- words -----\n  // German wording: these replace the English setText, timeText and describe further down.\n  var PLURAL = { \"Minute\": \"Minuten\", \"Stunde\": \"Stunden\", \"Tag des Monats\": \"Tage\", \"Monat\": \"Monate\", \"Wochentag\": \"Wochentage\" };\n  var ANY = { \"Minute\": \"jede Minute\", \"Stunde\": \"jede Stunde\", \"Tag des Monats\": \"jeder Tag\", \"Monat\": \"jeder Monat\", \"Wochentag\": \"jeder Wochentag\" };\n  function joinUnd(a) { return a.length < 2 ? a.join(\"\") : a.slice(0, -1).join(\", \") + \" und \" + a[a.length - 1]; }\n  function adv(p) { return { f: { unit: p.f.unit, min: p.f.min, max: p.f.max, fmt: function (d) { return DAYS[d].toLowerCase() + \"s\"; } }, terms: p.terms, vals: p.vals }; }\n  function setTextDE(p, or) {\n    var f = p.f, t = p.terms;\n    if (t.length === 1 && t[0].step > 1 && f.max !== 7 && f.max !== 12) {\n      var base = \"alle \" + t[0].step + \" \" + (PLURAL[f.unit] || f.unit);\n      return t[0].star ? base : base + \" von \" + fmt(f, t[0].a) + \" bis \" + fmt(f, t[0].b);\n    }\n    var v = p.vals, out = [], i = 0;\n    if (f.max === 7 && v.join() === \"1,2,3,4,5\") return fmt(f, 1) + \" bis \" + fmt(f, 5);\n    if (f.max === 7 && v.join() === \"0,6\") return fmt(f, 6) + \" und \" + fmt(f, 0);\n    while (i < v.length) {\n      var j = i; while (j + 1 < v.length && v[j + 1] === v[j] + 1) j++;\n      if (j - i >= 2) { out.push(fmt(f, v[i]) + \" bis \" + fmt(f, v[j])); i = j + 1; }\n      else { out.push(fmt(f, v[i])); i++; }\n    }\n    return or ? joinUnd(out).replace(/ und ([^,]+)$/, \" oder $1\") : joinUnd(out);\n  }\n  function timeTextDE(M, H) {\n    if (M.all && H.all) return \"Jede Minute\";\n    if (!M.all && !H.all && M.vals.length * H.vals.length <= 6) {\n      var times = [];\n      H.vals.forEach(function (h) { M.vals.forEach(function (m) { times.push(hhmm(h, m)); }); });\n      return \"Um \" + joinUnd(times) + \" Uhr\";\n    }\n    var single = M.vals.length === 1, s;\n    if (M.all) s = \"Jede Minute\";\n    else if (M.terms.length === 1 && M.terms[0].step > 1) s = \"Alle \" + M.terms[0].step + \" Minuten\" + (M.terms[0].star ? \"\" : \" von Minute \" + M.terms[0].a + \" bis \" + M.terms[0].b);\n    else if (single) s = \"Zur Minute \" + M.vals[0];\n    else s = \"Zu den Minuten \" + setTextDE(M);\n    if (H.all) return single ? s + \" jeder Stunde\" : s;\n    var ht = H.terms.length === 1 && H.terms[0].step > 1;\n    var hours = { f: { unit: \"Stunde\", max: 23 }, terms: H.terms, vals: H.vals };\n    if (single) {\n      if (ht) return s + \", \" + setTextDE(H);\n      return s + (contiguous(H.vals) ? \" jeder Stunde von \" : (H.vals.length > 1 ? \" der Stunden \" : \" der Stunde \")) + setTextDE(hours);\n    }\n    if (ht && H.terms[0].star) return s + \", \" + setTextDE(H);\n    if (contiguous(H.vals)) return s + \", zwischen \" + hhmm(H.vals[0], 0) + \" und \" + hhmm(H.vals[H.vals.length - 1], 59) + \" Uhr\";\n    if (H.vals.length === 1) return s + \", zwischen \" + hhmm(H.vals[0], 0) + \" und \" + hhmm(H.vals[0], 59) + \" Uhr\";\n    return s + \", in den Stunden \" + setTextDE(hours);\n  }\n  function describeDE(P) {\n    var M = P[0], H = P[1], D = P[2], Mo = P[3], W = P[4], parts = [timeTextDE(M, H)], notes = [];\n    var dText = D.all ? \"\" : (D.terms.length === 1 && D.terms[0].step > 1 ? setTextDE(D) : D.vals.length > 1 ? \"an den Tagen \" + setTextDE(D) + \" des Monats\" : \"am \" + D.vals[0] + \". des Monats\");\n    var wText = W.all ? \"\" : setTextDE(adv(W));\n    if (dText && wText) {\n      if (!D.star && !W.star) { parts.push(dText + \" oder \" + wText); notes.push(\"Tag des Monats und Wochentag sind beide gesetzt, daher läuft es, sobald einer von beiden passt.\"); }\n      else parts.push(dText + \", aber nur \" + setTextDE(adv(W), true));\n    } else if (dText || wText) parts.push(dText || wText);\n    if (!Mo.all) parts.push((Mo.vals.length === 1 ? \"im \" : \"in den Monaten \") + setTextDE(Mo));\n    [M, H].forEach(function (p) {\n      var t = p.terms[0];\n      if (p.terms.length === 1 && t.star && t.step > 1 && (p.f.max + 1) % t.step) {\n        var lastV = p.vals[p.vals.length - 1], gap = p.f.max + 1 - lastV;\n        notes.push(p.raw + \" beginnt \" + (p.f.unit === \"Minute\" ? \"jede Stunde\" : \"jeden Tag\") + \" neu: Nach \" + lastV + \" folgt der nächste Lauf schon bei \" + p.f.min + \", nur \" + gap + \" \" + (gap > 1 ? PLURAL[p.f.unit] : p.f.unit) + \" später.\");\n      }\n    });\n    P.forEach(function (p) { notes = notes.concat(p.extra); });\n    return { text: parts.join(\", \") + \".\", notes: notes };\n  }\n"
+  ],
+  [
+   "function setText(p, or) {",
+   "function setText(p, or) { return setTextDE(p, or); }\n  function setTextEN(p, or) {"
+  ],
+  [
+   "function timeText(M, H) {",
+   "function timeText(M, H) { return timeTextDE(M, H); }\n  function timeTextEN(M, H) {"
+  ],
+  [
+   "function describe(P) {",
+   "function describe(P) { return describeDE(P); }\n  function describeEN(P) {"
+  ],
+  [
+   "var MONTHS = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\", \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"];",
+   "var MONTHS = [\"Januar\", \"Februar\", \"März\", \"April\", \"Mai\", \"Juni\", \"Juli\", \"August\", \"September\", \"Oktober\", \"November\", \"Dezember\"];"
+  ],
+  [
+   "var DAYS = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\", \"Sunday\"];",
+   "var DAYS = [\"Sonntag\", \"Montag\", \"Dienstag\", \"Mittwoch\", \"Donnerstag\", \"Freitag\", \"Samstag\", \"Sonntag\"];"
+  ],
+  [
+   "{ label: \"Minute\", unit: \"minute\",",
+   "{ label: \"Minute\", unit: \"Minute\","
+  ],
+  [
+   "{ label: \"Hour\", unit: \"hour\",",
+   "{ label: \"Stunde\", unit: \"Stunde\","
+  ],
+  [
+   "{ label: \"Day of month\", unit: \"day of the month\",",
+   "{ label: \"Tag des Monats\", unit: \"Tag des Monats\","
+  ],
+  [
+   "{ label: \"Month\", unit: \"month\",",
+   "{ label: \"Monat\", unit: \"Monat\","
+  ],
+  [
+   "{ label: \"Day of week\", unit: \"day of the week\",",
+   "{ label: \"Wochentag\", unit: \"Wochentag\","
+  ],
+  [
+   " isn't a number\" + (f.names ? \" or a name such as \"",
+   " ist keine Zahl\" + (f.names ? \" und kein Name wie \""
+  ],
+  [
+   "\" is out of range (\"",
+   "\" liegt außerhalb des Bereichs (\""
+  ],
+  [
+   " uses Quartz syntax (? L W #), which standard cron doesn't support.\"",
+   " nutzt Quartz-Syntax (? L W #), die das normale cron nicht kennt.\""
+  ],
+  [
+   " isn't valid. Use *, a number, a range like 1-5, a list like 1,15, or a step like */10.\"",
+   " ist ungültig. Erlaubt sind *, eine Zahl, ein Bereich wie 1-5, eine Liste wie 1,15 oder eine Schrittweite wie */10.\""
+  ],
+  [
+   "\": the step must be 1 or more.\"",
+   "\": Die Schrittweite muss mindestens 1 sein.\""
+  ],
+  [
+   " (a start with a step but no range) isn't standard; read as \"",
+   " (Start mit Schrittweite, aber ohne Bereich) ist kein Standard; gelesen als \""
+  ],
+  [
+   "\": the range \" + part.split(\"/\")[0] + \" runs backwards. Standard cron needs the smaller number first.\"",
+   "\": Der Bereich \" + part.split(\"/\")[0] + \" ist rückwärts angegeben. Normales cron braucht die kleinere Zahl zuerst.\""
+  ],
+  [
+   "\" (your zone)\"",
+   "\" (eigene Zeitzone)\""
+  ],
+  [
+   "new Intl.RelativeTimeFormat(\"en\"",
+   "new Intl.RelativeTimeFormat(\"de\""
+  ],
+  [
+   "\"Once, each time the system (or the cron service) starts.\"",
+   "\"Einmal bei jedem Start des Systems (oder des cron-Dienstes).\""
+  ],
+  [
+   "note.textContent = command ? \"Command: \" + command : \"\";",
+   "note.textContent = command ? \"Befehl: \" + command : \"\";"
+  ],
+  [
+   "\"@reboot has no clock schedule, so there are no run times to show.\"",
+   "\"@reboot hat keinen Zeitplan nach Uhrzeit, daher gibt es keine Ausführungszeiten.\""
+  ],
+  [
+   "\"Unknown shortcut \" + tokens[0] + \". Known ones: ",
+   "\"Unbekannte Abkürzung \" + tokens[0] + \". Bekannt sind: "
+  ],
+  [
+   "\" is short for \"",
+   "\" steht für \""
+  ],
+  [
+   "\"A cron schedule needs 5 fields (minute, hour, day of month, month, day of week); this has \" + tokens.length + \".\"",
+   "\"Ein Cron-Zeitplan braucht 5 Felder (Minute, Stunde, Tag des Monats, Monat, Wochentag); dieser hat \" + tokens.length + \".\""
+  ],
+  [
+   "\"This has \" + tokens.length + \" schedule fields, like the Quartz or Spring format that starts with seconds. Standard crontab has 5: minute, hour, day of month, month, day of week.\"",
+   "\"Dieser Zeitplan hat \" + tokens.length + \" Felder, wie das Quartz- oder Spring-Format, das mit Sekunden beginnt. Normales crontab hat 5: Minute, Stunde, Tag des Monats, Monat, Wochentag.\""
+  ],
+  [
+   "\"If this line is from /etc/crontab or /etc/cron.d, \" + tokens[5] + \" is the user it runs as.\"",
+   "\"Stammt diese Zeile aus /etc/crontab oder /etc/cron.d, ist \" + tokens[5] + \" der Benutzer, unter dem sie läuft.\""
+  ],
+  [
+   "notes.push(\"Command: \" + command + (",
+   "notes.push(\"Befehl: \" + command + ("
+  ],
+  [
+   "\" (in crontab, an unescaped % starts a new line of input; write ",
+   "\" (in crontab beginnt ein unmaskiertes % eine neue Eingabezeile; für ein wörtliches % "
+  ],
+  [
+   " for a literal %)\"",
+   " schreiben)\""
+  ],
+  [
+   "\" (0 and 7 = Sunday)\"",
+   "\" (0 und 7 = Sonntag)\""
+  ],
+  [
+   "p.all ? \"any \" + f.unit :",
+   "p.all ? ANY[f.unit] :"
+  ],
+  [
+   "new Intl.DateTimeFormat(\"en-GB\"",
+   "new Intl.DateTimeFormat(\"de-DE\""
+  ],
+  [
+   "\"This schedule never runs in the next 8 years. Check for dates that don't exist, such as 30 February.\"",
+   "\"Dieser Zeitplan läuft in den nächsten 8 Jahren nie. Bitte auf Daten prüfen, die es nicht gibt, etwa den 30. Februar.\""
+  ],
+  [
+   "\"Only \" + list.length + \" run\" + (list.length > 1 ? \"s\" : \"\") + \" in the next 8 years.\"",
+   "\"Nur \" + list.length + \" Lauf\" + (list.length > 1 ? \"e\" : \"\") + \" in den nächsten 8 Jahren.\""
+  ]
+ ]
+}
