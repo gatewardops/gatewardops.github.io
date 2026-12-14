@@ -1,0 +1,119 @@
+{
+ "seg": {
+  "0b6704bf19": "chmod-Rechner — GatewardOps",
+  "6f74a8726f": "Linux-Dateirechte berechnen: Kästchen anklicken oder 755 bzw. rwxr-xr-x eingeben und den chmod-Befehl, die ls-l-Ansicht und eine Erklärung in Klartext erhalten.",
+  "6186149b81": "Tool · Linux",
+  "baab0066b6": "chmod-Rechner",
+  "895752531d": "Die gewünschten Rechte anklicken oder einen Modus wie <code>755</code> oder <code>rwxr-xr-x</code> eingeben. Dazu gibt es den chmod-Befehl, die <code>ls -l</code>-Ansicht und die Bedeutung in Klartext.",
+  "d06d555709": "Rechte",
+  "7397a0c53a": "Jede Änderung aktualisiert sofort die anderen Felder.",
+  "67ab139f8a": "Numerisch (oktal)",
+  "a73744b59c": "Symbolisch",
+  "31987528ef": "Kästchen für die Rechte",
+  "7d531617dd": "Wer",
+  "e89adab023": "Lesen <span class=\"v\">4",
+  "e6f6d284ce": "Schreiben <span class=\"v\">2",
+  "842a39cce6": "Ausführen <span class=\"v\">1",
+  "2f093cef7e": "Ziffer",
+  "132bdc17a2": "Spezial-Bits",
+  "d925113d68": "setuid <span class=\"v\">4000</span><small>Ein Programm läuft mit den Rechten seines Besitzers",
+  "353143d545": "setgid <span class=\"v\">2000</span><small>Läuft mit den Rechten der Gruppe; in einem Ordner erhalten neue Dateien die Gruppe des Ordners",
+  "ed84384289": "sticky <span class=\"v\">1000</span><small>In einem Ordner darf nur der Besitzer einer Datei sie löschen",
+  "8901895fb1": "Befehl",
+  "03794dbdc9": "Symbolischer Befehl",
+  "84ed87bbb4": "ls -l zeigt",
+  "60c48f0748": "Datei- oder Ordnername im Befehl",
+  "dcfb3220d1": "Häufige Modi:",
+  "5bae29c4f3": "644 Datei",
+  "07bda89e68": "755 Skript / Ordner",
+  "612e72dabf": "600 privater Schlüssel",
+  "901b7e7d3d": "700 privater Ordner",
+  "5fff425ad6": "775 gemeinsamer Ordner",
+  "354acb19b2": "1777 wie /tmp",
+  "4b824f445e": "umask",
+  "cfed0fce04": "Die umask entfernt Rechte von neuen Dateien und Ordnern. Eine umask eingeben, um zu sehen, welche Rechte neue Einträge bekommen.",
+  "2038a3cb90": "Jede Ziffer addiert Lesen (4), Schreiben (2) und Ausführen (1): 7 = rwx, 5 = r-x, 4 = r--. Die drei Ziffern gelten für den Besitzer, die Gruppe und alle anderen.",
+  "41513b95e1": "Bei einem Ordner erlaubt Lesen das Auflisten, Schreiben das Anlegen und Löschen von Dateien darin und Ausführen das Öffnen des Ordners.",
+  "e87a40e252": "In <code>ls -l</code> bedeutet ein kleines <code>s</code> oder <code>t</code>, dass Spezial-Bit und Ausführen beide gesetzt sind; ein großes <code>S</code> oder <code>T</code> bedeutet, dass das Spezial-Bit ohne Ausführen gesetzt ist.",
+  "e0646232b5": "Unter Linux behält ein Ordner bei <code>chmod 755</code> ein bereits gesetztes setuid- oder setgid-Bit. Zum Entfernen fünf Ziffern verwenden, etwa <code>chmod 00755</code>, oder <code>chmod g-s</code>.",
+  "6fbd52aa2e": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Modus lässt sich also als Lesezeichen speichern oder teilen."
+ },
+ "pairs": [
+  [
+   "var WHO = [[\"Owner\", \"u\", \"user who owns it\", 6], [\"Group\", \"g\", \"members of its group\", 3], [\"Others\", \"o\", \"everyone else\", 0]];",
+   "var WHO = [[\"Besitzer\", \"u\", \"wem die Datei gehört\", 6], [\"Gruppe\", \"g\", \"Mitglieder ihrer Gruppe\", 3], [\"Andere\", \"o\", \"alle anderen\", 0]];"
+  ],
+  [
+   "can.push(\"read\")",
+   "can.push(\"lesen\")"
+  ],
+  [
+   "can.push(\"change\")",
+   "can.push(\"ändern\")"
+  ],
+  [
+   "can.push(\"run or enter\")",
+   "can.push(\"ausführen bzw. öffnen\")"
+  ],
+  [
+   "return \"no access\";",
+   "return \"kein Zugriff\";"
+  ],
+  [
+   "return \"can \" + can[0] + \" it\";",
+   "return \"darf \" + can[0];"
+  ],
+  [
+   "return \"can \" + can.slice(0, -1).join(\", \") + \" and \" + can[can.length - 1] + \" it\";",
+   "return \"darf \" + can.slice(0, -1).join(\", \") + \" und \" + can[can.length - 1];"
+  ],
+  [
+   "\"setuid: when run, the program gets the owner's rights. Use with care, especially if the owner is root.\"",
+   "\"setuid: Beim Start erhält das Programm die Rechte des Besitzers. Vorsichtig einsetzen, besonders wenn root der Besitzer ist.\""
+  ],
+  [
+   "\"setgid: a program runs with the group's rights; in a folder, new files get the folder's group.\"",
+   "\"setgid: Ein Programm läuft mit den Rechten der Gruppe; in einem Ordner erhalten neue Dateien die Gruppe des Ordners.\""
+  ],
+  [
+   "\"sticky: in a shared folder, people can only delete or rename their own files.\"",
+   "\"sticky: In einem gemeinsamen Ordner kann jeder nur seine eigenen Dateien löschen oder umbenennen.\""
+  ],
+  [
+   "\"Anyone on the system can change or delete this. That is rarely what you want.\"",
+   "\"Jeder auf dem System kann das ändern oder löschen. Das ist selten gewollt.\""
+  ],
+  [
+   "\"Anyone can create files here, but the sticky bit stops them deleting other people's files.\"",
+   "\"Jeder kann hier Dateien anlegen, aber das Sticky-Bit verhindert, dass fremde Dateien gelöscht werden.\""
+  ],
+  [
+   "\"The owner can't read it, but others can. This is unusual.\"",
+   "\"Der Besitzer kann es nicht lesen, andere schon. Das ist ungewöhnlich.\""
+  ],
+  [
+   "\"  (folder: d\"",
+   "\"  (Ordner: d\""
+  ],
+  [
+   "\"Use 1 to 4 digits from 0 to 7, for example 644 or 2775.\"",
+   "\"Bitte 1 bis 4 Ziffern von 0 bis 7 verwenden, zum Beispiel 644 oder 2775.\""
+  ],
+  [
+   "\"Use 9 characters like rwxr-xr-x (r, w, x, s, t or -). A leading - or d from ls -l is fine.\"",
+   "\"Bitte 9 Zeichen wie rwxr-xr-x verwenden (r, w, x, s, t oder -). Ein vorangestelltes - oder d aus ls -l ist in Ordnung.\""
+  ],
+  [
+   "b.textContent = \"Copied\"; setTimeout(function () { b.textContent = \"Copy\"; }",
+   "b.textContent = \"Kopiert\"; setTimeout(function () { b.textContent = \"Kopieren\"; }"
+  ],
+  [
+   "\"Use 3 or 4 octal digits, for example 022 or 077.\"",
+   "\"Bitte 3 oder 4 Oktalziffern verwenden, zum Beispiel 022 oder 077.\""
+  ],
+  [
+   "[[\"New files\", 438], [\"New folders\", 511]]",
+   "[[\"Neue Dateien\", 438], [\"Neue Ordner\", 511]]"
+  ]
+ ]
+}
