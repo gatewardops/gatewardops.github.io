@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv4-Subnetzrechner — GatewardOps</title>
+<meta name="description" content="Kostenloser CIDR- und IPv4-Subnetzrechner: Netz, Broadcast, Hostbereich, Subnetz- und Wildcard-Maske für jede Adresse. Läuft im Browser.">
+<link rel="canonical" href="https://gatewardops.com/de/tools/subnet.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :root { --radius-sm: 6px; }
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0 0 16px; }
+  .panel h2 svg.i { width: 20px; height: 20px; color: var(--accent); }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  code { font-family: var(--font-mono); }
+  label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .cols > * { min-width: 0; }
+  .field-row { display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; min-width: 0; width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 11px 13px; font: 500 16px/1.3 var(--font-mono); transition: border-color .15s, box-shadow .15s; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.18); }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px/1.3 var(--font-sans); cursor: pointer; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+  .examples { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .examples button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px/1.5 var(--font-mono); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+  .examples button:hover { color: var(--accent); border-color: var(--accent); }
+  .error { color: var(--error); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
+  dl.results { display: grid; grid-template-columns: auto 1fr; margin: 0; background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 4px 14px; }
+  dl.results dt, dl.results dd { padding: 7px 0; border-bottom: 1px solid var(--line-soft); margin: 0; }
+  dl.results dt:nth-last-of-type(1), dl.results dd:nth-last-of-type(1) { border-bottom: 0; }
+  dl.results dt { color: var(--text-dim); font-size: 14px; padding-right: 16px; }
+  dl.results dd { font-family: var(--font-mono); font-size: 15px; text-align: right; word-break: break-all; }
+  dl.results dd.bin { font-size: 12px; color: var(--text-dim); }
+  textarea { width: 100%; min-height: 120px; resize: vertical; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px 12px; font: 400 14px/1.5 var(--font-mono); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; color: var(--text-dim); flex-wrap: wrap; }
+  .file-row label { margin: 0; }
+  .file-row input[type="file"] { font: 400 13px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  .file-row input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
+  .hash-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-soft); }
+  .hash-list li { padding: 10px 0; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; }
+  .hash-list .alg { color: var(--text-dim); font-size: 13px; }
+  .hash-list code { font-size: 13px; word-break: break-all; }
+  .copy-sm { background: none; border: 1px solid var(--line); color: var(--text-dim); border-radius: 4px; font: 500 12px/1.4 var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
+  .jwt-out h3 { font-size: 13px; font-family: var(--font-mono); font-weight: 500; color: var(--text-dim); margin: 0 0 6px; }
+  .jwt-out h3 ~ h3 { margin-top: 16px; }
+  .jwt-out pre { margin: 0; background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; }
+  .jwt-empty { color: var(--text-dim); font-size: 14px; margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+  .claims { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .claims li { padding: 5px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
+  .claims li span:last-child { font-family: var(--font-mono); text-align: right; overflow-wrap: anywhere; }
+  .status-ok { color: var(--ok); }
+  .status-bad { color: var(--error); }
+  .about li { margin: 0 0 6px; }
+  .related { margin-top: 24px; font-size: 15px; color: var(--text-dim); }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 560px) { .panel { padding: 18px; } .field-row { flex-wrap: wrap; } .field-row input[type="text"] { flex-basis: 100%; } .field-row .btn { flex: 1; } dl.results dd { font-size: 14px; } .hash-list li { grid-template-columns: 1fr auto; } .hash-list code { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/tools/subnet.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/tools/subnet.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/tools/subnet.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#tools">← Alle Tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Netzwerk</p>
+    <h1>IPv4-Subnetzrechner</h1>
+    <p class="lead">Eine IPv4-Adresse mit Präfix oder Subnetzmaske eingeben und Netzadresse, Broadcast-Adresse, nutzbaren Hostbereich und Masken erhalten. Alles wird auf dem eigenen Gerät berechnet.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="cidr-h">
+    <h2 id="cidr-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="5" rx="1"/><rect x="2.5" y="16.5" width="6" height="5" rx="1"/><rect x="15.5" y="16.5" width="6" height="5" rx="1"/><path d="M12 7.5V12M5.5 16.5V12h13v4.5"/></svg> CIDR-/Subnetzrechner</h2>
+    <div class="cols">
+      <div>
+        <p class="hint">Eine IPv4-Adresse mit Präfix eingeben, z. B. <code>10.0.0.0/8</code>, oder mit einer Maske wie <code>192.168.1.10 255.255.255.0</code>.</p>
+        <form id="cidr-form" novalidate>
+          <label for="cidr-input">IPv4-Adresse / Präfix</label>
+          <div class="field-row">
+            <input id="cidr-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="192.168.1.10/24" aria-describedby="cidr-error">
+            <button class="btn" type="submit">Berechnen</button>
+            <button class="btn btn-ghost" type="button" id="cidr-copy" title="Ergebnisse als Text kopieren">Kopieren</button>
+          </div>
+          <div class="examples">Beispiele:
+            <button type="button" data-v="10.20.30.40/16">10.20.30.40/16</button>
+            <button type="button" data-v="172.16.5.130/26">172.16.5.130/26</button>
+            <button type="button" data-v="203.0.113.7/30">203.0.113.7/30</button>
+            <button type="button" data-v="10.0.0.1 255.255.255.252">10.0.0.1 255.255.255.252</button>
+          </div>
+          <p class="error" id="cidr-error" role="alert"></p>
+        </form>
+      </div>
+      <dl class="results" id="cidr-results" aria-live="polite"></dl>
+    </div>
+  </section>
+  <p class="related">Mit IPv6 unterwegs? Dafür gibt es den <a href="/de/tools/ipv6.html">IPv6-Subnetzrechner</a>. Eine druckbare Tabelle aller Präfixe bietet der <a href="/de/downloads/subnetting-cheat-sheet.html">Subnetting-Spickzettel</a>.</p>
+
+  <div class="about">
+    <h2>So funktioniert es</h2>
+    <ul>
+      <li>Die Netzadresse ist die IP-Adresse mit allen Host-Bits auf 0, bei der Broadcast-Adresse stehen sie alle auf 1. Die Adressen dazwischen sind die nutzbaren Hosts.</li>
+      <li>Ein <code>/31</code> hat weder Netz- noch Broadcast-Adresse: Auf Punkt-zu-Punkt-Verbindungen sind beide Adressen nutzbar (RFC 3021). Ein <code>/32</code> ist ein einzelner Host.</li>
+      <li>Die Wildcard-Maske ist die invertierte Subnetzmaske. Cisco-ACLs und OSPF verwenden sie.</li>
+      <li>Der Adresstyp zeigt private Bereiche (RFC 1918), CGNAT, Loopback, Link-local, Multicast und die Dokumentationsbereiche.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var form = document.getElementById("cidr-form");
+  var input = document.getElementById("cidr-input");
+  var errorEl = document.getElementById("cidr-error");
+  var out = document.getElementById("cidr-results");
+  var copyBtn = document.getElementById("cidr-copy");
+  var lastRows = [];
+
+  function parseIp(s) {
+    var parts = s.split(".");
+    if (parts.length !== 4) return null;
+    var n = 0;
+    for (var i = 0; i < 4; i++) {
+      if (!/^\d{1,3}$/.test(parts[i])) return null;
+      var v = Number(parts[i]);
+      if (v > 255) return null;
+      n = n * 256 + v;
+    }
+    return n >>> 0;
+  }
+
+  function toIp(n) {
+    return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+  }
+
+  function toBin(n) {
+    var b = (n >>> 0).toString(2).padStart(32, "0");
+    return b.match(/.{8}/g).join(".");
+  }
+
+  function maskFromPrefix(p) {
+    return p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0;
+  }
+
+  function prefixFromMask(m) {
+    // Valid masks are a run of 1s followed by 0s.
+    var inv = (~m) >>> 0;
+    if ((inv & (inv + 1)) !== 0) return -1;
+    var p = 0;
+    while (p < 32 && (m & (0x80000000 >>> p))) p++;
+    return p;
+  }
+
+  function classify(ip) {
+    var a = ip >>> 24, b = (ip >>> 16) & 255;
+    if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "Privat (RFC 1918)";
+    if (a === 127) return "Loopback";
+    if (a === 169 && b === 254) return "Link-local";
+    if (a === 100 && b >= 64 && b <= 127) return "Shared / CGNAT (RFC 6598)";
+    if (a >= 224 && a <= 239) return "Multicast";
+    if (a >= 240) return "Reserviert";
+    if (a === 0) return "„Dieses“ Netz";
+    if ((a === 192 && b === 0 && ((ip >>> 8) & 255) === 2) ||
+        (a === 198 && b === 51 && ((ip >>> 8) & 255) === 100) ||
+        (a === 203 && b === 0 && ((ip >>> 8) & 255) === 113)) return "Dokumentation (TEST-NET)";
+    return "Öffentlich";
+  }
+
+  function parseInput(raw) {
+    var s = raw.trim();
+    var ipStr, prefix;
+    var m = s.match(/^([\d.]+)\s*\/\s*(\d{1,2})$/);
+    if (m) {
+      ipStr = m[1]; prefix = Number(m[2]);
+      if (prefix > 32) return { error: "Das Präfix muss zwischen 0 und 32 liegen." };
+    } else {
+      m = s.match(/^([\d.]+)\s+([\d.]+)$/);
+      if (m) {
+        ipStr = m[1];
+        var mask = parseIp(m[2]);
+        if (mask === null) return { error: "Diese Subnetzmaske ist keine gültige IPv4-Adresse." };
+        prefix = prefixFromMask(mask);
+        if (prefix < 0) return { error: "Diese Subnetzmaske ist nicht zusammenhängend (zum Beispiel ist 255.255.0.255 ungültig)." };
+      } else if (/^[\d.]+$/.test(s)) {
+        ipStr = s; prefix = 32;
+      } else {
+        return { error: "Bitte die Form 192.168.1.0/24 oder 192.168.1.0 255.255.255.0 verwenden." };
+      }
+    }
+    var ip = parseIp(ipStr);
+    if (ip === null) return { error: "Jeder Teil der Adresse muss eine Zahl von 0 bis 255 sein." };
+    return { ip: ip, prefix: prefix };
+  }
+
+  function calculate(ip, prefix) {
+    var mask = maskFromPrefix(prefix);
+    var wildcard = (~mask) >>> 0;
+    var network = (ip & mask) >>> 0;
+    var broadcast = (network | wildcard) >>> 0;
+    var total = Math.pow(2, 32 - prefix);
+    var first, last, usable;
+    if (prefix === 32) { first = last = network; usable = 1; }
+    else if (prefix === 31) { first = network; last = broadcast; usable = 2; } // RFC 3021 point-to-point
+    else { first = network + 1; last = broadcast - 1; usable = total - 2; }
+
+    var rows = [
+      ["Adresse", toIp(ip)],
+      ["Netz", toIp(network) + "/" + prefix],
+      ["Subnetzmaske", toIp(mask)],
+      ["Wildcard-Maske", toIp(wildcard)],
+      ["Broadcast", prefix >= 31 ? "–" : toIp(broadcast)],
+      ["Erster nutzbarer Host", toIp(first)],
+      ["Letzter nutzbarer Host", toIp(last)],
+      ["Nutzbare Hosts", usable.toLocaleString("de-DE") + (prefix === 31 ? " (Punkt-zu-Punkt)" : "")],
+      ["Adressen insgesamt", total.toLocaleString("de-DE")],
+      ["Adresstyp", classify(ip)],
+      ["Maske binär", toBin(mask), true]
+    ];
+    return rows;
+  }
+
+  function render(rows) {
+    out.innerHTML = "";
+    rows.forEach(function (r) {
+      var dt = document.createElement("dt");
+      dt.textContent = r[0];
+      var dd = document.createElement("dd");
+      dd.textContent = r[1];
+      if (r[2]) dd.className = "bin";
+      out.appendChild(dt);
+      out.appendChild(dd);
+    });
+  }
+
+  function run() {
+    var res = parseInput(input.value);
+    if (res.error) {
+      errorEl.textContent = res.error;
+      input.setAttribute("aria-invalid", "true");
+      return;
+    }
+    errorEl.textContent = "";
+    input.removeAttribute("aria-invalid");
+    lastRows = calculate(res.ip, res.prefix);
+    render(lastRows);
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  input.addEventListener("input", function () {
+    if (!parseInput(input.value).error) run();
+  });
+  document.querySelectorAll("#cidr-form .examples button").forEach(function (b) {
+    b.addEventListener("click", function () { input.value = b.getAttribute("data-v"); run(); input.focus(); });
+  });
+  copyBtn.addEventListener("click", function () {
+    if (!lastRows.length) return;
+    var text = lastRows.map(function (r) { return r[0] + ": " + r[1]; }).join("\n");
+    var done = function () { copyBtn.textContent = "Kopiert"; setTimeout(function () { copyBtn.textContent = "Kopieren"; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { copyBtn.textContent = "Kopieren fehlgeschlagen"; });
+    }
+  });
+
+  run();
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
