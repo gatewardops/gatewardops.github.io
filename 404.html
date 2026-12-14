@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-nolang>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -105,7 +105,8 @@
 </div>
 <article class="wrap">
   <ul>
-    <li><a href="/">Home page</a>, with the subnet calculator, hash generator and JWT decoder</li>
+    <li><a href="/">Home page</a>, with the daily IT news</li>
+    <li><a href="/#tools">All tools</a>: subnet calculators, DNS lookup, password and hash generator and more</li>
     <li><a href="/tools/pdf.html">PDF tools</a>: merge, split, compress and organize</li>
     <li><a href="/#downloads">Downloads</a>: diagnostics script and cheat sheets</li>
     <li><a href="/#guides">Guides</a> and <a href="/#projects">projects</a></li>
@@ -119,6 +120,26 @@
     <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
   </div>
 </footer>
+<script>
+// German version of this page for missing addresses under /de/
+if (/^\/de(\/|$)/.test(location.pathname)) {
+  var T = {
+    "title": "Seite nicht gefunden — GatewardOps",
+    ".skip": "Zum Inhalt springen",
+    ".eyebrow": "Fehler 404",
+    "h1": "Diese Seite gibt es nicht",
+    ".lead": "Der Link ist vielleicht veraltet oder vertippt. Hier sind stattdessen die wichtigsten Bereiche der Website.",
+    "nav a:first-child": "← Startseite",
+    "article ul": '<li><a href="/de/">Startseite</a>, mit den täglichen IT-News</li><li><a href="/de/#tools">Alle Tools</a>: Subnetzrechner, DNS-Abfrage, Passwort- und Hash-Generator und mehr</li><li><a href="/de/tools/pdf.html">PDF-Tools</a>: zusammenfügen, teilen, komprimieren und sortieren</li><li><a href="/de/#downloads">Downloads</a>: Diagnoseskript und Spickzettel</li><li><a href="/de/#guides">Anleitungen</a> und <a href="/de/#projects">Projekte</a></li>',
+    "footer span": '<a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.',
+    "footer .wrap > a": "Quellcode auf GitHub"
+  };
+  document.documentElement.lang = "de";
+  for (var sel in T) { var el = sel === "title" ? document.querySelector("title") : document.querySelector(sel); if (el) el.innerHTML = T[sel]; }
+  document.querySelector(".brand").href = "/de/";
+  document.querySelector("nav a:first-child").href = "/de/";
+}
+</script>
 <script src="/assets/theme.js" defer></script>
 </body>
 </html>
