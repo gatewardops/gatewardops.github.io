@@ -1,0 +1,26 @@
+{
+ "seg": {
+  "2780635514": "Ping ist die Zeit, die eine winzige Anfrage zum Server und zurück braucht, 20-mal gemessen; angezeigt wird der mittlere Wert. Jitter gibt an, wie stark diese Zeiten schwanken. Unter 30 ms Ping und 10 ms Jitter fühlt sich alles verzögerungsfrei an.",
+  "46e5ac199a": "Internet-Speedtest — GatewardOps",
+  "3eeb736c62": "Kostenloser Internet-Speedtest: Download, Upload, Ping, Jitter und Verzögerung unter Last, mit verständlicher Einschätzung zu Streaming, Videocalls und Gaming. Ohne Anmeldung, ohne Werbung.",
+  "f6a1d3a2c0": "Tool · Netzwerk",
+  "144da58ca0": "Internet-Speedtest",
+  "6f558af8dd": "Wie schnell ist das Internet wirklich? Download, Upload, Ping und Jitter messen und in Klartext sehen, wofür die Verbindung reicht: Streaming, Videocalls, Gaming oder Homeoffice.",
+  "9ce2d5721f": "Speedtest",
+  "ef4aac827d": "Dauert etwa 25 Sekunden. Für ein genaues Ergebnis andere Downloads und Videos schließen.",
+  "d1dca7fb4b": "Test starten",
+  "9e253470c8": "Stopp",
+  "096cd96268": "bei ruhender Leitung",
+  "f59722c1c8": "wie stark der Ping schwankt",
+  "d109663e40": "Ping beim Download",
+  "1c769d33d8": "so fühlen sich Calls und Spiele an, wenn jemand anderes etwas herunterlädt",
+  "de311030e1": "Was die Verbindung schafft",
+  "23400cfeca": "Ergebnis kopieren",
+  "dc7b60f174": "Der Browser lädt Testdaten direkt von den Speedtest-Servern von Cloudflare (<code>speed.cloudflare.com</code>) herunter und dorthin hoch – dieselben Server, die Cloudflares eigener Test nutzt. Der nächstgelegene Server wird automatisch gewählt.",
+  "4ba99e184f": "Download und Upload nutzen jeweils etwa 9 Sekunden lang mehrere Verbindungen gleichzeitig, wie ein ausgelasteter Haushalt. Die ersten Sekunden, in denen die Verbindung Fahrt aufnimmt, zählen nicht.",
+  "eb5a7ea320": "„Ping beim Download“ zeigt die Verzögerung unter Last. Liegt er deutlich über dem Ping im Ruhezustand, lässt der Router Downloads vor allem anderen Schlange stehen (Bufferbloat) – dann ruckeln Videocalls.",
+  "8857f43ddb": "Über WLAN liegen die Ergebnisse oft unter der vertraglichen Geschwindigkeit. Für einen fairen Vergleich mit dem, was der Anbieter verspricht, an einem Computer mit Netzwerkkabel testen.",
+  "643b71e644": "Der Test kann viele Daten verbrauchen: auf einer schnellen Leitung mehrere hundert Megabyte. Die Menge wird nach jedem Test angezeigt – bei mobilen Daten also im Blick behalten.",
+  "6c7244c174": "Diese Website speichert nichts und sieht nichts. Cloudflare sieht die IP-Adresse, wie jede besuchte Website."
+ }
+}
