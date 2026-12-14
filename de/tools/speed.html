@@ -398,6 +398,9 @@
     try { var r = await fetch(BASE + "/meta", { cache: "no-store" }); return await r.json(); } catch (e) { return {}; }
   }
 
+  // Nearest Cloudflare site, e.g. "Vienna (VIE)"
+  function colo(m) { var c = m && m.colo; if (!c) return ""; if (typeof c === "string") return c; return c.city ? c.city + " (" + c.iata + ")" : (c.iata || ""); }
+
   // ----- verdict -----
   function verdict(r) {
     var d = r.down, u = r.up, lag = r.loaded != null ? r.loaded : r.ping;
@@ -433,7 +436,7 @@
     if (!c || !c.type || c.type === "wifi" || c.type === "unknown") tip(T.tipWifi);
     var info = $("info"); info.textContent = "";
     function item(k, v) { if (!v) return; var s = document.createElement("span"), b = document.createElement("b"); s.textContent = k + ": "; b.textContent = v; s.appendChild(b); info.appendChild(s); }
-    item(T.server, r.meta.colo ? r.meta.colo + (DE ? " (Flughafencode des nächsten Cloudflare-Standorts)" : " (airport code of the nearest Cloudflare site)") : "");
+    item(T.server, colo(r.meta));
     item(T.provider, r.meta.asOrganization);
     item(T.data, Math.round((r.downBytes + r.upBytes) / 1e6).toLocaleString(LOC) + T.mb);
     item(T.when, r.time.toLocaleString(LOC, { dateStyle: "medium", timeStyle: "short" }));
@@ -478,7 +481,7 @@
       T.dl + ": " + fmt(res.down) + " Mbit/s", T.ul + ": " + fmt(res.up) + " Mbit/s",
       T.pi + ": " + Math.round(res.ping) + " ms", T.ji + ": " + Math.round(res.jitter) + " ms"];
     if (res.loaded != null) t.push(T.lp + ": " + Math.round(res.loaded) + " ms");
-    if (res.meta.colo) t.push(T.server + ": " + res.meta.colo);
+    if (colo(res.meta)) t.push(T.server + ": " + colo(res.meta));
     if (res.meta.asOrganization) t.push(T.provider + ": " + res.meta.asOrganization);
     var st = $("copy-status");
     if (!navigator.clipboard) { st.textContent = T.copyFail; return; }
