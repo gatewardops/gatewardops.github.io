@@ -24,8 +24,8 @@
    "r[0] + \"-Hash kopieren\""
   ],
   [
-   "btn.textContent = \"Copied\"; setTimeout(function () { btn.textContent = \"Copy\"; }",
-   "btn.textContent = \"Kopiert\"; setTimeout(function () { btn.textContent = \"Kopieren\"; }"
+   "btn.textContent = \"Copied\";",
+   "btn.textContent = \"Kopiert\";"
   ],
   [
    "\"Your browser does not provide the Web Crypto API on this page (it needs HTTPS).\"",
