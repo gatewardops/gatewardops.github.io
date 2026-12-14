@@ -21,6 +21,8 @@
   "eb5a7ea320": "„Ping beim Download“ zeigt die Verzögerung unter Last. Liegt er deutlich über dem Ping im Ruhezustand, lässt der Router Downloads vor allem anderen Schlange stehen (Bufferbloat) – dann ruckeln Videocalls.",
   "8857f43ddb": "Über WLAN liegen die Ergebnisse oft unter der vertraglichen Geschwindigkeit. Für einen fairen Vergleich mit dem, was der Anbieter verspricht, an einem Computer mit Netzwerkkabel testen.",
   "643b71e644": "Der Test kann viele Daten verbrauchen: auf einer schnellen Leitung mehrere hundert Megabyte. Die Menge wird nach jedem Test angezeigt – bei mobilen Daten also im Blick behalten.",
-  "6c7244c174": "Diese Website speichert nichts und sieht nichts. Cloudflare sieht die IP-Adresse, wie jede besuchte Website."
+  "6c7244c174": "Diese Website speichert nichts und sieht nichts. Cloudflare sieht die IP-Adresse, wie jede besuchte Website.",
+  "ce1c91da1d": "IP-Adresse</span> <span class=\"ipv\"><small>IPv4</small> <code id=\"ip4\">wird geprüft …</code></span> <span class=\"ipv\"><small>IPv6</small> <code id=\"ip6\">wird geprüft …</code></span> <span class=\"ipv\" id=\"ip-prov\" hidden><small>Anbieter</small> <b id=\"ip-isp\"></b></span> <a href=\"myip.html\">Mehr Details →",
+  "c356083fe5": "Die IP-Adresse wird beim Öffnen der Seite ermittelt: Cloudflare wird einmal über IPv4 (<code>1.1.1.1</code>) und einmal über IPv6 gefragt. Kommt die IPv6-Anfrage nicht durch, nutzt die Verbindung kein IPv6."
  }
 }
