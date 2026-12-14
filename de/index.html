@@ -108,7 +108,9 @@
     background: radial-gradient(circle, rgba(var(--accent-rgb),.13), transparent 62%);
   }
   .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px 56px; align-items: center; }
-  h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.06; margin: 0 0 20px; font-weight: 700; letter-spacing: -.028em; max-width: 15ch; }
+  h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.06; margin: 0 0 28px; font-weight: 700; letter-spacing: -.028em; max-width: 20ch; }
+  h1 .h-line { display: block; }
+  h1 .h-accent { color: var(--accent); }
   .lead { color: var(--text-dim); font-size: 19px; line-height: 1.55; margin: 0 0 28px; max-width: 42ch; }
   .promises { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 10px; }
   .promises li { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 15px; }
@@ -197,7 +199,7 @@
   @media (max-width: 880px) {
     .hero { padding: 44px 0 48px; }
     .hero-grid { grid-template-columns: 1fr; gap: 32px; }
-    h1 { max-width: 18ch; }
+    h1 { max-width: 20ch; }
     .news-list { grid-template-columns: 1fr; }
     header.site { position: static; }
     header.site .wrap { padding-top: 10px; padding-bottom: 10px; }
@@ -272,8 +274,7 @@
   <div class="hero" id="top">
     <div class="wrap hero-grid">
       <div>
-        <h1>Praktische IT-Tools, die direkt im Browser laufen.</h1>
-        <p class="lead">15 Browser-Tools, Skripte und Schritt-für-Schritt-Anleitungen für den Admin-Alltag – dazu täglich die wichtigsten IT- und Security-News.</p>
+        <h1><span class="h-line">Gemacht für die IT.</span> <span class="h-line h-accent">Leicht im Alltag.</span></h1>
         <ul class="promises">
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Jedes Tool läuft auf dem eigenen Gerät. Nichts wird hochgeladen.</li>
           <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Keine Anmeldung, keine Cookies, kein Tracking.</li>
