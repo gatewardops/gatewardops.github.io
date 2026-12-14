@@ -1,0 +1,39 @@
+name: German pages
+
+# Builds de/... from the English pages and the translations in i18n/de/ (scripts/build_i18n.py).
+on:
+  push:
+    branches: [main]
+    paths: ["i18n/**", "scripts/build_i18n.py", "tools/**", "guides/**", "projects/**", "downloads/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: german-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build German pages
+        run: python scripts/build_i18n.py || echo "::warning::Some translations need attention, see the log above."
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add de sitemap.xml
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Update German pages"
+            git pull --rebase origin main
+            git push
+          fi
