@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPv6-Subnetzrechner — GatewardOps</title>
+<meta name="description" content="IPv6-Subnetzrechner: Netz, erste und letzte Adresse, Anzahl der Adressen, Adresstyp, Reverse-DNS-Zone und Aufteilen eines Präfixes in kleinere Subnetze.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 24px; }
+  .tabs button { background: none; border: 0; border-radius: 999px; color: var(--text-dim); font: 500 15px var(--font-sans); padding: 8px 18px; cursor: pointer; transition: color .15s, background .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="file"] { font: 400 14px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-right: 10px; cursor: pointer; font: 500 14px var(--font-sans); }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .choices { display: grid; gap: 8px; margin: 0 0 18px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .choices input { margin-top: 5px; accent-color: var(--accent); }
+  .choices small { display: block; color: var(--text-dim); font-size: 13px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .file-list { list-style: none; margin: 14px 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .file-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .file-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-list .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .results { list-style: none; margin: 12px 0 0; padding: 0; }
+  .results li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .results a { font-weight: 500; word-break: break-all; }
+  .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
+  .results .good { color: var(--ok); }
+
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .page.deleted { opacity: .35; border-style: dashed; }
+  .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb canvas { max-width: 100%; max-height: 140px; box-shadow: 0 0 0 1px var(--line); background: #fff; transition: transform .15s; }
+  @media (prefers-reduced-motion: reduce) { .thumb canvas { transition: none; } }
+  .page .num { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .page .controls { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  .panel + .panel { margin-top: 24px; }
+  .field-row { display: flex; gap: 10px; align-items: center; margin: 0 0 12px; }
+  .field-row input { flex: 1; min-width: 0; }
+  .field-row.narrow { flex-wrap: wrap; }
+  label.inline { margin: 0; }
+  select { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font: 500 15px/1.4 var(--font-mono); }
+  select:focus { border-color: var(--accent); outline: none; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); margin-top: 14px; }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); filter: none; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; font-size: 14px; color: var(--text-dim); }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px/1.4 var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button:hover { color: var(--accent); border-color: var(--accent); }
+  dl.out { margin: 6px 0 0; border-top: 1px solid var(--line); }
+  dl.out:empty { border: 0; }
+  dl.out div { display: grid; grid-template-columns: 190px 1fr; gap: 6px 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  dl.out dt { color: var(--text-dim); font-size: 14px; }
+  dl.out dd { margin: 0; font: 500 15px/1.4 var(--font-mono); min-width: 0; display: flex; align-items: center; gap: 14px; }
+  dl.out dd .val { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  dl.out div.main dd { color: var(--accent); font-size: 17px; }
+  dl.out dd small { display: block; font: 400 13px/1.4 var(--font-sans); color: var(--text-dim); margin-top: 2px; }
+  dl.out .icon-btn { flex: none; }
+  .bits { margin-top: 18px; font: 500 13px/1.9 var(--font-mono); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .bits:empty { display: none; }
+  .bits span { padding: 1px 6px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--line); color: var(--text-dim); }
+  .bits span.n { color: var(--accent); border-color: rgba(var(--accent-rgb),.45); }
+  .bits span.p { background: linear-gradient(90deg, rgba(var(--accent-rgb),.18) var(--cut), transparent var(--cut)); color: var(--text); border-color: rgba(var(--accent-rgb),.45); }
+  .bits span.legend { width: 100%; padding: 0; background: none; border: 0; font: 400 13px/1.4 var(--font-sans); color: var(--text-dim); }
+  .table-wrap { overflow-x: auto; }
+  table.subs { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 6px; }
+  .subs th, .subs td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .subs th { color: var(--text-dim); font-weight: 500; }
+  .subs td { font-family: var(--font-mono); }
+  .subs td:first-child { color: var(--text-dim); width: 1%; white-space: nowrap; }
+  .subs tr.gap td { text-align: center; color: var(--text-dim); font-family: var(--font-sans); }
+  @media (max-width: 560px) {
+    table.subs, .subs tbody { display: block; } .subs thead { display: none; }
+    .subs tr { display: grid; grid-template-columns: 52px 1fr; column-gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .subs td { border: 0; padding: 0; overflow-wrap: anywhere; } .subs td:first-child { grid-row: span 2; }
+    .subs td:nth-child(3) { color: var(--text-dim); font-size: 13px; } .subs td:nth-child(3)::before { content: "to "; font-family: var(--font-sans); }
+    .subs tr.gap { display: block; text-align: center; } }
+  @media (max-width: 560px) { .field-row { flex-wrap: wrap; } .field-row .btn { width: 100%; } dl.out div { grid-template-columns: 1fr; } }
+  /* Fixed line heights, so nothing moves when the web fonts arrive */
+  input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/tools/ipv6.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/tools/ipv6.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/tools/ipv6.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#tools">← Alle Tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Netzwerk</p>
+    <h1>IPv6-Subnetzrechner</h1>
+    <p class="lead">Eine IPv6-Adresse mit Präfixlänge eingeben und Netz, Adressbereich, Größe und Typ, die Reverse-DNS-Zone sowie die Aufteilung in kleinere Subnetze sehen.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="v6-h">
+    <h2 id="v6-h">Adresse und Präfix</h2>
+    <p class="hint">Zum Beispiel <code>2001:db8:abcd:12::1/64</code>. Ohne Präfix wird /64 verwendet.</p>
+    <form id="v6-form" novalidate>
+      <label for="v6-in">IPv6-Adresse / Präfix</label>
+      <div class="field-row">
+        <input id="v6-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="2001:db8:abcd:12::1/64" aria-describedby="v6-status">
+        <button class="btn" type="submit">Berechnen</button>
+      </div>
+      <div class="presets">Beispiele:
+        <button type="button" data-v="2001:db8:1234::/48">2001:db8:1234::/48 Standort</button>
+        <button type="button" data-v="2001:db8:ab00::/56">/56 Zuhause</button>
+        <button type="button" data-v="fd12:3456:789a:1::42/64">fd12:… privat (ULA)</button>
+        <button type="button" data-v="fe80::21a:2bff:fe3c:4d5e%eth0">fe80::… Link-local</button>
+        <button type="button" data-v="::ffff:192.0.2.10/128">::ffff:192.0.2.10</button>
+      </div>
+    </form>
+    <p class="status" id="v6-status" role="status"></p>
+    <dl class="out" id="v6-out"></dl>
+    <div class="bits" id="v6-bits" aria-hidden="true"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="sub-h">
+    <h2 id="sub-h">In Subnetze aufteilen</h2>
+    <p class="hint" id="sub-hint">Ein längeres Präfix wählen, um das Netz oben aufzuteilen.</p>
+    <div class="field-row narrow">
+      <label for="sub-len" class="inline">Neue Präfixlänge</label>
+      <select id="sub-len"></select>
+    </div>
+    <p class="status" id="sub-status" role="status"></p>
+    <div class="table-wrap">
+      <table class="subs" id="sub-table" hidden>
+        <thead><tr><th scope="col">#</th><th scope="col">Subnetz</th><th scope="col">Letzte Adresse</th></tr></thead>
+        <tbody id="sub-body"></tbody>
+      </table>
+    </div>
+    <button class="btn btn-ghost" type="button" id="sub-more" hidden>Mehr anzeigen</button>
+  </section>
+
+  <div class="about">
+    <h2>So funktioniert es</h2>
+    <ul>
+      <li>Eine IPv6-Adresse hat 128 Bit, geschrieben als acht Gruppen aus je vier Hex-Ziffern. Die Präfixlänge gibt an, wie viele führende Bits das Netz bilden; der Rest kennzeichnet Hosts oder kleinere Subnetze.</li>
+      <li>Adressen werden nach Standard gekürzt (RFC 5952): Kleinbuchstaben, keine führenden Nullen, und die längste Folge von Null-Gruppen wird durch <code>::</code> ersetzt.</li>
+      <li>Ein normales LAN ist ein /64. Standorte bekommen vom Provider oft ein /48 (65.536 LANs) oder ein /56 (256 LANs).</li>
+      <li>Reverse DNS für IPv6 nutzt ein Label pro Hex-Ziffer unter <code>ip6.arpa</code>, Zonen liegen also auf 4-Bit-Grenzen. Ein Präfix wie /62 umfasst mehrere Zonen.</li>
+      <li>Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var ALL = (1n << 128n) - 1n;
+  var form = $("v6-form"), input = $("v6-in"), status = $("v6-status"), out = $("v6-out"), bitsEl = $("v6-bits");
+  var subSel = $("sub-len"), subStatus = $("sub-status"), subTable = $("sub-table"), subBody = $("sub-body"), subMore = $("sub-more");
+  var current = null, shown = 0, picked = 0; // picked: a subnet length the user chose
+
+  function ipv4(s) {
+    var m = s.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (!m) return null;
+    var p = m.slice(1).map(Number);
+    return p.every(function (x) { return x < 256; }) ? p : null;
+  }
+
+  // IPv6 text -> BigInt, or null.
+  function parse6(s) {
+    if (!/^[0-9a-f:.]+$/i.test(s) || s.indexOf(":") < 0) return null;
+    var halves = s.split("::");
+    if (halves.length > 2) return null;
+    var head = halves[0] ? halves[0].split(":") : [], tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+    var last = tail.length ? tail : head;
+    if (last.length && last[last.length - 1].indexOf(".") >= 0) {
+      var v4 = ipv4(last.pop()); if (!v4) return null;
+      last.push(((v4[0] << 8) | v4[1]).toString(16), ((v4[2] << 8) | v4[3]).toString(16));
+    }
+    var fill = halves.length === 2 ? 8 - head.length - tail.length : 0;
+    if ((halves.length === 2 && fill < 1) || (halves.length === 1 && head.length !== 8)) return null;
+    var groups = head.concat(new Array(fill).fill("0"), tail);
+    if (groups.length !== 8 || !groups.every(function (g) { return /^[0-9a-f]{1,4}$/i.test(g); })) return null;
+    return BigInt("0x" + groups.map(function (g) { return ("000" + g).slice(-4); }).join(""));
+  }
+
+  function hex32(v) { var h = v.toString(16); while (h.length < 32) h = "0" + h; return h; }
+  function groupsOf(v) { return hex32(v).match(/.{4}/g); }
+  function expanded(v) { return groupsOf(v).join(":"); }
+  function inNet(v, net, len) { var m = len ? (ALL ^ ((1n << BigInt(128 - len)) - 1n)) : 0n; return (v & m) === net; }
+
+  // RFC 5952 text form.
+  function compress(v) {
+    if (inNet(v, 0xffff00000000n, 96)) { // IPv4-mapped: ::ffff:192.0.2.1
+      var n = Number(v & 0xffffffffn);
+      return "::ffff:" + [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+    }
+    var g = groupsOf(v).map(function (x) { return x.replace(/^0+(?=.)/, ""); });
+    var best = -1, bestLen = 1, i = 0;
+    while (i < 8) {
+      if (g[i] === "0") { var j = i; while (j < 8 && g[j] === "0") j++; if (j - i > bestLen) { best = i; bestLen = j - i; } i = j; } else i++;
+    }
+    if (best < 0) return g.join(":");
+    return g.slice(0, best).join(":") + "::" + g.slice(best + bestLen).join(":");
+  }
+
+  var RANGES = [
+    ["::", 128, "Unspezifizierte Adresse", "Bedeutet „keine Adresse“, etwa bevor ein Host eine hat."],
+    ["::1", 128, "Loopback", "Der Host selbst, wie 127.0.0.1."],
+    ["::ffff:0:0", 96, "IPv4-gemappt", "Eine als IPv6 geschriebene IPv4-Adresse, verwendet in Dual-Stack-Software."],
+    ["64:ff9b::", 96, "NAT64-Standardpräfix", "IPv4-Adressen, erreicht über ein NAT64-Gateway (RFC 6052)."],
+    ["64:ff9b:1::", 48, "Lokales NAT64", "Lokal vergebenes NAT64-Präfix (RFC 8215)."],
+    ["100::", 64, "Nur Verwerfen", "Verkehr an dieses Präfix soll verworfen werden (RFC 6666)."],
+    ["2001::", 32, "Teredo", "IPv6, getunnelt über IPv4-UDP (RFC 4380)."],
+    ["2001:db8::", 32, "Dokumentation", "Reserviert für Beispiele und Dokumentation; wird nie geroutet (RFC 3849)."],
+    ["3fff::", 20, "Dokumentation", "Größerer Dokumentationsbereich (RFC 9637); wird nie geroutet."],
+    ["2001::", 23, "IETF-Protokollzuweisungen", "Adressen für besondere Zwecke (RFC 2928)."],
+    ["2002::", 16, "6to4", "Ältere Übergangsadressen für IPv6 über IPv4 (RFC 3056)."],
+    ["fc00::", 7, "Unique local (privat)", "Private Adressen für interne Netze, wie 10.0.0.0/8. Werden im Internet nicht geroutet (RFC 4193)."],
+    ["fe80::", 10, "Link-local", "Nur auf einer Netzverbindung gültig; jede IPv6-Schnittstelle hat eine."],
+    ["ff00::", 8, "Multicast", ""],
+    ["2000::", 3, "Global Unicast", "Öffentliche Internetadressen."]
+  ].map(function (r) { var v = parse6(r[0]); return { net: v, len: r[1], name: r[2], note: r[3] }; });
+  var SCOPES = { 1: "interface-local", 2: "link-local", 3: "realm-local", 4: "admin-local", 5: "site-local", 8: "organization-local", 14: "global" };
+
+  function typeOf(v) {
+    for (var i = 0; i < RANGES.length; i++) {
+      var r = RANGES[i];
+      if (inNet(v, r.net, r.len)) {
+        if (r.name === "Multicast") { var sc = Number((v >> 112n) & 15n); return [r.name, "Bereich: " + (SCOPES[sc] || "reserviert (" + sc.toString(16) + ")") + "."]; }
+        return [r.name, r.note];
+      }
+    }
+    return ["Reserviert", "Derzeit nicht zur allgemeinen Nutzung vergeben."];
+  }
+
+  function fmtBig(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+
+  function sizeText(len) {
+    var bits = 128 - len, n = 1n << BigInt(bits);
+    var s = bits <= 64 ? fmtBig(n) : "etwa " + (Number(n) / Math.pow(10, Math.floor(Math.log10(Number(n))))).toFixed(2).replace(".", ",") + " × 10^" + Math.floor(Math.log10(Number(n)));
+    s += " (2^" + bits + ")";
+    var extra = len < 64 ? fmtBig(1n << BigInt(64 - len)) + " /64-Netze" : len === 64 ? "ein Standard-LAN" : "";
+    return [s, extra];
+  }
+
+  function reverseZone(net, len) {
+    var nib = Math.floor(len / 4), h = hex32(net).slice(0, nib).split("").reverse();
+    var zone = (h.length ? h.join(".") + "." : "") + "ip6.arpa";
+    var rem = len % 4;
+    if (!rem) return [zone, ""];
+    var count = 1 << (4 - rem), first = parseInt(hex32(net)[nib], 16);
+    return [zone, "Ein /" + len + " liegt nicht auf einer 4-Bit-Grenze und umfasst daher " + count + " Zonen: " + first.toString(16) + "–" + (first + count - 1).toString(16) + "." + zone + "."];
+  }
+
+  function eui64Mac(v) {
+    var iid = hex32(v).slice(16);
+    if (iid.slice(6, 10) !== "fffe") return null;
+    var b = iid.match(/../g).map(function (x) { return parseInt(x, 16); });
+    var mac = [b[0] ^ 2, b[1], b[2], b[5], b[6], b[7]];
+    return mac.map(function (x) { return ("0" + x.toString(16)).slice(-2); }).join(":");
+  }
+
+  function copyBtn(text, label) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "icon-btn"; b.textContent = "Kopieren"; b.setAttribute("aria-label", label + " kopieren");
+    b.addEventListener("click", function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(function () { b.textContent = "Kopiert"; setTimeout(function () { b.textContent = "Kopieren"; }, 1500); }, function () {});
+    });
+    return b;
+  }
+  function row(label, value, note, main, copy) {
+    var div = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+    if (main) div.className = "main";
+    var val = document.createElement("span"); val.className = "val"; val.textContent = value;
+    if (note) { var sm = document.createElement("small"); sm.textContent = note; val.appendChild(sm); }
+    dt.textContent = label; dd.appendChild(val);
+    if (copy !== false) dd.appendChild(copyBtn(value, label)); // inside <dd>: a <dl> row may only hold <dt> and <dd>
+    div.appendChild(dt); div.appendChild(dd);
+    out.appendChild(div);
+  }
+
+  function drawBits(net, len) {
+    bitsEl.textContent = "";
+    groupsOf(net).forEach(function (g, i) {
+      var s = document.createElement("span"), start = i * 16;
+      s.textContent = g;
+      if (start + 16 <= len) s.className = "n";
+      else if (start < len) { s.className = "p"; s.style.setProperty("--cut", ((len - start) / 16 * 100) + "%"); }
+      bitsEl.appendChild(s);
+    });
+    var lg = document.createElement("span"); lg.className = "legend";
+    lg.textContent = "Hervorgehoben: der Netzanteil (die ersten " + len + " von 128 Bit). Der Rest ist für Subnetze und Hosts.";
+    bitsEl.appendChild(lg);
+  }
+
+  function fail(msg) {
+    status.textContent = msg; status.className = "status error"; input.setAttribute("aria-invalid", "true");
+    out.textContent = ""; bitsEl.textContent = ""; current = null; buildSubs();
+  }
+
+  function calc(e) {
+    if (e) e.preventDefault();
+    var raw = input.value.trim().replace(/^\[|\](?=\/|$)/g, ""), notes = [];
+    if (!raw) { status.textContent = ""; status.className = "status"; out.textContent = ""; bitsEl.textContent = ""; current = null; buildSubs(); return; }
+    var m = /^([^\/]+?)(?:\/(\d{1,3}))?$/.exec(raw);
+    if (!m) return fail("Bitte die Form Adresse/Präfix verwenden, zum Beispiel 2001:db8::/32.");
+    var addr = m[1], zone = "";
+    var pct = addr.indexOf("%");
+    if (pct >= 0) { zone = addr.slice(pct + 1); addr = addr.slice(0, pct); }
+    if (ipv4(addr)) return fail("Das ist eine IPv4-Adresse. Für IPv4 den CIDR-/Subnetzrechner verwenden.");
+    var v = parse6(addr);
+    if (v === null) return fail("Das ist keine gültige IPv6-Adresse. Bitte auf Tippfehler, mehr als ein :: oder eine Gruppe mit mehr als 4 Hex-Ziffern prüfen.");
+    var len = m[2] === undefined ? 64 : Number(m[2]);
+    if (len > 128) return fail("Die Präfixlänge muss zwischen 0 und 128 liegen.");
+    if (m[2] === undefined) notes.push("Keine Präfixlänge angegeben, daher wird /64 verwendet.");
+    if (zone) notes.push("Die Zonen-ID %" + zone + " gibt nur die Schnittstelle an; sie ist nicht Teil der Adresse.");
+    var mask = len ? ALL ^ ((1n << BigInt(128 - len)) - 1n) : 0n, net = v & mask, last = net | (ALL ^ mask);
+    if (v !== net) notes.push("Das ist eine Adresse innerhalb des Netzes " + compress(net) + "/" + len + ".");
+    input.removeAttribute("aria-invalid");
+    status.textContent = notes.join(" "); status.className = "status";
+
+    out.textContent = "";
+    var t = typeOf(v), size = sizeText(len), rz = reverseZone(net, len);
+    row("Netz", compress(net) + "/" + len, null, true);
+    row("Adresse", compress(v), v !== net || len === 128 ? null : "Das ist die Netzadresse selbst.");
+    row("Ausgeschrieben", expanded(v));
+    row("Adresstyp", t[0], t[1], false, false);
+    row("Erste Adresse", compress(net));
+    row("Letzte Adresse", compress(last));
+    row("Anzahl der Adressen", size[0], size[1], false, false);
+    row("Präfixmaske", compress(mask) + " (" + expanded(mask) + ")");
+    row("Reverse-DNS-Zone", rz[0], rz[1]);
+    row("PTR-Name dieser Adresse", hex32(v).split("").reverse().join(".") + ".ip6.arpa");
+    var mac = len >= 64 ? eui64Mac(v) : null;
+    if (mac) {
+      row("Interface-ID", hex32(v).slice(16).match(/.{4}/g).join(":"), "Aus der MAC-Adresse " + mac + " gebildet (EUI-64). Privacy-Adressen vermeiden das.");
+    }
+    drawBits(net, len);
+    current = { net: net, len: len };
+    buildSubs();
+    try { history.replaceState(null, "", "#" + new URLSearchParams({ a: input.value.trim(), s: subSel.value || "" }).toString()); } catch (err) {}
+  }
+
+  // ----- subnets -----
+  function buildSubs(keep) {
+    subTable.hidden = true; subMore.hidden = true; subBody.textContent = ""; subStatus.textContent = "";
+    if (!current) { subSel.textContent = ""; subSel.disabled = true; $("sub-hint").textContent = "Bitte zuerst oben ein gültiges Netz eingeben."; return; }
+    var len = current.len;
+    if (len >= 128) { subSel.textContent = ""; subSel.disabled = true; $("sub-hint").textContent = "Ein /128 ist eine einzelne Adresse und lässt sich nicht aufteilen."; return; }
+    $("sub-hint").textContent = "Ein längeres Präfix wählen, um " + compress(current.net) + "/" + len + " aufzuteilen.";
+    var want = keep || picked;
+    subSel.disabled = false; subSel.textContent = "";
+    for (var n = len + 1; n <= 128; n++) {
+      var o = document.createElement("option"); o.value = n;
+      var bits = n - len;
+      o.textContent = "/" + n + "  (" + (bits <= 20 ? fmtBig(1n << BigInt(bits)) : "2^" + bits) + " Subnetze)";
+      subSel.appendChild(o);
+    }
+    if (!(want > len && want <= 128)) want = len < 64 ? 64 : Math.min(128, len + 4);
+    subSel.value = want;
+    shown = 0; listSubs();
+  }
+
+  function subnetAt(i, n) { return current.net + (BigInt(i) << BigInt(128 - n)); }
+  function listSubs() {
+    var n = Number(subSel.value), total = 1n << BigInt(n - current.len), step = 1n << BigInt(128 - n);
+    subStatus.textContent = fmtBig(total) + " Subnetze mit /" + n + ", jeweils mit " + sizeText(n)[0].replace(/ \(2\^\d+\)$/, "") + " Adressen.";
+    var target = shown + 16;
+    subBody.textContent = "";
+    var count = total < BigInt(target) ? Number(total) : target;
+    for (var i = 0; i < count; i++) {
+      var net = current.net + BigInt(i) * step;
+      addSub(String(i + 1), compress(net) + "/" + n, compress(net + step - 1n));
+    }
+    shown = count;
+    if (BigInt(shown) < total) {
+      var tr = document.createElement("tr"), td = document.createElement("td");
+      tr.className = "gap"; td.colSpan = 3; td.textContent = "… " + fmtBig(total - BigInt(shown) - 1n) + " more …"; tr.appendChild(td); subBody.appendChild(tr);
+      var lastNet = current.net + (total - 1n) * step;
+      addSub(fmtBig(total), compress(lastNet) + "/" + n, compress(lastNet + step - 1n));
+      subMore.hidden = shown >= 256;
+    }
+    subTable.hidden = false;
+  }
+  function addSub(num, net, last) {
+    var tr = document.createElement("tr");
+    [num, net, last].forEach(function (t) { var td = document.createElement("td"); td.textContent = t; tr.appendChild(td); });
+    subBody.appendChild(tr);
+  }
+  subSel.addEventListener("change", function () {
+    picked = Number(subSel.value); shown = 0; listSubs();
+    try { history.replaceState(null, "", "#" + new URLSearchParams({ a: input.value.trim(), s: subSel.value }).toString()); } catch (err) {}
+  });
+  subMore.addEventListener("click", listSubs);
+
+  form.addEventListener("submit", calc);
+  input.addEventListener("input", function () { calc(); });
+  document.querySelectorAll("[data-v]").forEach(function (b) { b.addEventListener("click", function () { input.value = b.dataset.v; picked = 0; calc(); }); });
+
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("a")) input.value = h.get("a");
+  calc();
+  if (current && h.get("s")) { picked = Number(h.get("s")); buildSubs(); }
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
