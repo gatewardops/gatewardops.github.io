@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet speed test — GatewardOps</title>
+<meta name="description" content="Free internet speed test: download, upload, ping, jitter and lag under load, with a plain-language verdict on streaming, video calls and gaming. No sign-up, no ads.">
+<link rel="canonical" href="https://gatewardops.com/tools/speed.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :root { --radius-sm: 6px; }
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel + .panel { margin-top: 24px; }
+  .panel h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0 0 16px; }
+  .panel h2 svg.i { width: 20px; height: 20px; color: var(--accent); }
+  code { font-family: var(--font-mono); }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px/1.3 var(--font-sans); cursor: pointer; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .55; cursor: default; filter: none; }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+
+  /* gauge */
+  .stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+  .gauge { position: relative; max-width: 380px; width: 100%; margin: 0 auto; }
+  .gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .gauge .track { fill: none; stroke: var(--line); stroke-width: 14; stroke-linecap: round; }
+  .gauge .fill { fill: none; stroke: var(--accent); stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+  .gauge.up .fill { stroke: var(--ok); }
+  .gauge .tick { fill: var(--text-dim); font: 500 11px var(--font-mono); text-anchor: middle; }
+  .gauge .readout { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; }
+  .gauge .num { font: 600 clamp(40px, 8vw, 58px)/1 var(--font-mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .gauge .unit { display: block; color: var(--text-dim); font: 500 14px var(--font-mono); margin-top: 6px; }
+  .phase { text-align: center; color: var(--text-dim); font-size: 14px; min-height: 1.5em; margin: 14px 0 0; }
+  .start-row { display: flex; justify-content: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .start-row .btn { min-width: 170px; padding: 13px 22px; font-size: 16px; }
+  .bar { height: 4px; background: var(--line-soft); border-radius: 2px; overflow: hidden; margin-top: 16px; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
+
+  /* result tiles */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile { background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 14px 16px; min-width: 0; }
+  .tile .k { display: flex; align-items: center; gap: 6px; color: var(--text-dim); font-size: 13px; }
+  .tile .k svg.i { width: 14px; height: 14px; }
+  .tile .v { font: 600 26px/1.2 var(--font-mono); margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .v small { font: 500 13px var(--font-mono); color: var(--text-dim); margin-left: 4px; }
+  .tile.wide { grid-column: 1 / -1; }
+  .tile .s { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+  .tile.active { border-color: var(--accent); }
+
+  /* verdict */
+  .verdict { font-size: 17px; margin: 0 0 18px; }
+  .verdict b { color: var(--accent); }
+  .uses { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+  .uses li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 15px; }
+  .uses .m { font-weight: 700; text-align: center; }
+  .uses .ok { color: var(--ok); } .uses .meh { color: var(--warn); } .uses .no { color: var(--error); }
+  .uses small { display: block; color: var(--text-dim); font-size: 13px; }
+  .tips { margin: 18px 0 0; padding-left: 20px; color: var(--text-dim); font-size: 15px; }
+  .tips li { margin: 0 0 6px; }
+  .tips:empty { display: none; }
+  .info { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 18px 0 0; color: var(--text-dim); font-size: 13px; }
+  .info b { color: var(--text); font-weight: 500; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+  .status { font-size: 14px; color: var(--text-dim); margin: 0; }
+  .status.error { color: var(--error); }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  .about li { margin: 0 0 6px; }
+  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; gap: 24px; } .uses { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .panel { padding: 18px; } .tile .v { font-size: 22px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Networking</p>
+    <h1>Internet speed test</h1>
+    <p class="lead">How fast is your internet really? Measure download, upload, ping and jitter, and see in plain words what your connection is good enough for: streaming, video calls, gaming or working from home.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="sp-h">
+    <h2 id="sp-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4M3.3 17a9 9 0 1 1 17.4 0"/><circle cx="12" cy="14" r="1.5"/></svg> Speed test</h2>
+    <div class="stage">
+      <div>
+        <div class="gauge" id="gauge">
+          <svg viewBox="0 0 240 150" aria-hidden="true">
+            <path class="track" d="M30 130 A 90 90 0 1 1 210 130"/>
+            <path class="fill" id="g-fill" d="M30 130 A 90 90 0 1 1 210 130"/>
+            <g id="g-ticks"></g>
+          </svg>
+          <div class="readout"><span class="num" id="g-num">0</span><span class="unit">Mbit/s</span></div>
+        </div>
+        <p class="phase" id="phase" aria-live="polite">Takes about 25 seconds. Close other downloads and video for the most accurate result.</p>
+        <div class="start-row">
+          <button class="btn" type="button" id="go">Start test</button>
+          <button class="btn btn-ghost" type="button" id="stop" hidden>Stop</button>
+        </div>
+        <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      </div>
+      <div class="tiles" aria-live="polite">
+        <div class="tile" id="t-down"><div class="k"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg> Download</div><div class="v"><span id="r-down">–</span><small>Mbit/s</small></div></div>
+        <div class="tile" id="t-up"><div class="k"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg> Upload</div><div class="v"><span id="r-up">–</span><small>Mbit/s</small></div></div>
+        <div class="tile" id="t-ping"><div class="k"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg> Ping</div><div class="v"><span id="r-ping">–</span><small>ms</small></div><div class="s">when the line is idle</div></div>
+        <div class="tile" id="t-jit"><div class="k"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></svg> Jitter</div><div class="v"><span id="r-jit">–</span><small>ms</small></div><div class="s">how much the ping varies</div></div>
+        <div class="tile wide" id="t-load"><div class="k"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ping while downloading</div><div class="v"><span id="r-load">–</span><small>ms</small></div><div class="s">what calls and games feel when someone else is downloading</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="res" aria-labelledby="res-h" hidden>
+    <h2 id="res-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg> What your connection can do</h2>
+    <p class="verdict" id="verdict"></p>
+    <ul class="uses" id="uses"></ul>
+    <ul class="tips" id="tips"></ul>
+    <div class="info" id="info"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" type="button" id="copy">Copy result</button>
+      <p class="status" id="copy-status" role="status"></p>
+    </div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>Your browser downloads and uploads test data directly to and from Cloudflare's speed test servers (<code>speed.cloudflare.com</code>), the same servers Cloudflare's own test uses. The nearest server is picked automatically.</li>
+      <li>Ping is the time a tiny request takes to get to the server and back, measured 20 times; the middle value is shown. Jitter is how much those times jump around. Below 30 ms ping and 10 ms jitter feels instant.</li>
+      <li>Download and upload use several connections at once for about 9 seconds each, like a busy household. The first seconds, while the connection speeds up, are not counted.</li>
+      <li>"Ping while downloading" shows lag under load. If it is much higher than the idle ping, your router lets downloads queue up in front of everything else (called bufferbloat), which makes video calls stutter.</li>
+      <li>Results over Wi-Fi are often lower than your contract speed. For a fair comparison with what your provider promises, test on a computer connected with a network cable.</li>
+      <li>The test can use a lot of data: on a fast line several hundred megabytes. The amount is shown after each test, so keep an eye on it on mobile data.</li>
+      <li>This site stores nothing and sees nothing. Cloudflare sees your IP address, as with any website you visit.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+/* ===== Internet speed test (against speed.cloudflare.com) ===== */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var DE = /^de/i.test(document.documentElement.lang);
+  var LOC = DE ? "de-DE" : "en-GB";
+  // Every message the script writes, in both languages (the German page is built from this file).
+  var T = DE ? {
+    start: "Test starten", again: "Erneut testen", stop: "Stopp", ping: "Ping wird gemessen …", down: "Download wird gemessen …", up: "Upload wird gemessen …",
+    done: "Fertig. Für ein genaueres Bild den Test zu einer anderen Tageszeit wiederholen.", stopped: "Test abgebrochen.",
+    failed: "Der Test-Server war nicht erreichbar. Besteht eine Internetverbindung, oder blockiert ein Inhaltsblocker oder Firmennetz speed.cloudflare.com?",
+    v: [["Sehr schnell.", "Damit klappt praktisch alles, auch für mehrere Personen gleichzeitig."], ["Schnell.", "Genug für 4K-Streaming, Videocalls und Homeoffice."], ["Ordentlich.", "Gut für HD-Video und Videocalls, bei mehreren Nutzern gleichzeitig kann es eng werden."], ["Langsam.", "Surfen und E-Mail gehen, Video ruckelt oder läuft nur in niedriger Qualität."], ["Sehr langsam.", "Selbst normale Websites laden spürbar langsam."]],
+    uses: ["Surfen, E-Mail und Musik", "Video in HD (1080p)", "Video in 4K", "Videocalls (Teams, Zoom, FaceTime)", "Online-Spiele", "Homeoffice und Cloud-Uploads", "Mehrere Personen streamen gleichzeitig"],
+    why: { web: "braucht etwa 2 Mbit/s", hd: "braucht etwa 8 Mbit/s", uhd: "braucht etwa 25 Mbit/s", call: "braucht etwa 4 Mbit/s hin und 3 zurück, wenig Verzögerung", game: "braucht vor allem niedrigen Ping und Jitter", work: "Upload ab etwa 10 Mbit/s für große Dateien", multi: "etwa 100 Mbit/s für einen vollen Haushalt" },
+    tipBloat: "Unter Last steigt der Ping stark an (Bufferbloat). Calls und Spiele können ruckeln, sobald jemand etwas herunterlädt. Router mit „Smart Queue“ bzw. SQM oder QoS beheben das meist.",
+    tipJitter: "Der Ping schwankt stark. Das deutet oft auf ein gestörtes WLAN hin – näher an den Router gehen oder ein Netzwerkkabel verwenden.",
+    tipSlow: "Deutlich langsamer als erwartet? Mit Netzwerkkabel testen, den Router neu starten und das Ergebnis mit dem Tarif vergleichen. Liegt es dauerhaft weit darunter, kann man den Anbieter darauf ansprechen.",
+    tipWifi: "Im WLAN: Das 5-GHz-Netz ist meist schneller als 2,4 GHz, und Wände oder Abstand zum Router kosten viel Tempo.",
+    tipUp: "Der Upload ist im Verhältnis niedrig. Das ist bei DSL und Kabel normal, bremst aber Videocalls mit mehreren Leuten und Uploads in die Cloud.",
+    server: "Test-Server", provider: "Anbieter", data: "Verbrauchte Daten", when: "Gemessen", conn: "Verbindung",
+    copy: "Ergebnis kopieren", copied: "Kopiert.", copyFail: "Kopieren nicht möglich. Bitte den Text markieren und von Hand kopieren.",
+    report: "Speedtest von gatewardops.com", dl: "Download", ul: "Upload", pi: "Ping", ji: "Jitter", lp: "Ping beim Download", mb: " MB"
+  } : {
+    start: "Start test", again: "Test again", stop: "Stop", ping: "Measuring ping …", down: "Measuring download …", up: "Measuring upload …",
+    done: "Done. For a fuller picture, run it again at a different time of day.", stopped: "Test stopped.",
+    failed: "The test server couldn't be reached. Are you online, or is a content blocker or company network blocking speed.cloudflare.com?",
+    v: [["Very fast.", "Practically everything works, even with several people online at once."], ["Fast.", "Enough for 4K streaming, video calls and working from home."], ["Decent.", "Good for HD video and video calls; several people at once may stretch it."], ["Slow.", "Browsing and email work, but video stutters or plays in low quality."], ["Very slow.", "Even ordinary websites load noticeably slowly."]],
+    uses: ["Browsing, email and music", "HD video (1080p)", "4K video", "Video calls (Teams, Zoom, FaceTime)", "Online gaming", "Working from home and cloud uploads", "Several people streaming at once"],
+    why: { web: "needs about 2 Mbit/s", hd: "needs about 8 Mbit/s", uhd: "needs about 25 Mbit/s", call: "needs about 4 Mbit/s down, 3 up and little delay", game: "needs low ping and jitter above all", work: "upload from about 10 Mbit/s for big files", multi: "about 100 Mbit/s for a busy household" },
+    tipBloat: "Ping rises a lot under load (bufferbloat). Calls and games may stutter whenever someone downloads something. Routers with “Smart Queue”, SQM or QoS usually fix this.",
+    tipJitter: "Your ping jumps around a lot. That often means a disturbed Wi-Fi: move closer to the router or use a network cable.",
+    tipSlow: "Much slower than you expected? Test with a network cable, restart the router and compare the result with your contract. If it stays far below, raise it with your provider.",
+    tipWifi: "On Wi-Fi, the 5 GHz network is usually faster than 2.4 GHz, and walls or distance from the router cost a lot of speed.",
+    tipUp: "Your upload is low compared with the download. That is normal for DSL and cable, but it slows down group video calls and cloud uploads.",
+    server: "Test server", provider: "Provider", data: "Data used", when: "Measured", conn: "Connection",
+    copy: "Copy result", copied: "Copied.", copyFail: "Copying isn't available. Select the text and copy it by hand.",
+    report: "Speed test from gatewardops.com", dl: "Download", ul: "Upload", pi: "Ping", ji: "Jitter", lp: "Ping while downloading", mb: " MB"
+  };
+
+  var BASE = "https://speed.cloudflare.com";
+  var DOWN_MS = 9000, UP_MS = 9000, WARMUP_MS = 2000, STREAMS = 4, MAX_DOWN_BYTES = 600e6, MAX_UP_BYTES = 300e6;
+  var go = $("go"), stopBtn = $("stop"), phase = $("phase"), bar = $("bar"), gauge = $("gauge"), fill = $("g-fill");
+  var running = false, aborted = false, ctrls = [], xhrs = [], res = null;
+
+  // ----- gauge (log scale 0–1000 Mbit/s) -----
+  var ARC = fill.getTotalLength();
+  fill.style.strokeDasharray = ARC; fill.style.strokeDashoffset = ARC;
+  function frac(v) { return Math.min(1, Math.log10(1 + v) / Math.log10(1001)); }
+  (function ticks() {
+    var g = $("g-ticks"), r = 106;
+    [0, 1, 5, 10, 50, 100, 500, 1000].forEach(function (v) {
+      var a = Math.PI * (1 - frac(v)), x = 120 + r * Math.cos(a), y = 130 - r * Math.sin(a);
+      var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("class", "tick"); t.setAttribute("x", x.toFixed(1)); t.setAttribute("y", (y + 4).toFixed(1)); t.textContent = v >= 1000 ? "1G" : v;
+      g.appendChild(t);
+    });
+  })();
+  function show(v, upMode) {
+    gauge.classList.toggle("up", !!upMode);
+    fill.style.strokeDashoffset = ARC * (1 - frac(v || 0));
+    $("g-num").textContent = fmt(v || 0);
+  }
+  function fmt(v) { return v >= 100 ? Math.round(v).toLocaleString(LOC) : v.toLocaleString(LOC, { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  function setBar(p) { bar.style.width = Math.max(0, Math.min(100, p)) + "%"; }
+  function active(id) { ["t-down", "t-up", "t-ping", "t-jit", "t-load"].forEach(function (t) { $(t).classList.toggle("active", t === id); }); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : 0; }
+
+  // ----- one tiny request: round trip minus the server's own processing time -----
+  async function rtt() {
+    var url = BASE + "/__down?bytes=0&r=" + Math.random().toString(36).slice(2), t0 = performance.now();
+    var ctl = new AbortController(); ctrls.push(ctl);
+    var r = await fetch(url, { cache: "no-store", signal: ctl.signal });
+    await r.arrayBuffer();
+    var wall = performance.now() - t0, ms = wall;
+    var e = performance.getEntriesByName(url)[0];
+    if (e && e.responseStart > 0 && e.requestStart > 0) ms = e.responseStart - e.requestStart;
+    var st = /dur=([\d.]+)/.exec(r.headers.get("server-timing") || "");
+    if (st) ms -= Number(st[1]);
+    return Math.max(0.5, Math.min(ms, wall));
+  }
+
+  async function measurePing() {
+    phase.textContent = T.ping; active("t-ping");
+    await rtt(); // first request opens the connection; not counted
+    var list = [];
+    for (var i = 0; i < 20 && !aborted; i++) { list.push(await rtt()); setBar(i / 20 * 10); $("r-ping").textContent = Math.round(median(list)); }
+    var jit = 0; for (var j = 1; j < list.length; j++) jit += Math.abs(list[j] - list[j - 1]);
+    return { ping: median(list), jitter: list.length > 1 ? jit / (list.length - 1) : 0 };
+  }
+
+  // ----- download: several streams for DOWN_MS, count bytes as they arrive -----
+  async function measureDown() {
+    phase.textContent = T.down; active("t-down");
+    var bytes = 0, t0 = performance.now(), counted = 0, tCount = 0, loaded = [], end = t0 + DOWN_MS, last = 0, lastT = t0, shown = 0;
+    async function stream() {
+      while (!aborted && performance.now() < end && bytes < MAX_DOWN_BYTES) {
+        var ctl = new AbortController(); ctrls.push(ctl);
+        try {
+          var r = await fetch(BASE + "/__down?bytes=25000000&r=" + Math.random(), { cache: "no-store", signal: ctl.signal });
+          var rd = r.body.getReader();
+          for (;;) {
+            var c = await rd.read(); if (c.done) break;
+            bytes += c.value.length;
+            if (performance.now() >= end || aborted || bytes >= MAX_DOWN_BYTES) { ctl.abort(); break; }
+          }
+        } catch (e) { if (!aborted && performance.now() < end - 500) await sleep(200); }
+      }
+    }
+    async function loadedPing() {
+      await sleep(1500);
+      while (!aborted && performance.now() < end - 300) { try { loaded.push(await rtt()); } catch (e) {} await sleep(400); }
+    }
+    var timer = setInterval(function () {
+      var now = performance.now();
+      if (now - t0 >= WARMUP_MS && !tCount) { tCount = now; counted = bytes; }
+      var inst = (bytes - last) * 8 / ((now - lastT) / 1000) / 1e6; last = bytes; lastT = now;
+      shown = shown ? shown * 0.6 + inst * 0.4 : inst; show(shown);
+      setBar(10 + (now - t0) / DOWN_MS * 45);
+    }, 250);
+    var workers = [loadedPing()];
+    for (var i = 0; i < STREAMS; i++) { workers.push(stream()); await sleep(150); }
+    await Promise.all(workers);
+    clearInterval(timer);
+    var t1 = performance.now();
+    if (!tCount) { tCount = t0; counted = 0; }
+    var mbps = (bytes - counted) * 8 / ((t1 - tCount) / 1000) / 1e6;
+    if (bytes === 0) throw new Error("no data");
+    return { down: mbps, downBytes: bytes, loaded: loaded.length ? median(loaded) : null };
+  }
+
+  // ----- upload: several XHR uploads with growing chunk sizes, progress events count bytes -----
+  var junk = null;
+  function payload(n) {
+    if (!junk) { junk = new Uint8Array(32 * 1024 * 1024); for (var i = 0; i < junk.length; i += 65536) crypto.getRandomValues(junk.subarray(i, i + 65536)); }
+    return new Blob([junk.subarray(0, n)]);
+  }
+  async function measureUp() {
+    phase.textContent = T.up; active("t-up");
+    var bytes = 0, t0 = performance.now(), end = t0 + UP_MS, counted = 0, tCount = 0, last = 0, lastT = t0, shown = 0;
+    function one(size) {
+      return new Promise(function (resolve) {
+        var x = new XMLHttpRequest(), sent = 0, st = performance.now(); xhrs.push(x);
+        x.open("POST", BASE + "/__up?r=" + Math.random());
+        x.upload.onprogress = function (e) { bytes += e.loaded - sent; sent = e.loaded; if (performance.now() >= end || aborted) x.abort(); };
+        x.onloadend = function () { if (x.status >= 200 && x.status < 300 && sent < size) { bytes += size - sent; sent = size; } resolve(performance.now() - st); };
+        x.send(payload(size));
+      });
+    }
+    async function stream() {
+      var size = 1024 * 1024;
+      while (!aborted && performance.now() < end && bytes < MAX_UP_BYTES) {
+        var took = await one(size);
+        if (took < 1500 && size < 32 * 1024 * 1024) size *= 2;
+      }
+    }
+    var timer = setInterval(function () {
+      var now = performance.now();
+      if (now - t0 >= WARMUP_MS && !tCount) { tCount = now; counted = bytes; }
+      var inst = (bytes - last) * 8 / ((now - lastT) / 1000) / 1e6; last = bytes; lastT = now;
+      shown = shown ? shown * 0.6 + inst * 0.4 : inst; show(shown, true);
+      setBar(55 + (now - t0) / UP_MS * 45);
+    }, 250);
+    var workers = [];
+    for (var i = 0; i < STREAMS; i++) { workers.push(stream()); await sleep(150); }
+    await Promise.all(workers);
+    clearInterval(timer);
+    var t1 = performance.now();
+    if (!tCount) { tCount = t0; counted = 0; }
+    if (bytes === 0) throw new Error("no data");
+    return { up: (bytes - counted) * 8 / ((t1 - tCount) / 1000) / 1e6, upBytes: bytes };
+  }
+
+  async function meta() {
+    try { var r = await fetch(BASE + "/meta", { cache: "no-store" }); return await r.json(); } catch (e) { return {}; }
+  }
+
+  // ----- verdict -----
+  function verdict(r) {
+    var d = r.down, u = r.up, lag = r.loaded != null ? r.loaded : r.ping;
+    var lvl = d >= 200 ? 0 : d >= 50 ? 1 : d >= 10 ? 2 : d >= 2 ? 3 : 4;
+    $("verdict").innerHTML = "<b></b> ";
+    $("verdict").firstChild.textContent = T.v[lvl][0];
+    $("verdict").appendChild(document.createTextNode(T.v[lvl][1]));
+    function rate(good, ok) { return good ? "ok" : ok ? "meh" : "no"; }
+    var rows = [
+      [rate(d >= 2, d >= 1), T.why.web],
+      [rate(d >= 8, d >= 4), T.why.hd],
+      [rate(d >= 25, d >= 15), T.why.uhd],
+      [rate(d >= 4 && u >= 3 && lag < 150 && r.jitter < 30, d >= 2 && u >= 1 && lag < 300), T.why.call],
+      [rate(r.ping < 40 && r.jitter < 15 && lag < 100, r.ping < 80 && lag < 200), T.why.game],
+      [rate(u >= 10, u >= 3), T.why.work],
+      [rate(d >= 100, d >= 40), T.why.multi]
+    ];
+    var ul = $("uses"); ul.textContent = "";
+    rows.forEach(function (row, i) {
+      var li = document.createElement("li"), m = document.createElement("span"), t = document.createElement("span"), s = document.createElement("small");
+      m.className = "m " + row[0]; m.textContent = row[0] === "ok" ? "✓" : row[0] === "meh" ? "~" : "✗";
+      m.setAttribute("aria-label", row[0] === "ok" ? (DE ? "gut" : "good") : row[0] === "meh" ? (DE ? "eingeschränkt" : "limited") : (DE ? "nicht gut" : "not good"));
+      t.textContent = T.uses[i]; s.textContent = row[1]; t.appendChild(s);
+      li.appendChild(m); li.appendChild(t); ul.appendChild(li);
+    });
+    var tips = $("tips"); tips.textContent = "";
+    function tip(x) { var li = document.createElement("li"); li.textContent = x; tips.appendChild(li); }
+    if (r.loaded != null && r.loaded - r.ping > 100) tip(T.tipBloat);
+    if (r.jitter > 30) tip(T.tipJitter);
+    if (u < d / 15 && d >= 20) tip(T.tipUp);
+    if (d < 25) tip(T.tipSlow);
+    var c = navigator.connection;
+    if (!c || !c.type || c.type === "wifi" || c.type === "unknown") tip(T.tipWifi);
+    var info = $("info"); info.textContent = "";
+    function item(k, v) { if (!v) return; var s = document.createElement("span"), b = document.createElement("b"); s.textContent = k + ": "; b.textContent = v; s.appendChild(b); info.appendChild(s); }
+    item(T.server, r.meta.colo ? r.meta.colo + (DE ? " (Flughafencode des nächsten Cloudflare-Standorts)" : " (airport code of the nearest Cloudflare site)") : "");
+    item(T.provider, r.meta.asOrganization);
+    item(T.data, Math.round((r.downBytes + r.upBytes) / 1e6).toLocaleString(LOC) + T.mb);
+    item(T.when, r.time.toLocaleString(LOC, { dateStyle: "medium", timeStyle: "short" }));
+    $("res").hidden = false;
+  }
+
+  function reset() {
+    ["r-down", "r-up", "r-ping", "r-jit", "r-load"].forEach(function (id) { $(id).textContent = "–"; });
+    $("res").hidden = true; $("copy-status").textContent = ""; show(0); setBar(0);
+  }
+
+  async function run() {
+    if (running) return;
+    running = true; aborted = false; ctrls = []; xhrs = []; reset();
+    go.disabled = true; go.textContent = T.start; stopBtn.hidden = false; phase.className = "phase";
+    try {
+      var m = meta();
+      var p = await measurePing(); if (aborted) throw "stop";
+      $("r-ping").textContent = Math.round(p.ping); $("r-jit").textContent = Math.round(p.jitter);
+      var d = await measureDown(); if (aborted) throw "stop";
+      $("r-down").textContent = fmt(d.down); $("r-load").textContent = d.loaded != null ? Math.round(d.loaded) : "–";
+      var u = await measureUp(); if (aborted) throw "stop";
+      $("r-up").textContent = fmt(u.up);
+      res = { ping: p.ping, jitter: p.jitter, down: d.down, up: u.up, loaded: d.loaded, downBytes: d.downBytes, upBytes: u.upBytes, meta: await m, time: new Date() };
+      show(d.down); setBar(100); active(""); phase.textContent = T.done;
+      verdict(res);
+    } catch (e) {
+      active(""); show(0); setBar(0);
+      phase.textContent = e === "stop" || aborted ? T.stopped : T.failed;
+      if (!(e === "stop" || aborted)) phase.className = "phase status error";
+    } finally {
+      running = false; go.disabled = false; go.textContent = T.again; stopBtn.hidden = true;
+    }
+  }
+  function stop() { aborted = true; ctrls.forEach(function (c) { try { c.abort(); } catch (e) {} }); xhrs.forEach(function (x) { try { x.abort(); } catch (e) {} }); }
+
+  go.addEventListener("click", run);
+  stopBtn.addEventListener("click", stop);
+  $("copy").addEventListener("click", function () {
+    if (!res) return;
+    var t = [T.report + ", " + res.time.toLocaleString(LOC),
+      T.dl + ": " + fmt(res.down) + " Mbit/s", T.ul + ": " + fmt(res.up) + " Mbit/s",
+      T.pi + ": " + Math.round(res.ping) + " ms", T.ji + ": " + Math.round(res.jitter) + " ms"];
+    if (res.loaded != null) t.push(T.lp + ": " + Math.round(res.loaded) + " ms");
+    if (res.meta.colo) t.push(T.server + ": " + res.meta.colo);
+    if (res.meta.asOrganization) t.push(T.provider + ": " + res.meta.asOrganization);
+    var st = $("copy-status");
+    if (!navigator.clipboard) { st.textContent = T.copyFail; return; }
+    navigator.clipboard.writeText(t.join("\n")).then(function () { st.textContent = T.copied; setTimeout(function () { st.textContent = ""; }, 3000); }, function () { st.textContent = T.copyFail; });
+  });
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
