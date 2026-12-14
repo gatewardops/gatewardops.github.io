@@ -8,7 +8,7 @@ written to de/<path>.html. A translation file can contain:
                                       the first 10 hex digits of the SHA-1 of the English text
 i18n/de/_common.json holds the parts that every page shares (header, footer).
 Run `python scripts/build_i18n.py --list <page.html>` to print a page's text blocks and keys.
-Uses only the standard library, so it runs as is in GitHub Actions.
+Uses only the standard library.
 """
 import hashlib, json, os, re, sys
 
@@ -76,9 +76,10 @@ def _flush(html, parts):
 def blocks(html):
     """All translatable pieces: [(start, end, text)] for text blocks, attributes and meta descriptions."""
     out = [(s, e, html[s:e]) for s, e in runs(html)]
+    spans = [(s, e) for s, e, _ in out]
     body = html.find("<body")
     for m in ATTRS.finditer(html):
-        if m.start() > body:
+        if m.start() > body and not any(s <= m.start(2) < e for s, e in spans):  # attributes inside a text block go with the block
             out.append((m.start(2), m.end(2), m.group(2)))
     for m in META.finditer(html):
         out.append((m.start(2), m.end(2), m.group(2)))
