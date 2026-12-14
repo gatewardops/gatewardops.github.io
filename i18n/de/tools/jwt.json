@@ -1,0 +1,83 @@
+{
+ "seg": {
+  "0f89ab6849": "JWT-Decoder — GatewardOps",
+  "c665767074": "Ein JSON Web Token im Browser dekodieren: Header, Payload, Ablauf und Aussteller. Das Token wird nirgendwohin gesendet.",
+  "ea6868bd63": "JWT-Decoder",
+  "7c9079ed4f": "Ein JSON Web Token einfügen, um Header und Payload zu lesen und zu sehen, wann es ausgestellt wurde und wann es abläuft. Das Token wird auf dem eigenen Gerät dekodiert und nirgendwohin gesendet.",
+  "a1141eb968": "Token",
+  "d6b3b29f2b": "Kodiertes Token",
+  "76bbccea88": "Beispiel-Token laden",
+  "0d0e44e28b": "Dieses Tool dekodiert nur. Es prüft die Signatur nicht – den Angaben eines Tokens also nicht allein deshalb vertrauen.",
+  "54224f2307": "Ein signiertes JWT besteht aus drei durch Punkte getrennten Teilen: Header, Payload und Signatur. Die ersten beiden sind Base64URL-kodiertes JSON und für jeden lesbar.",
+  "3085fa720d": "Zeitangaben wie <code>iat</code>, <code>nbf</code> und <code>exp</code> sind Unix-Zeitstempel. Sie werden in UTC angezeigt, zusammen mit dem Abstand zu jetzt.",
+  "00aea6cb1c": "Ein vorangestelltes <code>Bearer </code> wird entfernt, ein Authorization-Header kann also unverändert eingefügt werden.",
+  "020a360e4e": "Tokens mit <code>alg: none</code> oder ohne Ablaufdatum werden markiert, weil das häufige Sicherheitsprobleme sind.",
+  "ff755ae5c0": "Echte Tokens wie Passwörter behandeln: Wer ein gültiges Token hat, kann es bis zum Ablauf benutzen."
+ },
+ "pairs": [
+  [
+   "\"The decoded header, payload and expiry appear here.\"",
+   "\"Hier erscheinen der dekodierte Header, die Payload und der Ablauf.\""
+  ],
+  [
+   "else u = Math.round(a / 86400) + \" days\";\n    return diff >= 0 ? \"in \" + u : u + \" ago\";",
+   "else u = Math.round(a / 86400) + \" Tagen\";\n    return diff >= 0 ? \"in \" + u.replace(\" Tagen\", \" Tagen\") : \"vor \" + u;"
+  ],
+  [
+   "\"This looks like an encrypted token (JWE). Only signed tokens (JWS, three parts) can be decoded without the key.\"",
+   "\"Das sieht nach einem verschlüsselten Token (JWE) aus. Ohne Schlüssel lassen sich nur signierte Tokens (JWS, drei Teile) dekodieren.\""
+  ],
+  [
+   "\"A JWT has three parts separated by dots: header.payload.signature.\"",
+   "\"Ein JWT hat drei durch Punkte getrennte Teile: header.payload.signature.\""
+  ],
+  [
+   "\"The header is not valid Base64URL-encoded JSON.\"",
+   "\"Der Header ist kein gültiges Base64URL-kodiertes JSON.\""
+  ],
+  [
+   "\"The payload is not valid Base64URL-encoded JSON.\"",
+   "\"Die Payload ist kein gültiges Base64URL-kodiertes JSON.\""
+  ],
+  [
+   "row(\"Algorithm\", header.alg || \"not set\"",
+   "row(\"Algorithmus\", header.alg || \"nicht gesetzt\""
+  ],
+  [
+   "row(\"Issued (iat)\"",
+   "row(\"Ausgestellt (iat)\""
+  ],
+  [
+   "row(\"Not before (nbf)\"",
+   "row(\"Gültig ab (nbf)\""
+  ],
+  [
+   "row(\"Expires (exp)\", fmtTime",
+   "row(\"Läuft ab (exp)\", fmtTime"
+  ],
+  [
+   "row(\"Status\", expired ? \"Expired\" : \"Not expired\"",
+   "row(\"Status\", expired ? \"Abgelaufen\" : \"Nicht abgelaufen\""
+  ],
+  [
+   "row(\"Expires (exp)\", \"No expiry claim\"",
+   "row(\"Läuft ab (exp)\", \"Kein Ablaufdatum angegeben\""
+  ],
+  [
+   "row(\"Issuer (iss)\"",
+   "row(\"Aussteller (iss)\""
+  ],
+  [
+   "row(\"Audience (aud)\"",
+   "row(\"Zielgruppe (aud)\""
+  ],
+  [
+   "row(\"Signature\", parts[2] ? parts[2].length + \" characters, not verified\" : \"Empty (unsigned token)\"",
+   "row(\"Signatur\", parts[2] ? parts[2].length + \" Zeichen, nicht geprüft\" : \"Leer (unsigniertes Token)\""
+  ],
+  [
+   "section(\"Summary\", ul);",
+   "section(\"Übersicht\", ul);"
+  ]
+ ]
+}
