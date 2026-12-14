@@ -111,14 +111,6 @@
    "\"In Active Directory bedeutet \" + whole + \" "
   ],
   [
-   "never",
-   "nie"
-  ],
-  [
-   " (for example an account that never expires or a user who has never logged on).\"",
-   " (zum Beispiel ein Konto, das nie abläuft, oder ein Benutzer, der sich nie angemeldet hat).\""
-  ],
-  [
    "note: \"Read as \" + UNITS[u][0] + (unit === \"auto\" ? \" (detected from \" + digits + (digits === 1 ? \" digit).\" : \" digits).\") : \".\")",
    "note: \"Gelesen als \" + UNITS[u][0] + (unit === \"auto\" ? \" (erkannt an \" + digits + (digits === 1 ? \" Ziffer).\" : \" Ziffern).\") : \".\")"
   ],
@@ -151,10 +143,6 @@
    "error: \"Nicht erkannt. Bitte eine Zahl, ein Datum wie 2026-03-29 14:30 oder 2026-03-29T14:30:00Z oder "
   ],
   [
-   "now",
-   "now"
-  ],
-  [
    "\"That is outside the range browsers can show (about 270,000 years either side of 1970). Check the unit.\"",
    "\"Das liegt außerhalb dessen, was Browser darstellen können (etwa 270.000 Jahre vor und nach 1970). Bitte die Einheit prüfen.\""
   ],
@@ -169,6 +157,14 @@
   [
    "\"That time happens twice when the clocks go back; showing the first. The second is \" + Math.round((r.list[1] - r.list[0]) / 60000) + \" minutes later (\"",
    "\"Diese Uhrzeit kommt bei der Zeitumstellung zweimal vor; angezeigt wird die erste. Die zweite folgt \" + Math.round((r.list[1] - r.list[0]) / 60000) + \" Minuten später (\""
+  ],
+  [
+   "\\\"never\\\" (for example an account that never expires or a user who has never logged on).",
+   "„nie“ (zum Beispiel ein Konto, das nie abläuft, oder ein Benutzer, der sich nie angemeldet hat)."
+  ],
+  [
+   "oder \\\"now\\\".\"",
+   "oder „now“ eingeben.\""
   ]
  ]
 }
