@@ -1,0 +1,110 @@
+{
+ "seg": {
+  "a7781749ad": "Bildkompressor und Bildgröße ändern — GatewardOps",
+  "19e8e7c7ab": "Fotos im Browser verkleinern, skalieren und in JPG, WebP oder PNG umwandeln. Entfernt versteckte GPS-Standortdaten. Nichts wird hochgeladen.",
+  "8c267c6c57": "Bildkompressor",
+  "412c4e9c5d": "Fotos für E-Mails und Upload-Formulare verkleinern, skalieren oder in JPG, WebP oder PNG umwandeln. Versteckte Daten wie der GPS-Standort werden entfernt. Die Bilder verlassen das Gerät nie.",
+  "54278b126a": "Bilder und Einstellungen",
+  "cbeeee565c": "Bilder hierher ziehen</strong> oder",
+  "f8c3bed988": "Bilder auswählen",
+  "3e6447b004": "JPG, PNG, WebP, GIF, BMP und AVIF. Mehrere auf einmal sind kein Problem.",
+  "f313a0b181": "Speichern als",
+  "a068f35095": "Automatisch (empfohlen)",
+  "db2f2761be": "WebP (kleiner, neuer)",
+  "e3fd853247": "PNG (verlustfrei, größer)",
+  "651d3d820d": "Maximale Größe",
+  "c1b8a2f8e2": "Originalgröße behalten",
+  "0e815f02f9": "800 px (klein)",
+  "a60f2c7360": "Qualität",
+  "2b24f85e43": "Kleinere Datei</span><span>Bessere Qualität",
+  "b3f04aed27": "Alle herunterladen (ZIP)",
+  "719ea396ad": "Leeren",
+  "6cff163e04": "Der Browser dekodiert jedes Bild, verkleinert es auf die gewählte Maximalgröße und speichert es mit der gewählten Qualität neu. Nichts wird hochgeladen; sobald die Seite geöffnet ist, funktioniert es sogar offline.",
+  "b6897f008d": "Handyfotos enthalten oft versteckte EXIF-Daten: die GPS-Position der Aufnahme, das Kameramodell und die Uhrzeit. Beim Neuspeichern wird all das entfernt, und die Liste zeigt, was gefunden wurde.",
+  "5db8802160": "Würde Neuspeichern ein JPG oder PNG nicht verkleinern, bleiben die Original-Pixel unverändert und nur die versteckten Daten werden entfernt – durch das Neuspeichern allein wird eine Datei also nie größer.",
+  "b2871d0622": "„Automatisch“ speichert Fotos als JPG und Bilder mit Transparenz als WebP. JPG kennt keine Transparenz, transparente Bereiche werden daher weiß. WebP behält die Transparenz und ist meist am kleinsten; fast alle Browser und Apps öffnen es, manche ältere Programme aber nicht.",
+  "95073e6993": "Sehr große Fotos werden auf etwa 16 Megapixel begrenzt – mehr schaffen die Browser mancher Smartphones nicht."
+ },
+ "pairs": [
+  [
+   "found.push(\"GPS location\")",
+   "found.push(\"GPS-Standort\")"
+  ],
+  [
+   "found.push(\"camera (\" + info.camera + \")\")",
+   "found.push(\"Kamera (\" + info.camera + \")\")"
+  ],
+  [
+   "found.push(\"date taken\")",
+   "found.push(\"Aufnahmedatum\")"
+  ],
+  [
+   "found.push(\"XMP data\")",
+   "found.push(\"XMP-Daten\")"
+  ],
+  [
+   "\"Removed hidden data: \"",
+   "\"Versteckte Daten entfernt: \""
+  ],
+  [
+   "\"Removed hidden text data.\"",
+   "\"Versteckte Textdaten entfernt.\""
+  ],
+  [
+   "\"Reduced to about 16 megapixels, the most this browser can handle safely.\"",
+   "\"Auf etwa 16 Megapixel verkleinert, das Maximum, das dieser Browser sicher verarbeitet.\""
+  ],
+  [
+   "\"This browser can't save \" + EXT[want].toUpperCase() + \" files, so \" + (alpha ? \"PNG\" : \"JPG\") + \" was used.\"",
+   "\"Dieser Browser kann keine \" + EXT[want].toUpperCase() + \"-Dateien speichern, daher wurde \" + (alpha ? \"PNG\" : \"JPG\") + \" verwendet.\""
+  ],
+  [
+   "\"Transparent areas became white (JPG has no transparency).\"",
+   "\"Transparente Bereiche wurden weiß (JPG kennt keine Transparenz).\""
+  ],
+  [
+   "\"Already well compressed: kept the original image\" + (r.removed ? \" and only removed the hidden data.\" : \".\")",
+   "\"Bereits gut komprimiert: Originalbild behalten\" + (r.removed ? \" und nur die versteckten Daten entfernt.\" : \".\")"
+  ],
+  [
+   "\"Already well compressed: left unchanged.\"",
+   "\"Bereits gut komprimiert: unverändert gelassen.\""
+  ],
+  [
+   "\"This photo is stored sideways, so it had to be saved again and got larger at this quality. Lower the quality to make it smaller.\"",
+   "\"Dieses Foto ist quer gespeichert, musste daher neu gespeichert werden und wurde bei dieser Qualität größer. Für eine kleinere Datei die Qualität senken.\""
+  ],
+  [
+   "\"PNG is lossless, so it is larger. Choose JPG or WebP for a smaller file.\"",
+   "\"PNG ist verlustfrei und daher größer. Für eine kleinere Datei JPG oder WebP wählen.\""
+  ],
+  [
+   "\"This browser can't open HEIC photos. On iPhone choose Settings > Camera > Formats > Most Compatible, or open this page in Safari.\"",
+   "\"Dieser Browser kann keine HEIC-Fotos öffnen. Auf dem iPhone Einstellungen > Kamera > Formate > Maximale Kompatibilität wählen oder diese Seite in Safari öffnen.\""
+  ],
+  [
+   "\"This file couldn't be opened as an image.\"",
+   "\"Diese Datei konnte nicht als Bild geöffnet werden.\""
+  ],
+  [
+   "\"same size\"",
+   "\"gleich groß\""
+  ],
+  [
+   "b.textContent = \"Download\";\n      b.setAttribute(\"aria-label\", \"Download \" + r.name);",
+   "b.textContent = \"Herunterladen\";\n      b.setAttribute(\"aria-label\", r.name + \" herunterladen\");"
+  ],
+  [
+   "\"Working on \" + (i + 1) + \" of \" + files.length + \"…\"",
+   "\"Bild \" + (i + 1) + \" von \" + files.length + \" wird bearbeitet …\""
+  ],
+  [
+   "\"No images found in what you dropped.\"",
+   "\"Unter den abgelegten Dateien waren keine Bilder.\""
+  ],
+  [
+   "ok + \" image\" + (ok > 1 ? \"s\" : \"\") + \": \"",
+   "ok + \" Bild\" + (ok > 1 ? \"er\" : \"\") + \": \""
+  ]
+ ]
+}
