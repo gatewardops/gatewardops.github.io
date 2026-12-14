@@ -1,0 +1,688 @@
+{
+ "pairs": [
+  [
+   "<html lang=\"en\">",
+   "<html lang=\"de\">"
+  ],
+  [
+   "<title>PDF tools — GatewardOps</title>",
+   "<title>PDF-Tools — GatewardOps</title>"
+  ],
+  [
+   "content=\"Merge, split, compress, organize and convert PDF files in your browser: Word, pictures and text to PDF, and PDF to Word, text or images. Files are never uploaded.\"",
+   "content=\"PDF-Dateien im Browser zusammenfügen, teilen, komprimieren, sortieren und umwandeln: Word, Bilder und Text in PDF – und PDF in Word, Text oder Bilder. Dateien werden nie hochgeladen.\""
+  ],
+  [
+   ">Skip to content<",
+   ">Zum Inhalt springen<"
+  ],
+  [
+   "<a class=\"brand\" href=\"../\" aria-label=\"GatewardOps home\">",
+   "<a class=\"brand\" href=\"/de/\" aria-label=\"GatewardOps Startseite\">"
+  ],
+  [
+   "<nav aria-label=\"Main\"><a href=\"../#tools\">← All tools</a>",
+   "<nav aria-label=\"Hauptmenü\"><a href=\"/de/#tools\">← Alle Tools</a>"
+  ],
+  [
+   "aria-label=\"Source code on GitHub\"",
+   "aria-label=\"Quellcode auf GitHub\""
+  ],
+  [
+   "<span class=\"source-label\">Source</span>",
+   "<span class=\"source-label\">Quellcode</span>"
+  ],
+  [
+   "<h1>PDF tools</h1>",
+   "<h1>PDF-Tools</h1>"
+  ],
+  [
+   "Merge, split, compress, reorganize and convert PDF files. Everything happens in your browser, so your files are never uploaded anywhere.",
+   "PDF-Dateien zusammenfügen, teilen, komprimieren, neu sortieren und umwandeln. Alles passiert im Browser – die Dateien werden nirgendwohin hochgeladen."
+  ],
+  [
+   "aria-label=\"PDF tools\"",
+   "aria-label=\"PDF-Tools\""
+  ],
+  [
+   "aria-selected=\"true\">Merge<",
+   "aria-selected=\"true\">Zusammenfügen<"
+  ],
+  [
+   "tabindex=\"-1\">Split<",
+   "tabindex=\"-1\">Teilen<"
+  ],
+  [
+   "tabindex=\"-1\">Compress<",
+   "tabindex=\"-1\">Komprimieren<"
+  ],
+  [
+   "tabindex=\"-1\">Organize<",
+   "tabindex=\"-1\">Sortieren<"
+  ],
+  [
+   "tabindex=\"-1\">Convert<",
+   "tabindex=\"-1\">Umwandeln<"
+  ],
+  [
+   "<h2>Merge PDFs</h2>",
+   "<h2>PDFs zusammenfügen</h2>"
+  ],
+  [
+   "Choose two or more PDFs, put them in order, and combine them into one file.",
+   "Zwei oder mehr PDFs auswählen, in die richtige Reihenfolge bringen und zu einer Datei zusammenfügen."
+  ],
+  [
+   "<label for=\"merge-input\">PDF files</label>",
+   "<label for=\"merge-input\">PDF-Dateien</label>"
+  ],
+  [
+   "aria-label=\"Files to merge\"",
+   "aria-label=\"Dateien zum Zusammenfügen\""
+  ],
+  [
+   "disabled>Merge PDFs<",
+   "disabled>PDFs zusammenfügen<"
+  ],
+  [
+   "<h2>Split a PDF</h2>",
+   "<h2>PDF teilen</h2>"
+  ],
+  [
+   "Take pages out of a PDF, or cut it into several files.",
+   "Seiten aus einer PDF herausholen oder sie in mehrere Dateien aufteilen."
+  ],
+  [
+   ">PDF file</label>",
+   ">PDF-Datei</label>"
+  ],
+  [
+   "aria-label=\"How to split\"",
+   "aria-label=\"Art der Aufteilung\""
+  ],
+  [
+   "Extract pages into one PDF<small>For example 1-3, 7 gives one file with pages 1, 2, 3 and 7.</small>",
+   "Seiten in eine PDF extrahieren<small>Zum Beispiel ergibt 1-3, 7 eine Datei mit den Seiten 1, 2, 3 und 7.</small>"
+  ],
+  [
+   "One PDF per range<small>For example 1-3, 4-6 gives two files.</small>",
+   "Eine PDF pro Bereich<small>Zum Beispiel ergibt 1-3, 4-6 zwei Dateien.</small>"
+  ],
+  [
+   "Every page as its own PDF",
+   "Jede Seite als eigene PDF"
+  ],
+  [
+   "<label for=\"split-ranges\">Pages</label>",
+   "<label for=\"split-ranges\">Seiten</label>"
+  ],
+  [
+   "disabled>Split PDF<",
+   "disabled>PDF teilen<"
+  ],
+  [
+   "<h2>Compress a PDF</h2>",
+   "<h2>PDF komprimieren</h2>"
+  ],
+  [
+   "Make a PDF smaller by shrinking the photos and scans inside it. You only get a new file if it is actually smaller.",
+   "Eine PDF verkleinern, indem die enthaltenen Fotos und Scans komprimiert werden. Eine neue Datei gibt es nur, wenn sie tatsächlich kleiner ist."
+  ],
+  [
+   "aria-label=\"Compression level\"",
+   "aria-label=\"Komprimierungsstufe\""
+  ],
+  [
+   "Recommended<small>Shrinks large images and keeps text sharp and selectable. Best for most files.</small>",
+   "Empfohlen<small>Verkleinert große Bilder, Text bleibt scharf und markierbar. Ideal für die meisten Dateien.</small>"
+  ],
+  [
+   "Smaller<small>Like Recommended, with lower image quality. Fine for email and reading on screen.</small>",
+   "Kleiner<small>Wie „Empfohlen“, aber mit geringerer Bildqualität. Gut für E-Mail und zum Lesen am Bildschirm.</small>"
+  ],
+  [
+   "Scanned document<small>Turns every page into one image. Only for scans: text can no longer be selected, and text-only PDFs get bigger.</small>",
+   "Gescanntes Dokument<small>Macht aus jeder Seite ein Bild. Nur für Scans: Text lässt sich danach nicht mehr markieren, und reine Text-PDFs werden größer.</small>"
+  ],
+  [
+   "disabled>Compress PDF<",
+   "disabled>PDF komprimieren<"
+  ],
+  [
+   "<h2>Organize pages</h2>",
+   "<h2>Seiten sortieren</h2>"
+  ],
+  [
+   "Rotate, remove or reorder pages, then save a new PDF.",
+   "Seiten drehen, entfernen oder neu anordnen und dann als neue PDF speichern."
+  ],
+  [
+   "aria-label=\"Pages\"",
+   "aria-label=\"Seiten\""
+  ],
+  [
+   "disabled>Save PDF<",
+   "disabled>PDF speichern<"
+  ],
+  [
+   "<h2>Convert files</h2>",
+   "<h2>Dateien umwandeln</h2>"
+  ],
+  [
+   "Turn Word documents, pictures and text files into a PDF, or turn a PDF into Word, text or images.",
+   "Word-Dokumente, Bilder und Textdateien in eine PDF umwandeln – oder eine PDF in Word, Text oder Bilder."
+  ],
+  [
+   "id=\"conv-dir-l\">Convert</p>",
+   "id=\"conv-dir-l\">Umwandeln</p>"
+  ],
+  [
+   "To PDF<small>Word documents (.docx), pictures (JPG, PNG, WebP, GIF and more) and text files (.txt, .md, .csv). Several files can be combined into one PDF.</small>",
+   "In PDF<small>Word-Dokumente (.docx), Bilder (JPG, PNG, WebP, GIF und mehr) und Textdateien (.txt, .md, .csv). Mehrere Dateien lassen sich zu einer PDF zusammenfassen.</small>"
+  ],
+  [
+   "From PDF<small>Get the text out of a PDF to edit it, or save its pages as pictures.</small>",
+   "Aus PDF<small>Den Text einer PDF zum Bearbeiten herausholen oder die Seiten als Bilder speichern.</small>"
+  ],
+  [
+   "<label for=\"to-files\">Files</label>",
+   "<label for=\"to-files\">Dateien</label>"
+  ],
+  [
+   "aria-label=\"Files to convert\"",
+   "aria-label=\"Dateien zum Umwandeln\""
+  ],
+  [
+   ">Page size</label>",
+   ">Seitengröße</label>"
+  ],
+  [
+   "<option value=\"auto\" selected>Automatic</option>",
+   "<option value=\"auto\" selected>Automatisch</option>"
+  ],
+  [
+   "<option value=\"fit\">Same as the picture</option>",
+   "<option value=\"fit\">Wie das Bild</option>"
+  ],
+  [
+   ">Margins</label>",
+   ">Ränder</label>"
+  ],
+  [
+   "<option value=\"none\">None</option>",
+   "<option value=\"none\">Keine</option>"
+  ],
+  [
+   "<option value=\"small\">Small</option>",
+   "<option value=\"small\">Schmal</option>"
+  ],
+  [
+   ">With several files</label>",
+   ">Bei mehreren Dateien</label>"
+  ],
+  [
+   "<option value=\"one\" selected>Combine into one PDF</option>",
+   "<option value=\"one\" selected>Zu einer PDF zusammenfassen</option>"
+  ],
+  [
+   "<option value=\"each\">One PDF for each file</option>",
+   "<option value=\"each\">Eine PDF pro Datei</option>"
+  ],
+  [
+   "disabled>Convert to PDF<",
+   "disabled>In PDF umwandeln<"
+  ],
+  [
+   "id=\"from-fmt-l\">Save as</p>",
+   "id=\"from-fmt-l\">Speichern als</p>"
+  ],
+  [
+   "Word document (.docx)<small>Editable text with headings, bold, italic and lists. Pictures and complex layouts are not carried over.</small>",
+   "Word-Dokument (.docx)<small>Bearbeitbarer Text mit Überschriften, Fett, Kursiv und Listen. Bilder und komplexe Layouts werden nicht übernommen.</small>"
+  ],
+  [
+   "Plain text (.txt)<small>All the text, with the line breaks of the PDF.</small>",
+   "Reiner Text (.txt)<small>Der gesamte Text, mit den Zeilenumbrüchen der PDF.</small>"
+  ],
+  [
+   "JPG images<small>One picture per page. Smaller files, good for sharing.</small>",
+   "JPG-Bilder<small>Ein Bild pro Seite. Kleinere Dateien, gut zum Teilen.</small>"
+  ],
+  [
+   "PNG images<small>One picture per page. Sharpest text, larger files.</small>",
+   "PNG-Bilder<small>Ein Bild pro Seite. Schärfster Text, größere Dateien.</small>"
+  ],
+  [
+   "<label for=\"from-pages\">Pages</label>",
+   "<label for=\"from-pages\">Seiten</label>"
+  ],
+  [
+   "placeholder=\"All pages, or for example 1-3, 7\"",
+   "placeholder=\"Alle Seiten oder z. B. 1-3, 7\""
+  ],
+  [
+   ">Image resolution</label>",
+   ">Bildauflösung</label>"
+  ],
+  [
+   ">Screen (72 dpi)<",
+   ">Bildschirm (72 dpi)<"
+  ],
+  [
+   ">Print (300 dpi)<",
+   ">Druck (300 dpi)<"
+  ],
+  [
+   "disabled>Convert PDF<",
+   "disabled>PDF umwandeln<"
+  ],
+  [
+   "<h2>How it works</h2>",
+   "<h2>So funktioniert es</h2>"
+  ],
+  [
+   "Files are read and processed by JavaScript in your browser. They are not uploaded, and this site has no server that could receive them.",
+   "Die Dateien werden von JavaScript im Browser gelesen und verarbeitet. Sie werden nicht hochgeladen – diese Website hat gar keinen Server, der sie empfangen könnte."
+  ],
+  [
+   "The page uses two open-source libraries, <a href=\"https://pdf-lib.js.org/\">pdf-lib</a> and <a href=\"https://mozilla.github.io/pdf.js/\">PDF.js</a>, loaded from cdnjs with integrity checks.",
+   "Die Seite nutzt zwei Open-Source-Bibliotheken, <a href=\"https://pdf-lib.js.org/\">pdf-lib</a> und <a href=\"https://mozilla.github.io/pdf.js/\">PDF.js</a>, die mit Integritätsprüfung von cdnjs geladen werden."
+  ],
+  [
+   "Convert lays Word documents out again in the browser: text, headings, bold and italic, colours, lists, tables, pictures and page breaks come across. Headers, footers, footnotes and text wrapped around pictures do not, so for a pixel-perfect copy use File &gt; Save As &gt; PDF in Word itself.",
+   "„Umwandeln“ setzt Word-Dokumente im Browser neu: Text, Überschriften, Fett und Kursiv, Farben, Listen, Tabellen, Bilder und Seitenumbrüche werden übernommen. Kopf- und Fußzeilen, Fußnoten und um Bilder fließender Text nicht – für eine exakte Kopie in Word selbst Datei &gt; Speichern unter &gt; PDF wählen."
+  ],
+  [
+   "Pictures go in one per page; JPG and PNG files are added unchanged, and photos taken sideways are turned the right way up. Markdown keeps its headings and lists, and CSV files become a table.",
+   "Bilder kommen je eines pro Seite hinein; JPG- und PNG-Dateien werden unverändert eingefügt, quer aufgenommene Fotos richtig herum gedreht. Markdown behält Überschriften und Listen, CSV-Dateien werden zur Tabelle."
+  ],
+  [
+   "PDF to Word works when the PDF contains real text. Scanned pages are only pictures of text, so for those choose JPG or PNG, or use a program with text recognition (OCR). Text in Greek, Cyrillic and other non-Latin scripts loads the free DejaVu fonts; Chinese, Japanese and Korean are not supported yet.",
+   "PDF in Word funktioniert, wenn die PDF echten Text enthält. Gescannte Seiten sind nur Bilder von Text – dafür JPG oder PNG wählen oder ein Programm mit Texterkennung (OCR) verwenden. Für Griechisch, Kyrillisch und andere nicht-lateinische Schriften werden die freien DejaVu-Schriften geladen; Chinesisch, Japanisch und Koreanisch werden noch nicht unterstützt."
+  ],
+  [
+   "Password-protected PDFs can't be opened. Remove the password first.",
+   "Passwortgeschützte PDFs lassen sich nicht öffnen. Zuerst das Passwort entfernen."
+  ],
+  [
+   "Very large files (hundreds of MB) may be slow or run out of memory, especially on phones.",
+   "Sehr große Dateien (Hunderte MB) können langsam sein oder den Speicher sprengen, besonders auf Smartphones."
+  ],
+  [
+   "<span><a href=\"../\">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>",
+   "<span><a href=\"/de/\">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span>"
+  ],
+  [
+   ">Source on GitHub</a>",
+   ">Quellcode auf GitHub</a>"
+  ],
+  [
+   "\"The PDF libraries could not be loaded. Check your connection or content blocker, then reload the page.\"",
+   "\"Die PDF-Bibliotheken konnten nicht geladen werden. Bitte Verbindung oder Inhaltsblocker prüfen und die Seite neu laden.\""
+  ],
+  [
+   "file.name + \" is password-protected. Remove the password, then try again.\"",
+   "file.name + \" ist passwortgeschützt. Bitte das Passwort entfernen und erneut versuchen.\""
+  ],
+  [
+   "file.name + \" could not be read as a PDF.\"",
+   "file.name + \" konnte nicht als PDF gelesen werden.\""
+  ],
+  [
+   "a.textContent = \"Download \" + name;",
+   "a.textContent = name + \" herunterladen\";"
+  ],
+  [
+   "\"Enter the pages, for example 1-3, 5.\"",
+   "\"Bitte Seiten angeben, z. B. 1-3, 5.\""
+  ],
+  [
+   "'\" is not a page or range. Use the form 1-3, 5, 8-.'",
+   "'\" ist keine Seite und kein Bereich. Bitte die Form 1-3, 5, 8- verwenden.'"
+  ],
+  [
+   "'\" is outside the document, which has ' + count + \" page\" + (count === 1 ? \"\" : \"s\") + \".\"",
+   "'\" liegt außerhalb des Dokuments, das ' + count + \" Seite\" + (count === 1 ? \"\" : \"n\") + \" hat.\""
+  ],
+  [
+   "'\" goes backwards. Write the lower page number first.'",
+   "'\" ist rückwärts angegeben. Bitte die kleinere Seitenzahl zuerst schreiben.'"
+  ],
+  [
+   "\"Move up\"",
+   "\"Nach oben\""
+  ],
+  [
+   "\"Move down\"",
+   "\"Nach unten\""
+  ],
+  [
+   "mk(\"Remove\", \"Remove\",",
+   "mk(\"Entfernen\", \"Entfernen\","
+  ],
+  [
+   "\"Add at least one more PDF to merge.\"",
+   "\"Bitte mindestens eine weitere PDF zum Zusammenfügen hinzufügen.\""
+  ],
+  [
+   "files.length + \" files, \" + fmt(",
+   "files.length + \" Dateien, \" + fmt("
+  ],
+  [
+   "0)) + \" in total.\");",
+   "0)) + \" insgesamt.\");"
+  ],
+  [
+   "\"Merging…\"",
+   "\"Wird zusammengefügt …\""
+  ],
+  [
+   "\"Adding \" + files[i].name + \" (\" + (i + 1) + \" of \" + files.length + \")…\"",
+   "files[i].name + \" wird hinzugefügt (\" + (i + 1) + \" von \" + files.length + \") …\""
+  ],
+  [
+   "total + \" pages\");",
+   "total + \" Seiten\");"
+  ],
+  [
+   "\"Merged \" + files.length + \" files into one PDF with \" + total + \" pages.\"",
+   "files.length + \" Dateien zu einer PDF mit \" + total + \" Seiten zusammengefügt.\""
+  ],
+  [
+   "c + \" page\" + (c === 1 ? \"\" : \"s\") + \", \"",
+   "c + \" Seite\" + (c === 1 ? \"\" : \"n\") + \", \""
+  ],
+  [
+   "\"Splitting…\"",
+   "\"Wird geteilt …\""
+  ],
+  [
+   "all.length + \" page\" + (all.length === 1 ? \"\" : \"s\")",
+   "all.length + \" Seite\" + (all.length === 1 ? \"\" : \"n\")"
+  ],
+  [
+   "\"Done. Your new PDF is ready.\"",
+   "\"Fertig. Die neue PDF ist bereit.\""
+  ],
+  [
+   "\"Creating file \" + (g + 1) + \" of \" + groups.length + \"…\"",
+   "\"Datei \" + (g + 1) + \" von \" + groups.length + \" wird erstellt …\""
+  ],
+  [
+   "idx.length + \" page\" + (idx.length === 1 ? \"\" : \"s\")",
+   "idx.length + \" Seite\" + (idx.length === 1 ? \"\" : \"n\")"
+  ],
+  [
+   "\"Done. \" + groups.length + \" files are ready. Download each one below.\"",
+   "\"Fertig. \" + groups.length + \" Dateien sind bereit – unten einzeln herunterladen.\""
+  ],
+  [
+   "\"Splitting failed: \"",
+   "\"Teilen fehlgeschlagen: \""
+  ],
+  [
+   "\"Could not encode an image.\"",
+   "\"Ein Bild konnte nicht kodiert werden.\""
+  ],
+  [
+   "\"Compressing image \" + (i + 1) + \" of \" + images.length + \"…\"",
+   "\"Bild \" + (i + 1) + \" von \" + images.length + \" wird komprimiert …\""
+  ],
+  [
+   "\"Converting page \" + i + \" of \" + pdf.numPages + \"…\"",
+   "\"Seite \" + i + \" von \" + pdf.numPages + \" wird umgewandelt …\""
+  ],
+  [
+   "\"Compressing…\"",
+   "\"Wird komprimiert …\""
+  ],
+  [
+   "\"Turning the pages into images didn't make this file smaller. That's normal for PDFs that are mostly text. Keep your original, or use Recommended.\"",
+   "\"Das Umwandeln der Seiten in Bilder hat diese Datei nicht verkleinert. Das ist bei PDFs mit überwiegend Text normal. Am besten das Original behalten oder „Empfohlen“ verwenden.\""
+  ],
+  [
+   "\"Compressing the rest of the file…\"",
+   "\"Der Rest der Datei wird komprimiert …\""
+  ],
+  [
+   "\"This PDF has no photos or scanned images to shrink, and its text and fonts are already stored compactly. Keep your original: it can't be made meaningfully smaller without losing quality.\"",
+   "\"Diese PDF enthält keine Fotos oder Scans zum Verkleinern, und Text und Schriften sind bereits kompakt gespeichert. Am besten das Original behalten: Ohne Qualitätsverlust lässt es sich nicht nennenswert verkleinern.\""
+  ],
+  [
+   "\"The images in this PDF are already well compressed, so the result wasn't meaningfully smaller. Keep your original\" + (level === \"images\" ? \", or try Smaller.\" : \".\")",
+   "\"Die Bilder in dieser PDF sind bereits gut komprimiert, das Ergebnis war daher nicht nennenswert kleiner. Am besten das Original behalten\" + (level === \"images\" ? \" oder „Kleiner“ ausprobieren.\" : \".\")"
+  ],
+  [
+   "\"Done\" + (info ? \": \" + info.changed + \" of \" + info.images + \" image\" + (info.images === 1 ? \"\" : \"s\") + \" made smaller\" : \"\") + \". Check the result before you delete the original.\"",
+   "\"Fertig\" + (info ? \": \" + info.changed + \" von \" + info.images + \" Bild\" + (info.images === 1 ? \"\" : \"ern\") + \" verkleinert\" : \"\") + \". Bitte das Ergebnis prüfen, bevor das Original gelöscht wird.\""
+  ],
+  [
+   "\"Compression failed.\"",
+   "\"Komprimierung fehlgeschlagen.\""
+  ],
+  [
+   "\"Page \" + (it.index + 1) + (it.del ? \" (removed)\" : \"\")",
+   "\"Seite \" + (it.index + 1) + (it.del ? \" (entfernt)\" : \"\")"
+  ],
+  [
+   "aria + \" page \" + (it.index + 1)",
+   "aria + \": Seite \" + (it.index + 1)"
+  ],
+  [
+   "\"Move left\"",
+   "\"Nach links\""
+  ],
+  [
+   "\"Move right\"",
+   "\"Nach rechts\""
+  ],
+  [
+   "mk(\"↻\", \"Rotate\",",
+   "mk(\"↻\", \"Drehen\","
+  ],
+  [
+   "mk(it.del ? \"Restore\" : \"Remove\", it.del ? \"Restore\" : \"Remove\",",
+   "mk(it.del ? \"Zurückholen\" : \"Entfernen\", it.del ? \"Zurückholen\" : \"Entfernen\","
+  ],
+  [
+   "\"Keep at least one page.\" : kept + \" of \" + items.length + \" pages will be saved.\"",
+   "\"Mindestens eine Seite muss erhalten bleiben.\" : kept + \" von \" + items.length + \" Seiten werden gespeichert.\""
+  ],
+  [
+   "\"Loading page \" + i + \" of \" + pdf.numPages + \"…\"",
+   "\"Seite \" + i + \" von \" + pdf.numPages + \" wird geladen …\""
+  ],
+  [
+   "\"Preview of page \" + i",
+   "\"Vorschau von Seite \" + i"
+  ],
+  [
+   "\"Could not open that file.\"",
+   "\"Diese Datei konnte nicht geöffnet werden.\""
+  ],
+  [
+   "\"Saving…\"",
+   "\"Wird gespeichert …\""
+  ],
+  [
+   "keep.length + \" page\" + (keep.length === 1 ? \"\" : \"s\")",
+   "keep.length + \" Seite\" + (keep.length === 1 ? \"\" : \"n\")"
+  ],
+  [
+   "\"Saving failed: \"",
+   "\"Speichern fehlgeschlagen: \""
+  ],
+  [
+   "\"The converter couldn't load its PDF library. Check your connection or content blocker, then try again.\"",
+   "\"Der Konverter konnte seine PDF-Bibliothek nicht laden. Bitte Verbindung oder Inhaltsblocker prüfen und erneut versuchen.\""
+  ],
+  [
+   "\"isn't a valid Word document.\"",
+   "\"ist kein gültiges Word-Dokument.\""
+  ],
+  [
+   "\"is a HEIC photo, which this browser can't open. On iPhone choose Settings > Camera > Formats > Most Compatible, or use Safari.\" : \"couldn't be opened as a picture.\"",
+   "\"ist ein HEIC-Foto, das dieser Browser nicht öffnen kann. Auf dem iPhone Einstellungen > Kamera > Formate > Maximale Kompatibilität wählen oder Safari verwenden.\" : \"konnte nicht als Bild geöffnet werden.\""
+  ],
+  [
+   "\"Old .doc files can't be read here. Open it in Word and save it as .docx first.\"",
+   "\"Alte .doc-Dateien können hier nicht gelesen werden. Bitte in Word öffnen und zuerst als .docx speichern.\""
+  ],
+  [
+   "\"Save OpenDocument files as .docx first (File > Save As in LibreOffice or Word).\"",
+   "\"OpenDocument-Dateien bitte zuerst als .docx speichern (Datei > Speichern unter in LibreOffice oder Word).\""
+  ],
+  [
+   "\"Save RTF files as .docx first.\"",
+   "\"RTF-Dateien bitte zuerst als .docx speichern.\""
+  ],
+  [
+   "\"Export it from Pages as a Word document (.docx) first.\"",
+   "\"Bitte zuerst aus Pages als Word-Dokument (.docx) exportieren.\""
+  ],
+  [
+   "\"This is already a PDF. Use the From PDF tab, or the PDF tools to merge or split it.\"",
+   "\"Das ist bereits eine PDF. Dafür „Aus PDF“ verwenden oder die PDF-Tools zum Zusammenfügen oder Teilen.\""
+  ],
+  [
+   "\"Spreadsheets aren't supported. In Excel, use File > Save As and choose PDF.\"",
+   "\"Tabellen werden nicht unterstützt. In Excel Datei > Speichern unter wählen und PDF auswählen.\""
+  ],
+  [
+   "\"Presentations aren't supported. In PowerPoint, use File > Save As and choose PDF.\"",
+   "\"Präsentationen werden nicht unterstützt. In PowerPoint Datei > Speichern unter wählen und PDF auswählen.\""
+  ],
+  [
+   "\"This kind of file can't be converted here.\"",
+   "\"Dieser Dateityp kann hier nicht umgewandelt werden.\""
+  ],
+  [
+   "\"Convert and combine\" : \"Convert to PDF\"",
+   "\"Umwandeln und zusammenfassen\" : \"In PDF umwandeln\""
+  ],
+  [
+   "good.length + \" file\" + (good.length > 1 ? \"s\" : \"\") + \", \"",
+   "good.length + \" Datei\" + (good.length > 1 ? \"en\" : \"\") + \", \""
+  ],
+  [
+   "0)) + \" in total.\" : \"\");",
+   "0)) + \" insgesamt.\" : \"\");"
+  ],
+  [
+   "\"headers and footers aren't included\"",
+   "\"Kopf- und Fußzeilen sind nicht enthalten\""
+  ],
+  [
+   "\"footnotes aren't included\"",
+   "\"Fußnoten sind nicht enthalten\""
+  ],
+  [
+   "n.skipped + \" picture\" + (n.skipped > 1 ? \"s\" : \"\") + \" in a format browsers can't show (such as EMF) were left out\"",
+   "n.skipped + \" Bild\" + (n.skipped > 1 ? \"er\" : \"\") + \" in einem Format, das Browser nicht anzeigen können (z. B. EMF), weggelassen\""
+  ],
+  [
+   "\"a table row taller than a page was split up\"",
+   "\"eine Tabellenzeile, die höher als eine Seite war, wurde aufgeteilt\""
+  ],
+  [
+   "\"only the first 20,000 rows are included\"",
+   "\"nur die ersten 20.000 Zeilen sind enthalten\""
+  ],
+  [
+   "\"Chinese, Japanese or Korean characters can't be shown yet\"",
+   "\"chinesische, japanische oder koreanische Zeichen können noch nicht dargestellt werden\""
+  ],
+  [
+   "\"the extra fonts couldn't be loaded, so some characters show as ?\"",
+   "\"die zusätzlichen Schriften konnten nicht geladen werden, daher erscheinen manche Zeichen als ?\""
+  ],
+  [
+   "\"Converting…\"",
+   "\"Wird umgewandelt …\""
+  ],
+  [
+   "\"Converting \" + (items.length > 1 ? (i + 1) + \" of \" + items.length + \": \" : \"\") + it.file.name + \"…\"",
+   "\"Umwandeln \" + (items.length > 1 ? (i + 1) + \" von \" + items.length + \": \" : \"\") + it.file.name + \" …\""
+  ],
+  [
+   "/^(is|isn't|couldn't)/.test(e.message) ? e.message : \"couldn't be converted.\"",
+   "/^(ist|konnte)/.test(e.message) ? e.message : \"konnte nicht umgewandelt werden.\""
+  ],
+  [
+   "\" Remove it and try again.\"",
+   "\" Bitte die Datei entfernen und erneut versuchen.\""
+  ],
+  [
+   "\"Done. \" + (toResults.children.length > 1 ? toResults.children.length + \" PDFs are ready.\" : \"Your PDF is ready\" + (one ? \", with \" + pdf.getPageCount() + \" page\" + (pdf.getPageCount() > 1 ? \"s.\" : \".\") : \".\"))",
+   "\"Fertig. \" + (toResults.children.length > 1 ? toResults.children.length + \" PDFs sind bereit.\" : \"Die PDF ist bereit\" + (one ? \", mit \" + pdf.getPageCount() + \" Seite\" + (pdf.getPageCount() > 1 ? \"n.\" : \".\") : \".\"))"
+  ],
+  [
+   "\"Something went wrong.\"",
+   "\"Etwas ist schiefgelaufen.\""
+  ],
+  [
+   "\"Reading \" + f.name + \"…\"",
+   "f.name + \" wird gelesen …\""
+  ],
+  [
+   "f.name + \" is password-protected. Remove the password, then try again.\" : f.name + \" couldn't be read as a PDF.\"",
+   "f.name + \" ist passwortgeschützt. Bitte das Passwort entfernen und erneut versuchen.\" : f.name + \" konnte nicht als PDF gelesen werden.\""
+  ],
+  [
+   "fromDoc.numPages + \" page\" + (fromDoc.numPages > 1 ? \"s\" : \"\") + \", \"",
+   "fromDoc.numPages + \" Seite\" + (fromDoc.numPages > 1 ? \"n\" : \"\") + \", \""
+  ],
+  [
+   "'\" isn\\'t a page or range. Use the form 1-3, 5, 8-.'",
+   "'\" ist keine Seite und kein Bereich. Bitte die Form 1-3, 5, 8- verwenden.'"
+  ],
+  [
+   "'\" is outside the document, which has ' + n + \" page\" + (n > 1 ? \"s\" : \"\") + \".\"",
+   "'\" liegt außerhalb des Dokuments, das ' + n + \" Seite\" + (n > 1 ? \"n\" : \"\") + \" hat.\""
+  ],
+  [
+   "\"Page \" + (i + 1) + \" of \" + pages.length + \"…\"",
+   "\"Seite \" + (i + 1) + \" von \" + pages.length + \" …\""
+  ],
+  [
+   "\"Packing \" + out.length + \" images…\"",
+   "out.length + \" Bilder werden gepackt …\""
+  ],
+  [
+   "\"All \" + out.length + \" pages in one ZIP file.\"",
+   "\"Alle \" + out.length + \" Seiten in einer ZIP-Datei.\""
+  ],
+  [
+   "\"Done. \" + out.length + \" page\" + (out.length > 1 ? \"s\" : \"\") + \" saved as \" + kind.toUpperCase() + \".\"",
+   "\"Fertig. \" + out.length + \" Seite\" + (out.length > 1 ? \"n\" : \"\") + \" als \" + kind.toUpperCase() + \" gespeichert.\""
+  ],
+  [
+   "\"Reading page \" + (i + 1) + \" of \" + pages.length + \"…\"",
+   "\"Seite \" + (i + 1) + \" von \" + pages.length + \" wird gelesen …\""
+  ],
+  [
+   "\"This PDF has (almost) no text: it's probably scanned, so its pages are pictures of text. Choose JPG or PNG instead, or use a program with text recognition (OCR).\"",
+   "\"Diese PDF enthält (fast) keinen Text: Sie ist vermutlich gescannt, die Seiten sind also Bilder von Text. Stattdessen JPG oder PNG wählen oder ein Programm mit Texterkennung (OCR) verwenden.\""
+  ],
+  [
+   "\"Check the result: headings and paragraphs are worked out from the layout, so some may need tidying.\"",
+   "\"Bitte das Ergebnis prüfen: Überschriften und Absätze werden aus dem Layout abgeleitet und müssen eventuell nachbearbeitet werden.\""
+  ],
+  [
+   "\"Done. \" + pages.length + \" page\" + (pages.length > 1 ? \"s\" : \"\") + \" converted.\"",
+   "\"Fertig. \" + pages.length + \" Seite\" + (pages.length > 1 ? \"n\" : \"\") + \" umgewandelt.\""
+  ],
+  [
+   "image: \"Picture\", md: \"Markdown\", csv: \"Table\", tsv: \"Table\"",
+   "image: \"Bild\", md: \"Markdown\", csv: \"Tabelle\", tsv: \"Tabelle\""
+  ],
+  [
+   "bad ? \"Can't convert\" :",
+   "bad ? \"Nicht umwandelbar\" :"
+  ],
+  [
+   "\"The conversion failed\"",
+   "\"Die Umwandlung ist fehlgeschlagen\""
+  ]
+ ]
+}
