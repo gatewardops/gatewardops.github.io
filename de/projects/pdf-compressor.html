@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einen PDF-Kompressor reparieren — GatewardOps</title>
+<meta name="description" content="Fallstudie: warum ein PDF-Kompressor im Browser Dateien größer machte und wie das Neukomprimieren nur der eingebetteten Bilder das Problem löste.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  article { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 19px; margin: 0 0 8px; }
+  .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin: 0 0 32px; }
+  h2 { font-size: 24px; letter-spacing: -.01em; margin: 48px 0 12px; padding-top: 28px; border-top: 1px solid var(--line-soft); scroll-margin-top: 72px; }
+  .toc + h2 { border-top: 0; padding-top: 8px; }
+  .toc h2 { border-top: 0; padding-top: 0; scroll-margin-top: 0; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { color: var(--text); }
+  code { font-family: var(--font-mono); font-size: .88em; background: var(--bg-raised); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  pre { background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font: 400 14px/1.6 var(--font-mono); }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  p code, li code, td code { overflow-wrap: anywhere; }
+  .callout { background: var(--bg-raised); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 18px; margin: 20px 0; }
+  .callout p { margin: 0; }
+  .toc { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin: 0 0 8px; }
+  .toc h2 { font-size: 15px; margin: 0 0 6px; color: var(--text-dim); font-weight: 500; }
+  .toc ol { margin: 0; padding-left: 20px; }
+  .toc a { color: var(--text); }
+  .toc a:hover { color: var(--accent); }
+  .flow { font-family: var(--font-mono); font-size: 14px; line-height: 1.9; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; overflow-x: auto; white-space: pre; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 8px; }
+  .facts div { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .facts dt { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); margin: 0 0 4px; }
+  .facts dd { margin: 0; font-size: 15px; line-height: 1.5; }
+  .table-wrap { overflow-x: auto; margin: 16px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 14px; }
+  td.num, th.num { text-align: right; font-family: var(--font-mono); font-size: 14px; white-space: nowrap; }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/projects/pdf-compressor.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/projects/pdf-compressor.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/projects/pdf-compressor.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#projects">← Alle Projekte</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Projekt · JavaScript · Debugging</p>
+    <h1>Ein PDF-Kompressor, der Dateien größer machte</h1>
+    <p class="lead">Die erste Version des PDF-Kompressors dieser Website lieferte oft größere Dateien. Die Suche nach dem Grund führte zu einer Neufassung, die nur die Bilder in einer PDF verkleinert und den Text unangetastet lässt.</p>
+  </div>
+</div>
+<article class="wrap">
+  <dl class="facts">
+    <div><dt>Problem</dt><dd>„Komprimierte“ PDFs waren oft größer als das Original.</dd></div>
+    <div><dt>Technik</dt><dd>JavaScript, pdf-lib, PDF.js, Canvas, Compression Streams API</dd></div>
+    <div><dt>Ergebnis</dt><dd>90 bis 94 % kleiner bei bildlastigen Testdateien; nie eine größere Datei.</dd></div>
+  </dl>
+
+  <h2 id="symptom">Das Symptom</h2>
+  <p>Ein Nutzer meldete, dass eine PDF nach dem Komprimieren größer war. Das Tool hatte drei Stufen: eine, die nur die Dateistruktur neu schrieb, und zwei, die jede Seite als JPEG renderten und die PDF aus diesen Bildern neu bauten.</p>
+
+  <h2 id="cause">Die Ursache</h2>
+  <p>Die meisten Alltags-PDFs, etwa Lebensläufe oder exportierte Dokumente, speichern Text als Zeichen plus eingebettete Schrift. Eine Textseite braucht so nur wenige Kilobyte. Wird die Seite als Bild gerendert, ersetzen Hunderttausende Pixel diese Zeichen – die „komprimierte“ Datei ist größer, unschärfer und nicht mehr durchsuchbar. Das Neuschreiben der Struktur sparte derweil fast nichts. Keiner der beiden Ansätze zielte auf das, was eine PDF meist groß macht: <strong>eingebettete Fotos und Scans</strong>.</p>
+
+  <h2 id="fix">Die Lösung: nur die Bilder neu komprimieren</h2>
+  <p>Die neue Version öffnet die PDF mit pdf-lib und durchläuft ihre internen Objekte auf der Suche nach Bild-Streams. Jedes große Bild wird dabei</p>
+  <ol>
+    <li>im Browser dekodiert: JPEG-Bilder mit <code>createImageBitmap</code>, zlib-komprimierte Bilder mit dem eingebauten <code>DecompressionStream</code>, einschließlich der Rückrechnung von PNG-Zeilenfiltern (PDF-Prädiktoren 10 bis 15);</li>
+    <li>auf eine sinnvolle Maximalgröße verkleinert und auf einem Canvas neu als JPEG kodiert;</li>
+    <li>nur dann gegen das Original ausgetauscht, wenn die neue Version mindestens 10 % kleiner ist.</li>
+  </ol>
+  <p>Text, Schriften und Vektorgrafiken werden nie angefasst, Text bleibt also scharf und markierbar. Zusätzlich komprimiert das Tool alle Daten, die die PDF unkomprimiert speichert.</p>
+
+  <h2 id="edges">Berücksichtigte Sonderfälle</h2>
+  <ul>
+    <li><strong>Transparenz.</strong> Bilder, die als Transparenzmasken dienen (<code>SMask</code>), werden übersprungen, damit transparente Bereiche korrekt bleiben.</li>
+    <li><strong>Farbräume.</strong> Nur RGB- und Graustufenbilder werden umgewandelt. CMYK-Bilder und Bilder mit indizierten Farben bleiben, wie sie sind, statt falsche Farben zu riskieren.</li>
+    <li><strong>Nicht lesbare Bilder.</strong> Ein Bild, das sich nicht dekodieren lässt, bleibt genau so, wie es war, statt die ganze Datei scheitern zu lassen.</li>
+    <li><strong>Kein Gewinn.</strong> Ist das Ergebnis nicht mindestens 3 % kleiner, wird kein Download angeboten. Die Seite erklärt stattdessen den Grund, etwa dass eine reine Text-PDF nichts zum Verkleinern hat.</li>
+  </ul>
+
+  <h2 id="testing">Tests</h2>
+  <p>Der Decoder für PNG-Zeilenfilter wurde mit Unit-Tests geprüft: Zufallsbilder wurden mit allen fünf Filtertypen kodiert und das Dekodieren musste wieder die Originalbytes liefern. Danach wurde das ganze Tool mit erzeugten PDFs in einem echten Browser getestet, und jedes Ergebnis wurde mit PDF.js erneut geöffnet, um zu prüfen, dass es sich darstellen lässt.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Testdatei</th><th scope="col" class="num">Original</th><th scope="col" class="num">Empfohlen</th><th scope="col" class="num">Kleiner</th></tr></thead>
+    <tbody>
+      <tr><td>Seite mit großem Foto (JPEG)</td><td class="num">3.363 KB</td><td class="num">206 KB (−94 %)</td><td class="num">52 KB (−98 %)</td></tr>
+      <tr><td>Bild mit Transparenz (PNG)</td><td class="num">3.468 KB</td><td class="num">331 KB (−90 %)</td><td class="num">171 KB (−95 %)</td></tr>
+      <tr><td>Sechs Seiten Text</td><td class="num">7 KB</td><td class="num">keine Datei angeboten</td><td class="num">keine Datei angeboten</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout"><p>Die Testbilder waren erzeugt, die Ersparnis bei echten Dateien hängt also von der Datei ab. Eine PDF aus Handyfotos oder Scans schrumpft meist stark, eine reine Text-PDF kaum.</p></div>
+
+  <h2 id="lesson">Die Lehre</h2>
+  <p>„Komprimierung“ ist nur im Verhältnis dazu sinnvoll, wie die Daten gespeichert sind. Hätte man vor der Wahl einer Technik gemessen, was in der Datei tatsächlich Platz belegt, wäre die erste Version nicht entstanden. Außerdem gibt das Tool jetzt nie ein schlechteres Ergebnis heraus – eine billige Absicherung, die jeder Optimierungsschritt haben sollte.</p>
+  <p><a href="/de/tools/pdf.html">PDF-Tools ausprobieren</a></p>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
