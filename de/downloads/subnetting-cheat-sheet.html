@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnetting-Spickzettel — GatewardOps</title>
+<meta name="description" content="IPv4-Präfixlängen, Subnetzmasken, Wildcard-Masken und Hostanzahlen auf einer druckbaren Seite, dazu Sonderbereiche und eine schnelle Subnetting-Methode.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36; --line-soft: #25252b;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700;
+    --font-sans: "IBM Plex Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "DejaVu Sans Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code { font-family: var(--font-mono); font-size: .9em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: 6px; }
+  .skip:focus { left: 8px; }
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); text-decoration: none; font-size: 15px; padding: 7px 12px; border-radius: 6px; }
+  header.site nav a:hover { color: var(--text); background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 52px 0 36px; margin-bottom: 32px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0; max-width: 62ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 16px; font: 600 15px var(--font-sans); cursor: pointer; text-decoration: none; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn svg.i { width: 18px; height: 18px; }
+  main { padding-bottom: 72px; }
+  .sheet-title { display: none; }
+  h2 { font-size: 18px; margin: 0 0 10px; letter-spacing: -.01em; }
+  .box { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; break-inside: avoid; }
+  .box p { margin: 0 0 8px; color: var(--text-dim); font-size: 14.5px; }
+  .box p:last-child { margin-bottom: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 13px; }
+  td.mono, td code { font-family: var(--font-mono); font-size: 13px; }
+  .table-wrap { overflow-x: auto; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  .print-foot { display: none; }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } .box { padding: 14px; } th, td { padding: 5px 6px; } }
+
+  /* ===== Print: black on white, one sheet ===== */
+  @page { size: A4; margin: 11mm 12mm; }
+  @media print {
+    :root { --text: #111; --text-dim: #444; --line: #bbb; --line-soft: #ddd; --bg-raised: #fff; --accent: #5b21b6; }
+    body { background: #fff; color: #111; font-size: 10pt; line-height: 1.35; }
+    header.site, .page-head, footer, .actions, .skip { display: none !important; }
+    main { padding: 0; }
+    .wrap { max-width: none; padding: 0; }
+    .sheet-title { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #111; padding-bottom: 4px; margin-bottom: 8px; }
+    .sheet-title b { font-size: 15pt; letter-spacing: -.01em; }
+    .sheet-title span { font-family: var(--font-mono); font-size: 8pt; color: #444; }
+    .box { border: 1px solid #bbb; border-radius: 4px; padding: 6px 8px; }
+    .box p { font-size: 8.5pt; margin-bottom: 4px; color: #333; }
+    h2 { font-size: 10.5pt; margin-bottom: 4px; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 1.6pt 4pt; }
+    th { font-size: 8pt; color: #333; }
+    td.mono, td code { font-size: 8pt; }
+    .table-wrap { overflow: visible; }
+    a { color: #111; text-decoration: none; }
+    .print-foot { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 7.5pt; color: #555; text-align: right; }
+  }
+
+  @page { size: A4 landscape; margin: 9mm 10mm; }
+  td.num, th.num { text-align: right; }
+  tr.hl td { background: rgba(var(--accent-rgb),.08); }
+  tr.hl td:first-child { color: var(--accent); font-weight: 500; }
+  .prefix-table td, .prefix-table th { white-space: nowrap; }
+  .prefix-table td.note-col { white-space: normal; color: var(--text-dim); }
+  .boxes { columns: 2 340px; column-gap: 16px; margin-top: 16px; }
+  .boxes .box { display: inline-block; width: 100%; margin: 0 0 16px; }
+  .boxes td:first-child { white-space: nowrap; }
+  ol.steps { margin: 6px 0 0; padding-left: 20px; font-size: 14.5px; }
+  ol.steps li { margin: 2px 0; }
+  @media print {
+    table { font-size: 8pt; }
+    th, td { padding: 1.1pt 4pt; }
+    td.mono, td code { font-size: 7.8pt; }
+    .box p { font-size: 8pt; margin-bottom: 3px; }
+    tr.hl td { background: #f1f1f1; }
+    tr.hl td:first-child { color: #111; font-weight: 700; }
+    .sheet { display: grid; grid-template-columns: 1fr 1.35fr; gap: 7px; align-items: start; }
+    .note-col { display: none; }
+    .boxes { columns: 2; column-gap: 7px; margin-top: 0; }
+    .boxes .box { margin: 0 0 7px; }
+    ol.steps { font-size: 8pt; padding-left: 14px; }
+  }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/downloads/subnetting-cheat-sheet.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/downloads/subnetting-cheat-sheet.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/downloads/subnetting-cheat-sheet.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#downloads">← Alle Downloads</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Download · Netzwerk</p>
+    <h1>Subnetting-Spickzettel</h1>
+    <p class="lead">Jedes IPv4-Präfix von /32 bis /0 mit Maske, Wildcard und Hostanzahl, dazu Sonderbereiche und eine schnelle Methode, Subnetze von Hand zu berechnen. Passt im Querformat auf eine A4-Seite.</p>
+    <div class="actions">
+      <button class="btn" type="button" onclick="window.print()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Drucken oder als PDF speichern</button>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="sheet-title"><b>Subnetting-Spickzettel</b><span>IPv4 · Präfix, Maske, Hosts</span></div>
+  <div class="sheet">
+    <section class="box" aria-labelledby="t-prefix">
+      <h2 id="t-prefix">Präfixlängen</h2>
+      <div class="table-wrap">
+      <table class="prefix-table">
+        <thead><tr><th scope="col">Präfix</th><th scope="col">Subnetzmaske</th><th scope="col">Wildcard</th><th scope="col" class="num">Adressen</th><th scope="col" class="num">Nutzbare Hosts</th><th scope="col" class="note-col">Hinweis</th></tr></thead>
+        <tbody>
+<tr><td class="mono">/32</td><td class="mono">255.255.255.255</td><td class="mono">0.0.0.0</td><td class="mono num">1</td><td class="mono num">1</td><td class="note-col">einzelner Host</td></tr>
+<tr><td class="mono">/31</td><td class="mono">255.255.255.254</td><td class="mono">0.0.0.1</td><td class="mono num">2</td><td class="mono num">2</td><td class="note-col">Punkt-zu-Punkt-Verbindung</td></tr>
+<tr><td class="mono">/30</td><td class="mono">255.255.255.252</td><td class="mono">0.0.0.3</td><td class="mono num">4</td><td class="mono num">2</td><td class="note-col">Punkt-zu-Punkt (klassisch)</td></tr>
+<tr><td class="mono">/29</td><td class="mono">255.255.255.248</td><td class="mono">0.0.0.7</td><td class="mono num">8</td><td class="mono num">6</td><td class="note-col"></td></tr>
+<tr><td class="mono">/28</td><td class="mono">255.255.255.240</td><td class="mono">0.0.0.15</td><td class="mono num">16</td><td class="mono num">14</td><td class="note-col"></td></tr>
+<tr><td class="mono">/27</td><td class="mono">255.255.255.224</td><td class="mono">0.0.0.31</td><td class="mono num">32</td><td class="mono num">30</td><td class="note-col"></td></tr>
+<tr><td class="mono">/26</td><td class="mono">255.255.255.192</td><td class="mono">0.0.0.63</td><td class="mono num">64</td><td class="mono num">62</td><td class="note-col"></td></tr>
+<tr><td class="mono">/25</td><td class="mono">255.255.255.128</td><td class="mono">0.0.0.127</td><td class="mono num">128</td><td class="mono num">126</td><td class="note-col"></td></tr>
+<tr class="hl"><td class="mono">/24</td><td class="mono">255.255.255.0</td><td class="mono">0.0.0.255</td><td class="mono num">256</td><td class="mono num">254</td><td class="note-col">typisches LAN</td></tr>
+<tr><td class="mono">/23</td><td class="mono">255.255.254.0</td><td class="mono">0.0.1.255</td><td class="mono num">512</td><td class="mono num">510</td><td class="note-col"></td></tr>
+<tr><td class="mono">/22</td><td class="mono">255.255.252.0</td><td class="mono">0.0.3.255</td><td class="mono num">1,024</td><td class="mono num">1,022</td><td class="note-col"></td></tr>
+<tr><td class="mono">/21</td><td class="mono">255.255.248.0</td><td class="mono">0.0.7.255</td><td class="mono num">2,048</td><td class="mono num">2,046</td><td class="note-col"></td></tr>
+<tr><td class="mono">/20</td><td class="mono">255.255.240.0</td><td class="mono">0.0.15.255</td><td class="mono num">4,096</td><td class="mono num">4,094</td><td class="note-col"></td></tr>
+<tr><td class="mono">/19</td><td class="mono">255.255.224.0</td><td class="mono">0.0.31.255</td><td class="mono num">8,192</td><td class="mono num">8,190</td><td class="note-col"></td></tr>
+<tr><td class="mono">/18</td><td class="mono">255.255.192.0</td><td class="mono">0.0.63.255</td><td class="mono num">16,384</td><td class="mono num">16,382</td><td class="note-col"></td></tr>
+<tr><td class="mono">/17</td><td class="mono">255.255.128.0</td><td class="mono">0.0.127.255</td><td class="mono num">32,768</td><td class="mono num">32,766</td><td class="note-col"></td></tr>
+<tr class="hl"><td class="mono">/16</td><td class="mono">255.255.0.0</td><td class="mono">0.0.255.255</td><td class="mono num">65,536</td><td class="mono num">65,534</td><td class="note-col"></td></tr>
+<tr><td class="mono">/15</td><td class="mono">255.254.0.0</td><td class="mono">0.1.255.255</td><td class="mono num">131,072</td><td class="mono num">131,070</td><td class="note-col"></td></tr>
+<tr><td class="mono">/14</td><td class="mono">255.252.0.0</td><td class="mono">0.3.255.255</td><td class="mono num">262,144</td><td class="mono num">262,142</td><td class="note-col"></td></tr>
+<tr><td class="mono">/13</td><td class="mono">255.248.0.0</td><td class="mono">0.7.255.255</td><td class="mono num">524,288</td><td class="mono num">524,286</td><td class="note-col"></td></tr>
+<tr><td class="mono">/12</td><td class="mono">255.240.0.0</td><td class="mono">0.15.255.255</td><td class="mono num">1,048,576</td><td class="mono num">1,048,574</td><td class="note-col"></td></tr>
+<tr><td class="mono">/11</td><td class="mono">255.224.0.0</td><td class="mono">0.31.255.255</td><td class="mono num">2,097,152</td><td class="mono num">2,097,150</td><td class="note-col"></td></tr>
+<tr><td class="mono">/10</td><td class="mono">255.192.0.0</td><td class="mono">0.63.255.255</td><td class="mono num">4,194,304</td><td class="mono num">4,194,302</td><td class="note-col"></td></tr>
+<tr><td class="mono">/9</td><td class="mono">255.128.0.0</td><td class="mono">0.127.255.255</td><td class="mono num">8,388,608</td><td class="mono num">8,388,606</td><td class="note-col"></td></tr>
+<tr class="hl"><td class="mono">/8</td><td class="mono">255.0.0.0</td><td class="mono">0.255.255.255</td><td class="mono num">16,777,216</td><td class="mono num">16,777,214</td><td class="note-col"></td></tr>
+<tr><td class="mono">/7</td><td class="mono">254.0.0.0</td><td class="mono">1.255.255.255</td><td class="mono num">33,554,432</td><td class="mono num">33,554,430</td><td class="note-col"></td></tr>
+<tr><td class="mono">/6</td><td class="mono">252.0.0.0</td><td class="mono">3.255.255.255</td><td class="mono num">67,108,864</td><td class="mono num">67,108,862</td><td class="note-col"></td></tr>
+<tr><td class="mono">/5</td><td class="mono">248.0.0.0</td><td class="mono">7.255.255.255</td><td class="mono num">134,217,728</td><td class="mono num">134,217,726</td><td class="note-col"></td></tr>
+<tr><td class="mono">/4</td><td class="mono">240.0.0.0</td><td class="mono">15.255.255.255</td><td class="mono num">268,435,456</td><td class="mono num">268,435,454</td><td class="note-col"></td></tr>
+<tr><td class="mono">/3</td><td class="mono">224.0.0.0</td><td class="mono">31.255.255.255</td><td class="mono num">536,870,912</td><td class="mono num">536,870,910</td><td class="note-col"></td></tr>
+<tr><td class="mono">/2</td><td class="mono">192.0.0.0</td><td class="mono">63.255.255.255</td><td class="mono num">1,073,741,824</td><td class="mono num">1,073,741,822</td><td class="note-col"></td></tr>
+<tr><td class="mono">/1</td><td class="mono">128.0.0.0</td><td class="mono">127.255.255.255</td><td class="mono num">2,147,483,648</td><td class="mono num">2,147,483,646</td><td class="note-col"></td></tr>
+<tr><td class="mono">/0</td><td class="mono">0.0.0.0</td><td class="mono">255.255.255.255</td><td class="mono num">4,294,967,296</td><td class="mono num">4,294,967,294</td><td class="note-col"></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+  <div class="boxes">
+      <section class="box" aria-labelledby="t-quick">
+        <h2 id="t-quick">Schnelle Methode (Blockgröße)</h2>
+        <p>Das Oktett suchen, in dem die Maske weder 255 noch 0 ist. Die Blockgröße ist 256 minus dieses Oktett. Netze beginnen bei Vielfachen der Blockgröße.</p>
+        <p>Beispiel: <code>192.168.10.77/27</code></p>
+        <ol class="steps">
+          <li>Maske: <code>255.255.255.224</code>, also Blockgröße = 256 − 224 = 32</li>
+          <li>Netze: .0, .32, .64, .96 … 77 liegt in .64</li>
+          <li>Netz <code>192.168.10.64</code>, Broadcast <code>192.168.10.95</code></li>
+          <li>Hosts <code>192.168.10.65</code> bis <code>192.168.10.94</code>, 30 nutzbar</li>
+        </ol>
+      </section>
+      <section class="box" aria-labelledby="t-divide">
+        <h2 id="t-divide">Ein /24 aufteilen</h2>
+        <table>
+          <thead><tr><th scope="col">Präfix</th><th scope="col" class="num">Subnetze</th><th scope="col" class="num">Hosts je Netz</th><th scope="col" class="num">Block</th><th scope="col">Beginn bei</th></tr></thead>
+          <tbody>
+<tr><td class="mono">/25</td><td class="mono num">2</td><td class="mono num">126</td><td class="mono num">128</td><td class="mono">.0, .128</td></tr>
+<tr><td class="mono">/26</td><td class="mono num">4</td><td class="mono num">62</td><td class="mono num">64</td><td class="mono">.0, .64, .128, .192</td></tr>
+<tr><td class="mono">/27</td><td class="mono num">8</td><td class="mono num">30</td><td class="mono num">32</td><td class="mono">.0, .32, .64, .96, …</td></tr>
+<tr><td class="mono">/28</td><td class="mono num">16</td><td class="mono num">14</td><td class="mono num">16</td><td class="mono">.0, .16, .32, .48, …</td></tr>
+<tr><td class="mono">/29</td><td class="mono num">32</td><td class="mono num">6</td><td class="mono num">8</td><td class="mono">.0, .8, .16, .24, …</td></tr>
+<tr><td class="mono">/30</td><td class="mono num">64</td><td class="mono num">2</td><td class="mono num">4</td><td class="mono">.0, .4, .8, .12, …</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="box" aria-labelledby="t-special">
+        <h2 id="t-special">Besondere IPv4-Bereiche</h2>
+        <table>
+          <tbody>
+<tr><td class="mono">10.0.0.0/8</td><td>Privat (RFC 1918)</td></tr>
+<tr><td class="mono">172.16.0.0/12</td><td>Privat (RFC 1918), 172.16.0.0 bis 172.31.255.255</td></tr>
+<tr><td class="mono">192.168.0.0/16</td><td>Privat (RFC 1918)</td></tr>
+<tr><td class="mono">100.64.0.0/10</td><td>Gemeinsamer Adressraum / Carrier-Grade-NAT (RFC 6598)</td></tr>
+<tr><td class="mono">127.0.0.0/8</td><td>Loopback</td></tr>
+<tr><td class="mono">169.254.0.0/16</td><td>Link-local, selbst vergeben, wenn DHCP fehlschlägt</td></tr>
+<tr><td class="mono">192.0.2.0/24</td><td>Dokumentation, TEST-NET-1 (RFC 5737)</td></tr>
+<tr><td class="mono">198.51.100.0/24</td><td>Dokumentation, TEST-NET-2</td></tr>
+<tr><td class="mono">203.0.113.0/24</td><td>Dokumentation, TEST-NET-3</td></tr>
+<tr><td class="mono">224.0.0.0/4</td><td>Multicast</td></tr>
+<tr><td class="mono">240.0.0.0/4</td><td>Reserviert</td></tr>
+<tr><td class="mono">0.0.0.0/8</td><td>„Dieses Netz“; 0.0.0.0 steht für eine beliebige Adresse</td></tr>
+<tr><td class="mono">255.255.255.255/32</td><td>Begrenzter Broadcast</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section class="box" aria-labelledby="t-rules">
+        <h2 id="t-rules">Faustregeln</h2>
+        <p>Nutzbare Hosts = 2<sup>(32 − Präfix)</sup> − 2. Die erste Adresse ist das Netz, die letzte der Broadcast.</p>
+        <p>Ein /31 hat weder Netz- noch Broadcast-Adresse (RFC 3021), auf Punkt-zu-Punkt-Verbindungen sind also beide Adressen nutzbar.</p>
+        <p>Jeder Schritt zu einer kürzeren Präfixlänge verdoppelt die Größe: Ein /23 sind zwei /24, ein /22 sind vier.</p>
+        <p>Schnell eine Antwort nötig? Dafür gibt es den <a href="/de/tools/subnet.html">Subnetzrechner</a>.</p>
+      </section>
+  </div>
+  </div>
+
+  <p class="print-foot">gatewardops.com · darf frei geteilt werden</p>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
