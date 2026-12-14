@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bildkompressor und Bildgröße ändern — GatewardOps</title>
+<meta name="description" content="Fotos im Browser verkleinern, skalieren und in JPG, WebP oder PNG umwandeln. Entfernt versteckte GPS-Standortdaten. Nichts wird hochgeladen.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .tabs { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 999px; margin-bottom: 24px; }
+  .tabs button { background: none; border: 0; border-radius: 999px; color: var(--text-dim); font: 500 15px var(--font-sans); padding: 8px 18px; cursor: pointer; transition: color .15s, background .15s; }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="file"] { font: 400 14px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-right: 10px; cursor: pointer; font: 500 14px var(--font-sans); }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .choices { display: grid; gap: 8px; margin: 0 0 18px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .choices input { margin-top: 5px; accent-color: var(--accent); }
+  .choices small { display: block; color: var(--text-dim); font-size: 13px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+
+  .file-list { list-style: none; margin: 14px 0 18px; padding: 0; border-top: 1px solid var(--line); }
+  .file-list li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .file-list .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-list .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); white-space: nowrap; }
+
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .results { list-style: none; margin: 12px 0 0; padding: 0; }
+  .results li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .results a { font-weight: 500; word-break: break-all; }
+  .results .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); }
+  .results .good { color: var(--ok); }
+
+  .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+  .page { background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .page.deleted { opacity: .35; border-style: dashed; }
+  .thumb { height: 150px; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb canvas { max-width: 100%; max-height: 140px; box-shadow: 0 0 0 1px var(--line); background: #fff; transition: transform .15s; }
+  @media (prefers-reduced-motion: reduce) { .thumb canvas { transition: none; } }
+  .page .num { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+  .page .controls { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .drop { border: 2px dashed var(--line); border-radius: 10px; padding: 28px 18px; text-align: center; background: var(--bg-input); transition: border-color .15s, background .15s; }
+  .drop.over { border-color: var(--accent); background: rgba(var(--accent-rgb),.06); }
+  .drop svg { width: 40px; height: 40px; fill: none; stroke: var(--text-dim); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .drop p { margin: 8px 0; }
+  .drop .hint { margin: 12px 0 0; font-size: 14px; }
+  .drop label.btn { display: inline-block; margin: 0; font-size: 15px; }
+  #im-files:focus-visible + .hint, .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .settings { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 0 16px; margin-top: 22px; }
+  select { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; font: 500 15px/1.4 var(--font-sans); }
+  select:focus { border-color: var(--accent); outline: none; }
+  .quality input[type="range"] { width: 100%; accent-color: var(--accent); margin: 10px 0 2px; }
+  .quality output { font-family: var(--font-mono); color: var(--accent); margin-left: 6px; }
+  .quality .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
+  .quality.off { opacity: .45; }
+  #im-status:empty { min-height: 0; margin: 0; }
+  .summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px; margin-top: 16px; padding: 12px 14px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 8px; font-weight: 500; }
+  .summary[hidden] { display: none; }
+  .sum-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); filter: none; }
+  ul.list { list-style: none; margin: 14px 0 0; padding: 0; }
+  ul.list li { display: grid; grid-template-columns: 72px 1fr auto; gap: 6px 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  ul.list li:first-child { border-top: 1px solid var(--line); }
+  .thumb { width: 72px; height: 72px; border-radius: 6px; background: repeating-conic-gradient(var(--line-soft) 0% 25%, var(--line) 0% 50%) 50% / 14px 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .thumb img { max-width: 100%; max-height: 100%; display: block; }
+  .meta { min-width: 0; }
+  .meta .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta .sizes { font: 500 14px/1.4 var(--font-mono); color: var(--text-dim); margin-top: 2px; }
+  .meta .sizes .saved { color: var(--ok); }
+  .meta .sizes .bigger { color: var(--warn); }
+  .meta .notes { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
+  .meta .notes .gps { color: var(--accent); }
+  .meta .err { color: var(--error); font-size: 14px; margin-top: 2px; }
+  @media (prefers-reduced-motion: reduce) { .drop { transition: none; } }
+  @media (max-width: 720px) { .settings { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { ul.list li { grid-template-columns: 56px 1fr; } .thumb { width: 56px; height: 56px; } ul.list li .icon-btn { grid-column: 2; justify-self: start; } }
+  /* Fixed line heights, so nothing moves when the web fonts arrive */
+  input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/tools/image.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/tools/image.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/tools/image.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#tools">← Alle Tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Alltag</p>
+    <h1>Bildkompressor</h1>
+    <p class="lead">Fotos für E-Mails und Upload-Formulare verkleinern, skalieren oder in JPG, WebP oder PNG umwandeln. Versteckte Daten wie der GPS-Standort werden entfernt. Die Bilder verlassen das Gerät nie.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="im-h">
+    <h2 id="im-h" class="sr-only">Bilder und Einstellungen</h2>
+    <div class="drop" id="drop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4.5-4.5a2 2 0 0 1 2.8 0L16 16m-2-2 1.5-1.5a2 2 0 0 1 2.8 0L20 14M4 20h16a0 0 0 0 0 0 0V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14Z"/><circle cx="9" cy="8.5" r="1.5"/></svg>
+      <p><strong>Bilder hierher ziehen</strong> oder</p>
+      <label class="btn" for="im-files">Bilder auswählen</label>
+      <input id="im-files" type="file" accept="image/*" multiple class="sr-only">
+      <p class="hint">JPG, PNG, WebP, GIF, BMP und AVIF. Mehrere auf einmal sind kein Problem.</p>
+    </div>
+
+    <div class="settings">
+      <div class="field"><label for="s-format">Speichern als</label>
+        <select id="s-format">
+          <option value="auto" selected>Automatisch (empfohlen)</option>
+          <option value="image/jpeg">JPG</option>
+          <option value="image/webp">WebP (kleiner, neuer)</option>
+          <option value="image/png">PNG (verlustfrei, größer)</option>
+        </select></div>
+      <div class="field"><label for="s-size">Maximale Größe</label>
+        <select id="s-size">
+          <option value="0">Originalgröße behalten</option>
+          <option value="3840">3840 px (4K)</option>
+          <option value="2560">2560 px</option>
+          <option value="1920" selected>1920 px (Full HD)</option>
+          <option value="1280">1280 px</option>
+          <option value="800">800 px (klein)</option>
+        </select></div>
+      <div class="field quality"><label for="s-q">Qualität <output id="s-q-out" for="s-q">80</output></label>
+        <input id="s-q" type="range" min="40" max="95" step="1" value="80">
+        <span class="scale"><span>Kleinere Datei</span><span>Bessere Qualität</span></span></div>
+    </div>
+
+    <p class="status" id="im-status" role="status"></p>
+    <div class="summary" id="summary" hidden>
+      <span id="sum-text"></span>
+      <span class="sum-actions">
+        <button class="btn" type="button" id="dl-all">Alle herunterladen (ZIP)</button>
+        <button class="btn btn-ghost" type="button" id="clear">Leeren</button>
+      </span>
+    </div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <div class="about">
+    <h2>So funktioniert es</h2>
+    <ul>
+      <li>Der Browser dekodiert jedes Bild, verkleinert es auf die gewählte Maximalgröße und speichert es mit der gewählten Qualität neu. Nichts wird hochgeladen; sobald die Seite geöffnet ist, funktioniert es sogar offline.</li>
+      <li>Handyfotos enthalten oft versteckte EXIF-Daten: die GPS-Position der Aufnahme, das Kameramodell und die Uhrzeit. Beim Neuspeichern wird all das entfernt, und die Liste zeigt, was gefunden wurde.</li>
+      <li>Würde Neuspeichern ein JPG oder PNG nicht verkleinern, bleiben die Original-Pixel unverändert und nur die versteckten Daten werden entfernt – durch das Neuspeichern allein wird eine Datei also nie größer.</li>
+      <li>„Automatisch“ speichert Fotos als JPG und Bilder mit Transparenz als WebP. JPG kennt keine Transparenz, transparente Bereiche werden daher weiß. WebP behält die Transparenz und ist meist am kleinsten; fast alle Browser und Apps öffnen es, manche ältere Programme aber nicht.</li>
+      <li>Sehr große Fotos werden auf etwa 16 Megapixel begrenzt – mehr schaffen die Browser mancher Smartphones nicht.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var MAX_AREA = 16777216; // about 16.7 megapixels: the canvas limit on iPhones and iPads
+  var files = [], results = [], urls = [], run = 0, timer;
+
+  // ---------- reading hidden data ----------
+  // Returns { gps, camera, date, xmp, orientation } for a JPEG, or null.
+  function jpegInfo(buf) {
+    var d = new DataView(buf), info = { orientation: 1 };
+    if (d.byteLength < 4 || d.getUint16(0) !== 0xFFD8) return null;
+    var p = 2;
+    while (p + 4 <= d.byteLength) {
+      if (d.getUint8(p) !== 0xFF) break;
+      var marker = d.getUint8(p + 1);
+      if (marker === 0xDA || marker === 0xD9) break;
+      var len = d.getUint16(p + 2);
+      if (marker === 0xE1) {
+        var sig = String.fromCharCode.apply(null, new Uint8Array(buf, p + 4, Math.min(28, len - 2)));
+        if (sig.indexOf("Exif\0\0") === 0) readExif(d, p + 10, info);
+        else if (sig.indexOf("http://ns.adobe.com/xap") === 0) info.xmp = true;
+      }
+      p += 2 + len;
+    }
+    return info;
+  }
+  function readExif(d, t, info) {
+    try {
+      var le = d.getUint16(t) === 0x4949;
+      var u16 = function (o) { return d.getUint16(t + o, le); }, u32 = function (o) { return d.getUint32(t + o, le); };
+      var ascii = function (o, n) { var s = ""; for (var i = 0; i < n - 1; i++) s += String.fromCharCode(d.getUint8(t + (n > 4 ? u32(o) : o) + i)); return s.trim(); };
+      var ifd = function (off, cb) { var n = u16(off); for (var i = 0; i < n; i++) { var e = off + 2 + i * 12; cb(u16(e), u16(e + 2), u32(e + 4), e + 8); } };
+      var make = "", model = "";
+      ifd(u32(4), function (tag, type, count, vo) {
+        if (tag === 0x010F) make = ascii(vo, count);
+        else if (tag === 0x0110) model = ascii(vo, count);
+        else if (tag === 0x0112) info.orientation = u16(vo);
+        else if (tag === 0x0132) info.date = true;
+        else if (tag === 0x8769) ifd(u32(vo), function (t2) { if (t2 === 0x9003) info.date = true; });
+        else if (tag === 0x8825) ifd(u32(vo), function (t2) { if (t2 === 2 || t2 === 4) info.gps = true; });
+      });
+      if (make || model) info.camera = model.indexOf(make) === 0 ? model : (make + " " + model).trim();
+    } catch (e) { /* damaged EXIF: ignore */ }
+  }
+
+  // ---------- removing hidden data without touching the pixels ----------
+  function stripJpeg(buf) {
+    var d = new DataView(buf), out = [new Uint8Array(buf, 0, 2)], p = 2;
+    while (p + 4 <= d.byteLength) {
+      var marker = d.getUint8(p + 1);
+      if (marker === 0xDA) { out.push(new Uint8Array(buf, p)); return new Blob(out, { type: "image/jpeg" }); }
+      var len = d.getUint16(p + 2);
+      // Drop EXIF/XMP (APP1), IPTC (APP13) and comments; keep JFIF, ICC colour profile (APP2) and the rest.
+      if (marker !== 0xE1 && marker !== 0xED && marker !== 0xFE) out.push(new Uint8Array(buf, p, 2 + len));
+      p += 2 + len;
+    }
+    return null;
+  }
+  function stripPng(buf) {
+    var d = new DataView(buf), out = [new Uint8Array(buf, 0, 8)], p = 8, drop = ["tEXt", "zTXt", "iTXt", "eXIf", "tIME"];
+    while (p + 12 <= d.byteLength) {
+      var len = d.getUint32(p), type = String.fromCharCode(d.getUint8(p + 4), d.getUint8(p + 5), d.getUint8(p + 6), d.getUint8(p + 7));
+      if (drop.indexOf(type) < 0) out.push(new Uint8Array(buf, p, 12 + len));
+      p += 12 + len;
+      if (type === "IEND") return new Blob(out, { type: "image/png" });
+    }
+    return null;
+  }
+  function pngHasText(buf) {
+    var d = new DataView(buf), p = 8;
+    while (p + 12 <= d.byteLength) {
+      var len = d.getUint32(p), type = String.fromCharCode(d.getUint8(p + 4), d.getUint8(p + 5), d.getUint8(p + 6), d.getUint8(p + 7));
+      if (/^(tEXt|zTXt|iTXt|eXIf)$/.test(type)) return true;
+      if (type === "IEND") break;
+      p += 12 + len;
+    }
+    return false;
+  }
+
+  // ---------- decoding and drawing ----------
+  function decode(file) {
+    if (window.createImageBitmap) return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () { return viaImg(file); });
+    return viaImg(file);
+  }
+  function viaImg(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); res(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); rej(new Error("decode")); };
+      im.src = u;
+    });
+  }
+  function hasAlpha(src, w, h) {
+    var s = Math.min(1, 256 / Math.max(w, h)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+    var x = c.getContext("2d"); x.drawImage(src, 0, 0, c.width, c.height);
+    var px = x.getImageData(0, 0, c.width, c.height).data;
+    for (var i = 3; i < px.length; i += 4) if (px[i] < 250) return true;
+    return false;
+  }
+  // Halve step by step for big reductions: one-step downscaling looks jagged in some browsers.
+  function scaled(src, sw, sh, w, h, white) {
+    var cur = src, cw = sw, ch = sh;
+    while (cw / 2 >= w && ch / 2 >= h) {
+      var c = document.createElement("canvas"); c.width = Math.round(cw / 2); c.height = Math.round(ch / 2);
+      var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(cur, 0, 0, c.width, c.height);
+      cur = c; cw = c.width; ch = c.height;
+    }
+    var out = document.createElement("canvas"); out.width = w; out.height = h;
+    var ctx = out.getContext("2d");
+    if (white) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); }
+    ctx.imageSmoothingQuality = "high"; ctx.drawImage(cur, 0, 0, w, h);
+    return out;
+  }
+  function encode(canvas, type, q) {
+    return new Promise(function (res) { canvas.toBlob(res, type, q); });
+  }
+
+  var EXT = { "image/jpeg": "jpg", "image/webp": "webp", "image/png": "png" };
+  function baseName(n) { return n.replace(/\.[^.]+$/, "") || "image"; }
+
+  function processOne(file) {
+    var r = { file: file, notes: [], name: file.name };
+    return file.arrayBuffer().then(function (buf) {
+      var isJpeg = file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name), isPng = file.type === "image/png" || /\.png$/i.test(file.name);
+      var info = isJpeg ? jpegInfo(buf) : null;
+      var pngText = isPng && pngHasText(buf);
+      if (info) {
+        var found = [];
+        if (info.gps) found.push("GPS-Standort");
+        if (info.camera) found.push("Kamera (" + info.camera + ")");
+        if (info.date) found.push("Aufnahmedatum");
+        if (info.xmp) found.push("XMP-Daten");
+        if (found.length) r.removed = "Versteckte Daten entfernt: " + found.join(", ") + ".";
+        r.gps = !!info.gps;
+      }
+      if (pngText) r.removed = "Versteckte Textdaten entfernt.";
+      return decode(file).then(function (img) {
+        var sw = img.width || img.naturalWidth, sh = img.height || img.naturalHeight;
+        r.from = sw + " × " + sh;
+        var max = Number($("s-size").value), s = 1;
+        if (max && Math.max(sw, sh) > max) s = max / Math.max(sw, sh);
+        if (sw * sh * s * s > MAX_AREA) { s = Math.sqrt(MAX_AREA / (sw * sh)); r.notes.push("Auf etwa 16 Megapixel verkleinert, das Maximum, das dieser Browser sicher verarbeitet."); }
+        var w = Math.max(1, Math.round(sw * s)), h = Math.max(1, Math.round(sh * s));
+        var alpha = !isJpeg && hasAlpha(img, sw, sh);
+        var want = $("s-format").value;
+        if (want === "auto") want = alpha ? "image/webp" : "image/jpeg";
+        var q = Number($("s-q").value) / 100;
+        var canvas = scaled(img, sw, sh, w, h, want === "image/jpeg");
+        if (img.close) img.close();
+        return encode(canvas, want, q).then(function (blob) {
+          if (blob && blob.type !== want) {
+            // This browser can't write that format (older Safari and WebP).
+            r.notes.push("Dieser Browser kann keine " + EXT[want].toUpperCase() + "-Dateien speichern, daher wurde " + (alpha ? "PNG" : "JPG") + " verwendet.");
+            want = alpha ? "image/png" : "image/jpeg";
+            return encode(alpha ? canvas : scaled(canvas, w, h, w, h, true), want, q);
+          }
+          return blob;
+        }).then(function (blob) {
+          if (!blob) throw new Error("encode");
+          if (want === "image/jpeg" && alpha) r.notes.push("Transparente Bereiche wurden weiß (JPG kennt keine Transparenz).");
+          var resized = w !== sw || h !== sh, sameType = (want === "image/jpeg" && isJpeg) || (want === "image/png" && isPng) || want === file.type;
+          r.to = w + " × " + h;
+          if (!resized && sameType && blob.size >= file.size) {
+            // Saving again doesn't help: keep the original pixels, strip only the hidden data.
+            var stripped = isJpeg && (!info || info.orientation === 1) ? stripJpeg(buf) : isPng ? stripPng(buf) : null;
+            if (stripped) { blob = stripped; r.notes.unshift("Bereits gut komprimiert: Originalbild behalten" + (r.removed ? " und nur die versteckten Daten entfernt." : ".")); }
+            else if (!r.removed) { blob = file; r.notes.unshift("Bereits gut komprimiert: unverändert gelassen."); }
+            else r.notes.push("Dieses Foto ist quer gespeichert, musste daher neu gespeichert werden und wurde bei dieser Qualität größer. Für eine kleinere Datei die Qualität senken.");
+          }
+          if (blob.size > file.size && want === "image/png" && !isPng) r.notes.push("PNG ist verlustfrei und daher größer. Für eine kleinere Datei JPG oder WebP wählen.");
+          r.blob = blob; r.out = blob.size;
+          r.name = baseName(file.name) + "." + (EXT[blob.type] || (file.name.split(".").pop()));
+          return r;
+        });
+      });
+    }).catch(function () {
+      r.error = /heic|heif/i.test(file.type + file.name)
+        ? "Dieser Browser kann keine HEIC-Fotos öffnen. Auf dem iPhone Einstellungen > Kamera > Formate > Maximale Kompatibilität wählen oder diese Seite in Safari öffnen."
+        : "Diese Datei konnte nicht als Bild geöffnet werden.";
+      return r;
+    });
+  }
+
+  // ---------- list ----------
+  function size(n) { return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB" : (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + " MB"; }
+  function render() {
+    var list = $("list"); list.textContent = "";
+    urls.forEach(URL.revokeObjectURL); urls = [];
+    var before = 0, after = 0, ok = 0;
+    results.forEach(function (r) {
+      var li = document.createElement("li"), th = document.createElement("div"), meta = document.createElement("div");
+      th.className = "thumb"; meta.className = "meta";
+      var nm = document.createElement("div"); nm.className = "name"; nm.textContent = r.name; nm.title = r.name; meta.appendChild(nm);
+      if (r.error) {
+        var er = document.createElement("div"); er.className = "err"; er.textContent = r.error; meta.appendChild(er);
+        li.appendChild(th); li.appendChild(meta); list.appendChild(li); return;
+      }
+      ok++; before += r.file.size; after += r.out;
+      var u = URL.createObjectURL(r.blob); urls.push(u);
+      var im = document.createElement("img"); im.src = u; im.alt = ""; th.appendChild(im);
+      var sz = document.createElement("div"); sz.className = "sizes";
+      var pct = Math.round((1 - r.out / r.file.size) * 100);
+      sz.appendChild(document.createTextNode(size(r.file.size) + " → " + size(r.out) + " "));
+      var tag = document.createElement("span"); tag.className = pct > 0 ? "saved" : "bigger"; tag.textContent = pct > 0 ? "−" + pct + "%" : pct < 0 ? "+" + -pct + "%" : "gleich groß";
+      sz.appendChild(tag);
+      sz.appendChild(document.createTextNode(" · " + (r.from === r.to ? r.to : r.from + " → " + r.to)));
+      meta.appendChild(sz);
+      var notes = (r.removed ? [r.removed] : []).concat(r.notes);
+      if (notes.length) {
+        var n = document.createElement("div"); n.className = "notes";
+        notes.forEach(function (t, i) { var s = document.createElement("span"); if (t === r.removed && r.gps) s.className = "gps"; s.textContent = (i ? " " : "") + t; n.appendChild(s); });
+        meta.appendChild(n);
+      }
+      var b = document.createElement("button"); b.type = "button"; b.className = "icon-btn"; b.textContent = "Herunterladen";
+      b.setAttribute("aria-label", r.name + " herunterladen");
+      b.addEventListener("click", function () { save(r.blob, r.name); });
+      li.appendChild(th); li.appendChild(meta); li.appendChild(b); list.appendChild(li);
+    });
+    $("summary").hidden = !results.length;
+    $("dl-all").hidden = ok < 2;
+    $("sum-text").textContent = ok ? ok + " Bild" + (ok > 1 ? "er" : "") + ": " + size(before) + " → " + size(after) + (after < before ? " (−" + Math.round((1 - after / before) * 100) + "%)" : "") : "";
+  }
+
+  function processAll() {
+    var my = ++run, out = [], i = 0;
+    if (!files.length) { results = []; render(); $("im-status").textContent = ""; return; }
+    (function next() {
+      if (my !== run) return; // settings changed: a newer run has started
+      if (i >= files.length) { results = out; render(); $("im-status").textContent = ""; return; }
+      $("im-status").textContent = "Bild " + (i + 1) + " von " + files.length + " wird bearbeitet …";
+      processOne(files[i++]).then(function (r) { out.push(r); if (my === run && (i === files.length || i % 3 === 0)) { results = out.slice(); render(); } next(); });
+    })();
+  }
+
+  function add(list) {
+    var imgs = Array.prototype.filter.call(list, function (f) { return /^image\//.test(f.type) || /\.(heic|heif|avif|jpe?g|png|webp|gif|bmp)$/i.test(f.name); });
+    if (!imgs.length) { $("im-status").textContent = "Unter den abgelegten Dateien waren keine Bilder."; return; }
+    files = files.concat(imgs); processAll();
+  }
+
+  // ---------- ZIP (stored, no compression: images are already compressed) ----------
+  var CRC = (function () { var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(entries) {
+    var parts = [], central = [], offset = 0, now = new Date(), enc = new TextEncoder();
+    var time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    var date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    entries.forEach(function (e) {
+      var name = enc.encode(e.name), crc = crc32(e.data), n = e.data.length;
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true);
+      h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(h, name, e.data);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true);
+      c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+      central.push(c, name);
+      offset += 30 + name.length + n;
+    });
+    var csize = central.reduce(function (a, x) { return a + x.byteLength; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true);
+    end.setUint32(12, csize, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end]), { type: "application/zip" });
+  }
+
+  function save(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  // ---------- events ----------
+  $("im-files").addEventListener("change", function () { add(this.files); this.value = ""; });
+  var drop = $("drop");
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files) add(e.dataTransfer.files); });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); if (!drop.contains(e.target) && e.dataTransfer) add(e.dataTransfer.files); });
+  function settingsChanged() {
+    $("s-q-out").textContent = $("s-q").value;
+    $("s-q").closest(".quality").classList.toggle("off", $("s-format").value === "image/png");
+    clearTimeout(timer); timer = setTimeout(processAll, 250);
+  }
+  ["s-format", "s-size", "s-q"].forEach(function (id) { $(id).addEventListener(id === "s-q" ? "input" : "change", settingsChanged); });
+  $("dl-all").addEventListener("click", function () {
+    var ok = results.filter(function (r) { return r.blob; }), used = {};
+    Promise.all(ok.map(function (r) { return r.blob.arrayBuffer(); })).then(function (bufs) {
+      save(zip(ok.map(function (r, i) {
+        var n = r.name, k = 2; while (used[n.toLowerCase()]) n = baseName(r.name) + "-" + k++ + "." + r.name.split(".").pop();
+        used[n.toLowerCase()] = 1; return { name: n, data: new Uint8Array(bufs[i]) };
+      })), "images.zip");
+    });
+  });
+  $("clear").addEventListener("click", function () { files = []; run++; results = []; render(); $("im-status").textContent = ""; });
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
