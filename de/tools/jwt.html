@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWT-Decoder — GatewardOps</title>
+<meta name="description" content="Ein JSON Web Token im Browser dekodieren: Header, Payload, Ablauf und Aussteller. Das Token wird nirgendwohin gesendet.">
+<link rel="canonical" href="https://gatewardops.com/de/tools/jwt.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :root { --radius-sm: 6px; }
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0 0 16px; }
+  .panel h2 svg.i { width: 20px; height: 20px; color: var(--accent); }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  code { font-family: var(--font-mono); }
+  label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .cols > * { min-width: 0; }
+  .field-row { display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; min-width: 0; width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 11px 13px; font: 500 16px/1.3 var(--font-mono); transition: border-color .15s, box-shadow .15s; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.18); }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px/1.3 var(--font-sans); cursor: pointer; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+  .examples { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .examples button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px/1.5 var(--font-mono); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+  .examples button:hover { color: var(--accent); border-color: var(--accent); }
+  .error { color: var(--error); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
+  dl.results { display: grid; grid-template-columns: auto 1fr; margin: 0; background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); padding: 4px 14px; }
+  dl.results dt, dl.results dd { padding: 7px 0; border-bottom: 1px solid var(--line-soft); margin: 0; }
+  dl.results dt:nth-last-of-type(1), dl.results dd:nth-last-of-type(1) { border-bottom: 0; }
+  dl.results dt { color: var(--text-dim); font-size: 14px; padding-right: 16px; }
+  dl.results dd { font-family: var(--font-mono); font-size: 15px; text-align: right; word-break: break-all; }
+  dl.results dd.bin { font-size: 12px; color: var(--text-dim); }
+  textarea { width: 100%; min-height: 120px; resize: vertical; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px 12px; font: 400 14px/1.5 var(--font-mono); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; color: var(--text-dim); flex-wrap: wrap; }
+  .file-row label { margin: 0; }
+  .file-row input[type="file"] { font: 400 13px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  .file-row input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
+  .hash-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-soft); }
+  .hash-list li { padding: 10px 0; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; }
+  .hash-list .alg { color: var(--text-dim); font-size: 13px; }
+  .hash-list code { font-size: 13px; word-break: break-all; }
+  .copy-sm { background: none; border: 1px solid var(--line); color: var(--text-dim); border-radius: 4px; font: 500 12px/1.4 var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
+  .jwt-out h3 { font-size: 13px; font-family: var(--font-mono); font-weight: 500; color: var(--text-dim); margin: 0 0 6px; }
+  .jwt-out h3 ~ h3 { margin-top: 16px; }
+  .jwt-out pre { margin: 0; background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; word-break: break-word; max-height: 360px; overflow: auto; }
+  .jwt-empty { color: var(--text-dim); font-size: 14px; margin: 0; padding: 14px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+  .claims { margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .claims li { padding: 5px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
+  .claims li span:last-child { font-family: var(--font-mono); text-align: right; overflow-wrap: anywhere; }
+  .status-ok { color: var(--ok); }
+  .status-bad { color: var(--error); }
+  .about li { margin: 0 0 6px; }
+  .related { margin-top: 24px; font-size: 15px; color: var(--text-dim); }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 560px) { .panel { padding: 18px; } .field-row { flex-wrap: wrap; } .field-row input[type="text"] { flex-basis: 100%; } .field-row .btn { flex: 1; } dl.results dd { font-size: 14px; } .hash-list li { grid-template-columns: 1fr auto; } .hash-list code { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/tools/jwt.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/tools/jwt.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/tools/jwt.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#tools">← Alle Tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Sicherheit</p>
+    <h1>JWT-Decoder</h1>
+    <p class="lead">Ein JSON Web Token einfügen, um Header und Payload zu lesen und zu sehen, wann es ausgestellt wurde und wann es abläuft. Das Token wird auf dem eigenen Gerät dekodiert und nirgendwohin gesendet.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="jwt-h">
+    <h2 id="jwt-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M16.5 6.5l3 3M14 9l2.5 2.5"/></svg> Token</h2>
+    <div class="cols">
+      <div>
+        <label for="jwt-input">Kodiertes Token</label>
+        <textarea id="jwt-input" spellcheck="false" autocomplete="off" aria-describedby="jwt-error" style="min-height:220px" placeholder="eyJhbGciOi..."></textarea>
+        <div class="examples"><button type="button" id="jwt-sample">Beispiel-Token laden</button></div>
+        <p class="error" id="jwt-error" role="alert"></p>
+      </div>
+      <div class="jwt-out" id="jwt-out" aria-live="polite"></div>
+    </div>
+    <p class="note">Dieses Tool dekodiert nur. Es prüft die Signatur nicht – den Angaben eines Tokens also nicht allein deshalb vertrauen.</p>
+  </section>
+
+  <div class="about">
+    <h2>So funktioniert es</h2>
+    <ul>
+      <li>Ein signiertes JWT besteht aus drei durch Punkte getrennten Teilen: Header, Payload und Signatur. Die ersten beiden sind Base64URL-kodiertes JSON und für jeden lesbar.</li>
+      <li>Zeitangaben wie <code>iat</code>, <code>nbf</code> und <code>exp</code> sind Unix-Zeitstempel. Sie werden in UTC angezeigt, zusammen mit dem Abstand zu jetzt.</li>
+      <li>Ein vorangestelltes <code>Bearer </code> wird entfernt, ein Authorization-Header kann also unverändert eingefügt werden.</li>
+      <li>Tokens mit <code>alg: none</code> oder ohne Ablaufdatum werden markiert, weil das häufige Sicherheitsprobleme sind.</li>
+      <li>Echte Tokens wie Passwörter behandeln: Wer ein gültiges Token hat, kann es bis zum Ablauf benutzen.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+
+<script>
+/* ===== JWT decoder ===== */
+(function () {
+  "use strict";
+  var input = document.getElementById("jwt-input");
+  var out = document.getElementById("jwt-out");
+  var err = document.getElementById("jwt-error");
+
+  function b64urlToText(seg) {
+    var s = seg.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  }
+
+  function textToB64url(str) {
+    var bytes = new TextEncoder().encode(str), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function fmtTime(sec) {
+    var d = new Date(sec * 1000);
+    if (isNaN(d.getTime())) return String(sec);
+    return d.toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
+  }
+
+  function rel(sec) {
+    var diff = Math.round(sec - Date.now() / 1000), a = Math.abs(diff), u;
+    if (a < 90) u = a + " s";
+    else if (a < 5400) u = Math.round(a / 60) + " min";
+    else if (a < 172800) u = Math.round(a / 3600) + " h";
+    else u = Math.round(a / 86400) + " Tagen";
+    return diff >= 0 ? "in " + u.replace(" Tagen", " Tagen") : "vor " + u;
+  }
+
+  function section(title, node) {
+    var h = document.createElement("h3"); h.textContent = title;
+    out.appendChild(h); out.appendChild(node);
+  }
+
+  function pre(obj) {
+    var p = document.createElement("pre"); p.textContent = JSON.stringify(obj, null, 2); return p;
+  }
+
+  function decode() {
+    out.innerHTML = "";
+    var raw = input.value.trim().replace(/^Bearer\s+/i, "");
+    if (!raw) { err.textContent = ""; input.removeAttribute("aria-invalid"); var e0 = document.createElement("p"); e0.className = "jwt-empty"; e0.textContent = "Hier erscheinen der dekodierte Header, die Payload und der Ablauf."; out.appendChild(e0); return; }
+    var parts = raw.split(".");
+    var fail = function (msg) { err.textContent = msg; input.setAttribute("aria-invalid", "true"); };
+    if (parts.length === 5) return fail("Das sieht nach einem verschlüsselten Token (JWE) aus. Ohne Schlüssel lassen sich nur signierte Tokens (JWS, drei Teile) dekodieren.");
+    if (parts.length !== 3) return fail("Ein JWT hat drei durch Punkte getrennte Teile: header.payload.signature.");
+    var header, payload;
+    try { header = JSON.parse(b64urlToText(parts[0])); } catch (e) { return fail("Der Header ist kein gültiges Base64URL-kodiertes JSON."); }
+    try { payload = JSON.parse(b64urlToText(parts[1])); } catch (e) { return fail("Die Payload ist kein gültiges Base64URL-kodiertes JSON."); }
+    err.textContent = ""; input.removeAttribute("aria-invalid");
+
+    section("Header", pre(header));
+    section("Payload", pre(payload));
+
+    var ul = document.createElement("ul"); ul.className = "claims";
+    function row(k, v, cls) {
+      var li = document.createElement("li");
+      var a = document.createElement("span"); a.textContent = k;
+      var b = document.createElement("span"); b.textContent = v; if (cls) b.className = cls;
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    }
+    row("Algorithmus", header.alg || "nicht gesetzt", header.alg === "none" ? "status-bad" : "");
+    var now = Date.now() / 1000;
+    if (typeof payload.iat === "number") row("Ausgestellt (iat)", fmtTime(payload.iat) + " · " + rel(payload.iat));
+    if (typeof payload.nbf === "number") row("Gültig ab (nbf)", fmtTime(payload.nbf) + " · " + rel(payload.nbf), payload.nbf > now ? "status-bad" : "");
+    if (typeof payload.exp === "number") {
+      var expired = payload.exp < now;
+      row("Läuft ab (exp)", fmtTime(payload.exp) + " · " + rel(payload.exp), expired ? "status-bad" : "status-ok");
+      row("Status", expired ? "Abgelaufen" : "Nicht abgelaufen", expired ? "status-bad" : "status-ok");
+    } else {
+      row("Läuft ab (exp)", "Kein Ablaufdatum angegeben", "status-bad");
+    }
+    if (payload.iss) row("Aussteller (iss)", String(payload.iss));
+    if (payload.aud) row("Zielgruppe (aud)", Array.isArray(payload.aud) ? payload.aud.join(", ") : String(payload.aud));
+    row("Signatur", parts[2] ? parts[2].length + " Zeichen, nicht geprüft" : "Leer (unsigniertes Token)", parts[2] ? "" : "status-bad");
+    section("Übersicht", ul);
+  }
+
+  document.getElementById("jwt-sample").addEventListener("click", function () {
+    var now = Math.floor(Date.now() / 1000);
+    var h = textToB64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+    var p = textToB64url(JSON.stringify({ sub: "demo-user", name: "Example User", role: "reader", iss: "https://auth.example.com", aud: "example-api", iat: now, exp: now + 3600 }));
+    input.value = h + "." + p + ".c2FtcGxlLXNpZ25hdHVyZS1ub3QtdmFsaWQ";
+    decode();
+    input.focus();
+  });
+  input.addEventListener("input", decode);
+  decode();
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
