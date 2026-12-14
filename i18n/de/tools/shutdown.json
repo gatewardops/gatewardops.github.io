@@ -1,0 +1,131 @@
+{
+ "seg": {
+  "80d97632bd": "Shutdown-Timer — GatewardOps",
+  "d38bfad36d": "Herunterfahren, Neustart, Energiesparmodus oder Ruhezustand unter Windows, macOS oder Linux planen. Countdown oder Uhrzeit wählen und den Befehl zum Ausführen und zum Abbrechen erhalten.",
+  "d309988f6e": "Shutdown-Timer",
+  "c65881e6d3": "Den Computer nach einem Countdown oder zu einer festen Uhrzeit herunterfahren, neu starten, in den Energiesparmodus oder Ruhezustand versetzen. System wählen, und die Seite schreibt den passenden Befehl – und den zum Abbrechen.",
+  "6d9ca5522a": "1 · Das eigene System",
+  "65eed37639": "2 · Was soll passieren",
+  "e75039654b": "Herunterfahren",
+  "b134bd555a": "Neu starten",
+  "3cac34e674": "Energiesparmodus",
+  "abe4b589cf": "Ruhezustand",
+  "dc1649a16c": "Abmelden",
+  "6768948b45": "3 · Wann",
+  "2385926dc9": "Nach einem Countdown",
+  "b69ec5cb4c": "Zu einer Uhrzeit",
+  "9e25a34e63": "Stunden",
+  "092f99ea11": "Minuten",
+  "0855009c46": "Um",
+  "da555fb627": "4 · Warnmeldung <span style=\"font-family:var(--font-sans)\">(optional)",
+  "1647169db6": "z. B. Bitte speichern, der PC schaltet sich gleich aus",
+  "c754e9a0ed": "Diesen Befehl ausführen",
+  "325ddeae6b": "Doch anders entschieden?",
+  "5809c88691": "So wird er ausgeführt",
+  "388a2569f2": "Warum ein Befehl und kein Button?",
+  "ee7f7c2717": "Aus Sicherheitsgründen lassen Browser keine Website den Computer ausschalten, neu starten oder schlafen legen. Der Befehl läuft auf dem eigenen Rechner, mit eigener Erlaubnis und mit den Werkzeugen, die das System schon mitbringt.",
+  "cf636d3d50": "Nichts wird installiert und nichts irgendwohin gesendet. Die Befehle entstehen im Browser.",
+  "a4f6164bd5": "Ein Countdown startet, wenn der Befehl ausgeführt wird, nicht beim Öffnen dieser Seite. Eine Uhrzeit wird unter Windows in Sekunden umgerechnet, den Befehl also bald nach dem Kopieren ausführen.",
+  "1cae4eea53": "Herunterfahren, Neustart und Abmelden schließen alle offenen Apps, ungesicherte Arbeit kann verloren gehen. Vor Ablauf des Timers alles speichern.",
+  "f3a96713b7": "Auf dem Smartphone",
+  "e2e38a5575": "iPhone und iPad",
+  "920ed0e06b": "<b>Kurzbefehle</b> öffnen → <b>Automation</b> → <b>Neue Automation</b> → <b>Tageszeit</b>, dann die Aktion <b>Ausschalten</b> hinzufügen.",
+  "30a799a194": "iOS fragt vor dem Ausschalten immer nach einer Bestätigung, das funktioniert also eher als Erinnerung denn als vollautomatisches Ausschalten.",
+  "5c804e064e": "Viele Smartphones (zum Beispiel von Xiaomi und OnePlus) haben in den Einstellungen <b>Geplantes Ein-/Ausschalten</b>; in den Einstellungen nach „Ein-/Ausschalten planen“ suchen.",
+  "d0a5920c33": "Viele neuere Samsung-Smartphones bieten unter Gerätewartung nur <b>Automatischer Neustart</b> an – das startet das Telefon neu, statt es auszuschalten."
+ },
+ "pairs": [
+  [
+   "var NAMES = { shutdown: \"shut down\", restart: \"restart\", sleep: \"go to sleep\", hibernate: \"hibernate\", signout: \"sign you out\" };",
+   "var NAMES = { shutdown: \"heruntergefahren\", restart: \"neu gestartet\", sleep: \"in den Energiesparmodus versetzt\", hibernate: \"in den Ruhezustand versetzt\", signout: \"abgemeldet\" };"
+  ],
+  [
+   "var SYS = { win: \"PC\", mac: \"Mac\", linux: \"computer\" };",
+   "var SYS = { win: \"PC\", mac: \"Mac\", linux: \"Computer\" };"
+  ],
+  [
+   "return h + (h === 1 ? \" hour\" : \" hours\");",
+   "return h + (h === 1 ? \" Stunde\" : \" Stunden\");"
+  ],
+  [
+   "\"Not available on \"",
+   "\"Nicht verfügbar unter \""
+  ],
+  [
+   "\"Use 0–720 hours and 0–59 minutes.\"",
+   "\"Bitte 0–720 Stunden und 0–59 Minuten verwenden.\""
+  ],
+  [
+   "when = sec === 0 ? \"<b>right away</b>\" : \"<b>\" + fmtDur(sec) + \"</b> after you run the command\";",
+   "when = sec === 0 ? \"<b>sofort</b>\" : \"<b>\" + fmtDur(sec) + \"</b> nach dem Ausführen des Befehls\";"
+  ],
+  [
+   "err = \"Pick a time.\";",
+   "err = \"Bitte eine Uhrzeit wählen.\";"
+  ],
+  [
+   "when = \"at <b>\" + pad(t.getHours()) + \":\" + pad(t.getMinutes()) + \"</b> \" + (today ? \"today\" : \"tomorrow\") + \" (in \" + fmtDur(sec) + \")\";",
+   "when = (today ? \"heute\" : \"morgen\") + \" um <b>\" + pad(t.getHours()) + \":\" + pad(t.getMinutes()) + \"</b> Uhr (in \" + fmtDur(sec) + \")\";"
+  ],
+  [
+   "$(\"summary\").innerHTML = \"Your \" + SYS[os] + \" will \" + NAMES[act] + \" \" + when + \".\";",
+   "$(\"summary\").innerHTML = act === \"signout\" ? \"Die Abmeldung erfolgt \" + when + \".\" : \"Der \" + SYS[os] + \" wird \" + when + \" \" + NAMES[act] + \".\";"
+  ],
+  [
+   "where = \"Run box or Command Prompt\";",
+   "where = \"Ausführen-Dialog oder Eingabeaufforderung\";"
+  ],
+  [
+   "howto = [\"Press <kbd>Win</kbd> + <kbd>R</kbd>, paste the command and press <kbd>Enter</kbd>.\", \"Windows shows a notice with the time it will \" + (act === \"shutdown\" ? \"shut down\" : \"restart\") + \". You can keep working until then.\", \"To cancel, run <code>shutdown /a</code> the same way.\"];",
+   "howto = [\"<kbd>Win</kbd> + <kbd>R</kbd> drücken, den Befehl einfügen und <kbd>Enter</kbd> drücken.\", \"Windows zeigt einen Hinweis mit der Uhrzeit, zu der es \" + (act === \"shutdown\" ? \"herunterfährt\" : \"neu startet\") + \". Bis dahin kann normal weitergearbeitet werden.\", \"Zum Abbrechen <code>shutdown /a</code> auf dieselbe Weise ausführen.\"];"
+  ],
+  [
+   "err = \"Windows allows at most 10 years.\";",
+   "err = \"Windows erlaubt höchstens 10 Jahre.\";"
+  ],
+  [
+   "cancelText = \"Close the PowerShell window, or press Ctrl + C in it. The timer only runs while that window is open.\";",
+   "cancelText = \"Das PowerShell-Fenster schließen oder darin Strg + C drücken. Der Timer läuft nur, solange das Fenster offen ist.\";"
+  ],
+  [
+   "howto = [\"Right-click the Start button and choose <b>Terminal</b> or <b>Windows PowerShell</b>.\", \"Paste the command and press <kbd>Enter</kbd>.\", \"Leave the window open (you can minimise it). Closing it cancels the timer.\"];",
+   "howto = [\"Mit der rechten Maustaste auf den Start-Button klicken und <b>Terminal</b> oder <b>Windows PowerShell</b> wählen.\", \"Den Befehl einfügen und <kbd>Enter</kbd> drücken.\", \"Das Fenster offen lassen (minimieren geht). Schließen bricht den Timer ab.\"];"
+  ],
+  [
+   "warn = \"If Hibernate is turned off, enable it once in an administrator terminal with powercfg /hibernate on.\";",
+   "warn = \"Ist der Ruhezustand deaktiviert, ihn einmalig in einem Administrator-Terminal mit powercfg /hibernate on aktivieren.\";"
+  ],
+  [
+   "warn = \"Signing out closes all your apps. Unsaved work is lost.\";",
+   "warn = \"Das Abmelden schließt alle Apps. Ungesicherte Arbeit geht verloren.\";"
+  ],
+  [
+   "howto = [\"Open <b>Terminal</b> (press <kbd>Cmd</kbd> + <kbd>Space</kbd> and type Terminal).\", \"Paste the command, press <kbd>Enter</kbd> and type your Mac password. It stays invisible while you type.\", \"The timer keeps running in the background, so you can close Terminal.\"];",
+   "howto = [\"<b>Terminal</b> öffnen (<kbd>Cmd</kbd> + <kbd>Leertaste</kbd> drücken und Terminal eingeben).\", \"Den Befehl einfügen, <kbd>Enter</kbd> drücken und das Mac-Passwort eingeben. Es bleibt beim Tippen unsichtbar.\", \"Der Timer läuft im Hintergrund weiter, das Terminal kann also geschlossen werden.\"];"
+  ],
+  [
+   "warn = \"macOS counts in whole minutes.\";",
+   "warn = \"macOS rechnet in ganzen Minuten.\";"
+  ],
+  [
+   "howto = [\"Open a terminal (often <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>).\", \"Paste the command, press <kbd>Enter</kbd> and type your password.\", \"The timer keeps running in the background, so you can close the terminal. Logged-in users get a warning before it happens.\"];",
+   "howto = [\"Ein Terminal öffnen (oft <kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>).\", \"Den Befehl einfügen, <kbd>Enter</kbd> drücken und das Passwort eingeben.\", \"Der Timer läuft im Hintergrund weiter, das Terminal kann also geschlossen werden. Angemeldete Benutzer werden vorher gewarnt.\"];"
+  ],
+  [
+   "cancelText = \"It happens straight away, so there is nothing to cancel.\";",
+   "cancelText = \"Das passiert sofort, es gibt also nichts abzubrechen.\";"
+  ],
+  [
+   "howto = [\"Open a terminal (often <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>).\", \"Paste the command, press <kbd>Enter</kbd> and type your password.\", \"systemd keeps the timer, so you can close the terminal.\"];",
+   "howto = [\"Ein Terminal öffnen (oft <kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>).\", \"Den Befehl einfügen, <kbd>Enter</kbd> drücken und das Passwort eingeben.\", \"systemd verwaltet den Timer, das Terminal kann also geschlossen werden.\"];"
+  ],
+  [
+   "\"Hibernate needs a swap partition or file at least as large as your RAM, and some distributions turn it off. Works on systemd distributions such as Ubuntu, Debian, Fedora and Arch.\" : \"Works on systemd distributions such as Ubuntu, Debian, Fedora and Arch.\"",
+   "\"Der Ruhezustand braucht eine Swap-Partition oder -Datei, die mindestens so groß wie der Arbeitsspeicher ist, und manche Distributionen deaktivieren ihn. Funktioniert auf systemd-Distributionen wie Ubuntu, Debian, Fedora und Arch.\" : \"Funktioniert auf systemd-Distributionen wie Ubuntu, Debian, Fedora und Arch.\""
+  ],
+  [
+   "btn.textContent = \"Copied\";",
+   "btn.textContent = \"Kopiert\";"
+  ]
+ ]
+}
