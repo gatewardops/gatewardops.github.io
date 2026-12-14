@@ -1,0 +1,106 @@
+{
+ "seg": {
+  "90e46c19f2": "QR-Code-Generator — GatewardOps",
+  "562a7e06f4": "QR-Codes für Links, WLAN-Zugänge, Kontaktkarten, E-Mails, Telefonnummern und SMS erstellen. Download als PNG oder SVG. Erstellt im Browser; nichts wird hochgeladen.",
+  "cd101fc234": "QR-Code-Generator",
+  "4d0872bac7": "Einen QR-Code für einen Link, das eigene WLAN, eine Kontaktkarte, eine E-Mail, eine Telefonnummer oder eine SMS erstellen und als PNG oder SVG herunterladen. Alles entsteht auf dem eigenen Gerät – selbst ein WLAN-Passwort verlässt es nie.",
+  "69cd53ba45": "Inhalt des QR-Codes",
+  "795b02cc83": "Link oder Text",
+  "780ff71c8f": "WLAN",
+  "b37456c453": "Kontakt",
+  "84add5b295": "E-Mail",
+  "77064d5265": "Telefon",
+  "4f9be057f0": "Inhalt",
+  "919b60310f": "Netzwerkname (SSID)",
+  "84d88085e3": "Mein WLAN",
+  "8be3c943b1": "Passwort",
+  "f25ce1b8a3": "Sicherheit",
+  "a661c38f1d": "WEP (veraltet)",
+  "85fbfd8917": "Keine (offenes Netz)",
+  "1666f0bd7c": "Verstecktes Netzwerk",
+  "50e73beee8": "Smartphones verbinden sich beim Scannen mit dem Netz – praktisch für Gäste oder als gedruckte Karte am Router.",
+  "7e568a9022": "Vorname",
+  "adec36a821": "Nachname",
+  "7a1994999d": "Firma",
+  "2e8a57cc5c": "Website",
+  "1fc0331d52": "Beim Scannen wird angeboten, den Kontakt zu speichern (vCard 3.0). Nur ausfüllen, was geteilt werden soll.",
+  "ae79ea1e9c": "An",
+  "8d183dbdce": "Betreff",
+  "68f4145fee": "Nachricht",
+  "8961d3bf56": "Telefonnummer",
+  "623e7f11c2": "Das internationale Format (+Ländervorwahl) verwenden, dann funktioniert es von jedem Telefon aus.",
+  "6bf5da9c08": "Optionen",
+  "e2fc83daad": "Fehlerkorrektur",
+  "0baa8140a9": "Niedrig (7 %)",
+  "8ac4a3d6c8": "Mittel (15 %)",
+  "e351649383": "Hoch (25 %)",
+  "38cf1d05d0": "Am höchsten (30 %)",
+  "1407fd6cf3": "PNG-Größe",
+  "1570a79c7f": "Klein (~256 px)",
+  "74cc30bd4b": "Mittel (~512 px)",
+  "17f8708052": "Groß (~1024 px)",
+  "852bb97f42": "Druck (~2048 px)",
+  "c059939011": "Farbe des Codes",
+  "64dd60fe1a": "Hintergrund",
+  "7c3f849534": "Vorschau und Download",
+  "41e38ad10d": "QR-Code-Vorschau",
+  "0c8309d1f4": "PNG herunterladen",
+  "c34e1af2fe": "SVG herunterladen",
+  "c35f8e9cfd": "Kodierter Text",
+  "48bf9e6604": "Der Code entsteht auf dem eigenen Gerät durch einen eigens für diese Website geschriebenen QR-Encoder nach dem QR-Standard (ISO/IEC 18004): Er wählt die kleinste Größe, ergänzt Reed-Solomon-Fehlerkorrektur und nimmt das Maskenmuster, das sich am zuverlässigsten scannen lässt. Es werden keine Daten gesendet, und nichts landet in der Adresszeile.",
+  "5dbfbc1e9a": "Dank Fehlerkorrektur lässt sich ein Code auch dann noch scannen, wenn er teilweise verschmutzt, zerkratzt oder verdeckt ist. Höhere Stufen machen den Code dichter; ist Platz frei, wird automatisch eine höhere Stufe verwendet.",
+  "8b1a6c52f7": "WLAN-Codes nutzen das verbreitete <code>WIFI:</code>-Format, das die Kameras von iPhone und Android verstehen. Kontakt-Codes nutzen vCard 3.0.",
+  "04048661d3": "Dunkle Module auf hellem Hintergrund mit gutem Kontrast verwenden und den weißen Rand um den Code lassen: Viele Scanner brauchen ihn. SVG bleibt in jeder Druckgröße scharf.",
+  "7f36e61b8a": "QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED."
+ },
+ "pairs": [
+  [
+   "{ need: \"Enter the network name.\" }",
+   "{ need: \"Bitte den Netzwerknamen eingeben.\" }"
+  ],
+  [
+   "{ need: \"Enter a name or a company.\" }",
+   "{ need: \"Bitte einen Namen oder eine Firma eingeben.\" }"
+  ],
+  [
+   "{ need: \"Enter an email address.\" }",
+   "{ need: \"Bitte eine E-Mail-Adresse eingeben.\" }"
+  ],
+  [
+   "{ need: \"Enter a phone number.\" }",
+   "{ need: \"Bitte eine Telefonnummer eingeben.\" }"
+  ],
+  [
+   "{ need: \"Enter a link or some text.\" }",
+   "{ need: \"Bitte einen Link oder Text eingeben.\" }"
+  ],
+  [
+   "var ECL_NAMES = { L: \"Low (7%)\", M: \"Medium (15%)\", Q: \"High (25%)\", H: \"Highest (30%)\" };",
+   "var ECL_NAMES = { L: \"niedrig (7 %)\", M: \"mittel (15 %)\", Q: \"hoch (25 %)\", H: \"am höchsten (30 %)\" };"
+  ],
+  [
+   "\"Too long for a QR code: \" + bytes + \" bytes, but the limit at \" + ECL_NAMES[v(\"o-ecl\")].toLowerCase() + \" error correction is \" + QR.maxBytes(v(\"o-ecl\")) + \". Shorten the text or choose a lower error correction level.\"",
+   "\"Zu lang für einen QR-Code: \" + bytes + \" Bytes, die Grenze bei Fehlerkorrektur \" + ECL_NAMES[v(\"o-ecl\")] + \" liegt aber bei \" + QR.maxBytes(v(\"o-ecl\")) + \". Den Text kürzen oder eine niedrigere Fehlerkorrektur wählen.\""
+  ],
+  [
+   "\"Light code on a dark background: many phone cameras can't read inverted codes.\"",
+   "\"Heller Code auf dunklem Hintergrund: Viele Handykameras können invertierte Codes nicht lesen.\""
+  ],
+  [
+   "\"Low contrast between the colours: the code may not scan reliably.\"",
+   "\"Geringer Kontrast zwischen den Farben: Der Code lässt sich eventuell nicht zuverlässig scannen.\""
+  ],
+  [
+   "\"This is a large, dense code. Print it big or shorten the content so phones can read it easily.\"",
+   "\"Das ist ein großer, dichter Code. Groß drucken oder den Inhalt kürzen, damit Smartphones ihn leicht lesen.\""
+  ],
+  [
+   "\"Tip: start it with https:// so phones open it as a link.\"",
+   "\"Tipp: Mit https:// beginnen, damit Smartphones ihn als Link öffnen.\""
+  ],
+  [
+   "\" modules (version \" + qr.version + \"), error correction \" + ECL_NAMES[qr.ecl] + (qr.ecl !== v(\"o-ecl\") ? \", raised for free because there was room\" : \"\")",
+   "\" Module (Version \" + qr.version + \"), Fehlerkorrektur \" + ECL_NAMES[qr.ecl] + (qr.ecl !== v(\"o-ecl\") ? \", kostenlos erhöht, weil Platz frei war\" : \"\")"
+  ]
+ ]
+}
