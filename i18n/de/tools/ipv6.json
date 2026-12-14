@@ -1,0 +1,222 @@
+{
+ "seg": {
+  "2683727601": "Neue Präfixlänge",
+  "7b3a000e0f": "IPv6-Subnetzrechner — GatewardOps",
+  "16d3f2d09f": "IPv6-Subnetzrechner: Netz, erste und letzte Adresse, Anzahl der Adressen, Adresstyp, Reverse-DNS-Zone und Aufteilen eines Präfixes in kleinere Subnetze.",
+  "f6a1d3a2c0": "Tool · Netzwerk",
+  "cb4759f70b": "IPv6-Subnetzrechner",
+  "79861dab1d": "Eine IPv6-Adresse mit Präfixlänge eingeben und Netz, Adressbereich, Größe und Typ, die Reverse-DNS-Zone sowie die Aufteilung in kleinere Subnetze sehen.",
+  "f58b95e2cf": "Adresse und Präfix",
+  "b8bc5f89ed": "Zum Beispiel <code>2001:db8:abcd:12::1/64</code>. Ohne Präfix wird /64 verwendet.",
+  "40150e8dd0": "IPv6-Adresse / Präfix",
+  "8e5903a8e4": "Berechnen",
+  "29febbc6a7": "2001:db8:1234::/48 Standort",
+  "f86529543a": "/56 Zuhause",
+  "03b7e0af04": "fd12:… privat (ULA)",
+  "920df04d18": "fe80::… Link-local",
+  "13bd46a138": "In Subnetze aufteilen",
+  "cfc80507e0": "Ein längeres Präfix wählen, um das Netz oben aufzuteilen.",
+  "3678f1195e": "Subnetz",
+  "95e653f46c": "Letzte Adresse",
+  "25911d48e0": "Mehr anzeigen",
+  "fd5e65fd7b": "Eine IPv6-Adresse hat 128 Bit, geschrieben als acht Gruppen aus je vier Hex-Ziffern. Die Präfixlänge gibt an, wie viele führende Bits das Netz bilden; der Rest kennzeichnet Hosts oder kleinere Subnetze.",
+  "4cf1e4f221": "Adressen werden nach Standard gekürzt (RFC 5952): Kleinbuchstaben, keine führenden Nullen, und die längste Folge von Null-Gruppen wird durch <code>::</code> ersetzt.",
+  "fae0c4e11f": "Ein normales LAN ist ein /64. Standorte bekommen vom Provider oft ein /48 (65.536 LANs) oder ein /56 (256 LANs).",
+  "3dd6bfe9bd": "Reverse DNS für IPv6 nutzt ein Label pro Hex-Ziffer unter <code>ip6.arpa</code>, Zonen liegen also auf 4-Bit-Grenzen. Ein Präfix wie /62 umfasst mehrere Zonen.",
+  "2cd91f69aa": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen."
+ },
+ "pairs": [
+  [
+   "\"Unspecified address\", \"Means \\\"no address\\\", for example before a host has one.\"",
+   "\"Unspezifizierte Adresse\", \"Bedeutet „keine Adresse“, etwa bevor ein Host eine hat.\""
+  ],
+  [
+   "\"Loopback\", \"The host itself, like 127.0.0.1.\"",
+   "\"Loopback\", \"Der Host selbst, wie 127.0.0.1.\""
+  ],
+  [
+   "\"IPv4-mapped\", \"An IPv4 address written as IPv6, used inside dual-stack software.\"",
+   "\"IPv4-gemappt\", \"Eine als IPv6 geschriebene IPv4-Adresse, verwendet in Dual-Stack-Software.\""
+  ],
+  [
+   "\"NAT64 well-known prefix\", \"IPv4 addresses reached through a NAT64 gateway (RFC 6052).\"",
+   "\"NAT64-Standardpräfix\", \"IPv4-Adressen, erreicht über ein NAT64-Gateway (RFC 6052).\""
+  ],
+  [
+   "\"Local-use NAT64\", \"Locally assigned NAT64 prefix (RFC 8215).\"",
+   "\"Lokales NAT64\", \"Lokal vergebenes NAT64-Präfix (RFC 8215).\""
+  ],
+  [
+   "\"Discard-only\", \"Traffic to this prefix is meant to be dropped (RFC 6666).\"",
+   "\"Nur Verwerfen\", \"Verkehr an dieses Präfix soll verworfen werden (RFC 6666).\""
+  ],
+  [
+   "\"Teredo\", \"IPv6 tunnelled over IPv4 UDP (RFC 4380).\"",
+   "\"Teredo\", \"IPv6, getunnelt über IPv4-UDP (RFC 4380).\""
+  ],
+  [
+   "\"Documentation\", \"Reserved for examples and documentation; never routed (RFC 3849).\"",
+   "\"Dokumentation\", \"Reserviert für Beispiele und Dokumentation; wird nie geroutet (RFC 3849).\""
+  ],
+  [
+   "\"Documentation\", \"Larger documentation range (RFC 9637); never routed.\"",
+   "\"Dokumentation\", \"Größerer Dokumentationsbereich (RFC 9637); wird nie geroutet.\""
+  ],
+  [
+   "\"IETF protocol assignments\", \"Special-purpose addresses (RFC 2928).\"",
+   "\"IETF-Protokollzuweisungen\", \"Adressen für besondere Zwecke (RFC 2928).\""
+  ],
+  [
+   "\"6to4\", \"Older IPv6-over-IPv4 transition addresses (RFC 3056).\"",
+   "\"6to4\", \"Ältere Übergangsadressen für IPv6 über IPv4 (RFC 3056).\""
+  ],
+  [
+   "\"Unique local (private)\", \"Private addresses for internal networks, like 10.0.0.0/8. Not routed on the internet (RFC 4193).\"",
+   "\"Unique local (privat)\", \"Private Adressen für interne Netze, wie 10.0.0.0/8. Werden im Internet nicht geroutet (RFC 4193).\""
+  ],
+  [
+   "\"Link-local\", \"Only valid on one network link; every IPv6 interface has one.\"",
+   "\"Link-local\", \"Nur auf einer Netzverbindung gültig; jede IPv6-Schnittstelle hat eine.\""
+  ],
+  [
+   "\"Global unicast\", \"Public internet addresses.\"",
+   "\"Global Unicast\", \"Öffentliche Internetadressen.\""
+  ],
+  [
+   "\"Scope: \" + (SCOPES[sc] || \"reserved (\"",
+   "\"Bereich: \" + (SCOPES[sc] || \"reserviert (\""
+  ],
+  [
+   "return [\"Reserved\", \"Not currently assigned for general use.\"];",
+   "return [\"Reserviert\", \"Derzeit nicht zur allgemeinen Nutzung vergeben.\"];"
+  ],
+  [
+   "function fmtBig(n) { return n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\"); }",
+   "function fmtBig(n) { return n.toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, \".\"); }"
+  ],
+  [
+   "\"about \" + (Number(n) / Math.pow(10, Math.floor(Math.log10(Number(n))))).toFixed(2)",
+   "\"etwa \" + (Number(n) / Math.pow(10, Math.floor(Math.log10(Number(n))))).toFixed(2).replace(\".\", \",\")"
+  ],
+  [
+   "\" /64 networks\" : len === 64 ? \"one standard LAN\" : \"\"",
+   "\" /64-Netze\" : len === 64 ? \"ein Standard-LAN\" : \"\""
+  ],
+  [
+   "\"A /\" + len + \" isn't on a 4-bit boundary, so it covers \" + count + \" zones: \"",
+   "\"Ein /\" + len + \" liegt nicht auf einer 4-Bit-Grenze und umfasst daher \" + count + \" Zonen: \""
+  ],
+  [
+   "b.textContent = \"Copy\"; b.setAttribute(\"aria-label\", \"Copy \" + label);",
+   "b.textContent = \"Kopieren\"; b.setAttribute(\"aria-label\", label + \" kopieren\");"
+  ],
+  [
+   "b.textContent = \"Copied\"; setTimeout(function () { b.textContent = \"Copy\"; }",
+   "b.textContent = \"Kopiert\"; setTimeout(function () { b.textContent = \"Kopieren\"; }"
+  ],
+  [
+   "\"Highlighted: the network part (first \" + len + \" of 128 bits). The rest is for subnets and hosts.\"",
+   "\"Hervorgehoben: der Netzanteil (die ersten \" + len + \" von 128 Bit). Der Rest ist für Subnetze und Hosts.\""
+  ],
+  [
+   "\"Use the form address/prefix, for example 2001:db8::/32.\"",
+   "\"Bitte die Form Adresse/Präfix verwenden, zum Beispiel 2001:db8::/32.\""
+  ],
+  [
+   "\"That is an IPv4 address. Use the CIDR / subnet calculator on the home page for IPv4.\"",
+   "\"Das ist eine IPv4-Adresse. Für IPv4 den CIDR-/Subnetzrechner verwenden.\""
+  ],
+  [
+   "\"That isn't a valid IPv6 address. Check for a typo, more than one ::, or a group with more than 4 hex digits.\"",
+   "\"Das ist keine gültige IPv6-Adresse. Bitte auf Tippfehler, mehr als ein :: oder eine Gruppe mit mehr als 4 Hex-Ziffern prüfen.\""
+  ],
+  [
+   "\"The prefix length must be from 0 to 128.\"",
+   "\"Die Präfixlänge muss zwischen 0 und 128 liegen.\""
+  ],
+  [
+   "\"No prefix length given, so /64 is used.\"",
+   "\"Keine Präfixlänge angegeben, daher wird /64 verwendet.\""
+  ],
+  [
+   "\"The zone ID %\" + zone + \" only says which interface to use; it is not part of the address.\"",
+   "\"Die Zonen-ID %\" + zone + \" gibt nur die Schnittstelle an; sie ist nicht Teil der Adresse.\""
+  ],
+  [
+   "\"This is an address inside the network \"",
+   "\"Das ist eine Adresse innerhalb des Netzes \""
+  ],
+  [
+   "row(\"Network\",",
+   "row(\"Netz\","
+  ],
+  [
+   "row(\"Address\", compress(v), v !== net || len === 128 ? null : \"This is the network address itself.\");",
+   "row(\"Adresse\", compress(v), v !== net || len === 128 ? null : \"Das ist die Netzadresse selbst.\");"
+  ],
+  [
+   "row(\"Expanded\",",
+   "row(\"Ausgeschrieben\","
+  ],
+  [
+   "row(\"Address type\",",
+   "row(\"Adresstyp\","
+  ],
+  [
+   "row(\"First address\",",
+   "row(\"Erste Adresse\","
+  ],
+  [
+   "row(\"Last address\",",
+   "row(\"Letzte Adresse\","
+  ],
+  [
+   "row(\"Number of addresses\",",
+   "row(\"Anzahl der Adressen\","
+  ],
+  [
+   "row(\"Prefix mask\",",
+   "row(\"Präfixmaske\","
+  ],
+  [
+   "row(\"Reverse DNS zone\",",
+   "row(\"Reverse-DNS-Zone\","
+  ],
+  [
+   "row(\"PTR name for this address\",",
+   "row(\"PTR-Name dieser Adresse\","
+  ],
+  [
+   "row(\"Interface ID\", hex32(v).slice(16).match(/.{4}/g).join(\":\"), \"Built from the MAC address \" + mac + \" (EUI-64). Privacy addresses avoid this.\");",
+   "row(\"Interface-ID\", hex32(v).slice(16).match(/.{4}/g).join(\":\"), \"Aus der MAC-Adresse \" + mac + \" gebildet (EUI-64). Privacy-Adressen vermeiden das.\");"
+  ],
+  [
+   "\"Enter a valid network above first.\"",
+   "\"Bitte zuerst oben ein gültiges Netz eingeben.\""
+  ],
+  [
+   "\"A /128 is a single address and can't be split.\"",
+   "\"Ein /128 ist eine einzelne Adresse und lässt sich nicht aufteilen.\""
+  ],
+  [
+   "\"Choose a longer prefix to divide \"",
+   "\"Ein längeres Präfix wählen, um \""
+  ],
+  [
+   "+ \"/\" + len + \".\";\n",
+   "+ \"/\" + len + \" aufzuteilen.\";\n"
+  ],
+  [
+   "\" subnets)\";",
+   "\" Subnetze)\";"
+  ],
+  [
+   "\" subnets of /\" + n + \", each with \"",
+   "\" Subnetze mit /\" + n + \", jeweils mit \""
+  ],
+  [
+   "\" addresses.\";",
+   "\" Adressen.\";"
+  ]
+ ]
+}
