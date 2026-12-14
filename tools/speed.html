@@ -130,6 +130,16 @@
   .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
   .about ul { margin: 0; padding-left: 20px; }
   .about li { margin: 0 0 6px; }
+  .ipbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin: 16px 0 24px; padding: 12px 18px; background: var(--bg-input); border: 1px solid var(--line-soft); border-radius: var(--radius); font-size: 14px; color: var(--text-dim); }
+  .ipbar .ipk { color: var(--text); font-weight: 600; }
+  .ipbar .ipv { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .ipbar small { font: 500 12px var(--font-mono); color: var(--text-dim); }
+  .ipbar code { color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+  .ipbar b { color: var(--text); font-weight: 500; }
+  .ipbar [hidden] { display: none; }
+  .ipbar a { margin-left: auto; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  .ipbar a:hover { text-decoration: underline; }
+  @media (max-width: 560px) { .ipbar { padding: 12px 14px; } .ipbar .ipk { flex-basis: 100%; } .ipbar a { margin-left: 0; } }
   @media (max-width: 760px) { .stage { grid-template-columns: 1fr; gap: 24px; } .uses { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { .panel { padding: 18px; } .tile .v { font-size: 22px; } }
 </style>
@@ -184,6 +194,14 @@
     </div>
   </section>
 
+  <div class="ipbar" aria-live="polite">
+    <span class="ipk">Your IP address</span>
+    <span class="ipv"><small>IPv4</small> <code id="ip4">checking…</code></span>
+    <span class="ipv"><small>IPv6</small> <code id="ip6">checking…</code></span>
+    <span class="ipv" id="ip-prov" hidden><small>Provider</small> <b id="ip-isp"></b></span>
+    <a href="myip.html">More details →</a>
+  </div>
+
   <section class="panel" id="res" aria-labelledby="res-h" hidden>
     <h2 id="res-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4L19 6"/></svg> What your connection can do</h2>
     <p class="verdict" id="verdict"></p>
@@ -205,6 +223,7 @@
       <li>"Ping while downloading" shows lag under load. If it is much higher than the idle ping, your router lets downloads queue up in front of everything else (called bufferbloat), which makes video calls stutter.</li>
       <li>Results over Wi-Fi are often lower than your contract speed. For a fair comparison with what your provider promises, test on a computer connected with a network cable.</li>
       <li>The test can use a lot of data: on a fast line several hundred megabytes. The amount is shown after each test, so keep an eye on it on mobile data.</li>
+      <li>Your IP address is looked up when the page opens, by asking Cloudflare once over IPv4 (<code>1.1.1.1</code>) and once over IPv6. If the IPv6 request can't connect, your connection doesn't use IPv6.</li>
       <li>This site stores nothing and sees nothing. Cloudflare sees your IP address, as with any website you visit.</li>
     </ul>
   </div>
@@ -240,7 +259,7 @@
     tipUp: "Der Upload ist im Verhältnis niedrig. Das ist bei DSL und Kabel normal, bremst aber Videocalls mit mehreren Leuten und Uploads in die Cloud.",
     server: "Test-Server", provider: "Anbieter", data: "Verbrauchte Daten", when: "Gemessen", conn: "Verbindung",
     copy: "Ergebnis kopieren", copied: "Kopiert.", copyFail: "Kopieren nicht möglich. Bitte den Text markieren und von Hand kopieren.",
-    report: "Speedtest von gatewardops.com", dl: "Download", ul: "Upload", pi: "Ping", ji: "Jitter", lp: "Ping beim Download", mb: " MB"
+    na: "nicht verfügbar", ip: "IP-Adresse", report: "Speedtest von gatewardops.com", dl: "Download", ul: "Upload", pi: "Ping", ji: "Jitter", lp: "Ping beim Download", mb: " MB"
   } : {
     start: "Start test", again: "Test again", stop: "Stop", ping: "Measuring ping …", down: "Measuring download …", up: "Measuring upload …",
     done: "Done. For a fuller picture, run it again at a different time of day.", stopped: "Test stopped.",
@@ -255,7 +274,7 @@
     tipUp: "Your upload is low compared with the download. That is normal for DSL and cable, but it slows down group video calls and cloud uploads.",
     server: "Test server", provider: "Provider", data: "Data used", when: "Measured", conn: "Connection",
     copy: "Copy result", copied: "Copied.", copyFail: "Copying isn't available. Select the text and copy it by hand.",
-    report: "Speed test from gatewardops.com", dl: "Download", ul: "Upload", pi: "Ping", ji: "Jitter", lp: "Ping while downloading", mb: " MB"
+    na: "not available", ip: "IP address", report: "Speed test from gatewardops.com", dl: "Download", ul: "Upload", pi: "Ping", ji: "Jitter", lp: "Ping while downloading", mb: " MB"
   };
 
   var BASE = "https://speed.cloudflare.com";
@@ -396,6 +415,19 @@
     try { var r = await fetch(BASE + "/meta", { cache: "no-store" }); return await r.json(); } catch (e) { return {}; }
   }
 
+  // ----- IP addresses (as on the What's my IP page): ask Cloudflare over a forced IPv4 and IPv6 connection -----
+  var ips = { v4: "", v6: "" };
+  function lookup(family) {
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 5000);
+    return fetch(family === 4 ? "https://1.1.1.1/cdn-cgi/trace" : "https://[2606:4700:4700::1111]/cdn-cgi/trace", { cache: "no-store", signal: ctl.signal })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { var m = /^ip=(.+)$/m.exec(t), ip = m ? m[1].trim() : ""; return (family === 4 ? /^\d+\.\d+\.\d+\.\d+$/.test(ip) : ip.indexOf(":") >= 0) ? ip : ""; })
+      .catch(function () { return ""; })
+      .finally(function () { clearTimeout(timer); });
+  }
+  [4, 6].forEach(function (f) { lookup(f).then(function (ip) { ips["v" + f] = ip; $("ip" + f).textContent = ip || T.na; }); });
+  var firstMeta = meta().then(function (m) { if (m.asOrganization) { $("ip-isp").textContent = m.asOrganization; $("ip-prov").hidden = false; } return m; });
+
   // Nearest Cloudflare site, e.g. "Vienna (VIE)"
   function colo(m) { var c = m && m.colo; if (!c) return ""; if (typeof c === "string") return c; return c.city ? c.city + " (" + c.iata + ")" : (c.iata || ""); }
 
@@ -451,7 +483,7 @@
     running = true; aborted = false; ctrls = []; xhrs = []; reset();
     go.disabled = true; go.textContent = T.start; stopBtn.hidden = false; phase.className = "phase";
     try {
-      var m = meta();
+      var m = firstMeta.then(function (x) { return x && x.colo ? x : meta(); });
       var p = await measurePing(); if (aborted) throw "stop";
       $("r-ping").textContent = Math.round(p.ping); $("r-jit").textContent = Math.round(p.jitter);
       var d = await measureDown(); if (aborted) throw "stop";
@@ -478,6 +510,8 @@
     var t = [T.report + ", " + res.time.toLocaleString(LOC),
       T.dl + ": " + fmt(res.down) + " Mbit/s", T.ul + ": " + fmt(res.up) + " Mbit/s",
       T.pi + ": " + Math.round(res.ping) + " ms", T.ji + ": " + Math.round(res.jitter) + " ms"];
+    if (ips.v4) t.push(T.ip + " (IPv4): " + ips.v4);
+    if (ips.v6) t.push(T.ip + " (IPv6): " + ips.v6);
     if (res.loaded != null) t.push(T.lp + ": " + Math.round(res.loaded) + " ms");
     if (colo(res.meta)) t.push(T.server + ": " + colo(res.meta));
     if (res.meta.asOrganization) t.push(T.provider + ": " + res.meta.asOrganization);
