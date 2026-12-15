@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eine statische Website auf GitHub Pages absichern — GatewardOps</title>
+<meta name="description" content="Wie gatewardops.com ohne Server abgesichert ist: Content Security Policy mit Skript-Hashes, Subresource Integrity, SPF, DKIM, DMARC, CAA und security.txt.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  article { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 19px; margin: 0 0 8px; }
+  .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin: 0 0 32px; }
+  h2 { font-size: 24px; letter-spacing: -.01em; margin: 48px 0 12px; padding-top: 28px; border-top: 1px solid var(--line-soft); scroll-margin-top: 72px; }
+  .toc + h2 { border-top: 0; padding-top: 8px; }
+  .toc h2 { border-top: 0; padding-top: 0; scroll-margin-top: 0; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { color: var(--text); }
+  code { font-family: var(--font-mono); font-size: .88em; background: var(--bg-raised); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  pre { background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font: 400 14px/1.6 var(--font-mono); }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  p code, li code, td code { overflow-wrap: anywhere; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 14px; }
+  td code { white-space: nowrap; }
+  .callout { background: var(--bg-raised); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 18px; margin: 20px 0; }
+  .callout p { margin: 0; }
+  .toc { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin: 0 0 8px; }
+  .toc h2 { font-size: 15px; margin: 0 0 6px; color: var(--text-dim); font-weight: 500; }
+  .toc ol { margin: 0; padding-left: 20px; }
+  .toc a { color: var(--text); }
+  .toc a:hover { color: var(--accent); }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/guides/hardening-a-static-site.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/guides/hardening-a-static-site.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/guides/hardening-a-static-site.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#guides">← All guides</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Anleitung · Sicherheit · Hosting</p>
+    <h1>Eine statische Website auf GitHub Pages absichern</h1>
+    <p class="lead">Eine statische Website hat keinen Servercode, den man angreifen könnte – aber sie hat trotzdem Schwachstellen: die Skripte, die sie ausführt, E-Mail und Zertifikate ihrer Domain und die Frage, wie Probleme gemeldet werden. So lassen sie sich schließen, ganz ohne Server und eigene Header.</p>
+    <p class="meta">So ist gatewardops.com eingerichtet.</p>
+  </div>
+</div>
+<article class="wrap">
+  <nav class="toc" aria-label="Auf dieser Seite">
+    <h2>Auf dieser Seite</h2>
+    <ol>
+      <li><a href="#surface">Was es zu schützen gibt</a></li>
+      <li><a href="#headers">GitHub Pages und Sicherheits-Header</a></li>
+      <li><a href="#csp">Eine Content Security Policy ohne Header</a></li>
+      <li><a href="#hashes">Skript-Hashes aktuell halten</a></li>
+      <li><a href="#sri">Subresource Integrity für Bibliotheken</a></li>
+      <li><a href="#email">E-Mail: SPF, DKIM und DMARC</a></li>
+      <li><a href="#caa">CAA: Wer Zertifikate ausstellen darf</a></li>
+      <li><a href="#securitytxt">security.txt</a></li>
+      <li><a href="#limits">Was eine statische Website nicht kann</a></li>
+      <li><a href="#check">Selbst nachprüfen</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="surface">1. Was es zu schützen gibt</h2>
+  <p>Eine statische Website hat keine Anmeldung, keine Datenbank und keinen Servercode – die klassischen Angriffe laufen also ins Leere. Was bleibt, sind kleinere, aber reale Risiken:</p>
+  <ul>
+    <li><strong>Eingeschleuste Skripte.</strong> Zeigt eine Seite jemals Text an, den ein Angreifer beeinflussen kann (eine News-Schlagzeile, einen URL-Parameter), könnte ein Fehler dazu führen, dass dieser Text im Browser der Besucher als JavaScript ausgeführt wird.</li>
+    <li><strong>Manipulierte Bibliotheken.</strong> Tools, die Code von einem CDN laden, verlassen sich darauf, dass das CDN genau die erwartete Datei ausliefert.</li>
+    <li><strong>Die Domain selbst.</strong> Ohne die richtigen DNS-Einträge kann jeder E-Mails versenden, die angeblich von ihr stammen, und jede Zertifizierungsstelle darf Zertifikate für sie ausstellen.</li>
+    <li><strong>Meldungen.</strong> Wer ein Problem findet, sollte wissen, wohin er es melden kann.</li>
+  </ul>
+
+  <h2 id="headers">2. GitHub Pages und Sicherheits-Header</h2>
+  <p>Auf einem normalen Webserver regelt man das meiste über HTTP-Antwort-Header. GitHub Pages lässt keine eigenen Header zu und sendet für eigene Domains nur das Nötigste:</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Header</th><th scope="col">Von GitHub Pages gesendet</th><th scope="col">Was diese Website stattdessen tut</th></tr></thead>
+    <tbody>
+      <tr><td><code>Content-Security-Policy</code></td><td>Nein</td><td>Dieselbe Richtlinie als <code>&lt;meta&gt;</code>-Tag in jeder Seite</td></tr>
+      <tr><td><code>Strict-Transport-Security</code></td><td>Nein</td><td>„Enforce HTTPS“ in den Pages-Einstellungen leitet jede HTTP-Anfrage um</td></tr>
+      <tr><td><code>X-Frame-Options</code></td><td>Nein</td><td>Nicht ersetzbar: siehe <a href="#limits">Grenzen</a></td></tr>
+      <tr><td><code>Referrer-Policy</code></td><td>Nein</td><td>Die Browser-Voreinstellung <code>strict-origin-when-cross-origin</code> verbirgt Seitenpfade bereits vor anderen Websites</td></tr>
+      <tr><td><code>Cache-Control</code></td><td><code>max-age=600</code></td><td>Fest auf 10 Minuten</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="csp">3. Eine Content Security Policy ohne Header</h2>
+  <p>Eine Content Security Policy legt für den Browser genau fest, welche Skripte laufen dürfen und welche Server eine Seite kontaktieren darf. Alles andere wird blockiert – selbst wenn ein Angreifer Text in eine Seite bringen könnte, würde er nicht ausgeführt. Browser akzeptieren die Richtlinie als <code>&lt;meta&gt;</code>-Tag, solange er vor allen Skripten steht:</p>
+  <pre><code>&lt;meta charset="utf-8"&gt;
+&lt;meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' 'sha256-zvv7pE…' 'sha256-1Fq9Xb…';
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+  font-src 'self' https://fonts.gstatic.com;
+  img-src 'self' data: blob:;
+  connect-src 'self';
+  object-src 'none'; base-uri 'self'; form-action 'self';
+  upgrade-insecure-requests"&gt;</code></pre>
+  <p>Die wichtigsten Entscheidungen:</p>
+  <ul>
+    <li><strong>Kein <code>'unsafe-inline'</code> für Skripte.</strong> Die eigenen Inline-Skripte jeder Seite sind über ihren SHA-256-Hash erlaubt. Wird ein Zeichen eines Skripts geändert oder ein neues eingeschleust, verweigert der Browser die Ausführung.</li>
+    <li><strong>Jede Seite erreicht nur die Server, die sie braucht.</strong> Die meisten Seiten dürfen nur gatewardops.com kontaktieren. Die DNS-Abfrage darf zusätzlich die DNS-over-HTTPS-Dienste von Cloudflare und Google erreichen, die PDF-Tools die beiden CDNs, die ihre Bibliotheken ausliefern.</li>
+    <li><strong>Ausnahmen sind ausdrücklich und auf jeweils eine Seite beschränkt.</strong> Der Decoder des HEIC-Konverters (libheif, nach JavaScript kompiliert) erzeugt zur Laufzeit Funktionen, deshalb erlaubt nur diese Seite <code>'unsafe-eval'</code>. Speedtest und IP-Prüfung müssen rohe IP-Adressen wie <code>1.1.1.1</code> ansprechen, um IPv4 oder IPv6 zu erzwingen. Eine Richtlinie kann keine IP-Adressen auflisten, daher dürfen diese beiden Seiten jeden HTTPS-Server kontaktieren. Ihre Skripte bleiben trotzdem an ihre Hashes gebunden.</li>
+    <li><strong>Stile erlauben Inline-CSS.</strong> Eingeschleustes CSS kann das Aussehen einer Seite ändern, aber keinen Code ausführen – ein üblicher und vertretbarer Kompromiss.</li>
+  </ul>
+
+  <h2 id="hashes">4. Skript-Hashes aktuell halten</h2>
+  <p>Hashes haben einen Nachteil: Jede Änderung an einem Inline-Skript ändert seinen Hash, und ein veralteter Hash legt die Seite lahm. Deshalb schreibt sie niemand von Hand. Ein kleines Python-Skript, <code>scripts/csp.py</code>, liest jede Seite, berechnet die Hashes aller Inline-Skripte und Inline-Event-Handler und schreibt die Richtlinie neu:</p>
+  <pre><code>python scripts/csp.py           # update every page
+python scripts/csp.py --check   # list pages whose policy is out of date</code></pre>
+  <p>Die deutschen Seiten werden aus den englischen erzeugt, und die Übersetzung kann Text innerhalb von Skripten verändern. Das Build-Skript ruft deshalb nach dem Übersetzen dieselbe Funktion auf – die Hashes werden also immer aus der fertigen Seite berechnet.</p>
+  <div class="callout"><p>Die Tests haben gezeigt, dass die Richtlinie wirkt. Ein Test, der das Inline-Skript einer Seite veränderte, ohne die Richtlinie anzupassen, erlebte genau das, was einem Angreifer passieren würde: Der Browser verweigerte die Ausführung des geänderten Skripts.</p></div>
+
+  <h2 id="sri">5. Subresource Integrity für Bibliotheken</h2>
+  <p>Jede Bibliothek, die von einem CDN geladen wird, trägt den Hash genau der Datei, die sie erwartet:</p>
+  <pre><code>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"
+        integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"
+        crossorigin="anonymous"&gt;&lt;/script&gt;</code></pre>
+  <p>Würde das CDN jemals eine veränderte Datei ausliefern, passte der Hash nicht mehr, und der Browser würde sie ablehnen. Bibliotheken, die erst bei Bedarf nachgeladen werden, setzen denselben <code>integrity</code>-Wert per JavaScript.</p>
+
+  <h2 id="email">6. E-Mail: SPF, DKIM und DMARC</h2>
+  <p>Selbst eine Domain, die nur E-Mails empfängt, kann zum Fälschen von E-Mails missbraucht werden. Drei TXT-Einträge verhindern das:</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Eintrag</th><th scope="col">Host</th><th scope="col">Beispielwert</th><th scope="col">Wirkung</th></tr></thead>
+    <tbody>
+      <tr><td>SPF</td><td><code>@</code></td><td><code>v=spf1 include:spf.spacemail.com ~all</code></td><td>Nennt die Server, die für die Domain E-Mails versenden dürfen</td></tr>
+      <tr><td>DKIM</td><td><code>&lt;selector&gt;._domainkey</code></td><td>Öffentlicher Schlüssel vom Mail-Anbieter</td><td>Empfänger können bei jeder Nachricht eine Signatur prüfen</td></tr>
+      <tr><td>DMARC</td><td><code>_dmarc</code></td><td><code>v=DMARC1; p=quarantine; adkim=r; aspf=r</code></td><td>Sagt Empfängern, was mit E-Mails passieren soll, die beide Prüfungen nicht bestehen</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>SPF und DKIM stehen in der Einrichtungsanleitung des Mail-Anbieters. DMARC wird am häufigsten vergessen – und ohne DMARC sind die anderen beiden nur Empfehlungen. Wer zuerst Berichte beobachten möchte, beginnt mit <code>p=none</code> und wechselt dann zu <code>quarantine</code> oder <code>reject</code>.</p>
+
+  <h2 id="caa">7. CAA: Wer Zertifikate ausstellen darf</h2>
+  <p>Ein CAA-Eintrag nennt die einzigen Zertifizierungsstellen, die Zertifikate für die Domain ausstellen dürfen. GitHub Pages nutzt Let's Encrypt, daher genügt ein Eintrag:</p>
+  <pre><code>Type:  CAA
+Host:  @
+Value: 0 issue "letsencrypt.org"</code></pre>
+
+  <h2 id="securitytxt">8. security.txt</h2>
+  <p><a href="/.well-known/security.txt">/.well-known/security.txt</a> ist der Standardort (RFC 9116), an dem Sicherheitsforscher nach einem Kontakt suchen. Die Datei nennt die Adresse, bevorzugte Sprachen und ein Ablaufdatum. Das Ablaufdatum erzwingt eine jährliche Prüfung, ob die Angaben noch stimmen:</p>
+  <pre><code>Contact: mailto:contact@gatewardops.com
+Expires: 2027-12-15T00:00:00.000Z
+Preferred-Languages: en, de
+Canonical: https://gatewardops.com/.well-known/security.txt
+Policy: https://gatewardops.com/guides/hardening-a-static-site.html</code></pre>
+  <p>GitHub Pages überspringt Ordner, die mit einem Punkt beginnen, sofern das Repository keine leere Datei <code>.nojekyll</code> enthält. Diese Datei muss also vorhanden sein.</p>
+  <p id="report"><strong>Ein Problem auf dieser Website gefunden?</strong> Bitte an die oben genannte Adresse schreiben. Meldungen auf Deutsch oder Englisch sind willkommen.</p>
+
+  <h2 id="limits">9. Was eine statische Website nicht kann</h2>
+  <p>Einige Schutzmaßnahmen gibt es nur als HTTP-Header; ein <code>&lt;meta&gt;</code>-Tag kann sie nicht ersetzen:</p>
+  <ul>
+    <li><strong><code>frame-ancestors</code> und <code>X-Frame-Options</code></strong> verhindern, dass andere Websites die eigene in einem Rahmen anzeigen (Clickjacking). Browser ignorieren <code>frame-ancestors</code> in einem Meta-Tag. Das Risiko ist hier gering, weil die Website keine Konten und keine Schaltflächen hat, die etwas verändern.</li>
+    <li><strong>HSTS</strong> bringt Browser dazu, schon vor der ersten Umleitung HTTPS zu verwenden. GitHub Pages leitet auf HTTPS um, sendet den Header für eigene Domains aber nicht.</li>
+    <li><strong>Verstoßberichte</strong> (<code>report-to</code>) funktionieren nur als Header, blockierte Versuche werden also nicht zurückgemeldet.</li>
+  </ul>
+  <p>Alle drei sind möglich, wenn man einen Proxy wie Cloudflare vor GitHub Pages schaltet und die Header dort hinzufügt. Für eine Website ohne Anmeldung und ohne Nutzerdaten deckt die Richtlinie im Meta-Tag das wichtigste Risiko ab.</p>
+
+  <h2 id="check">10. Selbst nachprüfen</h2>
+  <ul>
+    <li><strong>Browser-Konsole:</strong> Auf einer beliebigen Seite die Entwicklertools öffnen (F12). Ein blockiertes Skript oder eine blockierte Verbindung erscheint als Content-Security-Policy-Fehler.</li>
+    <li><strong>Lighthouse</strong> (in den Entwicklertools von Chrome oder bei PageSpeed Insights) prüft die Richtlinie unter „Best Practices“. Die Seiten dieser Website erreichen 100.</li>
+    <li><strong>DNS-Einträge</strong> im Terminal:</li>
+  </ul>
+  <pre><code># PowerShell
+Resolve-DnsName _dmarc.example.com -Type TXT
+Resolve-DnsName example.com -Type CAA
+
+# Linux / macOS
+dig +short TXT _dmarc.example.com
+dig +short CAA example.com</code></pre>
+  <p>Die <a href="/de/tools/dns.html">DNS-Abfrage</a> auf dieser Website erledigt dasselbe im Browser, inklusive E-Mail-Check für SPF und DMARC.</p>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
