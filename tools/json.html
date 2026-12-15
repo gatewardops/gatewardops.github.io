@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON formatter and validator — GatewardOps</title>
+<meta name="description" content="Format, validate and minify JSON in your browser, with the exact line of any error and a one-click repair for common mistakes. Nothing is uploaded.">
+<link rel="canonical" href="https://gatewardops.com/tools/json.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :root { --radius-sm: 6px; }
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0 0 16px; }
+  .panel h2 svg.i { width: 20px; height: 20px; color: var(--accent); }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  code { font-family: var(--font-mono); }
+  label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .cols > * { min-width: 0; }
+  .field-row { display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; min-width: 0; width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 11px 13px; font: 500 16px/1.3 var(--font-mono); transition: border-color .15s, box-shadow .15s; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.18); }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px/1.3 var(--font-sans); cursor: pointer; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+  .examples { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .examples button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px/1.5 var(--font-mono); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+  .examples button:hover { color: var(--accent); border-color: var(--accent); }
+  .error { color: var(--error); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
+  textarea { width: 100%; min-height: 120px; resize: vertical; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px 12px; font: 400 14px/1.5 var(--font-mono); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; color: var(--text-dim); flex-wrap: wrap; }
+  .file-row label { margin: 0; }
+  .file-row input[type="file"] { font: 400 13px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  .file-row input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
+  .copy-sm { background: none; border: 1px solid var(--line); color: var(--text-dim); border-radius: 4px; font: 500 12px/1.4 var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
+  .about li { margin: 0 0 6px; }
+  .related { margin-top: 24px; font-size: 15px; color: var(--text-dim); }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 560px) { .panel { padding: 18px; } .field-row { flex-wrap: wrap; } .field-row input[type="text"] { flex-basis: 100%; } .field-row .btn { flex: 1; } }
+
+  /* ===== JSON formatter and validator ===== */
+  select { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 7px 8px; font: 500 14px var(--font-sans); }
+  .js-bar { display: flex; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: 0 0 18px; }
+  .js-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .js-opt, .js-check { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 400; color: var(--text-dim); font-size: 14px; }
+  .js-check input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .js-file { position: relative; display: inline-flex; align-items: center; overflow: hidden; margin: 0; font-size: 15px; }
+  .js-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .js-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .js-cols { gap: 20px; }
+  #js-in { min-height: 440px; height: 440px; font-size: 13px; white-space: pre; overflow-wrap: normal; overflow: auto; tab-size: 2; }
+  .js-out-head { display: flex; justify-content: space-between; align-items: end; gap: 8px; margin: 0 0 6px; }
+  .js-tabs { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+  .js-tabs button { background: none; border: 0; color: var(--text-dim); font: 500 13px/1 var(--font-sans); padding: 6px 12px; cursor: pointer; }
+  .js-tabs button[aria-selected="true"] { background: rgba(var(--accent-rgb),.14); color: var(--accent); }
+  .js-out { margin: 0; height: 440px; overflow: auto; background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; font: 400 13px/1.55 var(--font-mono); white-space: pre; tab-size: 2; color: var(--text); }
+  .js-out:empty::before { content: attr(data-empty); color: var(--text-dim); font-family: var(--font-sans); white-space: normal; }
+  .js-out .k { color: var(--accent); } .js-out .s { color: var(--ok); } .js-out .n { color: var(--warn); } .js-out .b { color: #8fb8ff; } .js-out .z { color: var(--text-dim); font-style: italic; }
+  html[data-theme="paper"] .js-out .b { color: #1d4ed8; }
+  .js-tree { white-space: normal; }
+  .js-tree details { padding-left: 16px; }
+  .js-tree > details { padding-left: 0; }
+  .js-tree summary { cursor: pointer; margin-left: -14px; list-style: none; white-space: nowrap; }
+  .js-tree summary::before { content: "▸"; display: inline-block; width: 14px; color: var(--text-dim); transition: transform .12s; }
+  .js-tree details[open] > summary::before { transform: rotate(90deg); }
+  .js-tree summary::-webkit-details-marker { display: none; }
+  .js-tree .leaf { padding-left: 16px; white-space: pre-wrap; word-break: break-word; }
+  .js-tree .cnt { color: var(--text-dim); font-size: 12px; }
+  .js-status { margin: 16px 0 0; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg-input); font-size: 14px; }
+  .js-status:empty { display: none; }
+  .js-status.ok { border-color: rgba(var(--ok-rgb),.4); }
+  .js-status.bad { border-color: rgba(var(--error-rgb),.55); }
+  .js-status b.ok { color: var(--ok); } .js-status b.bad { color: var(--error); }
+  .js-status .warn { color: var(--warn); margin: 6px 0 0; }
+  .js-status pre { margin: 10px 0 0; font: 400 13px/1.5 var(--font-mono); white-space: pre; overflow-x: auto; color: var(--text-dim); }
+  .js-status pre mark { background: rgba(var(--error-rgb),.25); color: var(--text); border-radius: 2px; }
+  .js-status .btn { margin: 10px 8px 0 0; padding: 7px 12px; font-size: 14px; }
+  .js-status p { margin: 6px 0 0; }
+  @media (max-width: 760px) { #js-in, .js-out { height: 320px; min-height: 0; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Text and data</p>
+    <h1>JSON formatter</h1>
+    <p class="lead">Paste JSON to make it readable, check it for errors or shrink it to one line. Errors show the exact line and column, and common mistakes can be repaired in one click. Nothing leaves your device.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="js-h">
+    <h2 id="js-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2.5 2 2 0 0 1 2 2.5v4a2 2 0 0 0 2 2h1M16 3.5h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2.5 2 2 0 0 0-2 2.5v4a2 2 0 0 1-2 2h-1"/></svg> JSON</h2>
+    <div class="js-bar">
+      <div class="js-actions">
+        <button type="button" class="btn" id="js-format">Format</button>
+        <button type="button" class="btn btn-ghost" id="js-minify">Minify</button>
+        <label class="js-opt" for="js-indent">Indent
+          <select id="js-indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tab</option></select>
+        </label>
+        <label class="js-check"><input type="checkbox" id="js-sort"> Sort keys</label>
+      </div>
+      <div class="js-actions">
+        <button type="button" class="btn btn-ghost" id="js-sample">Example</button>
+        <button type="button" class="btn btn-ghost" id="js-sample-bad">Example with mistakes</button>
+        <label class="btn btn-ghost js-file">Open file<input type="file" id="js-file" accept=".json,application/json,text/plain"></label>
+        <button type="button" class="btn btn-ghost" id="js-clear">Clear</button>
+      </div>
+    </div>
+    <div class="cols js-cols">
+      <div>
+        <label for="js-in">Your JSON</label>
+        <textarea id="js-in" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder='{"paste": "your JSON here"}'></textarea>
+      </div>
+      <div>
+        <div class="js-out-head">
+          <div class="js-tabs" role="tablist" aria-label="Result view">
+            <button type="button" role="tab" id="js-tab-text" aria-selected="true" aria-controls="js-out">Formatted</button>
+            <button type="button" role="tab" id="js-tab-tree" aria-selected="false" aria-controls="js-tree">Tree</button>
+          </div>
+          <div class="js-actions">
+            <button type="button" class="copy-sm" id="js-copy">Copy</button>
+            <button type="button" class="copy-sm" id="js-download">Download</button>
+          </div>
+        </div>
+        <pre id="js-out" class="js-out" role="tabpanel" aria-labelledby="js-tab-text" tabindex="0"></pre>
+        <div id="js-tree" class="js-out js-tree" role="tabpanel" aria-labelledby="js-tab-text" hidden></div>
+      </div>
+    </div>
+    <div id="js-status" class="js-status" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>The JSON is read by a strict parser that runs in this page, so errors point to the exact line and column, and nothing is sent anywhere.</li>
+      <li><b>Repair</b> fixes the usual copy-paste problems: comments, trailing commas, single quotes, unquoted keys, smart quotes and Python's <code>True</code>, <code>False</code> and <code>None</code>.</li>
+      <li>Numbers are kept exactly as written, so long IDs such as <code>12345678901234567890</code> are not rounded the way many formatters do.</li>
+      <li>Duplicate keys are allowed by the JSON standard but usually a mistake, so they are reported as a warning.</li>
+      <li>Large files work too. Above 1 MB the colours in the result are switched off to keep the page fast.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+/* ===== JSON formatter (own parser: exact error positions, repair mode, numbers kept exactly) ===== */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var DE = /^de/i.test(document.documentElement.lang);
+  var LOC = DE ? "de-DE" : "en-GB";
+  var T = DE ? {
+    valid: "Gültiges JSON.", invalid: "Kein gültiges JSON.", at: "Zeile {l}, Spalte {c}", values: "Werte", deep: "Ebenen tief", result: "Ergebnis",
+    empty: "Das formatierte JSON erscheint hier.", emptyIn: "Bitte JSON einfügen oder eine Datei öffnen.", big: "Großer Text: zum Prüfen auf „Formatieren“ klicken.",
+    repair: "Reparieren", repairNote: "Lässt sich automatisch reparieren:", goto: "Fehler im Text zeigen", repaired: "Repariert:",
+    dup: "Doppelter Schlüssel „{k}“ in Zeile {l}. Erlaubt, aber meist ein Fehler – Programme verwenden oft nur den letzten Wert.",
+    copied: "Kopiert", copy: "Kopieren", noColour: "Über 1 MB werden die Farben abgeschaltet.",
+    fix: { comment: "Kommentare entfernt", trailing: "überzählige Kommas entfernt", single: "einfache Anführungszeichen ersetzt", smart: "typografische Anführungszeichen ersetzt", unquoted: "Schlüssel in Anführungszeichen gesetzt", python: "True/False/None umgewandelt", newline: "Zeilenumbrüche in Texten maskiert", plus: "Pluszeichen vor Zahlen entfernt", undef: "undefined/NaN durch null ersetzt", bom: "unsichtbares Byte-Order-Mark entfernt" },
+    e: {
+      value: "Hier wird ein Wert erwartet (Objekt, Liste, Text in doppelten Anführungszeichen, Zahl, true, false oder null).",
+      end: "Der Text endet zu früh – vermutlich fehlt eine schließende Klammer oder ein Anführungszeichen.",
+      key: "Hier wird ein Schlüssel in doppelten Anführungszeichen erwartet.",
+      colon: "Nach dem Schlüssel fehlt ein Doppelpunkt „:“.",
+      objSep: "Nach dem Wert fehlt ein Komma „,“ oder die schließende Klammer „}“.",
+      arrSep: "Nach dem Wert fehlt ein Komma „,“ oder die schließende Klammer „]“.",
+      trailing: "Überzähliges Komma vor der schließenden Klammer. JSON erlaubt kein Komma nach dem letzten Eintrag.",
+      single: "Texte und Schlüssel brauchen doppelte Anführungszeichen \" statt einfacher '.",
+      smart: "Das sind typografische Anführungszeichen (“ ” oder „). JSON braucht gerade Anführungszeichen \".",
+      unterminated: "Der Text in Anführungszeichen wird nicht geschlossen.",
+      ctrl: "Zeilenumbruch oder Tabulator in einem Text. In JSON müssen diese als \\n bzw. \\t geschrieben werden.",
+      escape: "Ungültige Escape-Sequenz. Erlaubt sind \\\" \\\\ \\/ \\b \\f \\n \\r \\t und \\uXXXX.",
+      number: "Ungültige Zahl.", zero: "Zahlen dürfen nicht mit einer führenden 0 beginnen.",
+      comment: "JSON erlaubt keine Kommentare.", literal: "Unbekanntes Wort. Gemeint ist vielleicht true, false oder null (kleingeschrieben).",
+      python: "Python-Schreibweise: JSON verwendet true, false und null (kleingeschrieben).",
+      after: "Nach dem Ende des JSON folgt noch weiterer Text. Ist es vielleicht mehr als ein JSON-Dokument (z. B. eine Zeile pro Eintrag)?",
+      bom: "Am Anfang steht ein unsichtbares Byte-Order-Mark (BOM)."
+    }
+  } : {
+    valid: "Valid JSON.", invalid: "Not valid JSON.", at: "Line {l}, column {c}", values: "values", deep: "levels deep", result: "result",
+    empty: "The formatted JSON appears here.", emptyIn: "Paste some JSON or open a file.", big: "Large input: click Format to check it.",
+    repair: "Repair", repairNote: "This can be repaired automatically:", goto: "Show error in the text", repaired: "Repaired:",
+    dup: "Duplicate key “{k}” on line {l}. Allowed, but usually a mistake: most programs only keep the last value.",
+    copied: "Copied", copy: "Copy", noColour: "Colours are switched off above 1 MB.",
+    fix: { comment: "removed comments", trailing: "removed trailing commas", single: "replaced single quotes", smart: "replaced smart quotes", unquoted: "quoted the keys", python: "converted True/False/None", newline: "escaped line breaks inside strings", plus: "removed plus signs before numbers", undef: "replaced undefined/NaN with null", bom: "removed an invisible byte order mark" },
+    e: {
+      value: "A value is expected here (an object, a list, text in double quotes, a number, true, false or null).",
+      end: "The text ends too early. A closing bracket or quote is probably missing.",
+      key: "A key in double quotes is expected here.",
+      colon: "A colon “:” is missing after the key.",
+      objSep: "A comma “,” or the closing brace “}” is missing after the value.",
+      arrSep: "A comma “,” or the closing bracket “]” is missing after the value.",
+      trailing: "Trailing comma before the closing bracket. JSON doesn't allow a comma after the last item.",
+      single: "Text and keys need double quotes \" instead of single quotes '.",
+      smart: "These are smart quotes (“ ”). JSON needs straight double quotes \".",
+      unterminated: "The text in quotes is never closed.",
+      ctrl: "Line break or tab inside a string. In JSON they must be written as \\n or \\t.",
+      escape: "Invalid escape sequence. Allowed are \\\" \\\\ \\/ \\b \\f \\n \\r \\t and \\uXXXX.",
+      number: "Invalid number.", zero: "Numbers can't start with a leading 0.",
+      comment: "JSON doesn't allow comments.", literal: "Unknown word. Did you mean true, false or null (lower case)?",
+      python: "Python spelling: JSON uses true, false and null (lower case).",
+      after: "There is more text after the end of the JSON. Is it more than one JSON document (for example one per line)?",
+      bom: "There is an invisible byte order mark (BOM) at the start."
+    }
+  };
+  function fmt(s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k]; }); }
+  function esc(s) { return s.replace(/[&<>]/g, function (c) { return c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;"; }); }
+
+  /* ---- Parser. Nodes: {t:"o",k:[keys],v:[nodes]} {t:"a",v:[nodes]} {t:"s",v:string} {t:"n",v:raw text} {t:"b",v:bool} {t:"z"} ---- */
+  function parse(src, lenient) {
+    var i = 0, n = src.length, fixes = {}, dups = [];
+    function fail(code, at) { var e = new Error(code); e.code = code; e.at = at == null ? i : at; throw e; }
+    function fix(k) { fixes[k] = true; }
+    if (src.charCodeAt(0) === 0xFEFF) { if (lenient) { fix("bom"); i = 1; } else fail("bom", 0); }
+    function ws() {
+      for (;;) {
+        var c = src.charCodeAt(i);
+        if (c === 32 || c === 10 || c === 13 || c === 9) { i++; continue; }
+        if (c === 0xA0 || c === 0x2028 || c === 0x2029 || c === 0xFEFF) { if (lenient) { i++; continue; } fail("value"); }
+        if (c === 47 && (src[i + 1] === "/" || src[i + 1] === "*")) {
+          if (!lenient) fail("comment");
+          fix("comment");
+          if (src[i + 1] === "/") { while (i < n && src[i] !== "\n") i++; }
+          else { var end = src.indexOf("*/", i + 2); if (end < 0) fail("end", n); i = end + 2; }
+          continue;
+        }
+        if (c === 35 && lenient) { fix("comment"); while (i < n && src[i] !== "\n") i++; continue; } // # comment (YAML/Python habit)
+        return;
+      }
+    }
+    var CLOSE = { '"': '"', "'": "'", "“": "”", "”": "”", "„": "“", "‘": "’", "’": "’", "‚": "‘" };
+    function str() {
+      var q = src[i], start = i;
+      if (q !== '"') {
+        var smart = q !== "'";
+        if (!lenient) fail(smart ? "smart" : "single");
+        fix(smart ? "smart" : "single");
+      }
+      var close = CLOSE[q], alt = q === "„" ? "”" : q === "‚" ? "’" : close;
+      i++;
+      var out = "", seg = i;
+      for (;;) {
+        if (i >= n) fail("unterminated", start);
+        var c = src[i];
+        if (c === close || c === alt || (q !== '"' && q !== "'" && (c === "”" || c === "“" || c === '"'))) { out += src.slice(seg, i); i++; return out; }
+        if (c === "\\") {
+          out += src.slice(seg, i);
+          var e = src[i + 1];
+          if (e === '"' || e === "\\" || e === "/") out += e;
+          else if (e === "b") out += "\b"; else if (e === "f") out += "\f"; else if (e === "n") out += "\n"; else if (e === "r") out += "\r"; else if (e === "t") out += "\t";
+          else if (e === "u") {
+            var h = src.substr(i + 2, 4);
+            if (!/^[0-9a-fA-F]{4}$/.test(h)) fail("escape");
+            out += String.fromCharCode(parseInt(h, 16)); i += 4;
+          } else if (lenient && (e === "'" || e === "\n")) { out += e === "'" ? "'" : ""; }
+          else fail("escape");
+          i += 2; seg = i; continue;
+        }
+        if (c < " ") { if (!lenient) fail("ctrl"); fix("newline"); }
+        i++;
+      }
+    }
+    var NUM = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+    function num() {
+      var start = i, plus = false;
+      if (src[i] === "+") { if (!lenient) fail("number"); fix("plus"); plus = true; i++; }
+      if (lenient && src[i] === "." && /\d/.test(src[i + 1] || "")) { NUM.lastIndex = i + 1; var mm = NUM.exec(src); i = NUM.lastIndex; return { t: "n", v: "0." + mm[0] }; }
+      NUM.lastIndex = i;
+      var m = NUM.exec(src);
+      if (!m) { if (/^-?(NaN|Infinity)/.test(src.substr(i, 9))) { if (lenient) { fix("undef"); i += src.substr(i, 9).match(/^-?(NaN|Infinity)/)[0].length; return { t: "z" }; } } fail("number", start); }
+      i = NUM.lastIndex;
+      if (m[0] === "0" || m[0] === "-0") { if (/\d/.test(src[i] || "")) fail("zero", start); }
+      if (/[.eE]/.test(src[i] || "") && !lenient) fail("number");
+      return { t: "n", v: m[0] };
+    }
+    function word() {
+      var m = /^[A-Za-z_$][\w$]*/.exec(src.substr(i, 40)), w = m ? m[0] : "";
+      if (w === "true" || w === "false") { i += w.length; return { t: "b", v: w === "true" }; }
+      if (w === "null") { i += 4; return { t: "z" }; }
+      if (w === "True" || w === "False" || w === "None") {
+        if (!lenient) fail("python");
+        fix("python"); i += w.length; return w === "None" ? { t: "z" } : { t: "b", v: w === "True" };
+      }
+      if (lenient && (w === "undefined" || w === "NaN" || w === "Infinity")) { fix("undef"); i += w.length; return { t: "z" }; }
+      fail(w ? "literal" : "value");
+    }
+    var depth = 0, maxDepth = 0, count = 0;
+    function value() {
+      ws();
+      if (i >= n) fail("end", n);
+      var c = src[i]; count++;
+      if (c === "{") return obj();
+      if (c === "[") return arr();
+      if (c === '"' || c === "'" || CLOSE[c]) return { t: "s", v: str() };
+      if (c === "-" || c === "+" || c === "." || (c >= "0" && c <= "9")) return num();
+      return word();
+    }
+    function obj() {
+      var start = i; i++; depth++; if (depth > maxDepth) maxDepth = depth;
+      var node = { t: "o", k: [], v: [] }, seen = Object.create(null);
+      ws();
+      if (src[i] === "}") { i++; depth--; return node; }
+      for (;;) {
+        ws();
+        if (i >= n) fail("end", n);
+        var key, kAt = i, c = src[i];
+        if (c === '"' || c === "'" || CLOSE[c]) key = str();
+        else if (lenient && /[A-Za-z_$\d]/.test(c)) { var m = /^[A-Za-z_$\d][\w$-]*/.exec(src.substr(i, 200)); key = m[0]; i += key.length; fix("unquoted"); }
+        else if (c === "}" ) fail(lenient ? "key" : "trailing");
+        else fail("key");
+        if (seen[key]) dups.push([key, kAt]); seen[key] = true;
+        ws();
+        if (src[i] !== ":") fail(i >= n ? "end" : "colon");
+        i++;
+        node.k.push(key); node.v.push(value());
+        ws();
+        if (src[i] === ",") {
+          var commaAt = i; i++; ws();
+          if (src[i] === "}") { if (!lenient) fail("trailing", commaAt); fix("trailing"); i++; break; }
+          continue;
+        }
+        if (src[i] === "}") { i++; break; }
+        if (i >= n) fail("end", n);
+        if (lenient && (src[i] === '"' || /[A-Za-z_$]/.test(src[i]))) continue; // missing comma between properties
+        fail("objSep");
+      }
+      depth--; return node;
+    }
+    function arr() {
+      i++; depth++; if (depth > maxDepth) maxDepth = depth;
+      var node = { t: "a", v: [] };
+      ws();
+      if (src[i] === "]") { i++; depth--; return node; }
+      for (;;) {
+        node.v.push(value());
+        ws();
+        if (src[i] === ",") {
+          var commaAt = i; i++; ws();
+          if (src[i] === "]") { if (!lenient) fail("trailing", commaAt); fix("trailing"); i++; break; }
+          continue;
+        }
+        if (src[i] === "]") { i++; break; }
+        if (i >= n) fail("end", n);
+        fail("arrSep");
+      }
+      depth--; return node;
+    }
+    var root = value();
+    ws();
+    if (i < n) fail("after");
+    return { root: root, fixes: Object.keys(fixes), dups: dups, depth: maxDepth, count: count };
+  }
+
+  /* ---- Output ---- */
+  function sortNode(nd) {
+    if (nd.t === "o") {
+      var idx = nd.k.map(function (_, j) { return j; }).sort(function (a, b) { return nd.k[a] < nd.k[b] ? -1 : nd.k[a] > nd.k[b] ? 1 : a - b; });
+      return { t: "o", k: idx.map(function (j) { return nd.k[j]; }), v: idx.map(function (j) { return sortNode(nd.v[j]); }) };
+    }
+    if (nd.t === "a") return { t: "a", v: nd.v.map(sortNode) };
+    return nd;
+  }
+  function serialize(root, indent, hl) {
+    var out = [], nl = indent ? "\n" : "", sep = indent ? ": " : ":";
+    function q(s, cls) { var j = JSON.stringify(s); return hl ? '<span class="' + cls + '">' + esc(j) + "</span>" : j; }
+    function w(nd, pad) {
+      if (nd.t === "o" || nd.t === "a") {
+        var isO = nd.t === "o", len = nd.v.length;
+        if (!len) { out.push(isO ? "{}" : "[]"); return; }
+        var inner = pad + indent;
+        out.push(isO ? "{" : "[");
+        for (var j = 0; j < len; j++) {
+          out.push(nl + inner);
+          if (isO) { out.push(q(nd.k[j], "k")); out.push(sep); }
+          w(nd.v[j], inner);
+          if (j < len - 1) out.push(",");
+        }
+        out.push(nl + pad + (isO ? "}" : "]"));
+      } else if (nd.t === "s") out.push(q(nd.v, "s"));
+      else if (nd.t === "n") out.push(hl ? '<span class="n">' + nd.v + "</span>" : nd.v);
+      else if (nd.t === "b") out.push(hl ? '<span class="b">' + nd.v + "</span>" : String(nd.v));
+      else out.push(hl ? '<span class="z">null</span>' : "null");
+    }
+    w(root, "");
+    return out.join("");
+  }
+  function leafText(nd) { return nd.t === "s" ? JSON.stringify(nd.v) : nd.t === "n" ? nd.v : nd.t === "b" ? String(nd.v) : "null"; }
+  function treeNode(label, nd, open) {
+    if (nd.t !== "o" && nd.t !== "a") {
+      var d = document.createElement("div"); d.className = "leaf";
+      if (label !== null) { var k = document.createElement("span"); k.className = "k"; k.textContent = label + ": "; d.appendChild(k); }
+      var v = document.createElement("span"); v.className = nd.t; v.textContent = leafText(nd); d.appendChild(v);
+      return d;
+    }
+    var det = document.createElement("details"), sum = document.createElement("summary");
+    if (label !== null) { var kk = document.createElement("span"); kk.className = "k"; kk.textContent = label + ": "; sum.appendChild(kk); }
+    sum.appendChild(document.createTextNode(nd.t === "o" ? "{ }" : "[ ]"));
+    var c = document.createElement("span"); c.className = "cnt";
+    c.textContent = " " + nd.v.length.toLocaleString(LOC) + (nd.t === "o" ? (DE ? " Schlüssel" : (nd.v.length === 1 ? " key" : " keys")) : (DE ? " Einträge" : (nd.v.length === 1 ? " item" : " items")));
+    sum.appendChild(c); det.appendChild(sum);
+    var filled = false;
+    function fill() {
+      if (filled) return; filled = true;
+      var LIMIT = 2000;
+      for (var j = 0; j < nd.v.length && j < LIMIT; j++) det.appendChild(treeNode(nd.t === "o" ? JSON.stringify(nd.k[j]) : String(j), nd.v[j], false));
+      if (nd.v.length > LIMIT) { var more = document.createElement("div"); more.className = "leaf cnt"; more.textContent = "… +" + (nd.v.length - LIMIT).toLocaleString(LOC); det.appendChild(more); }
+    }
+    det.addEventListener("toggle", function () { if (det.open) fill(); });
+    if (open) { det.open = true; fill(); }
+    return det;
+  }
+
+  /* ---- UI ---- */
+  var input = $("js-in"), out = $("js-out"), tree = $("js-tree"), status = $("js-status");
+  var mode = "format", lastText = "", lastRoot = null, view = "text";
+  out.setAttribute("data-empty", T.empty);
+  function indentStr() { var v = $("js-indent").value; return v === "tab" ? "\t" : v === "4" ? "    " : "  "; }
+  function kb(n) { return n < 1024 ? n.toLocaleString(LOC) + " B" : n < 1048576 ? (n / 1024).toLocaleString(LOC, { maximumFractionDigits: 1 }) + " KB" : (n / 1048576).toLocaleString(LOC, { maximumFractionDigits: 1 }) + " MB"; }
+  function bytes(s) { return new Blob([s]).size; }
+  function lineCol(src, at) {
+    var before = src.slice(0, at), l = before.split("\n").length, c = at - before.lastIndexOf("\n");
+    return { l: l, c: c };
+  }
+  function excerpt(src, at) {
+    var lines = src.split("\n"), lc = lineCol(src, at), from = Math.max(1, lc.l - 1), to = Math.min(lines.length, lc.l + 1), w = String(to).length, html = [];
+    for (var k = from; k <= to; k++) {
+      var t = lines[k - 1].replace(/\t/g, " ");
+      if (t.length > 120) { var s0 = k === lc.l ? Math.max(0, lc.c - 60) : 0; t = (s0 ? "…" : "") + t.substr(s0, 120); if (k === lc.l && s0) lc.c = lc.c - s0 + 1; }
+      var no = String(k).padStart(w, " ") + " │ ";
+      if (k === lc.l) {
+        var ci = Math.min(lc.c - 1, t.length);
+        html.push(esc(no + t.slice(0, ci)) + "<mark>" + esc(t.charAt(ci) || " ") + "</mark>" + esc(t.slice(ci + 1)));
+      } else html.push(esc(no + t));
+    }
+    return html.join("\n");
+  }
+  function render(root, info) {
+    var r = $("js-sort").checked ? sortNode(root) : root;
+    var ind = mode === "minify" ? "" : indentStr();
+    lastText = serialize(r, ind, false);
+    var big = lastText.length > 1048576;
+    if (big) out.textContent = lastText; else out.innerHTML = serialize(r, ind, true);
+    lastRoot = r;
+    tree.innerHTML = "";
+    if (view === "tree") tree.appendChild(treeNode(null, r, true));
+    var msg = '<b class="ok">' + T.valid + "</b> " + info.count.toLocaleString(LOC) + " " + T.values + " · " + info.depth + " " + T.deep + " · " + kb(bytes(input.value)) + " → " + T.result + " " + kb(bytes(lastText));
+    if (big) msg += "<p>" + T.noColour + "</p>";
+    info.dups.slice(0, 3).forEach(function (d) { msg += '<p class="warn">' + esc(fmt(T.dup, { k: d[0], l: lineCol(input.value, d[1]).l })) + "</p>"; });
+    if (info.fixes && info.fixes.length && info.repaired) msg += "<p>" + T.repaired + " " + info.fixes.map(function (f) { return T.fix[f]; }).join(", ") + ".</p>";
+    status.className = "js-status ok"; status.innerHTML = msg;
+  }
+  function run(force) {
+    var src = input.value;
+    if (!src.trim()) { out.textContent = ""; tree.innerHTML = ""; lastText = ""; status.className = "js-status"; status.textContent = ""; return; }
+    if (!force && src.length > 1500000) { status.className = "js-status"; status.textContent = T.big; return; }
+    try { var ok = parse(src, false); render(ok.root, ok); }
+    catch (e) {
+      if (!e.code) throw e;
+      var lc = lineCol(src, Math.min(e.at, src.length)), rep = null;
+      try { rep = parse(src, true); } catch (e2) { rep = null; }
+      var html = '<b class="bad">' + T.invalid + "</b> " + fmt(T.at, lc) + ": " + esc(T.e[e.code] || T.e.value) + "<pre>" + excerpt(src, Math.min(e.at, src.length)) + "</pre>";
+      if (rep && rep.fixes.length) html += "<p>" + T.repairNote + " " + rep.fixes.map(function (f) { return T.fix[f]; }).join(", ") + ".</p>";
+      html += (rep && rep.fixes.length ? '<button type="button" class="btn" id="js-repair">' + T.repair + "</button>" : "") + '<button type="button" class="btn btn-ghost" id="js-goto">' + T.goto + "</button>";
+      status.className = "js-status bad"; status.innerHTML = html;
+      out.textContent = ""; tree.innerHTML = ""; lastText = "";
+      $("js-goto").onclick = function () { input.focus(); input.setSelectionRange(e.at, Math.min(e.at + 1, src.length)); var lh = parseFloat(getComputedStyle(input).lineHeight) || 20; input.scrollTop = Math.max(0, (lc.l - 4) * lh); };
+      if ($("js-repair")) $("js-repair").onclick = function () {
+        var p = parse(src, true);
+        mode = mode === "minify" ? "minify" : "format";
+        var r = $("js-sort").checked ? sortNode(p.root) : p.root;
+        input.value = serialize(r, mode === "minify" ? "" : indentStr(), false);
+        p.repaired = true;
+        render(p.root, p);
+      };
+    }
+  }
+  var timer;
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { run(false); }, 200); });
+  input.addEventListener("keydown", function (e) { // Tab inserts an indent instead of leaving the field
+    if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault(); var s = input.selectionStart; input.setRangeText("  ", s, input.selectionEnd, "end"); input.dispatchEvent(new Event("input"));
+    }
+  });
+  $("js-format").addEventListener("click", function () { mode = "format"; run(true); if (lastText) input.value = lastText; });
+  $("js-minify").addEventListener("click", function () { mode = "minify"; run(true); });
+  $("js-indent").addEventListener("change", function () { mode = "format"; run(true); });
+  $("js-sort").addEventListener("change", function () { run(true); });
+  $("js-clear").addEventListener("click", function () { input.value = ""; run(true); input.focus(); });
+  var GOOD = '{"name":"gatewardops","id":12345678901234567890,"active":true,"tags":["pdf","network","security"],"owner":{"team":"IT","since":2024,"contact":null},"ratio":0.75}';
+  var BAD = '{"name": "gatewardops", "id": 12345678901234567890, "active": True,\n  // a comment\n  \'tags\': ["pdf", "network", "security",],\n  owner: {"team": "IT", "since": 2024, "contact": None},\n}';
+  $("js-sample").addEventListener("click", function () { input.value = GOOD; mode = "format"; run(true); });
+  $("js-sample-bad").addEventListener("click", function () { input.value = BAD; mode = "format"; run(true); });
+  $("js-file").addEventListener("change", function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    f.text().then(function (t) { input.value = t; mode = "format"; run(true); });
+    this.value = "";
+  });
+  function flash(btn, txt) { var o = btn.textContent; btn.textContent = txt; setTimeout(function () { btn.textContent = o; }, 1400); }
+  $("js-copy").addEventListener("click", function () {
+    if (!lastText) return;
+    var b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(lastText) : Promise.reject()).then(function () { flash(b, T.copied); }, function () {
+      var r = document.createRange(); r.selectNodeContents(out); var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    });
+  });
+  $("js-download").addEventListener("click", function () {
+    if (!lastText) return;
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lastText + "\n"], { type: "application/json" }));
+    a.download = mode === "minify" ? "minified.json" : "formatted.json"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  });
+  function setView(v) {
+    view = v;
+    $("js-tab-text").setAttribute("aria-selected", v === "text"); $("js-tab-tree").setAttribute("aria-selected", v === "tree");
+    out.hidden = v !== "text"; tree.hidden = v !== "tree";
+    tree.setAttribute("aria-labelledby", "js-tab-tree");
+    if (v === "tree" && lastRoot && !tree.firstChild) tree.appendChild(treeNode(null, lastRoot, true));
+  }
+  $("js-tab-text").addEventListener("click", function () { setView("text"); });
+  $("js-tab-tree").addEventListener("click", function () { setView("tree"); });
+  // drag and drop a file onto the input
+  input.addEventListener("dragover", function (e) { e.preventDefault(); });
+  input.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return; e.preventDefault(); f.text().then(function (t) { input.value = t; mode = "format"; run(true); });
+  });
+  input.value = GOOD; mode = "format"; run(true);
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
