@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-l7gqSkBoWN4PszjR4J0+qedRVnbZ+0KpDGkGXO8kFHA=' 'sha256-OOIfeheYI36odBMWFztMvx5Nc4qPpr3LJYyW9WJmVOo=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-a6RQL7i0KVSjw+Jq1cFbh+zTxq3TKACqay7JPjy1LSM=' 'sha256-OOIfeheYI36odBMWFztMvx5Nc4qPpr3LJYyW9WJmVOo=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF-Tools — GatewardOps</title>
 <meta name="description" content="PDF-Dateien im Browser zusammenfügen, teilen, komprimieren, sortieren und umwandeln: Word, Bilder und Text in PDF – und PDF in Word, Text oder Bilder. Dateien werden nie hochgeladen.">
@@ -683,7 +683,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     async function rasterize(bytes, dpi, quality) {
       await libs();
-      var pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+      var pdf = await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
       var out = await PDFDocument.create();
       var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
       for (var i = 1; i <= pdf.numPages; i++) {
@@ -772,7 +772,7 @@ document.addEventListener("DOMContentLoaded", function () {
       try {
         var bytes = await readBytes(file);
         src = await loadPdf(file, bytes);
-        var pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+        var pdf = await pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
         for (var i = 1; i <= pdf.numPages; i++) {
           setStatus(status, "Seite " + i + " von " + pdf.numPages + " wird geladen …");
           var page = await pdf.getPage(i), vp0 = page.getViewport({ scale: 1 });
