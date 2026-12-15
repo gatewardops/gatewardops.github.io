@@ -1,0 +1,31 @@
+{
+ "seg": {
+  "ef4f341f0d": "JSON-Formatierer und -Validator — GatewardOps",
+  "7a98768c44": "JSON im Browser formatieren, prüfen und verkleinern – mit genauer Fehlerzeile und Ein-Klick-Reparatur typischer Fehler. Nichts wird hochgeladen.",
+  "d19936e1dd": "Tool · Text und Daten",
+  "e5ee034aca": "JSON-Formatierer",
+  "ee44580961": "JSON einfügen, um es lesbar zu machen, auf Fehler zu prüfen oder auf eine Zeile zu verkleinern. Fehler werden mit Zeile und Spalte angezeigt, typische Fehler lassen sich mit einem Klick reparieren. Nichts verlässt Ihr Gerät.",
+  "031a4e76f0": "JSON",
+  "041a5dec48": "Formatieren",
+  "39d4753251": "Verkleinern",
+  "aacf42132c": "Einrückung",
+  "cc64f2e8ef": "2 Leerzeichen",
+  "f2cec9650c": "4 Leerzeichen",
+  "fe06eb6459": "Tabulator",
+  "51217379bf": "Schlüssel sortieren",
+  "0f01ed56a1": "Beispiel",
+  "91e0ef2804": "Beispiel mit Fehlern",
+  "f11b878130": "Datei öffnen",
+  "719ea396ad": "Leeren",
+  "262c458942": "Ihr JSON",
+  "cec3a895c4": "Ansicht des Ergebnisses",
+  "f26356ddfc": "Formatiert",
+  "99f5ff6378": "Baum",
+  "a479c9c34e": "Herunterladen",
+  "64a40d2365": "Das JSON wird von einem strengen Parser gelesen, der direkt in dieser Seite läuft. Fehler werden deshalb mit genauer Zeile und Spalte angezeigt, und nichts wird irgendwohin gesendet.",
+  "a8dd1055c6": "Reparieren</b> behebt die üblichen Probleme beim Kopieren: Kommentare, überzählige Kommas, einfache Anführungszeichen, Schlüssel ohne Anführungszeichen, typografische Anführungszeichen und Pythons <code>True</code>, <code>False</code> und <code>None</code>.",
+  "0758715903": "Zahlen bleiben genau so, wie sie geschrieben sind. Lange IDs wie <code>12345678901234567890</code> werden nicht gerundet, wie es viele Formatierer tun.",
+  "26dfc6fa34": "Doppelte Schlüssel sind laut JSON-Standard erlaubt, aber meist ein Versehen. Sie werden deshalb als Warnung gemeldet.",
+  "dc7b88681b": "Auch große Dateien funktionieren. Ab 1 MB werden die Farben im Ergebnis abgeschaltet, damit die Seite schnell bleibt."
+ }
+}

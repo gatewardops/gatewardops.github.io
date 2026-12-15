@@ -1,0 +1,27 @@
+{
+ "seg": {
+  "33138d7aa7": "HEIC-zu-JPG-Konverter — GatewardOps",
+  "7f3ef6e882": "iPhone-Fotos (HEIC/HEIF) im Browser in JPG oder PNG umwandeln. Mehrere auf einmal, mit ZIP-Download. Fotos werden nie hochgeladen.",
+  "158928e324": "Tool · Alltagsdateien",
+  "93f5e13212": "HEIC-zu-JPG-Konverter",
+  "9cbf608fdd": "iPhones speichern Fotos als HEIC, das viele Windows-PCs, Websites und Formulare nicht öffnen können. Hier werden sie in JPG oder PNG umgewandelt, auch mehrere auf einmal. Die Fotos verlassen Ihr Gerät nicht.",
+  "c8b2e864ec": "Fotos",
+  "8471dfc332": "HEIC-Fotos hierher ziehen oder <u>Dateien auswählen</u></span> <span class=\"hc-small\">HEIC und HEIF von iPhone und iPad. Andere Bilder (PNG, WebP, AVIF) funktionieren auch.",
+  "041a5dec48": "Format",
+  "45c9d11599": "JPG",
+  "70fe60b7df": "PNG",
+  "a60f2c7360": "Qualität",
+  "b7152342a2": "Größe",
+  "983bb44096": "Originalgröße",
+  "ed3a13c86e": "Groß (max. 3840 px)",
+  "1afaea23bb": "Mittel (max. 2048 px)",
+  "472124e2e7": "Klein (max. 1280 px, für E-Mails)",
+  "b3f04aed27": "Alle herunterladen (ZIP)",
+  "719ea396ad": "Leeren",
+  "b7cbd38900": "Die Fotos werden in diesem Browser-Tab gelesen und umgewandelt. Safari kann HEIC selbst lesen. Andere Browser laden beim ersten Mal den Open-Source-Decoder <a href=\"https://github.com/alexcorvi/heic2any\">heic2any</a> von cdnjs; danach bleibt er für die Offline-Nutzung gespeichert.",
+  "810b51341c": "Die umgewandelten Bilder enthalten keine versteckten Metadaten. Der GPS-Standort, an dem ein Foto aufgenommen wurde, wird dadurch entfernt, ebenso das Aufnahmedatum.",
+  "840d112b73": "JPG mit Qualität 90 sieht für das Auge aus wie das Original und ist meist etwas größer als die HEIC-Datei. PNG nur wählen, wenn verlustfreie Bilder nötig sind – PNG-Dateien sind deutlich größer.",
+  "24028ddb1d": "Damit das iPhone gleich JPG speichert: <b>Einstellungen › Kamera › Formate</b> öffnen und <b>Maximale Kompatibilität</b> wählen.",
+  "70a9ae57da": "Sehr große Fotos (48 Megapixel) werden auf iPhone und iPad auf etwa 16 Megapixel verkleinert, weil Safari größere Bilder im Browser nicht verarbeiten kann."
+ }
+}

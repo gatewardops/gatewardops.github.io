@@ -1,0 +1,27 @@
+{
+ "seg": {
+  "877ac2a577": "Textvergleich (Diff) — GatewardOps",
+  "4959777076": "Zwei Texte nebeneinander vergleichen und jede hinzugefügte, entfernte und geänderte Zeile und jedes Wort sehen. Läuft im Browser, nichts wird hochgeladen.",
+  "d19936e1dd": "Tool · Text und Daten",
+  "bb8439c319": "Textvergleich",
+  "c01af22255": "Zwei Versionen eines Textes, einer Konfigurationsdatei oder einer Liste einfügen und genau sehen, was sich geändert hat – bis auf das einzelne Wort. Verglichen wird auf Ihrem Gerät.",
+  "ea17b8b7b9": "Zwei Texte",
+  "c0a8060f3b": "Original",
+  "f11b878130": "Datei öffnen",
+  "cb5424f677": "Geändert",
+  "55709331a7": "Leerzeichen ignorieren",
+  "b349ce00e7": "Groß-/Kleinschreibung ignorieren",
+  "972ad8d8a5": "Darstellung",
+  "5f65cb44b2": "Nebeneinander",
+  "7251926f41": "Eine Spalte",
+  "210dd62a81": "Tauschen",
+  "0f01ed56a1": "Beispiel",
+  "719ea396ad": "Leeren",
+  "af858e1241": "Unterschiede",
+  "a64d96fe19": "Die Zeilen werden mit dem Myers-Diff-Algorithmus verglichen – nach demselben Prinzip wie <code>git diff</code> –, sodass das Ergebnis so wenige Änderungen wie möglich zeigt.",
+  "6e78172ef7": "Geänderte Zeilen werden zusätzlich Wort für Wort verglichen, und genau die abweichenden Wörter werden hervorgehoben.",
+  "0cee633415": "Lange Abschnitte ohne Änderungen werden eingeklappt. Ein Klick darauf zeigt diese Zeilen.",
+  "2f85e4d371": "Leerzeichen ignorieren</b> behandelt Zeilen als gleich, wenn sich nur Einrückung oder Abstände unterscheiden. Das hilft bei neu formatiertem Code und Konfigurationsdateien.",
+  "79995060dd": "Beide Texte bleiben in dieser Seite. Sie werden weder hochgeladen noch gespeichert."
+ }
+}
