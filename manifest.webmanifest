@@ -1,0 +1,82 @@
+{
+ "id": "/",
+ "name": "GatewardOps",
+ "short_name": "GatewardOps",
+ "description": "Serious IT tools, surprisingly simple. PDF, images, network, security and more, all running on your device.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#121214",
+ "theme_color": "#121214",
+ "categories": [
+  "utilities",
+  "productivity",
+  "developer"
+ ],
+ "icons": [
+  {
+   "src": "/assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "PDF tools",
+   "url": "/tools/pdf.html",
+   "description": "Merge, split and compress PDFs",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Internet speed test",
+   "url": "/tools/speed.html",
+   "description": "Test your connection",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "HEIC to JPG",
+   "url": "/tools/heic.html",
+   "description": "Convert iPhone photos",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Image compressor",
+   "url": "/tools/image.html",
+   "description": "Shrink and resize photos",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
