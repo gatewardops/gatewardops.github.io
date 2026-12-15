@@ -44,6 +44,15 @@ Visitors can pick one of six colour schemes with the palette button in the heade
 
 Everything runs client-side. No cookies, no analytics, and no data is sent to a server.
 
+## Security
+
+The site is hardened without a server; the full write-up is in `guides/hardening-a-static-site.html`.
+
+- **Content Security Policy** in a `<meta>` tag on every page (GitHub Pages can't send custom headers). Inline scripts and event handlers are allowed only by their SHA-256 hash; each page may only contact the servers it needs. `scripts/csp.py` computes the hashes and rewrites the policy (`--check` lists stale pages); `scripts/build_i18n.py` applies it to the German pages after translation. Page-specific exceptions are listed in `EXTRA` in that script.
+- **Subresource Integrity** on every CDN library, including those loaded on first use.
+- **`/.well-known/security.txt`** (RFC 9116) with the contact address; served because of `.nojekyll`.
+- No cookies, no analytics; `localStorage` only holds the colour theme.
+
 ## Search, install and offline use
 
 - **Quick search**: `assets/theme.js` adds a search button to every page; Ctrl+K / Cmd+K or `/` opens it. The index of tools and pages (English and German names, descriptions and extra keywords) lives in that file.

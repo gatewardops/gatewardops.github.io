@@ -9,7 +9,7 @@ var CORE = ["/", "/de/", "/assets/theme.js", "/assets/themes.css", "/manifest.we
 var PAGES = ["tools/pdf.html", "tools/heic.html", "tools/image.html", "tools/qr.html", "tools/device-test.html", "tools/json.html", "tools/diff.html",
   "tools/password.html", "tools/hash.html", "tools/jwt.html", "tools/subnet.html", "tools/ipv6.html", "tools/chmod.html", "tools/cron.html",
   "tools/timestamp.html", "tools/shutdown.html", "tools/speed.html", "tools/myip.html", "tools/dns.html",
-  "guides/custom-domain-github-pages.html", "guides/automating-daily-news.html", "downloads/subnetting-cheat-sheet.html",
+  "guides/custom-domain-github-pages.html", "guides/automating-daily-news.html", "guides/hardening-a-static-site.html", "downloads/subnetting-cheat-sheet.html",
   "downloads/linux-command-reference.html", "projects/website.html", "projects/pdf-compressor.html"];
 var LIB_HOSTS = ["cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
