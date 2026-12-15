@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webcam, microphone and keyboard test — GatewardOps</title>
+<meta name="description" content="Check your webcam, microphone, speakers, keyboard and mouse in the browser before a video call. Nothing is recorded or uploaded.">
+<link rel="canonical" href="https://gatewardops.com/tools/device-test.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :root { --radius-sm: 6px; }
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0 0 16px; }
+  .panel h2 svg.i { width: 20px; height: 20px; color: var(--accent); }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  code { font-family: var(--font-mono); }
+  label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .cols > * { min-width: 0; }
+  .field-row { display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; min-width: 0; width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 11px 13px; font: 500 16px/1.3 var(--font-mono); transition: border-color .15s, box-shadow .15s; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.18); }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px/1.3 var(--font-sans); cursor: pointer; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+  .examples { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .examples button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px/1.5 var(--font-mono); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+  .examples button:hover { color: var(--accent); border-color: var(--accent); }
+  .error { color: var(--error); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
+  textarea { width: 100%; min-height: 120px; resize: vertical; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px 12px; font: 400 14px/1.5 var(--font-mono); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; color: var(--text-dim); flex-wrap: wrap; }
+  .file-row label { margin: 0; }
+  .file-row input[type="file"] { font: 400 13px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  .file-row input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
+  .copy-sm { background: none; border: 1px solid var(--line); color: var(--text-dim); border-radius: 4px; font: 500 12px/1.4 var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
+  .about li { margin: 0 0 6px; }
+  .related { margin-top: 24px; font-size: 15px; color: var(--text-dim); }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 560px) { .panel { padding: 18px; } .field-row { flex-wrap: wrap; } .field-row input[type="text"] { flex-basis: 100%; } .field-row .btn { flex: 1; } }
+
+  /* ===== Webcam, microphone and keyboard test ===== */
+  .panel + .panel { margin-top: 20px; }
+  .dt-jump { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 20px; }
+  .dt-jump a { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-dim); text-decoration: none; font-size: 14px; font-weight: 500; }
+  .dt-jump a:hover { color: var(--accent); border-color: var(--accent); }
+  .dt-jump svg.i { color: var(--accent); }
+  .panel { scroll-margin-top: 80px; }
+  .dt-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .dt-media { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .dt-video { position: relative; aspect-ratio: 16 / 9; background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; display: grid; place-items: center; }
+  .dt-video video { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .dt-video.on video { display: block; }
+  .dt-video.on .dt-ph { display: none; }
+  .dt-video.mirror video { transform: scaleX(-1); }
+  .dt-ph { color: var(--text-dim); font-size: 14px; margin: 0; padding: 16px; text-align: center; }
+  .dt-side { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+  .dt-sel-l { margin: 12px 0 -6px; }
+  .dt-side .dt-sel-l { margin: 0 0 -6px; }
+  select { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; font: 500 14px var(--font-sans); max-width: 100%; }
+  #mic-sel { margin-top: 12px; }
+  .dt-check { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 400; color: var(--text-dim); font-size: 14px; }
+  .dt-check input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .dt-info { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; font-size: 14px; }
+  .dt-info:empty { display: none; }
+  .dt-info dt { color: var(--text-dim); }
+  .dt-info dd { margin: 0; font-family: var(--font-mono); font-size: 13.5px; overflow-wrap: anywhere; }
+  .dt-msg { margin: 0; font-size: 14px; color: var(--text-dim); }
+  .dt-msg:empty { display: none; }
+  .dt-msg.bad { color: var(--error); }
+  .dt-meter { position: relative; height: 22px; margin: 18px 0 4px; border-radius: 6px; background: var(--bg-input); border: 1px solid var(--line); overflow: hidden; }
+  .dt-meter-bar { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--ok) 0 60%, var(--warn) 80%, var(--error)); transition: width .06s linear; }
+  .dt-meter-peak { position: absolute; top: 0; bottom: 0; width: 2px; left: 0; background: var(--text); opacity: .7; }
+  .dt-meter-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
+  .dt-verdict { margin: 12px 0; font-size: 15px; font-weight: 500; }
+  .dt-verdict.ok { color: var(--ok); }
+  .dt-verdict.warn { color: var(--warn); }
+  #mic-audio { width: 100%; max-width: 420px; margin: 0 0 12px; display: block; }
+  #mic-audio[hidden] { display: none; }
+  .dt-seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+  .dt-seg button { background: none; border: 0; color: var(--text-dim); font: 500 13px/1 var(--font-sans); padding: 9px 12px; cursor: pointer; }
+  .dt-seg button[aria-checked="true"] { background: rgba(var(--accent-rgb),.14); color: var(--accent); }
+  .dt-kopts { margin: 0 0 14px; gap: 10px 16px; }
+  .dt-kopts .btn { padding: 8px 14px; }
+  .dt-kbd-wrap { position: relative; border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: var(--bg-input); outline: none; cursor: pointer; container-type: inline-size; }
+  .dt-kbd-wrap:focus-visible, .dt-kbd-wrap.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.18); }
+  .dt-kbd { position: relative; width: 100%; }
+  .dt-kbd .k { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 5px; background: var(--bg-raised); color: var(--text-dim); font: 500 clamp(7px, 1.25cqw, 13px)/1.1 var(--font-sans); padding: 1px; overflow: hidden; white-space: nowrap; user-select: none; transition: background .08s, color .08s; }
+  .dt-kbd .k.done { border-color: rgba(var(--accent-rgb),.55); color: var(--text); background: rgba(var(--accent-rgb),.12); }
+  .dt-kbd .k.down { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .dt-kbd-hint { margin: 12px 0 0; text-align: center; font-size: 14px; color: var(--text-dim); }
+  .dt-kbd-wrap.active .dt-kbd-hint { color: var(--accent); }
+  .dt-kinfo { margin-top: 14px; grid-template-columns: repeat(4, auto 1fr); }
+  .dt-mouse { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+  .dt-pad { min-height: 180px; display: grid; place-items: center; text-align: center; padding: 18px; border: 2px dashed var(--line); border-radius: var(--radius); color: var(--text-dim); font-size: 15px; user-select: none; touch-action: none; }
+  .dt-pad:hover { border-color: var(--hover-border); }
+  .dt-btns { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+  .dt-btns li { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 14px; color: var(--text-dim); transition: background .08s; }
+  .dt-btns li.done { border-color: rgba(var(--accent-rgb),.55); color: var(--text); background: rgba(var(--accent-rgb),.10); }
+  .dt-btns li.done::before { content: "✓ "; color: var(--accent); }
+  .dt-btns li.down { background: var(--accent); color: var(--accent-ink); }
+  .dt-btns li.down::before { color: inherit; }
+  @media (max-width: 760px) { .dt-media, .dt-mouse { grid-template-columns: 1fr; } .dt-kinfo { grid-template-columns: auto 1fr; } }
+  .dt-sel-l[hidden], select[hidden] { display: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Everyday</p>
+    <h1>Webcam, mic and keyboard test</h1>
+    <p class="lead">Check your camera, microphone, speakers, keyboard and mouse before a Teams or Zoom call, or when something isn't working. Nothing is recorded or sent anywhere.</p>
+  </div>
+</div>
+<div class="wrap">
+  <nav class="dt-jump" aria-label="Tests on this page">
+    <a href="#cam"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg>Webcam</a>
+    <a href="#mic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4"/></svg>Microphone</a>
+    <a href="#spk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>Speakers</a>
+    <a href="#kbd"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1.5M6 14h1M9.5 14h5M17 14h1"/></svg>Keyboard</a>
+    <a href="#mouse"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v3"/></svg>Mouse</a>
+  </nav>
+
+  <section class="panel" id="cam" aria-labelledby="cam-h">
+    <h2 id="cam-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/></svg> Webcam</h2>
+    <div class="dt-media">
+      <div class="dt-video" id="cam-box">
+        <video id="cam-video" playsinline muted autoplay></video>
+        <p class="dt-ph" id="cam-ph">Your camera picture appears here.</p>
+      </div>
+      <div class="dt-side">
+        <div class="dt-row">
+          <button type="button" class="btn" id="cam-start">Start camera</button>
+          <button type="button" class="btn btn-ghost" id="cam-stop" hidden>Stop</button>
+        </div>
+        <label for="cam-sel" class="dt-sel-l" hidden>Camera</label>
+        <select id="cam-sel" hidden></select>
+        <label class="dt-check"><input type="checkbox" id="cam-mirror" checked> Mirror the picture</label>
+        <button type="button" class="btn btn-ghost" id="cam-snap" disabled>Take a photo</button>
+        <dl class="dt-info" id="cam-info"></dl>
+        <p class="dt-msg" id="cam-msg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="mic" aria-labelledby="mic-h">
+    <h2 id="mic-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v4"/></svg> Microphone</h2>
+    <div class="dt-row">
+      <button type="button" class="btn" id="mic-start">Start microphone</button>
+      <button type="button" class="btn btn-ghost" id="mic-stop" hidden>Stop</button>
+      <button type="button" class="btn btn-ghost" id="mic-rec" disabled>Record 5 seconds and play back</button>
+    </div>
+    <label for="mic-sel" class="dt-sel-l" hidden>Microphone</label>
+    <select id="mic-sel" hidden></select>
+    <div class="dt-meter" aria-hidden="true"><div class="dt-meter-bar" id="mic-bar"></div><div class="dt-meter-peak" id="mic-peak"></div></div>
+    <div class="dt-meter-scale" aria-hidden="true"><span>quiet</span><span>normal speech</span><span>loud</span></div>
+    <p class="dt-verdict" id="mic-verdict" role="status">Start the microphone, then speak or clap.</p>
+    <audio id="mic-audio" controls hidden></audio>
+    <dl class="dt-info" id="mic-info"></dl>
+    <p class="dt-msg" id="mic-msg" role="status"></p>
+  </section>
+
+  <section class="panel" id="spk" aria-labelledby="spk-h">
+    <h2 id="spk-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg> Speakers and headphones</h2>
+    <p class="hint">Play a short chime on the left side, the right side or both. If you hear it on the wrong side, the headphones are on the wrong way round or the balance is set off-centre.</p>
+    <div class="dt-row">
+      <button type="button" class="btn btn-ghost dt-spk" data-pan="-1">◀ Left</button>
+      <button type="button" class="btn dt-spk" data-pan="0">Both sides</button>
+      <button type="button" class="btn btn-ghost dt-spk" data-pan="1">Right ▶</button>
+    </div>
+  </section>
+
+  <section class="panel" id="kbd" aria-labelledby="kbd-h">
+    <h2 id="kbd-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h1M9.5 10h1M13 10h1M16.5 10h1.5M6 14h1M9.5 14h5M17 14h1"/></svg> Keyboard</h2>
+    <div class="dt-row dt-kopts">
+      <div class="dt-seg" role="radiogroup" aria-label="Keyboard layout">
+        <button type="button" role="radio" data-layout="ansi" aria-checked="true">US (ANSI)</button>
+        <button type="button" role="radio" data-layout="iso" aria-checked="false">European (ISO)</button>
+      </div>
+      <label class="dt-check"><input type="checkbox" id="kbd-num"> Number pad</label>
+      <button type="button" class="btn btn-ghost" id="kbd-reset">Reset</button>
+    </div>
+    <div class="dt-kbd-wrap" id="kbd-pad" tabindex="0" role="application" aria-label="Keyboard test area. Press keys to test them.">
+      <div class="dt-kbd" id="kbd-keys"></div>
+      <p class="dt-kbd-hint" id="kbd-hint">Click here, then press keys. Each key lights up while pressed and stays marked once it works.</p>
+    </div>
+    <dl class="dt-info dt-kinfo" id="kbd-info"></dl>
+  </section>
+
+  <section class="panel" id="mouse" aria-labelledby="mouse-h">
+    <h2 id="mouse-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v3"/></svg> Mouse and touchpad</h2>
+    <div class="dt-mouse">
+      <div class="dt-pad" id="m-pad" tabindex="0">Click, right-click, double-click and scroll inside this box.</div>
+      <ul class="dt-btns" id="m-btns">
+        <li data-b="0">Left</li><li data-b="1">Middle (wheel)</li><li data-b="2">Right</li><li data-b="3">Back (side)</li><li data-b="4">Forward (side)</li>
+        <li data-w="up">Scroll up</li><li data-w="down">Scroll down</li><li data-d="1">Double-click</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>The browser asks for permission before the camera or microphone starts. The picture and sound stay in this tab: nothing is recorded to a server, and the 5-second test recording is only kept until you leave the page.</li>
+      <li>If the camera or microphone is blocked, click the camera or lock icon in the address bar and allow it. On Windows, also check <b>Settings › Privacy &amp; security › Camera / Microphone</b>; on a Mac, <b>System Settings › Privacy &amp; Security</b>.</li>
+      <li>“In use by another app” usually means Teams, Zoom or another browser tab still has the camera. Close it and try again.</li>
+      <li>The keyboard test shows every key's name and code. Keys such as Fn, and some media or Windows key shortcuts, are handled by the system and never reach the browser.</li>
+      <li><b>Held at once</b> shows how many keys the keyboard reports together, which is useful for checking gaming keyboards (n-key rollover).</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+/* ===== Webcam, microphone, speaker, keyboard and mouse test ===== */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var DE = /^de/i.test(document.documentElement.lang);
+  var LOC = DE ? "de-DE" : "en-GB";
+  var MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  var T = DE ? {
+    camStart: "Kamera starten", micStart: "Mikrofon starten", starting: "Wird gestartet …",
+    res: "Auflösung", fps: "Bildrate", dev: "Gerät", rate: "Abtastrate", ch: "Kanäle", echo: "Echounterdrückung", on: "an", off: "aus",
+    camOk: "Die Kamera funktioniert.", snapName: "webcam-foto.png",
+    deny: "Der Zugriff wurde blockiert. Auf das Kamera- oder Schloss-Symbol in der Adressleiste klicken, den Zugriff erlauben und erneut versuchen. Unter Windows auch „Einstellungen › Datenschutz und Sicherheit“ prüfen, auf dem Mac „Systemeinstellungen › Datenschutz & Sicherheit“.",
+    noCam: "Es wurde keine Kamera gefunden. Ist sie angeschlossen, oder per Taste bzw. Abdeckung ausgeschaltet?",
+    noMic: "Es wurde kein Mikrofon gefunden. Ist es angeschlossen und in den Systemeinstellungen aktiviert?",
+    busy: "Das Gerät wird gerade von einer anderen App verwendet (z. B. Teams, Zoom oder ein anderer Browser-Tab) oder vom System gesperrt. Die App schließen und erneut versuchen.",
+    unsupported: "Dieser Browser erlaubt hier keinen Zugriff auf Kamera und Mikrofon.", other: "Start nicht möglich: ",
+    micIdle: "Mikrofon starten, dann sprechen oder klatschen.", micListen: "Bitte sprechen oder klatschen …", micOk: "Das Mikrofon funktioniert – wir hören Sie.",
+    micQuiet: "Sehr leise. Ist das richtige Mikrofon gewählt, oder ist es stummgeschaltet?", micSilent: "Noch nichts zu hören. Stummschaltung (oft eine Taste am Headset oder Laptop) und gewähltes Mikrofon prüfen.",
+    rec: "Aufnahme läuft … {s}", recDone: "Das wurde aufgenommen:", recNo: "Aufnehmen wird von diesem Browser nicht unterstützt.",
+    keyLast: "Letzte Taste", code: "Code", held: "Gleichzeitig gedrückt", max: "höchstens", tested: "Getestet", of: "von",
+    hint: "Hier klicken und dann Tasten drücken. Jede Taste leuchtet beim Drücken und bleibt markiert, wenn sie funktioniert.", hintOn: "Bereit – Tasten drücken. Zum Beenden außerhalb klicken.",
+    names: { Escape: "Esc", Tab: "Tab", CapsLock: "⇪", ShiftLeft: "⇧", ShiftRight: "⇧", ControlLeft: "Strg", ControlRight: "Strg", AltLeft: "Alt", AltRight: "Alt Gr", MetaLeft: "Win", MetaRight: "Win", ContextMenu: "Menü",
+      Enter: "↵", Backspace: "⌫", Space: "", PrintScreen: "Druck", ScrollLock: "Rollen", Pause: "Pause", Insert: "Einfg", Home: "Pos1", PageUp: "Bild↑", Delete: "Entf", End: "Ende", PageDown: "Bild↓", NumLock: "Num", NumpadEnter: "↵" }
+  } : {
+    camStart: "Start camera", micStart: "Start microphone", starting: "Starting…",
+    res: "Resolution", fps: "Frame rate", dev: "Device", rate: "Sample rate", ch: "Channels", echo: "Echo cancellation", on: "on", off: "off",
+    camOk: "The camera works.", snapName: "webcam-photo.png",
+    deny: "Access was blocked. Click the camera or lock icon in the address bar, allow access and try again. On Windows, also check Settings › Privacy & security; on a Mac, System Settings › Privacy & Security.",
+    noCam: "No camera was found. Is it plugged in, or switched off with a key or a privacy cover?",
+    noMic: "No microphone was found. Is it plugged in and enabled in the system settings?",
+    busy: "The device is in use by another app (for example Teams, Zoom or another browser tab) or blocked by the system. Close that app and try again.",
+    unsupported: "This browser doesn't allow camera and microphone access here.", other: "Couldn't start: ",
+    micIdle: "Start the microphone, then speak or clap.", micListen: "Speak or clap…", micOk: "The microphone works. We can hear you.",
+    micQuiet: "Very quiet. Is the right microphone selected, or is it muted?", micSilent: "Nothing heard yet. Check the mute switch (often a key on the headset or laptop) and the selected microphone.",
+    rec: "Recording… {s}", recDone: "This is what was recorded:", recNo: "This browser can't record audio.",
+    keyLast: "Last key", code: "Code", held: "Held at once", max: "max.", tested: "Tested", of: "of",
+    hint: "Click here, then press keys. Each key lights up while pressed and stays marked once it works.", hintOn: "Ready: press keys. Click outside to stop.",
+    names: { Escape: "Esc", Tab: "Tab", CapsLock: "Caps", ShiftLeft: "Shift", ShiftRight: "Shift", ControlLeft: "Ctrl", ControlRight: "Ctrl", AltLeft: "Alt", AltRight: "Alt", MetaLeft: "Win", MetaRight: "Win", ContextMenu: "Menu",
+      Enter: "Enter", Backspace: "⌫", Space: "", PrintScreen: "PrtSc", ScrollLock: "ScrLk", Pause: "Pause", Insert: "Ins", Home: "Home", PageUp: "PgUp", Delete: "Del", End: "End", PageDown: "PgDn", NumLock: "Num", NumpadEnter: "Enter" }
+  };
+  if (MAC) { T.names.MetaLeft = T.names.MetaRight = "⌘"; T.names.AltLeft = T.names.AltRight = "⌥"; T.names.ControlLeft = T.names.ControlRight = "⌃"; }
+  function sub(s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k]; }); }
+  function info(dl, rows) {
+    dl.innerHTML = "";
+    rows.forEach(function (r) { var dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = r[0]; dd.textContent = r[1]; dl.appendChild(dt); dl.appendChild(dd); });
+  }
+  function errText(e, kind) {
+    var n = e && e.name;
+    if (n === "NotAllowedError" || n === "SecurityError") return T.deny;
+    if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError") return kind === "cam" ? T.noCam : T.noMic;
+    if (n === "NotReadableError" || n === "TrackStartError" || n === "AbortError") return T.busy;
+    if (n === "unsupported") return T.unsupported;
+    return T.other + (e && e.message || n || "?");
+  }
+  function getMedia(c) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject({ name: "unsupported" });
+    return navigator.mediaDevices.getUserMedia(c);
+  }
+  function fillSelect(sel, label, kind, currentId) {
+    return navigator.mediaDevices.enumerateDevices().then(function (list) {
+      var devs = list.filter(function (d) { return d.kind === kind; });
+      sel.innerHTML = "";
+      devs.forEach(function (d, i) { var o = document.createElement("option"); o.value = d.deviceId; o.textContent = d.label || (kind === "videoinput" ? "Camera " : "Microphone ") + (i + 1); sel.appendChild(o); });
+      if (currentId) sel.value = currentId;
+      sel.hidden = label.hidden = devs.length < 2;
+    });
+  }
+
+  /* ---- Webcam ---- */
+  var camStream = null, video = $("cam-video"), box = $("cam-box"), fpsTimer = null;
+  function camStop() {
+    if (camStream) camStream.getTracks().forEach(function (t) { t.stop(); });
+    camStream = null; video.srcObject = null; box.classList.remove("on");
+    $("cam-stop").hidden = true; $("cam-start").hidden = false; $("cam-snap").disabled = true; clearInterval(fpsTimer);
+  }
+  function camStart(deviceId) {
+    var btn = $("cam-start"), msg = $("cam-msg");
+    btn.disabled = true; btn.textContent = T.starting; msg.textContent = ""; msg.className = "dt-msg";
+    if (camStream) camStream.getTracks().forEach(function (t) { t.stop(); });
+    getMedia({ video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (s) {
+      camStream = s; video.srcObject = s; box.classList.add("on");
+      $("cam-stop").hidden = false; btn.hidden = true; $("cam-snap").disabled = false;
+      var track = s.getVideoTracks()[0], st = track.getSettings ? track.getSettings() : {};
+      msg.textContent = T.camOk;
+      fillSelect($("cam-sel"), document.querySelector('label[for="cam-sel"]'), "videoinput", st.deviceId);
+      // measure the real frame rate
+      var frames = 0;
+      function count() { frames++; if (camStream && video.requestVideoFrameCallback) video.requestVideoFrameCallback(count); }
+      if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(count);
+      function show() {
+        var fps = video.requestVideoFrameCallback ? frames : st.frameRate;
+        frames = 0;
+        info($("cam-info"), [[T.res, (video.videoWidth || st.width || "?") + " × " + (video.videoHeight || st.height || "?")], [T.fps, fps ? Math.round(fps) + " fps" : "?"], [T.dev, track.label || "?"]]);
+      }
+      clearInterval(fpsTimer); setTimeout(show, 300); fpsTimer = setInterval(show, 1000);
+    }, function (e) { msg.textContent = errText(e, "cam"); msg.className = "dt-msg bad"; }).finally(function () { btn.disabled = false; btn.textContent = T.camStart; });
+  }
+  $("cam-start").addEventListener("click", function () { camStart(); });
+  $("cam-stop").addEventListener("click", camStop);
+  $("cam-sel").addEventListener("change", function () { camStart(this.value); });
+  $("cam-mirror").addEventListener("change", function () { box.classList.toggle("mirror", this.checked); });
+  box.classList.toggle("mirror", $("cam-mirror").checked);
+  $("cam-snap").addEventListener("click", function () {
+    if (!video.videoWidth) return;
+    var c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
+    var ctx = c.getContext("2d");
+    if ($("cam-mirror").checked) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(video, 0, 0);
+    c.toBlob(function (b) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = T.snapName; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+    }, "image/png");
+  });
+
+  /* ---- Microphone ---- */
+  var micStream = null, actx = null, raf = 0, heard = 0, loud = 0, startedAt = 0, peak = 0;
+  function micStop() {
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    micStream = null; cancelAnimationFrame(raf);
+    $("mic-bar").style.width = "0"; $("mic-peak").style.left = "0";
+    $("mic-stop").hidden = true; $("mic-start").hidden = false; $("mic-rec").disabled = true;
+  }
+  function ctx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!actx && AC) actx = new AC();
+    if (actx && actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  function micStart(deviceId) {
+    var btn = $("mic-start"), msg = $("mic-msg"), v = $("mic-verdict");
+    btn.disabled = true; btn.textContent = T.starting; msg.textContent = ""; msg.className = "dt-msg";
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    cancelAnimationFrame(raf);
+    var ac = ctx();
+    getMedia({ audio: deviceId ? { deviceId: { exact: deviceId } } : true, video: false }).then(function (s) {
+      micStream = s; heard = 0; loud = 0; peak = 0; startedAt = performance.now();
+      $("mic-stop").hidden = false; btn.hidden = true; $("mic-rec").disabled = !window.MediaRecorder;
+      var track = s.getAudioTracks()[0], st = track.getSettings ? track.getSettings() : {};
+      fillSelect($("mic-sel"), document.querySelector('label[for="mic-sel"]'), "audioinput", st.deviceId);
+      info($("mic-info"), [[T.dev, track.label || "?"], [T.rate, (st.sampleRate || (ac && ac.sampleRate) || "?") + " Hz"], [T.ch, st.channelCount || "?"], [T.echo, st.echoCancellation === false ? T.off : T.on]]);
+      v.textContent = T.micListen; v.className = "dt-verdict";
+      if (!ac) return;
+      var src = ac.createMediaStreamSource(s), an = ac.createAnalyser(); an.fftSize = 2048; src.connect(an);
+      var buf = new Float32Array(an.fftSize);
+      (function loop() {
+        if (!micStream) return;
+        if (an.getFloatTimeDomainData) an.getFloatTimeDomainData(buf);
+        else { var b8 = new Uint8Array(an.fftSize); an.getByteTimeDomainData(b8); for (var j = 0; j < b8.length; j++) buf[j] = (b8[j] - 128) / 128; }
+        var sum = 0; for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        var db = 20 * Math.log10(Math.sqrt(sum / buf.length) || 1e-8), pct = Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+        peak = Math.max(pct, peak - 0.4);
+        $("mic-bar").style.width = pct + "%"; $("mic-peak").style.left = peak + "%";
+        if (db > -42) heard++;
+        if (db > -30) loud++;
+        var t = performance.now() - startedAt;
+        if (loud > 8) { v.textContent = T.micOk; v.className = "dt-verdict ok"; }
+        else if (heard > 15 && t > 4000) { v.textContent = T.micQuiet; v.className = "dt-verdict warn"; }
+        else if (t > 7000 && !heard) { v.textContent = T.micSilent; v.className = "dt-verdict warn"; }
+        raf = requestAnimationFrame(loop);
+      })();
+    }, function (e) { msg.textContent = errText(e, "mic"); msg.className = "dt-msg bad"; }).finally(function () { btn.disabled = false; btn.textContent = T.micStart; });
+  }
+  $("mic-start").addEventListener("click", function () { micStart(); });
+  $("mic-stop").addEventListener("click", micStop);
+  $("mic-sel").addEventListener("change", function () { micStart(this.value); });
+  $("mic-rec").addEventListener("click", function () {
+    if (!micStream || !window.MediaRecorder) { $("mic-msg").textContent = T.recNo; return; }
+    var btn = this, label = btn.textContent, chunks = [], rec;
+    try { rec = new MediaRecorder(micStream); } catch (e) { $("mic-msg").textContent = T.recNo; return; }
+    rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      var au = $("mic-audio");
+      if (au.src) URL.revokeObjectURL(au.src);
+      au.src = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+      au.hidden = false; au.play().catch(function () {});
+      btn.disabled = false; btn.textContent = label;
+    };
+    btn.disabled = true; rec.start();
+    var left = 5; btn.textContent = sub(T.rec, { s: left });
+    var tm = setInterval(function () {
+      left--;
+      if (left <= 0 || rec.state !== "recording") { clearInterval(tm); if (rec.state === "recording") rec.stop(); return; }
+      btn.textContent = sub(T.rec, { s: left });
+    }, 1000);
+  });
+
+  /* ---- Speakers ---- */
+  [].forEach.call(document.querySelectorAll(".dt-spk"), function (b) {
+    b.addEventListener("click", function () {
+      var ac = ctx(); if (!ac) return;
+      var pan = +b.getAttribute("data-pan"), out = ac.destination, t0 = ac.currentTime + 0.05;
+      if (ac.createStereoPanner) { var p = ac.createStereoPanner(); p.pan.value = pan; p.connect(ac.destination); out = p; }
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+        var o = ac.createOscillator(), g = ac.createGain(), t = t0 + i * 0.16;
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 1);
+      });
+    });
+  });
+
+  /* ---- Keyboard ---- */
+  // [code, x, y, width, height] in key units. Main block 15 wide, navigation block from 15.25, number pad from 18.5.
+  function layout(iso, num) {
+    var K = [], x, i;
+    function row(y, keys, x0) { x = x0 || 0; keys.forEach(function (k) { if (typeof k === "number") { x += k; return; } var w = k[1] || 1; K.push([k[0], x, y, w, k[2] || 1]); x += w; }); }
+    function c(s) { return s.split(" ").map(function (k) { return [k]; }); }
+    row(0, [["Escape"], 1].concat(c("F1 F2 F3 F4"), [0.5], c("F5 F6 F7 F8"), [0.5], c("F9 F10 F11 F12")));
+    row(1.25, c("Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal").concat([["Backspace", 2]]));
+    row(2.25, [["Tab", 1.5]].concat(c("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight"), iso ? [["Enter", 1.5]] : [["Backslash", 1.5]]));
+    row(3.25, [["CapsLock", 1.75]].concat(c("KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote"), iso ? [["Backslash"], ["Enter", 1.25]] : [["Enter", 2.25]]));
+    row(4.25, (iso ? [["ShiftLeft", 1.25], ["IntlBackslash"]] : [["ShiftLeft", 2.25]]).concat(c("KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash"), [["ShiftRight", 2.75]]));
+    row(5.25, [["ControlLeft", 1.25], ["MetaLeft", 1.25], ["AltLeft", 1.25], ["Space", 6.25], ["AltRight", 1.25], ["MetaRight", 1.25], ["ContextMenu", 1.25], ["ControlRight", 1.25]]);
+    row(0, c("PrintScreen ScrollLock Pause"), 15.25);
+    row(1.25, c("Insert Home PageUp"), 15.25);
+    row(2.25, c("Delete End PageDown"), 15.25);
+    row(4.25, [["ArrowUp"]], 16.25);
+    row(5.25, c("ArrowLeft ArrowDown ArrowRight"), 15.25);
+    if (num) {
+      row(1.25, c("NumLock NumpadDivide NumpadMultiply NumpadSubtract"), 18.5);
+      row(2.25, c("Numpad7 Numpad8 Numpad9").concat([["NumpadAdd", 1, 2]]), 18.5);
+      row(3.25, c("Numpad4 Numpad5 Numpad6"), 18.5);
+      row(4.25, c("Numpad1 Numpad2 Numpad3").concat([["NumpadEnter", 1, 2]]), 18.5);
+      row(5.25, [["Numpad0", 2], ["NumpadDecimal"]], 18.5);
+    }
+    return { keys: K, w: num ? 22.5 : 18.25, h: 6.25 };
+  }
+  var US = { Backquote: "`", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/", IntlBackslash: "\\",
+    ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", NumpadDivide: "/", NumpadMultiply: "*", NumpadSubtract: "−", NumpadAdd: "+", NumpadDecimal: DE ? "," : "." };
+  var QWERTZ = { Backquote: "^", Minus: "ß", Equal: "´", BracketLeft: "Ü", BracketRight: "+", Backslash: "#", Semicolon: "Ö", Quote: "Ä", Comma: ",", Period: ".", Slash: "-", IntlBackslash: "<", KeyY: "Z", KeyZ: "Y" };
+  var layoutMap = null;
+  function label(code) {
+    if (T.names[code] !== undefined) return T.names[code];
+    if (layoutMap && layoutMap.get(code)) return layoutMap.get(code).toUpperCase();
+    if (DE && QWERTZ[code]) return QWERTZ[code];
+    if (/^Key/.test(code)) return code.slice(3);
+    if (/^Digit/.test(code)) return code.slice(5);
+    if (/^Numpad\d$/.test(code)) return code.slice(6);
+    if (/^F\d+$/.test(code)) return code;
+    return US[code] || code;
+  }
+  var iso = DE, num = window.matchMedia("(min-width: 1000px)").matches, tested = {}, down = {}, maxHeld = 0, lastInfo = null;
+  var keysEl = $("kbd-keys"), pad = $("kbd-pad");
+  function draw() {
+    var L = layout(iso, num), gap = 0.1;
+    keysEl.style.aspectRatio = L.w + " / " + L.h;
+    keysEl.innerHTML = "";
+    L.keys.forEach(function (k) {
+      var el = document.createElement("div");
+      el.className = "k" + (tested[k[0]] ? " done" : "") + (down[k[0]] ? " down" : "");
+      el.setAttribute("data-code", k[0]);
+      el.style.left = (k[1] / L.w * 100) + "%"; el.style.top = (k[2] / L.h * 100) + "%";
+      el.style.width = ((k[3] - gap) / L.w * 100) + "%"; el.style.height = ((k[4] - gap) / L.h * 100) + "%";
+      el.textContent = label(k[0]);
+      keysEl.appendChild(el);
+    });
+    stats();
+  }
+  function codesShown() { var s = {}; [].forEach.call(keysEl.querySelectorAll(".k"), function (e) { s[e.getAttribute("data-code")] = 1; }); return s; }
+  function stats() {
+    var shown = codesShown(), total = Object.keys(shown).length, done = Object.keys(tested).filter(function (c) { return shown[c]; }).length, held = Object.keys(down).length;
+    var rows = [];
+    if (lastInfo) rows.push([T.keyLast, lastInfo[0]], [T.code, lastInfo[1]]);
+    rows.push([T.held, held + " (" + T.max + " " + maxHeld + ")"], [T.tested, done + " " + T.of + " " + total]);
+    info($("kbd-info"), rows);
+  }
+  function mark(code, isDown) {
+    [].forEach.call(keysEl.querySelectorAll('[data-code="' + code + '"]'), function (e) { e.classList.toggle("down", isDown); if (tested[code]) e.classList.add("done"); });
+  }
+  pad.addEventListener("keydown", function (e) {
+    if (e.key === "Tab" && e.shiftKey && e.ctrlKey) return; // leave an escape route for keyboard users: Ctrl+Shift+Tab
+    e.preventDefault();
+    var code = e.code || e.key;
+    if (!e.repeat) { tested[code] = true; down[code] = true; maxHeld = Math.max(maxHeld, Object.keys(down).length); }
+    var k = e.key === " " ? "Space" : e.key;
+    lastInfo = [k, code + (e.location ? " · " + ["", DE ? "links" : "left", DE ? "rechts" : "right", "numpad"][e.location] : "")];
+    if (layoutMap === null && e.key.length === 1 && /^(Key|Digit|Bracket|Semicolon|Quote|Backquote|Backslash|Comma|Period|Slash|Minus|Equal|IntlBackslash)/.test(code)) {
+      var el = keysEl.querySelector('[data-code="' + code + '"]');
+      if (el && !e.shiftKey && !e.altKey && !e.ctrlKey) el.textContent = e.key.toUpperCase(); // learn the real layout from typing
+    }
+    mark(code, true); stats();
+  });
+  pad.addEventListener("keyup", function (e) {
+    e.preventDefault();
+    var code = e.code || e.key;
+    tested[code] = true; delete down[code];
+    if (/^Meta/.test(code)) down = {}; // macOS sends no keyup for other keys while Cmd is held
+    [].forEach.call(keysEl.querySelectorAll(".k.down"), function (el) { if (!down[el.getAttribute("data-code")]) el.classList.remove("down"); });
+    mark(code, false); stats();
+  });
+  pad.addEventListener("focus", function () { pad.classList.add("active"); $("kbd-hint").textContent = T.hintOn; });
+  pad.addEventListener("blur", function () { pad.classList.remove("active"); $("kbd-hint").textContent = T.hint; down = {}; [].forEach.call(keysEl.querySelectorAll(".k.down"), function (el) { el.classList.remove("down"); }); stats(); });
+  pad.addEventListener("click", function () { pad.focus(); });
+  [].forEach.call(document.querySelectorAll(".dt-seg button[data-layout]"), function (b) {
+    b.setAttribute("aria-checked", (b.getAttribute("data-layout") === "iso") === iso);
+    b.addEventListener("click", function () {
+      iso = b.getAttribute("data-layout") === "iso";
+      [].forEach.call(document.querySelectorAll(".dt-seg button[data-layout]"), function (x) { x.setAttribute("aria-checked", x === b); });
+      draw();
+    });
+  });
+  $("kbd-num").checked = num;
+  $("kbd-num").addEventListener("change", function () { num = this.checked; draw(); });
+  $("kbd-reset").addEventListener("click", function () { tested = {}; down = {}; maxHeld = 0; lastInfo = null; draw(); });
+  if (navigator.keyboard && navigator.keyboard.getLayoutMap) {
+    navigator.keyboard.getLayoutMap().then(function (m) { layoutMap = m; draw(); }, function () { layoutMap = null; });
+  }
+  draw();
+
+  /* ---- Mouse ---- */
+  var mpad = $("m-pad"), mb = $("m-btns");
+  function li(sel) { return mb.querySelector(sel); }
+  function flash(el) { if (!el) return; el.classList.add("done", "down"); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove("down"); }, 250); }
+  mpad.addEventListener("pointerdown", function (e) { var el = li('[data-b="' + e.button + '"]'); if (el) { el.classList.add("done", "down"); } if (e.button > 0) e.preventDefault(); });
+  window.addEventListener("pointerup", function (e) { var el = li('[data-b="' + e.button + '"]'); if (el) el.classList.remove("down"); });
+  ["mouseup", "auxclick"].forEach(function (t) { mpad.addEventListener(t, function (e) { if (e.button === 3 || e.button === 4) e.preventDefault(); }); }); // keep Back/Forward from leaving the page
+  mpad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  mpad.addEventListener("dblclick", function () { flash(li('[data-d="1"]')); });
+  mpad.addEventListener("wheel", function (e) { e.preventDefault(); if (e.deltaY) flash(li('[data-w="' + (e.deltaY < 0 ? "up" : "down") + '"]')); }, { passive: false });
+
+  window.addEventListener("pagehide", function () { camStop(); micStop(); });
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
