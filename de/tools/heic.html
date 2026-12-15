@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEIC-zu-JPG-Konverter — GatewardOps</title>
+<meta name="description" content="iPhone-Fotos (HEIC/HEIF) im Browser in JPG oder PNG umwandeln. Mehrere auf einmal, mit ZIP-Download. Fotos werden nie hochgeladen.">
+<link rel="canonical" href="https://gatewardops.com/de/tools/heic.html">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  :root { --radius-sm: 6px; }
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 0 0 16px; }
+  .panel h2 svg.i { width: 20px; height: 20px; color: var(--accent); }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  code { font-family: var(--font-mono); }
+  label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+  .cols > * { min-width: 0; }
+  .field-row { display: flex; gap: 8px; }
+  input[type="text"] { flex: 1; min-width: 0; width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 11px 13px; font: 500 16px/1.3 var(--font-mono); transition: border-color .15s, box-shadow .15s; }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(var(--accent-rgb),.18); }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--radius-sm); padding: 10px 16px; font: 600 15px/1.3 var(--font-sans); cursor: pointer; transition: filter .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); font-weight: 500; }
+  .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
+  .examples { margin: 10px 0 0; font-size: 13px; color: var(--text-dim); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .examples button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 400 13px/1.5 var(--font-mono); padding: 2px 8px; border-radius: 4px; cursor: pointer; }
+  .examples button:hover { color: var(--accent); border-color: var(--accent); }
+  .error { color: var(--error); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+  .note { font-size: 13px; color: var(--text-dim); margin: 12px 0 0; }
+  textarea { width: 100%; min-height: 120px; resize: vertical; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 10px 12px; font: 400 14px/1.5 var(--font-mono); }
+  .file-row { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; color: var(--text-dim); flex-wrap: wrap; }
+  .file-row label { margin: 0; }
+  .file-row input[type="file"] { font: 400 13px var(--font-sans); color: var(--text-dim); max-width: 100%; }
+  .file-row input[type="file"]::file-selector-button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; margin-right: 8px; cursor: pointer; font: 500 13px var(--font-sans); }
+  .copy-sm { background: none; border: 1px solid var(--line); color: var(--text-dim); border-radius: 4px; font: 500 12px/1.4 var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .copy-sm:hover { color: var(--accent); border-color: var(--accent); }
+  .about li { margin: 0 0 6px; }
+  .related { margin-top: 24px; font-size: 15px; color: var(--text-dim); }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+  @media (max-width: 560px) { .panel { padding: 18px; } .field-row { flex-wrap: wrap; } .field-row input[type="text"] { flex-basis: 100%; } .field-row .btn { flex: 1; } }
+
+  /* ===== HEIC to JPG converter ===== */
+  .hc-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; border: 2px dashed var(--line); border-radius: var(--radius); padding: 38px 18px; margin: 0; cursor: pointer; transition: border-color .15s, background .15s; font-weight: 400; }
+  .hc-drop:hover, .hc-drop.over, .hc-drop:focus-within { border-color: var(--accent); background: rgba(var(--accent-rgb),.05); }
+  .hc-drop svg.i { width: 34px; height: 34px; color: var(--accent); margin-bottom: 4px; }
+  .hc-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .hc-big { font-size: 17px; font-weight: 600; color: var(--text); }
+  .hc-big u { color: var(--accent); text-underline-offset: 3px; }
+  .hc-small { font-size: 14px; color: var(--text-dim); }
+  .hc-opts { display: flex; gap: 14px 28px; flex-wrap: wrap; align-items: flex-start; margin: 20px 0 0; }
+  .hc-opt { display: flex; flex-direction: column; gap: 6px; }
+  .hc-lab { font-size: 14px; font-weight: 500; margin: 0; }
+  .hc-lab output { color: var(--accent); font-family: var(--font-mono); margin-left: 4px; }
+  .hc-seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+  .hc-seg button { background: none; border: 0; color: var(--text-dim); font: 600 14px/1 var(--font-sans); padding: 10px 16px; cursor: pointer; }
+  .hc-seg button[aria-checked="true"] { background: rgba(var(--accent-rgb),.14); color: var(--accent); }
+  #hc-q { width: 200px; accent-color: var(--accent); margin: 11px 0; }
+  #hc-q-wrap[hidden] { display: none; }
+  select { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 9px 10px; font: 500 14px var(--font-sans); }
+  .hc-list { list-style: none; margin: 8px 0 0; padding: 0; }
+  .hc-list li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+  .hc-thumb { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; background: var(--bg-input); border: 1px solid var(--line-soft); display: grid; place-items: center; }
+  .hc-name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hc-meta { font-size: 13px; color: var(--text-dim); }
+  .hc-meta.bad { color: var(--error); }
+  .hc-meta .ok { color: var(--ok); }
+  .hc-spin { width: 22px; height: 22px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: hc-rot .8s linear infinite; }
+  @keyframes hc-rot { to { transform: rotate(360deg); } }
+  .hc-dl { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding: 8px 12px; font-size: 14px; }
+  .hc-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line-soft); padding-top: 16px; margin-top: 4px; }
+  .hc-foot[hidden] { display: none; }
+  .hc-sum { margin: 0; font-size: 14px; color: var(--text-dim); }
+  .hc-btns { display: flex; gap: 8px; }
+  @media (max-width: 560px) { .hc-list li { grid-template-columns: 48px minmax(0, 1fr); } .hc-thumb { width: 48px; height: 48px; } .hc-list li > :last-child { grid-column: 2; justify-self: start; } #hc-q { width: 160px; } }
+  @media (prefers-reduced-motion: reduce) { .hc-spin { animation-duration: 3s; } }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/tools/heic.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/tools/heic.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/tools/heic.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#tools">← Alle Tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Alltagsdateien</p>
+    <h1>HEIC-zu-JPG-Konverter</h1>
+    <p class="lead">iPhones speichern Fotos als HEIC, das viele Windows-PCs, Websites und Formulare nicht öffnen können. Hier werden sie in JPG oder PNG umgewandelt, auch mehrere auf einmal. Die Fotos verlassen Ihr Gerät nicht.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="hc-h">
+    <h2 id="hc-h"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg> Fotos</h2>
+    <label class="hc-drop" id="hc-drop" for="hc-file">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.5"/><path d="m21 16-5-5-9 9"/></svg>
+      <span class="hc-big">HEIC-Fotos hierher ziehen oder <u>Dateien auswählen</u></span> <span class="hc-small">HEIC und HEIF von iPhone und iPad. Andere Bilder (PNG, WebP, AVIF) funktionieren auch.</span>
+      <input type="file" id="hc-file" multiple accept=".heic,.heif,image/heic,image/heif,image/*">
+    </label>
+    <div class="hc-opts">
+      <div class="hc-opt">
+        <span class="hc-lab" id="hc-fmt-l">Format</span>
+        <div class="hc-seg" role="radiogroup" aria-labelledby="hc-fmt-l">
+          <button type="button" role="radio" data-fmt="jpeg" aria-checked="true">JPG</button>
+          <button type="button" role="radio" data-fmt="png" aria-checked="false">PNG</button>
+        </div>
+      </div>
+      <div class="hc-opt" id="hc-q-wrap">
+        <label class="hc-lab" for="hc-q">Qualität <output id="hc-q-out">90</output></label>
+        <input type="range" id="hc-q" min="50" max="100" step="1" value="90">
+      </div>
+      <div class="hc-opt">
+        <label class="hc-lab" for="hc-size">Größe</label>
+        <select id="hc-size">
+          <option value="0">Originalgröße</option>
+          <option value="3840">Groß (max. 3840 px)</option>
+          <option value="2048">Mittel (max. 2048 px)</option>
+          <option value="1280">Klein (max. 1280 px, für E-Mails)</option>
+        </select>
+      </div>
+    </div>
+    <p class="error" id="hc-error" role="alert"></p>
+    <ul class="hc-list" id="hc-list" aria-live="polite"></ul>
+    <div class="hc-foot" id="hc-foot" hidden>
+      <p class="hc-sum" id="hc-sum"></p>
+      <div class="hc-btns">
+        <button type="button" class="btn" id="hc-zip">Alle herunterladen (ZIP)</button>
+        <button type="button" class="btn btn-ghost" id="hc-clear">Leeren</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="about">
+    <h2>So funktioniert es</h2>
+    <ul>
+      <li>Die Fotos werden in diesem Browser-Tab gelesen und umgewandelt. Safari kann HEIC selbst lesen. Andere Browser laden beim ersten Mal den Open-Source-Decoder <a href="https://github.com/alexcorvi/heic2any">heic2any</a> von cdnjs; danach bleibt er für die Offline-Nutzung gespeichert.</li>
+      <li>Die umgewandelten Bilder enthalten keine versteckten Metadaten. Der GPS-Standort, an dem ein Foto aufgenommen wurde, wird dadurch entfernt, ebenso das Aufnahmedatum.</li>
+      <li>JPG mit Qualität 90 sieht für das Auge aus wie das Original und ist meist etwas größer als die HEIC-Datei. PNG nur wählen, wenn verlustfreie Bilder nötig sind – PNG-Dateien sind deutlich größer.</li>
+      <li>Damit das iPhone gleich JPG speichert: <b>Einstellungen › Kamera › Formate</b> öffnen und <b>Maximale Kompatibilität</b> wählen.</li>
+      <li>Sehr große Fotos (48 Megapixel) werden auf iPhone und iPad auf etwa 16 Megapixel verkleinert, weil Safari größere Bilder im Browser nicht verarbeiten kann.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+
+<script>
+/* ===== HEIC to JPG/PNG converter (native decoding in Safari, heic2any elsewhere; ZIP download) ===== */
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var DE = /^de/i.test(document.documentElement.lang);
+  var LOC = DE ? "de-DE" : "en-GB";
+  var T = DE ? {
+    wait: "Wartet …", working: "Wird umgewandelt …", loading: "Decoder wird geladen (einmalig, ca. 1,3 MB) …", download: "Herunterladen",
+    failed: "Konnte nicht gelesen werden. Ist es wirklich ein Foto?", libFail: "Der HEIC-Decoder konnte nicht geladen werden. Besteht eine Internetverbindung? Inhaltsblocker können cdnjs.cloudflare.com blockieren.",
+    notImage: "Das ist kein Bild.", shrunk: "auf {w} × {h} verkleinert, damit es im Browser passt", sum: "{n} von {t} umgewandelt · {s} insgesamt", one: "Foto", many: "Fotos",
+    zipping: "ZIP wird erstellt …"
+  } : {
+    wait: "Waiting…", working: "Converting…", loading: "Loading the decoder (once, about 1.3 MB)…", download: "Download",
+    failed: "Couldn't be read. Is it really a photo?", libFail: "The HEIC decoder couldn't be loaded. Are you online? Content blockers sometimes block cdnjs.cloudflare.com.",
+    notImage: "This isn't a picture.", shrunk: "reduced to {w} × {h} to fit in the browser", sum: "{n} of {t} converted · {s} in total", one: "photo", many: "photos",
+    zipping: "Creating the ZIP…"
+  };
+  var LIB = "https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js";
+  var SRI = "sha512-VjmsArkf8Vv2yyvbXCyVxp+R3n4N2WyS1GEQ+YQxa7Hu0tx836WpY4nW9/T1W5JBmvuIsxkVH/DlHgp7NEMjDw==";
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var MAX_AREA = IOS ? 16700000 : 120000000; // Safari on iOS refuses canvases above ~16.7 megapixels
+  var fmt = "jpeg", items = [], queue = Promise.resolve(), libPromise = null;
+
+  function kb(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)).toLocaleString(LOC) + " KB" : (n / 1048576).toLocaleString(LOC, { maximumFractionDigits: 1 }) + " MB"; }
+  function sub(s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k]; }); }
+  function loadLib() {
+    if (window.heic2any) return Promise.resolve();
+    if (!libPromise) libPromise = new Promise(function (ok, no) {
+      var s = document.createElement("script");
+      s.src = LIB; s.integrity = SRI; s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
+      s.onload = function () { window.heic2any ? ok() : no(new Error("lib")); };
+      s.onerror = function () { libPromise = null; no(new Error("lib")); };
+      document.head.appendChild(s);
+    });
+    return libPromise;
+  }
+  function isHeic(f) { return /\.(heic|heif)$/i.test(f.name) || /image\/hei[cf]/i.test(f.type); }
+  function bitmapFrom(blob) {
+    if (window.createImageBitmap) return createImageBitmap(blob, { imageOrientation: "from-image" }).catch(function () { return createImageBitmap(blob); });
+    return new Promise(function (ok, no) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = URL.createObjectURL(blob); });
+  }
+  function settings() { return { type: "image/" + fmt, q: +$("hc-q").value / 100, max: +$("hc-size").value }; }
+
+  // Returns a promise of { blob, w, h, shrunk }
+  function convert(file, st, setStatus) {
+    function draw(src) {
+      var w = src.width, h = src.height, scale = 1, forced = false;
+      if (st.max && Math.max(w, h) > st.max) scale = st.max / Math.max(w, h);
+      if (w * h * scale * scale > MAX_AREA) { scale = Math.sqrt(MAX_AREA / (w * h)); forced = true; }
+      var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+      var c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      var ctx = c.getContext("2d");
+      if (st.type === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cw, ch); } // JPG has no transparency
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(src, 0, 0, cw, ch);
+      if (src.close) src.close();
+      return new Promise(function (ok, no) {
+        c.toBlob(function (b) { c.width = c.height = 0; b ? ok({ blob: b, w: cw, h: ch, shrunk: forced }) : no(new Error("encode")); }, st.type, st.q);
+      });
+    }
+    // 1) the browser's own decoder (Safari reads HEIC; every browser reads PNG, WebP and so on)
+    return bitmapFrom(file).then(draw, function () {
+      if (!isHeic(file)) throw new Error(/^image\//.test(file.type) || !file.type ? "read" : "notImage");
+      // 2) heic2any (libheif compiled to JavaScript)
+      if (!window.heic2any) setStatus(T.loading);
+      return loadLib().then(function () {
+        setStatus(T.working);
+        return new Promise(function (r) { setTimeout(r, 30); }); // let the status paint before the decoder blocks the page
+      }).then(function () {
+        return window.heic2any({ blob: file, toType: "image/png" });
+      }).then(function (out) {
+        return bitmapFrom(Array.isArray(out) ? out[0] : out);
+      }).then(draw);
+    });
+  }
+
+  var list = $("hc-list");
+  function addFiles(files) {
+    $("hc-error").textContent = "";
+    [].forEach.call(files, function (f) {
+      var li = document.createElement("li");
+      li.innerHTML = '<div class="hc-thumb"><div class="hc-spin" aria-hidden="true"></div></div><div><div class="hc-name"></div><div class="hc-meta"></div></div><div></div>';
+      li.querySelector(".hc-name").textContent = f.name;
+      var meta = li.querySelector(".hc-meta"); meta.textContent = kb(f.size) + " · " + T.wait;
+      list.appendChild(li);
+      var it = { file: f, li: li, out: null, name: f.name.replace(/\.[^.]+$/, "") };
+      items.push(it);
+      var st = settings();
+      queue = queue.then(function () {
+        if (items.indexOf(it) < 0) return; // cleared meanwhile
+        meta.textContent = kb(f.size) + " · " + T.working;
+        return convert(f, st, function (s) { meta.textContent = kb(f.size) + " · " + s; }).then(function (r) {
+          it.out = r.blob; it.ext = st.type === "image/png" ? ".png" : ".jpg";
+          var url = URL.createObjectURL(r.blob);
+          var img = document.createElement("img"); img.className = "hc-thumb"; img.alt = ""; img.src = url;
+          li.firstChild.replaceWith(img);
+          li.querySelector(".hc-name").textContent = it.name + it.ext;
+          meta.innerHTML = "";
+          meta.appendChild(document.createTextNode(kb(f.size) + " → "));
+          var b = document.createElement("span"); b.className = "ok"; b.textContent = kb(r.blob.size); meta.appendChild(b);
+          meta.appendChild(document.createTextNode(" · " + r.w.toLocaleString(LOC) + " × " + r.h.toLocaleString(LOC) + " px" + (r.shrunk ? " · " + sub(T.shrunk, { w: r.w, h: r.h }) : "")));
+          var a = document.createElement("a"); a.className = "btn btn-ghost hc-dl"; a.href = url; a.download = it.name + it.ext; a.textContent = T.download;
+          li.lastChild.appendChild(a);
+        }, function (e) {
+          meta.className = "hc-meta bad";
+          meta.textContent = e && e.message === "lib" ? T.libFail : e && e.message === "notImage" ? T.notImage : T.failed;
+          li.firstChild.innerHTML = "✗";
+        }).then(summary);
+      });
+    });
+    summary();
+  }
+  function summary() {
+    var done = items.filter(function (i) { return i.out; }), total = done.reduce(function (s, i) { return s + i.out.size; }, 0);
+    $("hc-foot").hidden = !items.length;
+    $("hc-zip").hidden = done.length < 2;
+    $("hc-sum").textContent = sub(T.sum, { n: done.length, t: items.length, s: kb(total) });
+  }
+
+  /* ---- Minimal ZIP writer (stored, no compression: JPG and PNG are already compressed) ---- */
+  var CRC = (function () { var t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u8) { var c = 0xFFFFFFFF; for (var i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) { // files: [{name, data: Uint8Array}]
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0, d = new Date();
+    var time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(function (f) {
+      var name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+      var h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true); h.setUint32(18, size, true); h.setUint32(22, size, true);
+      h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+      parts.push(h.buffer, name, f.data);
+      var c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true);
+      c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+      central.push(c.buffer, name);
+      offset += 30 + name.length + size;
+    });
+    var cdSize = central.reduce(function (s, p) { return s + p.byteLength; }, 0);
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [e.buffer]), { type: "application/zip" });
+  }
+  $("hc-zip").addEventListener("click", function () {
+    var btn = this, done = items.filter(function (i) { return i.out; }), used = {};
+    btn.disabled = true; var label = btn.textContent; btn.textContent = T.zipping;
+    Promise.all(done.map(function (i) { return i.out.arrayBuffer(); })).then(function (bufs) {
+      var files = done.map(function (it, k) {
+        var n = it.name + it.ext, base = it.name, c = 2;
+        while (used[n.toLowerCase()]) n = base + " (" + (c++) + ")" + it.ext;
+        used[n.toLowerCase()] = 1;
+        return { name: n, data: new Uint8Array(bufs[k]) };
+      });
+      var a = document.createElement("a"); a.href = URL.createObjectURL(zip(files)); a.download = DE ? "fotos.zip" : "photos.zip";
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+    }).finally(function () { btn.disabled = false; btn.textContent = label; });
+  });
+  $("hc-clear").addEventListener("click", function () {
+    items.forEach(function (i) { var a = i.li.querySelector("a"); if (a) URL.revokeObjectURL(a.href); });
+    items = []; list.innerHTML = ""; summary();
+  });
+
+  /* ---- Inputs ---- */
+  var drop = $("hc-drop"), input = $("hc-file");
+  input.addEventListener("change", function () { if (input.files.length) addFiles(input.files); input.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) { e.preventDefault(); if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+  document.addEventListener("paste", function (e) { var f = e.clipboardData && e.clipboardData.files; if (f && f.length) addFiles(f); });
+  [].forEach.call(document.querySelectorAll(".hc-seg button"), function (b) {
+    b.addEventListener("click", function () {
+      fmt = b.getAttribute("data-fmt");
+      [].forEach.call(document.querySelectorAll(".hc-seg button"), function (x) { x.setAttribute("aria-checked", x === b); });
+      $("hc-q-wrap").hidden = fmt !== "jpeg";
+    });
+  });
+  $("hc-q").addEventListener("input", function () { $("hc-q-out").textContent = this.value; });
+  // Start loading the decoder early when the browser can't read HEIC itself, so the first photo converts faster.
+  if (!IOS && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
+    input.addEventListener("click", function () { loadLib().catch(function () {}); }, { once: true });
+  }
+  summary();
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
