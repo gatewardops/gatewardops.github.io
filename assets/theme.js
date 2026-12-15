@@ -93,6 +93,7 @@
     ["tools/cron.html", "admin", "Cron explainer", "Any crontab schedule in plain English, with its next run times.", "Cron-Erklärer", "Jeder Crontab-Zeitplan in Klartext erklärt, mit den nächsten Ausführungszeiten.", "crontab schedule zeitplan"],
     ["tools/timestamp.html", "admin", "Timestamp converter", "Unix time, ISO dates and Active Directory values in any time zone.", "Zeitstempel-Umrechner", "Unix-Zeit, ISO-Daten und Active-Directory-Werte in jeder Zeitzone.", "epoch unix date datum time zeit timezone zeitzone"],
     ["tools/shutdown.html", "admin", "Shutdown timer", "Shut down, restart or sleep Windows, macOS or Linux after a countdown.", "Shutdown-Timer", "Windows, macOS oder Linux per Countdown herunterfahren, neu starten oder schlafen legen.", "herunterfahren restart neustart sleep timer"],
+    ["guides/hardening-a-static-site.html", "guide", "Hardening a static site on GitHub Pages", "Content Security Policy, SRI, SPF, DKIM, DMARC, CAA and security.txt.", "Eine statische Website auf GitHub Pages absichern", "Content Security Policy, SRI, SPF, DKIM, DMARC, CAA und security.txt.", "security sicherheit csp headers dmarc spf dkim caa hsts"],
     ["guides/custom-domain-github-pages.html", "guide", "Custom domain on GitHub Pages", "DNS records, HTTPS and the mistakes to avoid.", "Eigene Domain auf GitHub Pages", "DNS-Einträge, HTTPS und typische Fehler.", "dns domain https"],
     ["guides/automating-daily-news.html", "guide", "Automating a daily news page", "A scheduled GitHub Actions job that updates the site.", "Eine tägliche News-Seite automatisieren", "Ein geplanter GitHub-Actions-Job, der die Seite aktualisiert.", "github actions news automation automatisierung"],
     ["downloads/network-diagnostics.ps1", "download", "Network diagnostics script", "PowerShell script that checks your network step by step.", "Netzwerk-Diagnoseskript", "PowerShell-Skript, das das Netzwerk Schritt für Schritt prüft.", "powershell windows script skript"],
@@ -189,6 +190,7 @@
   input.addEventListener("keydown", function (e) {
     if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1, true); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1, true); }
+    else if (e.key === "Escape") { e.preventDefault(); dlg.close(); } // one press closes, even with text typed
     else if (e.key === "Enter") {
       var a = list.querySelectorAll("a")[active];
       if (a) { e.preventDefault(); dlg.close(); if (e.ctrlKey || e.metaKey) window.open(a.href, "_blank"); else location.href = a.href; }
