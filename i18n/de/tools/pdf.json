@@ -317,8 +317,8 @@
    ">Quellcode auf GitHub</a>"
   ],
   [
-   "\"The PDF libraries could not be loaded. Check your connection or content blocker, then reload the page.\"",
-   "\"Die PDF-Bibliotheken konnten nicht geladen werden. Bitte Verbindung oder Inhaltsblocker prüfen und die Seite neu laden.\""
+   "\"The PDF libraries could not be loaded. Check your connection or content blocker, then try again.\"",
+   "\"Die PDF-Bibliotheken konnten nicht geladen werden. Bitte Verbindung oder Inhaltsblocker prüfen und erneut versuchen.\""
   ],
   [
    "file.name + \" is password-protected. Remove the password, then try again.\"",
