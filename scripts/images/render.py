@@ -1,7 +1,7 @@
-"""Renders the link-preview images (assets/og.png, assets/og-de.png) and the app icons (assets/icons/).
+"""Renders the link-preview images (assets/og.png, assets/og-de.png) and the app icons (assets/icon-*.png, assets/apple-touch-icon.png).
 
-Run by .github/workflows/images.yml with Playwright's Chromium, so the text uses the site's real fonts (IBM Plex from Google Fonts).
-To change the preview text, edit PREVIEWS below and push: the workflow renders and commits the new images.
+Run it by hand after changing the headline: pip install playwright pillow, python -m playwright install chromium,
+then python scripts/images/render.py. Playwright's Chromium loads the site's real fonts (IBM Plex from Google Fonts).
 """
 import asyncio
 import pathlib
@@ -62,7 +62,6 @@ def icon_html(size, style):
 
 
 async def main():
-    (ROOT / "assets" / "icons").mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
         browser = await p.chromium.launch()
         page = await browser.new_page(viewport={"width": 1200, "height": 630})
@@ -76,12 +75,12 @@ async def main():
         for name, (size, style) in ICONS.items():
             await page.set_viewport_size({"width": size, "height": size})
             await page.set_content(icon_html(size, style))
-            await page.screenshot(path=str(ROOT / "assets" / "icons" / name), omit_background=(style == "round"))
-            print("rendered assets/icons/" + name)
+            await page.screenshot(path=str(ROOT / "assets" / name), omit_background=(style == "round"))
+            print("rendered assets/" + name)
         await browser.close()
     try:  # smaller files, same pixels
         from PIL import Image
-        for f in [ROOT / "assets" / n for n in PREVIEWS] + [ROOT / "assets" / "icons" / n for n in ICONS]:
+        for f in [ROOT / "assets" / n for n in PREVIEWS] + [ROOT / "assets" / n for n in ICONS]:
             Image.open(f).save(f, optimize=True)
     except ImportError:
         pass
