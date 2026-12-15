@@ -361,7 +361,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".btn").forEach(function (b) { b.disabled = true; });
     document.querySelectorAll('.status[role="status"]').forEach(function (s) {
       s.className = "status error";
-      s.textContent = "Die PDF-Bibliotheken konnten nicht geladen werden. Bitte Verbindung oder Inhaltsblocker prüfen und die Seite neu laden.";
+      s.textContent = "The PDF libraries could not be loaded. Check your connection or content blocker, then reload the page.";
     });
     return;
   }
