@@ -37,8 +37,18 @@ Visitors can pick one of six colour schemes with the palette button in the heade
 - **What's my IP** (`tools/myip.html`): public IPv4 and IPv6 via Cloudflare's trace endpoint over forced IPv4/IPv6, reverse DNS over DoH, optional provider and location lookup (ipwho.is, only on click), browser and device details, and a copyable summary for IT support.
 - **Image compressor** (`tools/image.html`): resize and re-encode to JPG, WebP or PNG in the browser; reports and removes EXIF data such as GPS, keeps orientation, strips metadata losslessly when re-encoding would not help, and downloads several images as a ZIP.
 - **PDF converter** (Convert tab in `tools/pdf.html`): Word (.docx), pictures, text, Markdown and CSV to PDF, and PDF to Word, plain text, JPG or PNG. The .docx reader and page layout (styles, lists, tables, pictures, page breaks) and the .docx writer are written for this site on top of pdf-lib and PDF.js; non-Latin text loads fontkit and DejaVu fonts on demand, all with SRI hashes. `tools/pdf-converter.html` now forwards to it.
+- **HEIC to JPG converter** (`tools/heic.html`): iPhone photos (HEIC/HEIF) to JPG or PNG, several at once with a ZIP download. Safari decodes HEIC itself; other browsers load heic2any 0.0.4 from cdnjs on demand with an SRI hash. Output carries no metadata, so GPS data is removed.
+- **Webcam, mic and keyboard test** (`tools/device-test.html`): camera with real frame rate and snapshot, microphone level meter with a 5-second record-and-play-back, left/right speaker chime, an on-screen ANSI/ISO keyboard (with number pad) showing every key code and how many keys are held at once, and a mouse button and wheel check.
+- **JSON formatter** (`tools/json.html`): its own strict parser gives the exact line and column of errors with a plain-language reason; a lenient mode repairs comments, trailing commas, single and smart quotes, unquoted keys and Python literals. Numbers are kept exactly as written (no rounding of 64-bit IDs). Formatted, minified and tree views, sorted keys, duplicate-key warnings.
+- **Text compare** (`tools/diff.html`): Myers line diff (prefix/suffix trimmed, capped for huge inputs), changed lines paired by similarity and diffed again word by word, side-by-side or one-column view, folded unchanged stretches, ignore-whitespace and ignore-case options.
 
 Everything runs client-side. No cookies, no analytics, and no data is sent to a server.
+
+## Search, install and offline use
+
+- **Quick search**: `assets/theme.js` adds a search button to every page; Ctrl+K / Cmd+K or `/` opens it. The index of tools and pages (English and German names, descriptions and extra keywords) lives in that file.
+- **Install as an app**: `manifest.webmanifest` (and `de/manifest.webmanifest`, which starts on the German home page) with icons in `assets/`. Browsers that support it get an "Install as an app" button in the footer; iPhone and iPad get the Add to Home Screen steps.
+- **Offline**: `sw.js` is a small service worker. Pages and site files are network first, so visitors always get the latest version, with the saved copy used offline; after the first visit, every tool page in the visitor's language is saved in the background (skipped on data-saver connections). Fonts and cdnjs libraries are cached on first use. Lookups that need the internet (speed test, DNS, IP) are never cached.
 
 ## Daily news
 
