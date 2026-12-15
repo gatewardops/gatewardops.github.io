@@ -1,0 +1,82 @@
+{
+ "id": "/",
+ "name": "GatewardOps",
+ "short_name": "GatewardOps",
+ "description": "Starke IT-Tools, erstaunlich einfach. PDF, Bilder, Netzwerk, Sicherheit und mehr – alles direkt auf Ihrem Gerät.",
+ "lang": "de",
+ "dir": "ltr",
+ "start_url": "/de/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#121214",
+ "theme_color": "#121214",
+ "categories": [
+  "utilities",
+  "productivity",
+  "developer"
+ ],
+ "icons": [
+  {
+   "src": "/assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "PDF-Tools",
+   "url": "/de/tools/pdf.html",
+   "description": "PDFs zusammenfügen, teilen, komprimieren",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Internet-Speedtest",
+   "url": "/de/tools/speed.html",
+   "description": "Verbindung testen",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "HEIC zu JPG",
+   "url": "/de/tools/heic.html",
+   "description": "iPhone-Fotos umwandeln",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Bildkompressor",
+   "url": "/de/tools/image.html",
+   "description": "Fotos verkleinern und skalieren",
+   "icons": [
+    {
+     "src": "/assets/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}
