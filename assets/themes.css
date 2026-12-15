@@ -157,3 +157,10 @@ dialog.gw-search[open] { display: flex; }
   /* tool and article pages on narrow phones: logo icon only, so the back link, search, language and colour buttons fit on one line */
   header.site .wrap:not(:has(nav > ul)) .brand { font-size: 0; gap: 0; }
 }
+@media (min-width: 881px) and (max-width: 1120px) {
+  /* home page on mid-size screens: keep the menu, search, language and colour buttons on one line */
+  header.site .wrap:has(nav > ul) .source-label { display: none; }
+  header.site .wrap:has(nav > ul) nav a { padding-left: 8px; padding-right: 8px; }
+  header.site .wrap:has(nav > ul) nav a.source { padding: 7px 9px; }
+  header.site .wrap:has(nav > ul) .search-open, header.site .wrap:has(nav > ul) .lang-switch, header.site .wrap:has(nav > ul) .theme-pick { margin-left: 4px; }
+}
