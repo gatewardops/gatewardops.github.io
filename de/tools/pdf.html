@@ -329,10 +329,8 @@
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous" defer></script>
 <script>
-// Runs after the deferred PDF libraries above have loaded.
+// The PDF libraries are loaded on first use (see libs() below), so the page works straight away.
 document.addEventListener("DOMContentLoaded", function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -356,17 +354,36 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  /* ===== Libraries ===== */
-  if (!window.PDFLib || !window.pdfjsLib) {
-    document.querySelectorAll(".btn").forEach(function (b) { b.disabled = true; });
-    document.querySelectorAll('.status[role="status"]').forEach(function (s) {
-      s.className = "status error";
-      s.textContent = "The PDF libraries could not be loaded. Check your connection or content blocker, then reload the page.";
+  /* ===== Libraries: pdf-lib and PDF.js load on first use, with SRI hashes ===== */
+  var PDFDocument, degrees, libsReady = null;
+  function loadScript(src, sri, get) {
+    if (get()) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = src; s.integrity = sri; s.crossOrigin = "anonymous";
+      s.onload = function () { get() ? resolve() : reject(new Error("load")); };
+      s.onerror = function () { s.remove(); reject(new Error("load")); };
+      document.head.appendChild(s);
     });
-    return;
   }
-  var PDFDocument = PDFLib.PDFDocument, degrees = PDFLib.degrees;
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  function libs() {
+    if (!libsReady) libsReady = Promise.all([
+      loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js", "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI", function () { return window.PDFLib; }),
+      loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e", function () { return window.pdfjsLib; })
+    ]).then(function () {
+      PDFDocument = PDFLib.PDFDocument; degrees = PDFLib.degrees;
+      if (!pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }, function () {
+      libsReady = null;
+      throw new Error("Die PDF-Bibliotheken konnten nicht geladen werden. Bitte Verbindung oder Inhaltsblocker prüfen und erneut versuchen.");
+    });
+    return libsReady;
+  }
+  window.gwPdfLibs = libs; // shared with the converter below, so nothing is downloaded twice
+  // Start downloading as soon as someone touches the page, so the libraries are usually ready before a file is chosen.
+  var warmEvents = ["pointerdown", "keydown", "dragenter", "focusin"];
+  function warm() { warmEvents.forEach(function (t) { document.removeEventListener(t, warm, true); }); libs().catch(function () {}); }
+  warmEvents.forEach(function (t) { document.addEventListener(t, warm, true); });
 
   /* ===== Helpers ===== */
   function fmt(n) {
@@ -377,9 +394,10 @@ document.addEventListener("DOMContentLoaded", function () {
   function stem(name) { return name.replace(/\.pdf$/i, ""); }
   function setStatus(el, text, isError) { el.textContent = text; el.className = "status" + (isError ? " error" : ""); }
 
-  async function readBytes(file) { return new Uint8Array(await file.arrayBuffer()); }
+  async function readBytes(file) { await libs(); return new Uint8Array(await file.arrayBuffer()); }
 
   async function loadPdf(file, bytes) {
+    await libs();
     try {
       return await PDFDocument.load(bytes);
     } catch (e) {
@@ -422,6 +440,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   async function pagesToPdf(src, indexes) {
+    await libs();
     var out = await PDFDocument.create();
     var pages = await out.copyPages(src, indexes);
     pages.forEach(function (p) { out.addPage(p); });
@@ -472,6 +491,7 @@ document.addEventListener("DOMContentLoaded", function () {
       clearResults(results);
       busy(run, true, "Wird zusammengefügt …");
       try {
+        await libs();
         var out = await PDFDocument.create(), total = 0;
         for (var i = 0; i < files.length; i++) {
           setStatus(status, files[i].name + " wird hinzugefügt (" + (i + 1) + " von " + files.length + ") …");
@@ -661,6 +681,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function rasterize(bytes, dpi, quality) {
+      await libs();
       var pdf = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
       var out = await PDFDocument.create();
       var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
@@ -772,6 +793,7 @@ document.addEventListener("DOMContentLoaded", function () {
       busy(run, true, "Wird gespeichert …");
       try {
         var keep = items.filter(function (it) { return !it.del; });
+        await libs();
         var out = await PDFDocument.create();
         var pages = await out.copyPages(src, keep.map(function (it) { return it.index; }));
         pages.forEach(function (p, i) {
@@ -812,6 +834,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function lib(name) {
     const [src, sri, get] = LIBS[name];
     if (get()) return Promise.resolve(get());
+    if ((name === "pdflib" || name === "pdfjs") && window.gwPdfLibs) return window.gwPdfLibs().then(get);
     return loading[name] || (loading[name] = new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = src; s.integrity = sri; s.crossOrigin = "anonymous";
