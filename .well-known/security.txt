@@ -1,0 +1,5 @@
+Contact: mailto:contact@gatewardops.com
+Expires: 2027-12-15T00:00:00.000Z
+Preferred-Languages: en, de
+Canonical: https://gatewardops.com/.well-known/security.txt
+Policy: https://gatewardops.com/guides/hardening-a-static-site.html
