@@ -12,6 +12,9 @@ Uses only the standard library.
 """
 import hashlib, json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import csp  # noqa: E402  (Content Security Policy: hashes are recomputed after translation)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG = "de"
 SITE = "https://gatewardops.com"
@@ -157,6 +160,7 @@ def build(src, common, built):
            '<link rel="alternate" hreflang="x-default" href="%s">\n') % (en_url, de_url, en_url)
     if 'hreflang="de"' not in html:
         html = html.replace("</head>", alt + "</head>", 1)
+    html = csp.apply(html, LANG + "/" + src)
     out = os.path.join(ROOT, LANG, src)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     old = open(out, encoding="utf-8").read() if os.path.exists(out) else None
