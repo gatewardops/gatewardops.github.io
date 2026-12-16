@@ -76,6 +76,6 @@
   "397f1b4482": "Browser-Konsole:</strong> Auf einer beliebigen Seite die Entwicklertools öffnen (F12). Ein blockiertes Skript oder eine blockierte Verbindung erscheint als Content-Security-Policy-Fehler.",
   "5daba400dc": "Lighthouse</strong> (in den Entwicklertools von Chrome oder bei PageSpeed Insights) prüft die Richtlinie unter „Best Practices“. Die Seiten dieser Website erreichen 100.",
   "bcd6bb531e": "DNS-Einträge</strong> im Terminal:",
-  "f098bc96fa": "Die <a href=\"../tools/dns.html\">DNS-Abfrage</a> auf dieser Website erledigt dasselbe im Browser, inklusive E-Mail-Check für SPF und DMARC."
+  "c2578132e8": "Der <a href=\"../tools/domain-check.html\">Domain-Sicherheitscheck</a> dieser Website führt all diese Prüfungen im Browser aus und bewertet das Ergebnis; die <a href=\"../tools/dns.html\">DNS-Abfrage</a> zeigt die rohen Einträge."
  }
 }
