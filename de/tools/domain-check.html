@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-oNRGaUwThT3aOmeEzLWY0c0bixa1IaahreCVLSDGvmc=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-nRyMnzBzZCjBk01tczSx12A8oU8ZkgwiVv61RCm34Ko=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Domain-Sicherheitscheck — GatewardOps</title>
 <meta name="description" content="SPF, DKIM, DMARC, CAA, DNSSEC und HTTPS einer beliebigen Domain prüfen, eine Bewertung erhalten und die genauen DNS-Einträge kopieren, die jede Lücke schließen. Läuft im Browser.">
@@ -423,8 +423,9 @@
 
   // ---- DNS over HTTPS ----
   var cache;
-  function query(name, type) {
+  function query(name, type, fresh) {
     var k = name + "|" + type;
+    if (fresh) delete cache[k];
     if (!cache[k]) {
       var r = RESOLVERS[resSel.value], ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 8000);
       cache[k] = fetch(r.url + "?name=" + encodeURIComponent(name) + "&type=" + type, { headers: { accept: "application/dns-json" }, signal: ctl.signal })
@@ -611,11 +612,15 @@
   // ---- DNSSEC ----
   async function checkDnssec(d) {
     var c = { id: "dnssec", title: t("dnssecT"), sub: t("dnssecS"), notes: [] };
-    var soa = await query(d, "SOA");
-    if (soa.AD) { c.status = "pass"; c.finding = t("dnssecOk"); return c; }
-    var ds = [d].concat(parents(d));
-    for (var i = 0; i < ds.length; i++) {
-      if (answers(await query(ds[i], "DS"), 43).length) { c.status = "fail"; c.finding = t("dnssecBroken"); c.fix = { text: t("dnssecFixBroken") }; return c; }
+    // A validated answer for any of these means the chain of trust works. One answer without
+    // the AD flag can be a cache artefact, so a missing flag alone doesn't count as broken.
+    var r = await Promise.all([query(d, "SOA"), query(d, "DNSKEY"), query(d, "A")]);
+    if (r.some(function (x) { return x.AD; })) { c.status = "pass"; c.finding = t("dnssecOk"); return c; }
+    if (answers(await query(d, "DS"), 43).length) {
+      await new Promise(function (res) { setTimeout(res, 1500); });
+      var again = await query(d, "DNSKEY", true);
+      if (again.AD) { c.status = "pass"; c.finding = t("dnssecOk"); return c; }
+      c.status = "fail"; c.finding = t("dnssecBroken"); c.fix = { text: t("dnssecFixBroken") }; return c;
     }
     c.status = "warn"; c.finding = t("dnssecOff"); c.fix = { text: t("dnssecFix") };
     return c;
