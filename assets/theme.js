@@ -100,6 +100,7 @@
     ["downloads/network-diagnostics.ps1", "download", "Network diagnostics script", "PowerShell script that checks your network step by step.", "Netzwerk-Diagnoseskript", "PowerShell-Skript, das das Netzwerk Schritt für Schritt prüft.", "powershell windows script skript"],
     ["downloads/subnetting-cheat-sheet.html", "download", "Subnetting cheat sheet", "Printable table of masks, hosts and CIDR blocks.", "Subnetting-Spickzettel", "Druckbare Tabelle mit Masken, Hosts und CIDR-Blöcken.", "cidr print drucken"],
     ["downloads/linux-command-reference.html", "download", "Linux command reference", "The commands you need every day, on one page.", "Linux-Befehlsreferenz", "Die Befehle, die man täglich braucht, auf einer Seite.", "bash shell terminal commands befehle"],
+    ["projects/domain-check.html", "project", "Building a domain security check", "Grading a domain's email and web security in the browser.", "Einen Domain-Sicherheitscheck bauen", "Die E-Mail- und Web-Sicherheit einer Domain im Browser bewerten.", "case study fallstudie dns spf dkim dmarc dnssec"],
     ["projects/website.html", "project", "Building gatewardops.com", "How this site is built and hosted.", "gatewardops.com aufbauen", "Wie diese Seite gebaut und gehostet wird.", "website portfolio"],
     ["projects/pdf-compressor.html", "project", "Fixing a PDF compressor that made files bigger", "Debugging story behind the PDF tools.", "Ein PDF-Kompressor, der Dateien größer machte", "Die Fehlersuche hinter den PDF-Tools.", "pdf debugging"]
   ];
