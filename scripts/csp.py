@@ -39,6 +39,9 @@ EXTRA = {
     # heic2any (libheif compiled to JavaScript) builds functions at runtime and decodes in a blob: worker
     "tools/heic.html": {"script-src": [CDNJS, "'unsafe-eval'"], "worker-src": ["blob:"]},
     "tools/dns.html": {"connect-src": ["https://cloudflare-dns.com", "https://dns.google"]},
+    # DNS over HTTPS, plus a no-cors request to https://<the checked domain>/ to see whether its
+    # certificate works. The domain can be anything, so any HTTPS host is allowed for connect-src.
+    "tools/domain-check.html": {"connect-src": ["https:"]},
     # These two test the connection itself and must reach raw IPv4 and IPv6 addresses (1.1.1.1 and
     # [2606:4700:4700::1111]). CSP can't list IP addresses, so they may connect to any HTTPS server.
     # Scripts are still locked to the hashes below.
