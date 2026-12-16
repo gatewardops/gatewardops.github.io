@@ -1,5 +1,6 @@
 {
  "seg": {
+  "d0596eef26": "Für eine bewertete Prüfung der E-Mail- und Web-Sicherheit einer Domain, mit den Einträgen, die jede Lücke schließen, nutzen Sie den <a href=\"domain-check.html\">Domain-Sicherheitscheck</a>.",
   "7247a485ef": "DNS-Abfrage — GatewardOps",
   "55f153c701": "DNS-Einträge abfragen (A, AAAA, MX, TXT, NS, CAA und mehr), die E-Mail-Einrichtung einer Domain prüfen oder eine Rückwärtsauflösung machen – im Browser per DNS over HTTPS.",
   "a51f551e70": "Tool · DNS",
