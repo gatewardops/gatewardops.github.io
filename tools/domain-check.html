@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-oNRGaUwThT3aOmeEzLWY0c0bixa1IaahreCVLSDGvmc=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domain security check — GatewardOps</title>
+<meta name="description" content="Check any domain's SPF, DKIM, DMARC, CAA, DNSSEC and HTTPS, get a grade, and copy the exact DNS records that fix each gap. Runs in your browser.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  select { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-sans); }
+  select:focus { border-color: var(--accent); outline: none; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .chip { font-family: var(--font-mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-dim); white-space: nowrap; }
+  .chip.ok { color: var(--ok); border-color: rgba(var(--ok-rgb),.4); }
+  .chip.bad { color: var(--error); border-color: rgba(var(--error-rgb),.4); }
+  .chip.tag { color: var(--accent); border-color: rgba(var(--accent-rgb),.4); margin-left: 6px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 13px; }
+  td code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+  td.nw { white-space: nowrap; }
+  tbody td:first-child code { white-space: nowrap; }
+  .empty { color: var(--text-dim); margin: 0; font-size: 15px; }
+  .row { display: grid; grid-template-columns: 1fr 210px; gap: 12px; align-items: end; margin: 0 0 12px; }
+  .row .field { margin: 0; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px; font-size: 14px; color: var(--text-dim); }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px var(--font-sans); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button:hover { color: var(--accent); border-color: var(--accent); }
+  .opt { margin: 0 0 18px; }
+  .opt summary { cursor: pointer; color: var(--text-dim); font-size: 14px; }
+  .opt summary:hover { color: var(--text); }
+  .opt .field { margin: 12px 0 0; max-width: 360px; }
+  .opt small { display: block; color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+
+  .score { display: flex; gap: 20px; align-items: center; margin: 28px 0 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-input); }
+  .grade { flex: none; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font: 700 38px/1 var(--font-sans); border: 3px solid currentColor; }
+  .grade.g-a { color: var(--ok); } .grade.g-b { color: var(--ok); } .grade.g-c { color: var(--warn); } .grade.g-d, .grade.g-f { color: var(--error); }
+  .score h3 { margin: 0 0 4px; font-size: 18px; overflow-wrap: anywhere; }
+  .score p { margin: 0; color: var(--text-dim); font-size: 15px; }
+  .score .counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip.warn { color: var(--warn); border-color: rgba(232,176,75,.4); }
+
+  .checks { list-style: none; margin: 8px 0 0; padding: 0; }
+  .check { display: grid; grid-template-columns: 28px 1fr; gap: 4px 12px; padding: 18px 0; border-bottom: 1px solid var(--line-soft); }
+  .check:last-child { border-bottom: 0; }
+  .mark { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 14px/1 var(--font-sans); margin-top: 1px; border: 1.5px solid currentColor; }
+  .mark.pass { color: var(--ok); } .mark.warn { color: var(--warn); } .mark.fail { color: var(--error); } .mark.info, .mark.na { color: var(--text-dim); }
+  .check h4 { margin: 0; font-size: 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .check h4 small { color: var(--text-dim); font-weight: 400; font-size: 14px; }
+  .check .finding { margin: 4px 0 0; font-size: 15px; }
+  .check .finding.pass { color: var(--ok); } .check .finding.warn { color: var(--warn); } .check .finding.fail { color: var(--error); }
+  .check .body { grid-column: 2; min-width: 0; }
+  .check ul.notes { margin: 6px 0 0; padding-left: 18px; color: var(--text-dim); font-size: 14px; }
+  .rec { margin: 8px 0 0; font-family: var(--font-mono); font-size: 13px; background: var(--code-bg); border: 1px solid var(--line-soft); border-radius: 6px; padding: 8px 10px; overflow-wrap: anywhere; color: var(--text-dim); }
+  .rec b { color: var(--text); font-weight: 500; }
+  .fix { margin: 10px 0 0; padding: 10px 12px; border-left: 2px solid var(--accent); background: rgba(var(--accent-rgb),.06); border-radius: 0 6px 6px 0; font-size: 14px; }
+  .fix p { margin: 0; }
+  .fix p.t { font-weight: 600; margin-bottom: 2px; }
+  .fix table { margin-top: 8px; }
+  .fix td { padding: 4px 8px 4px 0; border: 0; }
+  .fix td.val { width: 100%; }
+  .fix td code { color: var(--code-text); }
+  @media (max-width: 560px) { .score { flex-direction: column; align-items: flex-start; } .fix tr { display: grid; grid-template-columns: auto 1fr; } .fix td.val { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Security</p>
+    <h1>Domain security check</h1>
+    <p class="lead">Grades a domain's email and web security: SPF, DKIM, DMARC, CAA, DNSSEC and HTTPS. Every gap comes with the exact record that fixes it.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="dc-h">
+    <h2 id="dc-h">Check a domain</h2>
+    <p class="hint">Enter your own domain, or the domain of any company you want to look at.</p>
+    <form id="dc-form" novalidate>
+      <div class="row">
+        <div class="field grow">
+          <label for="dc-name">Domain</label>
+          <input id="dc-name" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" aria-describedby="dc-status">
+        </div>
+        <div class="field">
+          <label for="dc-resolver">Resolver</label>
+          <select id="dc-resolver">
+            <option value="cloudflare">Cloudflare (1.1.1.1)</option>
+            <option value="google">Google (8.8.8.8)</option>
+          </select>
+        </div>
+      </div>
+      <details class="opt">
+        <summary>DKIM selector (optional)</summary>
+        <div class="field">
+          <label for="dc-sel">Selector</label>
+          <input id="dc-sel" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="selector1">
+          <small>DKIM keys sit under a name only the sender knows. The check tries about 25 common ones. If yours isn't found, look for <code>s=</code> in the DKIM-Signature header of an email from the domain.</small>
+        </div>
+      </details>
+      <div class="presets">Try it on:
+        <button type="button" data-example="gatewardops.com">gatewardops.com</button>
+        <button type="button" data-example="github.com">github.com</button>
+        <button type="button" data-example="example.com">example.com</button>
+      </div>
+      <button class="btn" type="submit">Check domain</button>
+    </form>
+    <p class="status" id="dc-status" role="status"></p>
+    <div id="dc-out" aria-live="polite"></div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>Your browser asks Cloudflare or Google for the domain's public DNS records over HTTPS (DNS over HTTPS). This site never sees or stores what you check.</li>
+      <li>For the HTTPS check, your browser opens the domain's home page in the background. It only learns whether the connection and certificate work, not what the page contains.</li>
+      <li>The grade weighs DMARC, SPF, DKIM and HTTPS most, because they decide whether someone can send mail in the domain's name or impersonate its website.</li>
+      <li>DNS changes can take up to an hour to show, depending on the records' TTL.</li>
+      <li>Why these records matter, and how this site sets them up: <a href="../guides/hardening-a-static-site.html">Hardening a static site on GitHub Pages</a>.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var DE = document.documentElement.lang === "de";
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("dc-form"), nameIn = $("dc-name"), selIn = $("dc-sel"), resSel = $("dc-resolver"), status = $("dc-status"), out = $("dc-out");
+
+  // All text the script writes. German uses the formal "Sie".
+  var EN = {
+    checking: "Checking {0}…",
+    invalid: "Enter a domain such as example.com.",
+    nx: "{0} doesn't exist in DNS. Check the spelling.",
+    failed: "The check failed. Check your connection, or whether a content blocker or company network blocks DNS over HTTPS.",
+    http: "{0} answered with HTTP {1}. Try again or switch the resolver.",
+    done: "Checked with {0} at {1}. Results show what a public resolver sees right now.",
+    grade: "Grade {0}", score: "{0} of 100 points",
+    sumA: "Very well protected.", sumB: "Well protected, with room to improve.", sumC: "Partly protected. Fix the red and yellow points below.", sumD: "Weakly protected. Others could send mail in this domain's name.", sumF: "Barely protected. Others can easily send mail in this domain's name.",
+    nPass: "{0} passed", nWarn: "{0} to improve", nFail: "{0} problems", nFail1: "1 problem",
+    fixT: "How to fix", type: "Type", host: "Host", value: "Value", copy: "Copy", copied: "Copied",
+    noMail: "This domain doesn't receive email, so the mail checks look for records that block forged mail.",
+
+    spfT: "SPF", spfS: "which servers may send mail for the domain",
+    spfNone: "No SPF record.", spfMulti: "{0} SPF records. Receivers treat that as an error and ignore all of them.",
+    spfHard: "SPF ends with -all: mail from any other server fails.", spfSoft: "SPF ends with ~all: mail from other servers is marked as suspicious.",
+    spfNeutral: "SPF ends with ?all, which tells receivers nothing.", spfPlus: "SPF ends with +all: every server in the world may send mail as this domain.",
+    spfNoAll: "SPF has no closing all rule, so it doesn't say what to do with other servers.",
+    spfLookups: "{0} of 10 allowed DNS lookups.", spfTooMany: "{0} DNS lookups: more than the 10 allowed. Receivers stop and treat SPF as failed.",
+    spfPtr: "The ptr mechanism is slow and deprecated. Remove it.",
+    spfFixNone: "Add one TXT record that lists who sends your mail. Your mail provider's setup guide names the exact include.",
+    spfFixNoMail: "Add a record that says no server may send mail for this domain.",
+    spfFixMulti: "Merge them into one record: one v=spf1 at the start, all include and ip4 parts, one all at the end.",
+    spfFixAll: "End the record with ~all, or -all once you're sure every sending service is listed.",
+    spfFixLookups: "Remove services you no longer use, or replace include parts with ip4 and ip6 ranges.",
+
+    dmarcT: "DMARC", dmarcS: "what receivers do with mail that fails SPF and DKIM",
+    dmarcNone: "No DMARC record. SPF and DKIM are only advice without it.",
+    dmarcMulti: "More than one DMARC record. Receivers ignore all of them.",
+    dmarcBad: "The DMARC record is broken: it has no valid p= policy.",
+    dmarcReject: "Policy reject: forged mail is refused.", dmarcQuar: "Policy quarantine: forged mail goes to spam.",
+    dmarcNoneP: "Policy none: forged mail is reported but still delivered.",
+    dmarcPct: "pct={0}: the policy only applies to {0}% of failing mail.",
+    dmarcSp: "Subdomains have their own weaker policy (sp=none).",
+    dmarcRua: "Reports go to {0}.", dmarcNoRua: "No report address (rua), so you won't hear about forged mail.",
+    dmarcInherited: "No record on {0} itself; the record of {1} applies.",
+    dmarcFix: "Add this TXT record. To watch reports first, start with p=none and an rua address, then switch to quarantine.",
+    dmarcFixNone: "Once the reports show only your own services, switch the policy to quarantine, later to reject.",
+    dmarcFixPct: "Remove pct= so the policy covers all mail.",
+    dmarcFixNoMail: "Add a record that tells receivers to refuse all mail claiming to be from this domain.",
+
+    dkimT: "DKIM", dkimS: "signatures that prove mail is genuine",
+    dkimFound: "Key found under the selector {0}.", dkimFoundN: "Keys found under the selectors {0}.",
+    dkimWeak: "The key under {0} is about {1} bits. 2048 bits is today's minimum.",
+    dkimRevoked: "The key under {0} is empty (revoked).",
+    dkimUnknown: "No key under {0} common selectors. That doesn't mean DKIM is missing: the selector may just have another name.",
+    dkimFix: "Turn on DKIM in your mail provider's admin panel and add the record it shows. If it's already on, enter the selector above to check it.",
+    dkimFixWeak: "Create a new 2048-bit key in your mail provider's admin panel and replace the old record.",
+
+    mxT: "Mail servers (MX)", mxS: "where mail for the domain is delivered",
+    mxFound: "Mail goes to {0}.", mxNull: "Null MX: the domain says it doesn't receive mail.",
+    mxNone: "No MX record. Mail to this domain can't be delivered.",
+    mxProv: "Mail provider: {0}.",
+
+    caaT: "CAA", caaS: "which certificate authorities may issue certificates",
+    caaFound: "Only {0} may issue certificates.", caaNoIssue: "CAA records exist, but none allows any certificate authority to issue certificates.",
+    caaWild: "Wildcard certificates: {0}.", caaInherited: "Set on {0} and applies here too.",
+    caaNone: "No CAA record: any certificate authority may issue certificates for this domain.",
+    caaFix: "Add a CAA record for the certificate authority your host uses. Common values: letsencrypt.org, digicert.com, sectigo.com, pki.goog.",
+    caaFixGh: "The site is on GitHub Pages, which uses Let's Encrypt:",
+
+    dnssecT: "DNSSEC", dnssecS: "signed DNS answers that can't be forged",
+    dnssecOk: "Signed and validated.", dnssecOff: "Not signed. DNS answers for this domain could be forged on the way.",
+    dnssecBroken: "A DS record exists, but the answers don't validate. Resolvers that check DNSSEC may refuse the domain.",
+    dnssecFix: "Turn on DNSSEC at your DNS host. With most providers it's one switch; the registrar then publishes the DS record.",
+    dnssecFixBroken: "Check that the DS record at the registrar matches the current key at your DNS host, or remove the DS record.",
+
+    httpsT: "HTTPS", httpsS: "the website opens with a valid certificate",
+    httpsOk: "https://{0} opens with a valid certificate.",
+    httpsFail: "https://{0} didn't open: the certificate may be invalid, or the server may not support HTTPS.",
+    httpsNoSite: "No A or AAAA record, so there's no website to check.",
+    httpsFix: "Get a certificate (most hosts do this automatically with Let's Encrypt) and make sure it covers {0}.",
+
+    stsT: "MTA-STS and TLS-RPT", stsS: "forced encryption between mail servers (optional)",
+    stsBoth: "Both set up.", stsOnly: "MTA-STS is set up, TLS-RPT isn't.", stsRpt: "TLS-RPT is set up, MTA-STS isn't.",
+    stsNone: "Not set up. Optional, but it stops mail being read on the way between servers.",
+    na: "Not needed: the domain doesn't receive mail."
+  };
+  var DE_T = {
+    checking: "{0} wird geprüft …",
+    invalid: "Bitte eine Domain wie example.com eingeben.",
+    nx: "{0} gibt es im DNS nicht. Bitte die Schreibweise prüfen.",
+    failed: "Die Prüfung ist fehlgeschlagen. Bitte die Verbindung prüfen, oder ob ein Inhaltsblocker oder das Firmennetz DNS über HTTPS sperrt.",
+    http: "{0} hat mit HTTP {1} geantwortet. Bitte erneut versuchen oder den Resolver wechseln.",
+    done: "Geprüft mit {0} um {1}. Die Ergebnisse zeigen, was ein öffentlicher Resolver gerade sieht.",
+    grade: "Bewertung {0}", score: "{0} von 100 Punkten",
+    sumA: "Sehr gut geschützt.", sumB: "Gut geschützt, mit Luft nach oben.", sumC: "Teilweise geschützt. Beheben Sie die roten und gelben Punkte unten.", sumD: "Schwach geschützt. Andere könnten im Namen dieser Domain E-Mails senden.", sumF: "Kaum geschützt. Andere können leicht im Namen dieser Domain E-Mails senden.",
+    nPass: "{0} bestanden", nWarn: "{0} verbesserbar", nFail: "{0} Probleme", nFail1: "1 Problem",
+    fixT: "So beheben Sie es", type: "Typ", host: "Host", value: "Wert", copy: "Kopieren", copied: "Kopiert",
+    noMail: "Diese Domain empfängt keine E-Mails. Die E-Mail-Prüfungen suchen daher nach Einträgen, die gefälschte E-Mails blockieren.",
+
+    spfT: "SPF", spfS: "welche Server für die Domain senden dürfen",
+    spfNone: "Kein SPF-Eintrag.", spfMulti: "{0} SPF-Einträge. Empfänger werten das als Fehler und ignorieren alle.",
+    spfHard: "SPF endet mit -all: E-Mails von anderen Servern werden abgelehnt.", spfSoft: "SPF endet mit ~all: E-Mails von anderen Servern werden als verdächtig markiert.",
+    spfNeutral: "SPF endet mit ?all und sagt Empfängern damit nichts.", spfPlus: "SPF endet mit +all: Jeder Server der Welt darf als diese Domain senden.",
+    spfNoAll: "SPF hat keine abschließende all-Regel und sagt nicht, was mit anderen Servern geschehen soll.",
+    spfLookups: "{0} von 10 erlaubten DNS-Abfragen.", spfTooMany: "{0} DNS-Abfragen: mehr als die erlaubten 10. Empfänger brechen ab und werten SPF als fehlgeschlagen.",
+    spfPtr: "Der ptr-Mechanismus ist langsam und veraltet. Bitte entfernen.",
+    spfFixNone: "Legen Sie einen TXT-Eintrag an, der nennt, wer Ihre E-Mails versendet. Die Einrichtungsanleitung Ihres E-Mail-Anbieters nennt das genaue include.",
+    spfFixNoMail: "Legen Sie einen Eintrag an, der festlegt, dass kein Server für diese Domain senden darf.",
+    spfFixMulti: "Fassen Sie sie zu einem Eintrag zusammen: ein v=spf1 am Anfang, alle include- und ip4-Teile, ein all am Ende.",
+    spfFixAll: "Beenden Sie den Eintrag mit ~all, oder mit -all, sobald alle sendenden Dienste aufgeführt sind.",
+    spfFixLookups: "Entfernen Sie nicht mehr genutzte Dienste oder ersetzen Sie include-Teile durch ip4- und ip6-Bereiche.",
+
+    dmarcT: "DMARC", dmarcS: "was Empfänger mit E-Mails tun, die SPF und DKIM nicht bestehen",
+    dmarcNone: "Kein DMARC-Eintrag. Ohne ihn sind SPF und DKIM nur Empfehlungen.",
+    dmarcMulti: "Mehr als ein DMARC-Eintrag. Empfänger ignorieren alle.",
+    dmarcBad: "Der DMARC-Eintrag ist fehlerhaft: Es fehlt eine gültige p=-Richtlinie.",
+    dmarcReject: "Richtlinie reject: Gefälschte E-Mails werden abgelehnt.", dmarcQuar: "Richtlinie quarantine: Gefälschte E-Mails landen im Spam.",
+    dmarcNoneP: "Richtlinie none: Gefälschte E-Mails werden gemeldet, aber trotzdem zugestellt.",
+    dmarcPct: "pct={0}: Die Richtlinie gilt nur für {0} % der fehlerhaften E-Mails.",
+    dmarcSp: "Subdomains haben eine eigene, schwächere Richtlinie (sp=none).",
+    dmarcRua: "Berichte gehen an {0}.", dmarcNoRua: "Keine Berichtsadresse (rua). Sie erfahren also nichts von gefälschten E-Mails.",
+    dmarcInherited: "Kein Eintrag auf {0} selbst; es gilt der Eintrag von {1}.",
+    dmarcFix: "Legen Sie diesen TXT-Eintrag an. Wer zuerst Berichte beobachten will, beginnt mit p=none und einer rua-Adresse und wechselt dann zu quarantine.",
+    dmarcFixNone: "Sobald die Berichte nur noch Ihre eigenen Dienste zeigen, stellen Sie die Richtlinie auf quarantine um, später auf reject.",
+    dmarcFixPct: "Entfernen Sie pct=, damit die Richtlinie für alle E-Mails gilt.",
+    dmarcFixNoMail: "Legen Sie einen Eintrag an, der Empfänger anweist, alle E-Mails im Namen dieser Domain abzulehnen.",
+
+    dkimT: "DKIM", dkimS: "Signaturen, die die Echtheit von E-Mails belegen",
+    dkimFound: "Schlüssel unter dem Selektor {0} gefunden.", dkimFoundN: "Schlüssel unter den Selektoren {0} gefunden.",
+    dkimWeak: "Der Schlüssel unter {0} hat etwa {1} Bit. 2048 Bit sind heute das Minimum.",
+    dkimRevoked: "Der Schlüssel unter {0} ist leer (widerrufen).",
+    dkimUnknown: "Kein Schlüssel unter {0} gängigen Selektoren. Das heißt nicht, dass DKIM fehlt: Der Selektor kann einfach anders heißen.",
+    dkimFix: "Aktivieren Sie DKIM in der Verwaltung Ihres E-Mail-Anbieters und legen Sie den angezeigten Eintrag an. Ist es schon aktiv, geben Sie oben den Selektor ein, um ihn zu prüfen.",
+    dkimFixWeak: "Erzeugen Sie in der Verwaltung Ihres E-Mail-Anbieters einen neuen 2048-Bit-Schlüssel und ersetzen Sie den alten Eintrag.",
+
+    mxT: "Mailserver (MX)", mxS: "wohin E-Mails an die Domain zugestellt werden",
+    mxFound: "E-Mails gehen an {0}.", mxNull: "Null-MX: Die Domain erklärt, dass sie keine E-Mails empfängt.",
+    mxNone: "Kein MX-Eintrag. E-Mails an diese Domain können nicht zugestellt werden.",
+    mxProv: "E-Mail-Anbieter: {0}.",
+
+    caaT: "CAA", caaS: "welche Zertifizierungsstellen Zertifikate ausstellen dürfen",
+    caaFound: "Nur {0} darf Zertifikate ausstellen.", caaNoIssue: "Es gibt CAA-Einträge, aber keiner erlaubt einer Zertifizierungsstelle, Zertifikate auszustellen.",
+    caaWild: "Wildcard-Zertifikate: {0}.", caaInherited: "Auf {0} gesetzt und gilt auch hier.",
+    caaNone: "Kein CAA-Eintrag: Jede Zertifizierungsstelle darf Zertifikate für diese Domain ausstellen.",
+    caaFix: "Legen Sie einen CAA-Eintrag für die Zertifizierungsstelle Ihres Hosters an. Übliche Werte: letsencrypt.org, digicert.com, sectigo.com, pki.goog.",
+    caaFixGh: "Die Website liegt auf GitHub Pages, das Let's Encrypt nutzt:",
+
+    dnssecT: "DNSSEC", dnssecS: "signierte DNS-Antworten, die sich nicht fälschen lassen",
+    dnssecOk: "Signiert und validiert.", dnssecOff: "Nicht signiert. DNS-Antworten für diese Domain könnten unterwegs gefälscht werden.",
+    dnssecBroken: "Es gibt einen DS-Eintrag, aber die Antworten lassen sich nicht validieren. Resolver, die DNSSEC prüfen, können die Domain ablehnen.",
+    dnssecFix: "Aktivieren Sie DNSSEC bei Ihrem DNS-Anbieter. Meist ist das ein Schalter; der Registrar veröffentlicht dann den DS-Eintrag.",
+    dnssecFixBroken: "Prüfen Sie, ob der DS-Eintrag beim Registrar zum aktuellen Schlüssel Ihres DNS-Anbieters passt, oder entfernen Sie den DS-Eintrag.",
+
+    httpsT: "HTTPS", httpsS: "die Website öffnet mit gültigem Zertifikat",
+    httpsOk: "https://{0} öffnet mit gültigem Zertifikat.",
+    httpsFail: "https://{0} hat sich nicht geöffnet: Das Zertifikat ist vielleicht ungültig, oder der Server unterstützt kein HTTPS.",
+    httpsNoSite: "Kein A- oder AAAA-Eintrag, also keine Website zum Prüfen.",
+    httpsFix: "Besorgen Sie ein Zertifikat (die meisten Hoster erledigen das automatisch mit Let's Encrypt) und achten Sie darauf, dass es {0} abdeckt.",
+
+    stsT: "MTA-STS und TLS-RPT", stsS: "erzwungene Verschlüsselung zwischen Mailservern (optional)",
+    stsBoth: "Beides eingerichtet.", stsOnly: "MTA-STS ist eingerichtet, TLS-RPT nicht.", stsRpt: "TLS-RPT ist eingerichtet, MTA-STS nicht.",
+    stsNone: "Nicht eingerichtet. Optional, verhindert aber, dass E-Mails unterwegs zwischen Servern mitgelesen werden.",
+    na: "Nicht nötig: Die Domain empfängt keine E-Mails."
+  };
+  var L = DE ? DE_T : EN;
+  function t(k) { var a = arguments, s = L[k]; return s.replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
+
+  var RESOLVERS = {
+    cloudflare: { label: "Cloudflare", url: "https://cloudflare-dns.com/dns-query" },
+    google: { label: "Google", url: "https://dns.google/resolve" }
+  };
+  // Selectors used by common mail services (Microsoft 365, Google, Spacemail, Mailchimp, Fastmail, iCloud, Proton, Zoho, ...)
+  var SELECTORS = ["default", "selector1", "selector2", "google", "spacemail", "k1", "k2", "k3", "s1", "s2", "dkim", "mail", "smtp",
+    "fm1", "fm2", "fm3", "sig1", "protonmail", "protonmail2", "protonmail3", "zoho", "zmail", "mxvault", "mandrill", "mailjet"];
+  var PROVIDERS = [
+    [/\.mail\.protection\.outlook\.com$/, "Microsoft 365", "include:spf.protection.outlook.com"],
+    [/(^|\.)(google|googlemail)\.com$/, "Google Workspace", "include:_spf.google.com"],
+    [/\.spacemail\.com$/, "Spacemail", "include:spf.spacemail.com"],
+    [/\.protonmail\.ch$/, "Proton Mail", "include:_spf.protonmail.ch"],
+    [/\.messagingengine\.com$/, "Fastmail", "include:spf.messagingengine.com"],
+    [/\.mail\.icloud\.com$/, "iCloud Mail", "include:icloud.com"],
+    [/\.zoho\.eu$/, "Zoho Mail", "include:zoho.eu"],
+    [/\.zoho\.com$/, "Zoho Mail", "include:zoho.com"]
+  ];
+  var WEIGHTS = { dmarc: 25, spf: 20, dkim: 15, https: 15, caa: 10, dnssec: 10, sts: 5 };
+  var GITHUB_IPS = /^185\.199\.(108|109|110|111)\.153$/;
+
+  function setStatus(text, isError) { status.textContent = text; status.className = "status" + (isError ? " error" : ""); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function cleanDomain(raw) {
+    var s = raw.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/^[^@\/]*@/, "").split(/[\/?#]/)[0].replace(/\.$/, "");
+    if (!s || /^[\d.]+$/.test(s) || s.indexOf(":") >= 0) return null;
+    var host;
+    try { host = new URL("http://" + s).hostname; } catch (e) { return null; }
+    return /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9-]{2,63}$/i.test(host) ? host.toLowerCase() : null;
+  }
+
+  // ---- DNS over HTTPS ----
+  var cache;
+  function query(name, type) {
+    var k = name + "|" + type;
+    if (!cache[k]) {
+      var r = RESOLVERS[resSel.value], ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 8000);
+      cache[k] = fetch(r.url + "?name=" + encodeURIComponent(name) + "&type=" + type, { headers: { accept: "application/dns-json" }, signal: ctl.signal })
+        .then(function (res) {
+          clearTimeout(timer);
+          if (!res.ok) throw new Error(t("http", r.label, res.status));
+          return res.json();
+        });
+    }
+    return cache[k];
+  }
+  function answers(data, typeNum) { return (data.Answer || []).filter(function (a) { return a.type === typeNum; }).map(function (a) { return a.data; }); }
+  // TXT data comes quoted and sometimes split into several strings: "v=spf1 ..." "more"
+  function txtValue(d) {
+    if (d.charAt(0) !== '"') return d;
+    var parts = d.match(/"((?:[^"\\]|\\.)*)"/g) || [];
+    return parts.map(function (p) { return p.slice(1, -1).replace(/\\(.)/g, "$1"); }).join("");
+  }
+  function txt(name) { return query(name, "TXT").then(function (d) { return { status: d.Status, ad: d.AD, records: answers(d, 16).map(txtValue) }; }); }
+  function parents(name) { var p = name.split("."), list = []; for (var i = 1; i < p.length - 1; i++) list.push(p.slice(i).join(".")); return list; }
+
+  // ---- SPF ----
+  async function spfLookups(record, depth, budget) {
+    var count = 0, ptr = false, subs = [];
+    record.split(/\s+/).slice(1).forEach(function (term) {
+      var m = term.replace(/^[+\-~?]/, "").toLowerCase();
+      if (/^(a|mx)([:\/]|$)/.test(m) || /^exists:/.test(m)) count++;
+      else if (/^ptr([:\/]|$)/.test(m)) { count++; ptr = true; }
+      else if (/^include:/.test(m)) { count++; subs.push(m.slice(8)); }
+      else if (/^redirect=/.test(m)) { count++; subs.push(m.slice(9)); }
+    });
+    if (depth < 8) {
+      var res = await Promise.all(subs.filter(function (d) { return d.indexOf("%") < 0 && budget.n-- > 0; }).map(function (d) {
+        return txt(d).then(function (r) {
+          var s = r.records.filter(function (x) { return /^v=spf1(\s|$)/i.test(x); })[0];
+          return s ? spfLookups(s, depth + 1, budget) : { count: 0, ptr: false };
+        }).catch(function () { return { count: 0, ptr: false }; });
+      }));
+      res.forEach(function (r) { count += r.count; ptr = ptr || r.ptr; });
+    }
+    return { count: count, ptr: ptr };
+  }
+
+  async function checkSpf(d, ctx) {
+    var c = { id: "spf", title: t("spfT"), sub: t("spfS"), notes: [] };
+    var recs = (await txt(d)).records.filter(function (x) { return /^v=spf1(\s|$)/i.test(x); });
+    var want = ctx.noMail ? "v=spf1 -all" : "v=spf1 " + (ctx.provider ? ctx.provider[2] : "mx") + " ~all";
+    if (!recs.length) { c.status = "fail"; c.finding = t("spfNone"); c.fix = { text: t(ctx.noMail ? "spfFixNoMail" : "spfFixNone"), rec: ["TXT", "@", want] }; return c; }
+    c.records = recs;
+    if (recs.length > 1) { c.status = "fail"; c.finding = t("spfMulti", recs.length); c.fix = { text: t("spfFixMulti") }; return c; }
+    var r = recs[0], all = (r.match(/\s([+\-~?]?)all\s*$/i) || [])[1], redirect = /\sredirect=/i.test(r);
+    var lk = await spfLookups(r, 0, { n: 40 });
+    if (all === "-") { c.status = "pass"; c.finding = t("spfHard"); }
+    else if (all === "~") { c.status = ctx.noMail ? "warn" : "pass"; c.finding = t("spfSoft"); if (ctx.noMail) c.fix = { text: t("spfFixNoMail"), rec: ["TXT", "@", "v=spf1 -all"] }; }
+    else if (all === "?") { c.status = "warn"; c.finding = t("spfNeutral"); c.fix = { text: t("spfFixAll") }; }
+    else if (all === "+" || all === "") { c.status = "fail"; c.finding = t("spfPlus"); c.fix = { text: t("spfFixAll") }; }
+    else if (redirect) { c.status = "pass"; c.finding = t("spfLookups", lk.count); }
+    else { c.status = "warn"; c.finding = t("spfNoAll"); c.fix = { text: t("spfFixAll") }; }
+    if (lk.count > 10) { c.status = "fail"; c.notes.push(t("spfTooMany", lk.count)); c.fix = { text: t("spfFixLookups") }; }
+    else if (!redirect || all) c.notes.push(t("spfLookups", lk.count));
+    if (lk.ptr) c.notes.push(t("spfPtr"));
+    return c;
+  }
+
+  // ---- DMARC ----
+  function dmarcTags(r) {
+    var tags = {};
+    r.split(";").forEach(function (p) { var i = p.indexOf("="); if (i > 0) tags[p.slice(0, i).trim().toLowerCase()] = p.slice(i + 1).trim(); });
+    return tags;
+  }
+  async function checkDmarc(d, ctx) {
+    var c = { id: "dmarc", title: t("dmarcT"), sub: t("dmarcS"), notes: [] };
+    var names = [d].concat(parents(d)), recs = [], from = d;
+    for (var i = 0; i < names.length; i++) {
+      recs = (await txt("_dmarc." + names[i])).records.filter(function (x) { return /^v=DMARC1\s*(;|$)/i.test(x); });
+      if (recs.length) { from = names[i]; break; }
+    }
+    var want = ctx.noMail ? "v=DMARC1; p=reject" : "v=DMARC1; p=quarantine; adkim=r; aspf=r";
+    if (!recs.length) { c.status = "fail"; c.finding = t("dmarcNone"); c.fix = { text: t(ctx.noMail ? "dmarcFixNoMail" : "dmarcFix"), rec: ["TXT", "_dmarc", want] }; return c; }
+    c.records = recs;
+    if (from !== d) c.notes.push(t("dmarcInherited", d, from));
+    if (recs.length > 1) { c.status = "fail"; c.finding = t("dmarcMulti"); return c; }
+    var tags = dmarcTags(recs[0]), p = (tags.p || "").toLowerCase();
+    if (from !== d && tags.sp) p = tags.sp.toLowerCase();
+    if (p === "reject") { c.status = "pass"; c.finding = t("dmarcReject"); }
+    else if (p === "quarantine") { c.status = ctx.noMail ? "warn" : "pass"; c.finding = t("dmarcQuar"); if (ctx.noMail) c.fix = { text: t("dmarcFixNoMail"), rec: ["TXT", "_dmarc", "v=DMARC1; p=reject"] }; }
+    else if (p === "none") { c.status = "warn"; c.finding = t("dmarcNoneP"); c.fix = { text: t("dmarcFixNone"), rec: ["TXT", "_dmarc", recs[0].replace(/(;\s*p=)none/i, "$1quarantine").replace(/;\s*pct=\d+/i, "")] }; }
+    else { c.status = "fail"; c.finding = t("dmarcBad"); c.fix = { text: t("dmarcFix"), rec: ["TXT", "_dmarc", want] }; return c; }
+    if (tags.pct && +tags.pct < 100) { if (c.status === "pass") c.status = "warn"; c.notes.push(t("dmarcPct", tags.pct)); if (!c.fix) c.fix = { text: t("dmarcFixPct") }; }
+    if (from === d && tags.sp && tags.sp.toLowerCase() === "none" && p !== "none") c.notes.push(t("dmarcSp"));
+    if (!ctx.noMail) c.notes.push(tags.rua ? t("dmarcRua", tags.rua.replace(/mailto:/gi, "")) : t("dmarcNoRua"));
+    return c;
+  }
+
+  // ---- DKIM ----
+  function keyBits(p, k) {
+    if (/ed25519/i.test(k || "")) return 256;
+    var bytes = Math.floor(p.replace(/[^A-Za-z0-9+\/]/g, "").length * 3 / 4);
+    var est = (bytes - 38) * 8, sizes = [512, 1024, 2048, 3072, 4096];
+    return sizes.reduce(function (a, b) { return Math.abs(b - est) < Math.abs(a - est) ? b : a; });
+  }
+  async function checkDkim(d, ctx) {
+    var c = { id: "dkim", title: t("dkimT"), sub: t("dkimS"), notes: [] };
+    if (ctx.noMail) { c.status = "na"; c.finding = t("na"); return c; }
+    var own = selIn.value.trim().toLowerCase().replace(/\._domainkey.*$/, "");
+    var list = (own ? [own] : []).concat(ctx.selectors, SELECTORS).filter(function (s, i, a) { return /^[a-z0-9._-]+$/.test(s) && a.indexOf(s) === i; });
+    var found = await Promise.all(list.map(function (s) {
+      return txt(s + "._domainkey." + d).then(function (r) {
+        var rec = r.records.filter(function (x) { return /(^|;)\s*p=/i.test(x) || /^v=DKIM1/i.test(x); })[0];
+        return rec ? { sel: s, rec: rec } : null;
+      }).catch(function () { return null; });
+    }));
+    found = found.filter(Boolean);
+    if (!found.length) { c.status = "unknown"; c.finding = t("dkimUnknown", list.length); c.fix = { text: t("dkimFix") }; return c; }
+    c.status = "pass";
+    c.finding = found.length === 1 ? t("dkimFound", found[0].sel) : t("dkimFoundN", found.map(function (f) { return f.sel; }).join(", "));
+    var live = 0;
+    found.forEach(function (f) {
+      var tags = dmarcTags(f.rec), p = tags.p || "";
+      if (!p) { c.notes.push(t("dkimRevoked", f.sel)); return; }
+      live++;
+      var bits = keyBits(p, tags.k);
+      if (bits < 2048 && !/ed25519/i.test(tags.k || "")) { c.status = "warn"; c.notes.push(t("dkimWeak", f.sel, bits)); c.fix = { text: t("dkimFixWeak") }; }
+    });
+    if (!live) { c.status = "unknown"; c.finding = t("dkimUnknown", list.length); c.fix = { text: t("dkimFix") }; }
+    c.records = found.map(function (f) { return f.sel + "._domainkey: " + (f.rec.length > 90 ? f.rec.slice(0, 87) + "…" : f.rec); });
+    return c;
+  }
+
+  // ---- MX ----
+  async function checkMx(d) {
+    var c = { id: "mx", title: t("mxT"), sub: t("mxS"), notes: [], status: "info" };
+    var data = await query(d, "MX");
+    var mx = answers(data, 15).map(function (x) { var p = x.split(/\s+/); return { pref: +p[0], host: (p[1] || "").replace(/\.$/, "").toLowerCase() }; })
+      .sort(function (a, b) { return a.pref - b.pref; });
+    var ctx = { noMail: false, provider: null, selectors: [] };
+    if (mx.length === 1 && (mx[0].host === "" || mx[0].host === ".")) { ctx.noMail = true; c.finding = t("mxNull"); c.status = "pass"; }
+    else if (!mx.length) { ctx.noMail = true; c.finding = t("mxNone"); }
+    else {
+      c.finding = t("mxFound", mx.map(function (m) { return m.host; }).join(", "));
+      for (var i = 0; i < PROVIDERS.length && !ctx.provider; i++) if (PROVIDERS[i][0].test(mx[0].host)) ctx.provider = PROVIDERS[i];
+      if (ctx.provider) {
+        c.notes.push(t("mxProv", ctx.provider[1]));
+        ctx.selectors = { "Microsoft 365": ["selector1", "selector2"], "Google Workspace": ["google"], "Spacemail": ["spacemail"], "Fastmail": ["fm1", "fm2", "fm3"], "iCloud Mail": ["sig1"], "Proton Mail": ["protonmail", "protonmail2", "protonmail3"] }[ctx.provider[1]] || [];
+      }
+    }
+    return { check: c, ctx: ctx };
+  }
+
+  // ---- CAA ----
+  function caaParse(d) {
+    // Some resolvers return CAA in the generic form "\# 22 00 05 69 73 73 75 65 ..."
+    if (/^\\#/.test(d)) {
+      var b = d.split(/\s+/).slice(2).map(function (h) { return parseInt(h, 16); });
+      var tl = b[1], tag = String.fromCharCode.apply(null, b.slice(2, 2 + tl)), val = String.fromCharCode.apply(null, b.slice(2 + tl));
+      return { tag: tag.toLowerCase(), value: val };
+    }
+    var m = d.match(/^\d+\s+(\S+)\s+"?(.*?)"?$/);
+    return m ? { tag: m[1].toLowerCase(), value: m[2] } : null;
+  }
+  async function checkCaa(d, ctx) {
+    var c = { id: "caa", title: t("caaT"), sub: t("caaS"), notes: [] };
+    var names = [d].concat(parents(d)), recs = [], from = d;
+    for (var i = 0; i < names.length; i++) {
+      recs = answers(await query(names[i], "CAA"), 257);
+      if (recs.length) { from = names[i]; break; }
+    }
+    if (!recs.length) {
+      c.status = "warn"; c.finding = t("caaNone");
+      c.fix = ctx.github ? { text: t("caaFixGh"), rec: ["CAA", "@", '0 issue "letsencrypt.org"'] } : { text: t("caaFix"), rec: ["CAA", "@", '0 issue "letsencrypt.org"'] };
+      return c;
+    }
+    var parsed = recs.map(caaParse).filter(Boolean);
+    c.records = parsed.map(function (p) { return p.tag + ' "' + p.value + '"'; });
+    var issue = parsed.filter(function (p) { return p.tag === "issue"; }).map(function (p) { return p.value.split(";")[0].trim(); }).filter(Boolean);
+    var wild = parsed.filter(function (p) { return p.tag === "issuewild"; }).map(function (p) { return p.value.split(";")[0].trim() || "—"; });
+    if (issue.length) { c.status = "pass"; c.finding = t("caaFound", issue.join(", ")); }
+    else { c.status = "pass"; c.finding = t("caaNoIssue"); }
+    if (wild.length) c.notes.push(t("caaWild", wild.join(", ")));
+    if (from !== d) c.notes.push(t("caaInherited", from));
+    return c;
+  }
+
+  // ---- DNSSEC ----
+  async function checkDnssec(d) {
+    var c = { id: "dnssec", title: t("dnssecT"), sub: t("dnssecS"), notes: [] };
+    var soa = await query(d, "SOA");
+    if (soa.AD) { c.status = "pass"; c.finding = t("dnssecOk"); return c; }
+    var ds = [d].concat(parents(d));
+    for (var i = 0; i < ds.length; i++) {
+      if (answers(await query(ds[i], "DS"), 43).length) { c.status = "fail"; c.finding = t("dnssecBroken"); c.fix = { text: t("dnssecFixBroken") }; return c; }
+    }
+    c.status = "warn"; c.finding = t("dnssecOff"); c.fix = { text: t("dnssecFix") };
+    return c;
+  }
+
+  // ---- HTTPS ----
+  async function checkHttps(d, ctx) {
+    var c = { id: "https", title: t("httpsT"), sub: t("httpsS"), notes: [] };
+    var a = await Promise.all([query(d, "A"), query(d, "AAAA")]);
+    var ips = answers(a[0], 1).concat(answers(a[1], 28));
+    ctx.github = answers(a[0], 1).some(function (ip) { return GITHUB_IPS.test(ip); });
+    if (!ips.length) { c.status = "na"; c.finding = t("httpsNoSite"); return c; }
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 10000);
+    try {
+      await fetch("https://" + d + "/", { mode: "no-cors", cache: "no-store", credentials: "omit", redirect: "follow", referrerPolicy: "no-referrer", signal: ctl.signal });
+      c.status = "pass"; c.finding = t("httpsOk", d);
+    } catch (e) {
+      c.status = "fail"; c.finding = t("httpsFail", d); c.fix = { text: t("httpsFix", d) };
+    }
+    clearTimeout(timer);
+    return c;
+  }
+
+  // ---- MTA-STS / TLS-RPT ----
+  async function checkSts(d, ctx) {
+    var c = { id: "sts", title: t("stsT"), sub: t("stsS"), notes: [] };
+    if (ctx.noMail) { c.status = "na"; c.finding = t("na"); return c; }
+    var r = await Promise.all([txt("_mta-sts." + d), txt("_smtp._tls." + d)]);
+    var sts = r[0].records.some(function (x) { return /^v=STSv1/i.test(x); }), rpt = r[1].records.some(function (x) { return /^v=TLSRPTv1/i.test(x); });
+    if (sts && rpt) { c.status = "pass"; c.finding = t("stsBoth"); }
+    else if (sts) { c.status = "pass"; c.finding = t("stsOnly"); }
+    else { c.status = "info"; c.finding = t(rpt ? "stsRpt" : "stsNone"); }
+    return c;
+  }
+
+  // ---- Rendering ----
+  var MARKS = { pass: "✓", warn: "!", fail: "✕", info: "i", na: "–", unknown: "?" };
+  function gradeOf(checks) {
+    var got = 0, max = 0;
+    checks.forEach(function (c) {
+      var w = WEIGHTS[c.id], v = { pass: 1, warn: 0.5, fail: 0 }[c.status];
+      if (w && v != null) { got += w * v; max += w; }
+    });
+    var score = max ? Math.round(got / max * 100) : 0;
+    return { score: score, letter: score >= 90 ? "A" : score >= 75 ? "B" : score >= 60 ? "C" : score >= 40 ? "D" : "F" };
+  }
+
+  function copyButton(text) {
+    var b = el("button", "icon-btn", t("copy")); b.type = "button";
+    b.addEventListener("click", function () {
+      navigator.clipboard.writeText(text).then(function () { b.textContent = t("copied"); setTimeout(function () { b.textContent = t("copy"); }, 1500); }, function () {});
+    });
+    return b;
+  }
+
+  function render(d, checks, ctx) {
+    var g = gradeOf(checks), n = { pass: 0, warn: 0, fail: 0 };
+    checks.forEach(function (c) { if (WEIGHTS[c.id] && n[c.status] != null) n[c.status]++; });
+    var box = el("div", "score");
+    var gr = el("div", "grade g-" + g.letter.toLowerCase(), g.letter); gr.setAttribute("aria-hidden", "true"); box.appendChild(gr);
+    var txtBox = el("div"), h = el("h3", null, d + " · " + t("grade", g.letter));
+    txtBox.appendChild(h);
+    txtBox.appendChild(el("p", null, t("sum" + g.letter) + " " + t("score", g.score)));
+    var counts = el("p", "counts");
+    if (n.pass) counts.appendChild(el("span", "chip ok", t("nPass", n.pass)));
+    if (n.warn) counts.appendChild(el("span", "chip warn", t("nWarn", n.warn)));
+    if (n.fail) counts.appendChild(el("span", "chip bad", n.fail === 1 ? t("nFail1") : t("nFail", n.fail)));
+    txtBox.appendChild(counts); box.appendChild(txtBox); out.appendChild(box);
+    if (ctx.noMail) out.appendChild(el("p", "hint", t("noMail")));
+
+    var order = { fail: 0, warn: 1, unknown: 2, pass: 3, info: 4, na: 5 };
+    var ul = el("ul", "checks");
+    checks.slice().sort(function (a, b) { return order[a.status] - order[b.status]; }).forEach(function (c) {
+      var li = el("li", "check");
+      var mk = el("span", "mark " + (c.status === "unknown" ? "info" : c.status), MARKS[c.status]); mk.setAttribute("aria-hidden", "true"); li.appendChild(mk);
+      var body = el("div", "body"), h4 = el("h4", null, c.title);
+      h4.appendChild(el("small", null, c.sub)); body.appendChild(h4);
+      body.appendChild(el("p", "finding " + c.status, c.finding));
+      if (c.records && c.records.length) c.records.forEach(function (r) { body.appendChild(el("p", "rec", r)); });
+      if (c.notes.length) { var nu = el("ul", "notes"); c.notes.forEach(function (x) { nu.appendChild(el("li", null, x)); }); body.appendChild(nu); }
+      if (c.fix) {
+        var fx = el("div", "fix");
+        fx.appendChild(el("p", "t", t("fixT")));
+        fx.appendChild(el("p", null, c.fix.text));
+        if (c.fix.rec) {
+          var tb = el("table"), tr = el("tr");
+          tr.appendChild(el("td", "nw", c.fix.rec[0]));
+          var hc = el("td", "nw"); hc.appendChild(el("code", null, c.fix.rec[1])); tr.appendChild(hc);
+          var vc = el("td", "val"); vc.appendChild(el("code", null, c.fix.rec[2])); tr.appendChild(vc);
+          var bc = el("td"); bc.appendChild(copyButton(c.fix.rec[2])); tr.appendChild(bc);
+          tb.appendChild(tr); fx.appendChild(tb);
+        }
+        body.appendChild(fx);
+      }
+      li.appendChild(body); ul.appendChild(li);
+    });
+    out.appendChild(ul);
+  }
+
+  async function run() {
+    var d = cleanDomain(nameIn.value);
+    if (!d) { setStatus(t("invalid"), true); nameIn.setAttribute("aria-invalid", "true"); nameIn.focus(); return; }
+    nameIn.removeAttribute("aria-invalid"); nameIn.value = d;
+    var hp = { d: d, via: resSel.value }; if (selIn.value.trim()) hp.sel = selIn.value.trim();
+    history.replaceState(null, "", "#" + new URLSearchParams(hp).toString());
+    out.innerHTML = ""; cache = {}; setStatus(t("checking", d));
+    form.querySelector("button[type=submit]").disabled = true;
+    try {
+      var soa = await query(d, "SOA");
+      if (soa.Status === 3) { setStatus(t("nx", d), true); return; }
+      var mx = await checkMx(d), ctx = mx.ctx;
+      var https = await checkHttps(d, ctx);
+      var checks = await Promise.all([checkSpf(d, ctx), checkDmarc(d, ctx), checkDkim(d, ctx), checkCaa(d, ctx), checkDnssec(d), checkSts(d, ctx)]);
+      checks.push(https, mx.check);
+      render(d, checks, ctx);
+      setStatus(t("done", RESOLVERS[resSel.value].label, new Date().toLocaleTimeString(DE ? "de-DE" : undefined, { hour: "2-digit", minute: "2-digit" })));
+    } catch (e) {
+      setStatus(e && e.message && !/fetch|network|abort/i.test(e.message) ? e.message : t("failed"), true);
+    } finally {
+      form.querySelector("button[type=submit]").disabled = false;
+    }
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  document.querySelectorAll("[data-example]").forEach(function (b) { b.addEventListener("click", function () { nameIn.value = b.getAttribute("data-example"); run(); }); });
+
+  // Restore a check from a shared link, e.g. #d=example.com&via=google
+  var p = new URLSearchParams(location.hash.slice(1));
+  if (p.get("d")) {
+    nameIn.value = p.get("d");
+    if (RESOLVERS[p.get("via")]) resSel.value = p.get("via");
+    if (p.get("sel")) { selIn.value = p.get("sel"); selIn.closest("details").open = true; }
+    run();
+  }
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
