@@ -26,6 +26,7 @@ Visitors can pick one of six colour schemes with the palette button in the heade
 - **JWT decoder** (`tools/jwt.html`): header, payload and time claims. Decodes only; it does not verify signatures.
 - **PDF tools** (`tools/pdf.html`): merge, split, compress and organize PDFs in the browser, using pdf-lib and PDF.js from cdnjs.
 - **DNS lookup** (`tools/dns.html`): DNS records, email-setup check and reverse lookups via DNS over HTTPS (Cloudflare or Google).
+- **Domain security check** (`tools/domain-check.html`): grades a domain's SPF (including the 10-lookup limit), DKIM, DMARC, CAA, DNSSEC, HTTPS and MTA-STS via DNS over HTTPS, and shows the record that fixes each gap.
 - **chmod calculator** (`tools/chmod.html`): Linux permissions between checkboxes, octal and symbolic modes, with special bits and a umask helper.
 - **Password generator** (`tools/password.html`): random passwords and passphrases (BIP-39 word list, MIT licence) using `crypto.getRandomValues`, with a strength estimate.
 - **Timestamp converter** (`tools/timestamp.html`): Unix seconds/ms/µs/ns, ISO 8601 and Windows FILETIME (Active Directory) across time zones, including DST gaps and overlaps.
