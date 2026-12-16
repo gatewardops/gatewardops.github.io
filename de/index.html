@@ -138,7 +138,7 @@
 
   /* Cards */
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
-  .cards.duo { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } /* two wide cards fill the row */
+  .cards.duo { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } /* wide cards that fill the row */
   .card { position: relative; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 10px; transition: border-color .15s, background .15s, transform .15s; }
   .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
   .icon { width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(var(--accent-rgb),.22); }
@@ -407,6 +407,12 @@
         <p>Fallstudien aus echter Arbeit an dieser Website: Problem, Vorgehen, Stolpersteine und Ergebnis.</p>
       </div>
       <ul class="cards duo">
+        <li class="card">
+          <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="meta">Sicherheit · DNS · JavaScript</span></div>
+          <h3>Einen Domain-Sicherheitscheck bauen</h3>
+          <p>SPF, DKIM, DMARC, CAA, DNSSEC und HTTPS im Browser bewerten – und der DNSSEC-Fehlalarm, der die Prüfung vorsichtiger machte.</p>
+          <a class="more" href="/de/projects/domain-check.html" aria-label="Fallstudie lesen: Einen Domain-Sicherheitscheck bauen">Fallstudie lesen</a>
+        </li>
         <li class="card">
           <div class="card-top"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="meta">Web · Automation · DNS</span></div>
           <h3>gatewardops.com aufbauen</h3>
