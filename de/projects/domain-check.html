@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einen Domain-Sicherheitscheck bauen — GatewardOps</title>
+<meta name="description" content="Fallstudie: wie ein Tool entstand, das SPF, DKIM, DMARC, CAA, DNSSEC und HTTPS einer Domain im Browser bewertet, und welche Probleme dabei auftraten.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.7 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  article { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 19px; margin: 0 0 8px; }
+  .meta { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); margin: 0 0 32px; }
+  h2 { font-size: 24px; letter-spacing: -.01em; margin: 48px 0 12px; padding-top: 28px; border-top: 1px solid var(--line-soft); scroll-margin-top: 72px; }
+  .toc + h2 { border-top: 0; padding-top: 8px; }
+  .toc h2 { border-top: 0; padding-top: 0; scroll-margin-top: 0; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  p, li { color: var(--text); }
+  code { font-family: var(--font-mono); font-size: .88em; background: var(--bg-raised); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  pre { background: var(--bg-input); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font: 400 14px/1.6 var(--font-mono); }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  p code, li code, td code { overflow-wrap: anywhere; }
+  .callout { background: var(--bg-raised); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 18px; margin: 20px 0; }
+  .callout p { margin: 0; }
+  .toc { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin: 0 0 8px; }
+  .toc h2 { font-size: 15px; margin: 0 0 6px; color: var(--text-dim); font-weight: 500; }
+  .toc ol { margin: 0; padding-left: 20px; }
+  .toc a { color: var(--text); }
+  .toc a:hover { color: var(--accent); }
+  .flow { font-family: var(--font-mono); font-size: 14px; line-height: 1.9; background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; overflow-x: auto; white-space: pre; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 8px; }
+  .facts div { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .facts dt { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); margin: 0 0 4px; }
+  .facts dd { margin: 0; font-size: 15px; line-height: 1.5; }
+  .table-wrap { overflow-x: auto; margin: 16px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 14px; }
+  .grade-cell { font-family: var(--font-mono); font-weight: 600; }
+  td.num, th.num { text-align: right; font-family: var(--font-mono); font-size: 14px; white-space: nowrap; }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/projects/domain-check.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/projects/domain-check.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/projects/domain-check.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Hauptmenü"><a href="/de/#projects">← Alle Projekte</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Quellcode auf GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Quellcode</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Projekt · Sicherheit · DNS · JavaScript</p>
+    <h1>Einen Domain-Sicherheitscheck bauen</h1>
+    <p class="lead">Ein Tool, das die E-Mail- und Web-Sicherheit jeder Domain im Browser bewertet, ohne Server, und zu jeder Lücke den genauen DNS-Eintrag liefert, der sie schließt. Dafür mussten mehrere Eigenheiten von DNS umschifft werden, und beim Testen tauchte ein Fehlalarm auf.</p>
+  </div>
+</div>
+<article class="wrap">
+  <dl class="facts">
+    <div><dt>Problem</dt><dd>Der Schutz einer Domain gegen Spoofing verteilt sich auf sechs oder mehr DNS-Einträge, bei denen leicht etwas schiefgeht.</dd></div>
+    <div><dt>Technik</dt><dd>JavaScript, DNS over HTTPS (Cloudflare, Google), Fetch API, Content Security Policy, Playwright</dd></div>
+    <div><dt>Ergebnis</dt><dd>Acht Prüfungen und eine Bewertung in wenigen Sekunden, ohne Server und ohne Tracking. Lighthouse 100 auf Mobilgeräten.</dd></div>
+  </dl>
+
+  <h2 id="why">Warum dieses Tool</h2>
+  <p>Beim <a href="/de/guides/hardening-a-static-site.html">Absichern dieser Website</a> zeigte eine manuelle Prüfung, dass gatewardops.com zwar SPF und DKIM hatte, aber weder einen DMARC- noch einen CAA-Eintrag. Ohne DMARC behandeln empfangende Mailserver SPF und DKIM nur als Empfehlung, also hätte jeder weiterhin überzeugende E-Mails als <code>contact@gatewardops.com</code> versenden können. Beide Lücken waren in zwei Minuten geschlossen, als sie einmal gefunden waren. Das Finden dauerte länger, weil sich die Antworten über mehrere DNS-Namen und Eintragstypen verteilen.</p>
+  <p>Ziel war ein Tool, das diese Prüfung in einem Schritt erledigt, jedes Ergebnis verständlich erklärt und die Lösung als kopierbaren Eintrag liefert. Es musste zum Rest der Website passen: Alles läuft im Browser der Besucher, nichts wird gespeichert, und die Seite funktioniert unter einer strengen Content Security Policy.</p>
+
+  <h2 id="how">So funktioniert es</h2>
+  <p>Browser können keine gewöhnlichen DNS-Anfragen senden, aber Cloudflare und Google beantworten DNS über HTTPS mit einer JSON-Schnittstelle. Die Seite nutzt das für alles:</p>
+  <div class="flow" role="img" aria-label="Der Browser fragt DNS über HTTPS ab, führt acht Prüfungen aus, berechnet dann eine Bewertung und zeigt die Lösungen.">Domain ─► DNS über HTTPS (40 bis 50 Anfragen, parallel)
+       ─► MX · SPF · DMARC · DKIM · CAA · DNSSEC · HTTPS · MTA-STS
+       ─► gewichtete Bewertung A–F  +  eine Lösung pro Lücke</div>
+  <p>Zuerst prüft es die Mailserver. Das entscheidet, wie der Rest bewertet wird: Eine Domain, die E-Mails empfängt, braucht SPF mit ihren Absendern, während eine Domain, die nie E-Mails sendet, <code>v=spf1 -all</code> und eine DMARC-Richtlinie <code>reject</code> veröffentlichen sollte. Die Mailserver verraten außerdem den Anbieter, etwa Microsoft 365, Google Workspace oder Spacemail. So kann die Lösung das passende SPF-include vorschlagen, und die DKIM-Prüfung probiert zuerst die Schlüsselnamen dieses Anbieters.</p>
+
+  <h2 id="problems">Probleme, die es zu lösen galt</h2>
+
+  <h3>Das SPF-Limit von 10 DNS-Abfragen</h3>
+  <p>Ein SPF-Eintrag darf höchstens 10 DNS-Abfragen auslösen. Jedes <code>include</code> zählt und kann weitere includes nachziehen, sodass auch ein kurz wirkender Eintrag das Limit sprengen kann. Dann werten Empfänger SPF als fehlgeschlagen. Das Tool folgt jedem include rekursiv und zählt die tatsächliche Summe. Ein Budget für die Zahl der Anfragen verhindert, dass Schleifen oder sehr tiefe Ketten die Prüfung hängen lassen.</p>
+
+  <h3>DKIM-Schlüssel lassen sich nicht auflisten</h3>
+  <p>Ein DKIM-Schlüssel liegt unter <code>&lt;selector&gt;._domainkey.&lt;domain&gt;</code>, und nur der Absender kennt den Selektor. DNS bietet keine Möglichkeit, sie aufzulisten. Die Prüfung probiert rund 25 Selektoren gängiger E-Mail-Dienste aus, dazu jeden Selektor, den Besucher eingeben. Wird nichts gefunden, lautet das Ergebnis „unbekannt“, nicht „fehlgeschlagen“, und DKIM fließt nicht in die Bewertung ein. Kein Treffer ist kein Beweis, dass DKIM fehlt, und die Bewertung soll nicht so tun, als wäre es einer.</p>
+  <p>Wird ein Schlüssel gefunden, wird seine Stärke aus seiner Länge geschätzt. Der öffentliche Teil eines RSA-Schlüssels besteht aus etwa 38 Byte plus der Schlüsselgröße: 162 Byte bedeuten 1024 Bit, 294 Byte bedeuten 2048. Die Schätzung wurde an echten Schlüsseln überprüft: GitHub und Microsoft veröffentlichen beide noch 1024-Bit-Schlüssel neben neueren, und das Tool markiert sie.</p>
+
+  <h3>DNS-Antworten haben mehr als eine Form</h3>
+  <ul>
+    <li><strong>Geteilte TXT-Einträge.</strong> Ein TXT-Wert mit mehr als 255 Zeichen wird als mehrere Zeichenketten in Anführungszeichen gespeichert, die vor dem Auswerten zusammengefügt werden müssen. DKIM-Schlüssel sind fast immer so geteilt.</li>
+    <li><strong>CAA in Rohform.</strong> Manche Resolver liefern CAA-Einträge im generischen Format, <code>\# 22 00 05 69 73 73 75 65 …</code>, statt als <code>0 issue "letsencrypt.org"</code>. Das Tool entschlüsselt beides.</li>
+    <li><strong>Einträge auf der übergeordneten Domain.</strong> Eine Subdomain ohne eigenen DMARC- oder CAA-Eintrag wird vom Eintrag der übergeordneten Domain abgedeckt. Die Prüfung geht den Namen daher nach oben durch und sagt, woher ein Eintrag stammt.</li>
+  </ul>
+
+  <h3>HTTPS testen ohne Server</h3>
+  <p>Eine Webseite kann das Zertifikat einer anderen Website nicht lesen. Sie kann die Website aber im Modus <code>no-cors</code> anfragen: Der Browser verbirgt die Antwort, doch die Anfrage gelingt nur, wenn Verbindung und Zertifikat gültig sind. Das ergibt ein verlässliches Ja oder Nein, ohne Inhalte zu sehen.</p>
+  <p>Der Preis dafür ist die Sicherheitsrichtlinie. Die Seite muss sich mit jeder HTTPS-Adresse verbinden dürfen, weil die Domain beliebig sein kann. Das ist die einzige Abweichung vom strengen Standard der Website, und Skripte bleiben auf den eigenen Code der Seite beschränkt. Die Seite erklärt das Besuchern im Abschnitt „So funktioniert es“.</p>
+
+  <h3>Ein Fehlalarm beim Testen</h3>
+  <p>Kurz nach dem Start meldete eine Prüfung von gatewardops.com DNSSEC als fehlerhaft. Wenige Minuten zuvor hatte eine Prüfung noch alles für in Ordnung befunden. Die erste Version entschied anhand einer einzigen Antwort: Gab es einen DS-Eintrag, aber der SOA-Antwort fehlte das Kennzeichen „authenticated data“, galt DNSSEC als fehlerhaft. Eine erneute Abfrage jedes Eintragstyps bei beiden Resolvern zeigte dann überall gültige Signaturen. Eine einzelne Antwort war ohne das Kennzeichen angekommen, höchstwahrscheinlich während die Zone nach DNS-Änderungen vom selben Tag neu signiert wurde.</p>
+  <p>Die Korrektur macht die Prüfung robuster. Die Domain gilt jetzt als validiert, wenn eine von drei Antworten (SOA, DNSKEY oder A) das Kennzeichen trägt. „Fehlerhaft“ wird nur gemeldet, wenn auch eine frische Abfrage nach einer kurzen Pause scheitert. Der DS-Eintrag wird jetzt nur noch auf der Domain selbst gesucht, sodass eine ohne Signatur delegierte Subdomain nicht mehr für fehlerhaft gehalten wird.</p>
+
+  <h2 id="grade">So funktioniert die Bewertung</h2>
+  <p>Jede Prüfung bringt die volle Punktzahl für „bestanden“, die Hälfte für „verbesserbar“ und keine Punkte für ein Problem. Prüfungen, die nicht zutreffen, etwa DKIM bei einer Domain ohne E-Mail, oder deren Ergebnis unbekannt ist, bleiben außen vor, statt gegen die Domain zu zählen.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Prüfung</th><th scope="col" class="num">Gewicht</th><th scope="col">Warum sie so viel zählt</th></tr></thead>
+    <tbody>
+      <tr><td>DMARC</td><td class="num">25</td><td>Entscheidet, ob gefälschte E-Mails abgelehnt, in Quarantäne verschoben oder zugestellt werden.</td></tr>
+      <tr><td>SPF</td><td class="num">20</td><td>Nennt, wer für die Domain E-Mails senden darf.</td></tr>
+      <tr><td>DKIM</td><td class="num">15</td><td>Belegt, dass E-Mails echt und unverändert sind.</td></tr>
+      <tr><td>HTTPS</td><td class="num">15</td><td>Besucher können der Website trauen, die sie erreichen.</td></tr>
+      <tr><td>CAA</td><td class="num">10</td><td>Begrenzt, wer Zertifikate für die Domain ausstellen darf.</td></tr>
+      <tr><td>DNSSEC</td><td class="num">10</td><td>Verhindert gefälschte DNS-Antworten.</td></tr>
+      <tr><td>MTA-STS</td><td class="num">5</td><td>Optional; bringt nur Punkte, wenn eingerichtet.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="testing">Tests</h2>
+  <p>Vor der Veröffentlichung lief die Seite in einem echten Browser (Playwright mit Chromium) gegen simulierte DNS-Antworten für fünf Arten von Domains: gut eingerichtet, ohne E-Mail, schlecht eingerichtet, eine Subdomain mit zu vielen SPF-Abfragen und eine Domain im DMARC-Beobachtungsmodus. Jeder Pfad wurde geprüft: doppelte SPF-Einträge, <code>+all</code>, schwache Schlüssel, DNSSEC unsigniert, validiert oder fehlerhaft, Einträge in Rohform, eine nicht existierende Domain und ungültige Eingaben. Der Test bestätigte außerdem, dass die Sicherheitsrichtlinie nichts blockierte. Nach der Veröffentlichung lief das Live-Tool gegen echte Domains:</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Domain</th><th scope="col">Bewertung</th><th scope="col">Anmerkungen</th></tr></thead>
+    <tbody>
+      <tr><td>gatewardops.com</td><td class="grade-cell">A</td><td>100 von 100 nach dem Anlegen von DMARC und CAA.</td></tr>
+      <tr><td>example.com</td><td class="grade-cell">A</td><td>Als Domain ohne E-Mail erkannt; kein CAA-Eintrag.</td></tr>
+      <tr><td>google.com</td><td class="grade-cell">A</td><td>Nicht mit DNSSEC signiert; DKIM-Selektor nicht unter den gängigen.</td></tr>
+      <tr><td>github.com</td><td class="grade-cell">B</td><td>Zwei 1024-Bit-DKIM-Schlüssel; kein DNSSEC.</td></tr>
+      <tr><td>microsoft.com</td><td class="grade-cell">B</td><td>Ein 1024-Bit-DKIM-Schlüssel; kein DNSSEC.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout"><p>Bewertungen vom Dezember 2026. DNS-Einträge ändern sich, eine Prüfung heute kann also ein anderes Ergebnis liefern.</p></div>
+
+  <h2 id="lesson">Die Lehre daraus</h2>
+  <p>Große, gut geführte Organisationen bekommen trotzdem die Bewertung B, meist aus denselben wenigen Gründen: alte Schlüssel und unsignierte Zonen. Prüfen ist günstig, aber nur, wenn ein Tool alles auf einmal zeigt. Lehrreicher war der DNSSEC-Fehlalarm: Eine Sicherheitsprüfung, die falschen Alarm schlägt, gewöhnt die Leute daran, sie zu ignorieren. Wo eine einzelne Antwort falsch sein kann, bestätigt das Tool jetzt, bevor es ein Problem meldet, und sagt „unbekannt“, wenn es sich nicht sicher sein kann.</p>
+  <p><a href="/de/tools/domain-check.html">Den Domain-Sicherheitscheck ausprobieren</a></p>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="/de/">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span> <a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a>
+  </div>
+</footer>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
