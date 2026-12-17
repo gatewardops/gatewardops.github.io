@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T05:48:02Z",
+  "updated": "2026-12-17T11:38:22Z",
   "items": [
     {
       "title": "AI Attack Tools are Making Margin Calls on Tech Debt",
@@ -7,29 +7,34 @@
       "link": "https://krebsonsecurity.com/2026/12/ai-attack-tools-are-making-margin-calls-on-tech-debt/",
       "source": "Krebs on Security",
       "published": "2026-12-16T03:00:29Z",
-      "hn_points": 90,
-      "hn_comments": 54,
+      "hn_points": 506,
+      "hn_comments": 294,
       "also": []
     },
     {
-      "title": "One of the most critical Windows vulnerabilities ever keeps getting hammered",
-      "summary": "The NemesIIS fallout is still very much in play.",
-      "link": "https://arstechnica.com/security/2026/12/one-of-the-most-critical-windows-vulnerabilities-ever-keeps-getting-hammered/",
-      "source": "Ars Technica",
-      "published": "2026-12-14T21:38:06Z",
-      "hn_points": 2,
-      "hn_comments": 0,
-      "also": []
-    },
-    {
-      "title": "Critical Python fastcore flaw unpatched 5 months after disclosure",
-      "summary": "A critical vulnerability in the widely used Python library fastcore remains unpatched months after it was responsibly disclosed to the maintainer and proof-of-concept exploit code became available.",
-      "link": "https://www.bleepingcomputer.com/news/security/critical-python-fastcore-flaw-unpatched-5-months-after-disclosure/",
+      "title": "Cisco warns of max severity ASA, FTD firewall flaw exploited in attacks",
+      "summary": "Cisco is warning of a maximum-severity remote code execution vulnerability in its Secure Firewall ASA and FTD software that is being actively exploited and could allow hackers to take complete control of affected devices.",
+      "link": "https://www.bleepingcomputer.com/news/security/cisco-warns-of-max-severity-asa-ftd-firewall-flaw-exploited-in-attacks/",
       "source": "BleepingComputer",
-      "published": "2026-12-14T19:32:22Z",
-      "hn_points": 2,
+      "published": "2026-12-16T19:04:36Z",
+      "hn_points": 5,
       "hn_comments": 0,
-      "also": []
+      "also": [
+        "SecurityWeek",
+        "The Hacker News"
+      ]
+    },
+    {
+      "title": "24-year-old Oracle24Shell database flaw lets remote hackers run commands",
+      "summary": "A critical pre-authentication remote code execution (RCE) vulnerability hidden for 24 years in Oracle Database's default configuration could allow attackers to execute commands with system privileges.",
+      "link": "https://www.bleepingcomputer.com/news/security/24-year-old-oracle24shell-database-flaw-lets-remote-hackers-run-commands/",
+      "source": "BleepingComputer",
+      "published": "2026-12-16T18:15:05Z",
+      "hn_points": 1,
+      "hn_comments": 0,
+      "also": [
+        "The Hacker News"
+      ]
     }
   ]
 }
