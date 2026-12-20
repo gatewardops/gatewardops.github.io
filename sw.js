@@ -3,7 +3,7 @@
    - Fonts and the code libraries some tools load from cdnjs: saved on first use, then served from the cache.
    - Everything else (speed test, DNS and IP lookups) goes straight to the network and is never stored. */
 "use strict";
-var VERSION = "gw-2026-12-20";
+var VERSION = "gw-2026-12-20b";
 var CORE = ["/", "/de/", "/assets/theme.js", "/assets/themes.css", "/manifest.webmanifest", "/de/manifest.webmanifest",
   "/assets/icon-192.png", "/assets/icon-512.png", "/404.html"];
 var PAGES = ["tools/pdf.html", "tools/heic.html", "tools/image.html", "tools/qr.html", "tools/device-test.html", "tools/json.html", "tools/diff.html",
