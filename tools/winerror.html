@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-cdGOBBmBnAu3hB3ntctszWzWvh5S1MUOrRG2TX5HulQ=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows error code lookup — GatewardOps</title>
+<meta name="description" content="Look up Windows error codes, HRESULTs, NTSTATUS codes and blue screen stop codes. Plain-language meaning and first steps to fix, for about 230 common codes.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%231b1b1f'/%3E%3Cpath d='M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z' fill='%23ff6b4a'/%3E%3Cpath d='M17 38V28.5a7 7 0 0 1 14 0V38Z' fill='%231b1b1f'/%3E%3Cpath d='M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14' fill='none' stroke='%23ff6b4a' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"></noscript>
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('gw-theme')||'coral')}catch(e){document.documentElement.setAttribute('data-theme','coral')}</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<style>
+  :root {
+    --accent-rgb: 255,107,74; --bg-rgb: 18,18,20; --dim-rgb: 161,161,170; --raised-rgb: 27,27,31; --error-rgb: 255,138,128; --ok-rgb: 125,220,154;
+    --panel-1: #1e1e23; --panel-2: #17171b; --panel-border: #3a3a44; --hover-border: #4a4a56; --code-bg: #0a0a0c; --code-text: #ffd5cc; --warn: #e8b04b; --scheme: dark;
+    --bg: #121214; --bg-raised: #1b1b1f; --bg-input: #141417; --line: #2e2e36;
+    --text: #ededf0; --text-dim: #a1a1aa; --accent: #ff6b4a; --accent-ink: #1a0700; --error: #ff8a80; --ok: #7ddc9a;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+    --radius: 10px; --line-soft: #25252b; --bg-raised-2: #222227;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 16px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--accent-ink); padding: 8px 12px; border-radius: var(--radius); }
+  .skip:focus { left: 8px; }
+  header.site { border-bottom: 1px solid var(--line-soft); position: sticky; top: 0; z-index: 5; background: rgba(var(--bg-rgb),.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  header.site .wrap { max-width: 1120px; display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-family: var(--font-mono); font-weight: 500; }
+  .brand svg { width: 26px; height: 26px; }
+  header.site nav a { color: var(--text-dim); text-decoration: none; font-size: 15px; }
+  header.site nav a:hover { color: var(--text); }
+  main { padding: 0 0 72px; }
+  .eyebrow { display: inline-block; font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.3); border-radius: 999px; padding: 3px 12px; margin: 0 0 18px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.025em; margin: 0 0 14px; }
+  .lead { color: var(--text-dim); font-size: 18px; margin: 0 0 28px; max-width: 60ch; }
+
+  .panel { position: relative; background: linear-gradient(180deg, var(--panel-1), var(--panel-2)); border: 1px solid var(--panel-border); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 30px 80px -40px rgba(0,0,0,.7); }
+  .panel::before { content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .panel h2 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: var(--text-dim); font-size: 15px; margin: 0 0 18px; }
+  label, .label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  input[type="text"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-mono); }
+  input[type="text"]:focus { border-color: var(--accent); outline: none; }
+  input[type="text"]:disabled { opacity: .5; }
+  .field { margin: 0 0 18px; }
+  .btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--font-sans); cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .icon-btn { background: var(--bg-input); color: var(--text-dim); border: 1px solid var(--line); border-radius: 4px; font: 500 13px var(--font-sans); padding: 3px 8px; cursor: pointer; }
+  .icon-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .icon-btn:disabled { opacity: .35; cursor: default; }
+  .status { min-height: 1.5em; margin: 14px 0 0; font-size: 15px; color: var(--text-dim); }
+  .status.error { color: var(--error); }
+  .about { margin-top: 32px; color: var(--text-dim); font-size: 15px; }
+  .about h2 { color: var(--text); font-size: 18px; margin: 0 0 8px; }
+  .about ul { margin: 0; padding-left: 20px; }
+  footer { border-top: 1px solid var(--line-soft); padding: 32px 0 48px; color: var(--text-dim); font-size: 14px; }
+  /* Shared site chrome (matches the home page) */
+  svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  header.site nav { display: flex; align-items: center; gap: 4px; }
+  header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
+  header.site nav a:hover { background: var(--bg-raised); }
+  header.site nav a.source { border: 1px solid var(--line); }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
+    background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 80% 0%, #000 25%, transparent 75%); }
+  .page-head::after { content: ""; position: absolute; z-index: -1; width: 600px; height: 600px; right: -180px; top: -320px; background: radial-gradient(circle, rgba(var(--accent-rgb),.12), transparent 62%); }
+  .page-head .lead { margin-bottom: 0; }
+  .page-head .meta { margin: 14px 0 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+
+  @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
+  select { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px var(--font-sans); }
+  select:focus { border-color: var(--accent); outline: none; }
+  input[aria-invalid="true"] { border-color: var(--error); }
+  .chip { font-family: var(--font-mono); font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-dim); white-space: nowrap; }
+  .chip.ok { color: var(--ok); border-color: rgba(var(--ok-rgb),.4); }
+  .chip.bad { color: var(--error); border-color: rgba(var(--error-rgb),.4); }
+  .chip.tag { color: var(--accent); border-color: rgba(var(--accent-rgb),.4); margin-left: 6px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 500; font-size: 13px; }
+  td code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
+  td.nw { white-space: nowrap; }
+  tbody td:first-child code { white-space: nowrap; }
+  .empty { color: var(--text-dim); margin: 0; font-size: 15px; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: end; margin: 0 0 12px; }
+  .row .field { margin: 0; }
+  .row .btn { margin: 0; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 4px; font-size: 14px; color: var(--text-dim); }
+  .presets button { background: none; border: 1px dashed var(--line); color: var(--text-dim); font: 500 13px var(--font-mono); padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .presets button:hover { color: var(--accent); border-color: var(--accent); }
+
+  .res { margin: 22px 0 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-input); }
+  .res + .res { margin-top: 14px; }
+  .res .kind { display: inline-block; font: 500 12px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(var(--accent-rgb),.35); border-radius: 999px; padding: 2px 10px; margin: 0 0 10px; }
+  .res h3 { margin: 0 0 4px; font: 600 18px/1.35 var(--font-mono); overflow-wrap: anywhere; }
+  .res h3.plain { font-family: var(--font-sans); }
+  .res .codes { margin: 0 0 12px; color: var(--text-dim); font: 13px var(--font-mono); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .res .meaning { margin: 0 0 4px; font-size: 16px; }
+  .res .note { margin: 10px 0 0; color: var(--text-dim); font-size: 14px; }
+  .res h4 { margin: 16px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-dim); }
+  .res ol { margin: 0; padding-left: 22px; }
+  .res li { margin: 4px 0; }
+  .res li code, .res .note code { overflow-wrap: anywhere; }
+  .res details { margin: 14px 0 0; }
+  .res summary { cursor: pointer; color: var(--text-dim); font-size: 14px; }
+  .res summary:hover { color: var(--text); }
+  .res table { margin: 8px 0 0; }
+  .res td { padding: 4px 12px 4px 0; border: 0; font-size: 14px; vertical-align: top; }
+  .res td:first-child { color: var(--text-dim); white-space: nowrap; }
+  .res td code { color: var(--code-text); }
+  .miss { border-style: dashed; }
+  .list { list-style: none; margin: 18px 0 0; padding: 0; }
+  .list li { border-bottom: 1px solid var(--line-soft); }
+  .list button { display: grid; grid-template-columns: 140px 1fr; gap: 4px 14px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 10px 4px; cursor: pointer; font: inherit; }
+  .list button:hover { background: rgba(var(--accent-rgb),.06); }
+  .list .c { font: 500 13px var(--font-mono); color: var(--accent); }
+  .list .n { font: 500 13px var(--font-mono); overflow-wrap: anywhere; }
+  .list .m { grid-column: 2; color: var(--text-dim); font-size: 14px; }
+  @media (max-width: 560px) { .list button { grid-template-columns: 1fr; } .list .m { grid-column: 1; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="GatewardOps home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="11" style="fill:var(--bg-raised);stroke:var(--panel-border)" stroke-width="1.5"/><path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" style="fill:var(--accent)"/><path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" style="fill:var(--bg-raised)"/><path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/></svg>
+      gatewardops
+    </a>
+    <nav aria-label="Main"><a href="../#tools">← All tools</a><a class="source" href="https://github.com/gatewardops/gatewardops.github.io" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span class="source-label">Source</span></a></nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Tool · Windows · Helpdesk</p>
+    <h1>Windows error code lookup</h1>
+    <p class="lead">Turns Windows error codes and blue screen stop codes into plain language, with the first steps to fix them. Paste the code the way it appears.</p>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel" aria-labelledby="we-h">
+    <h2 id="we-h">Look up a code</h2>
+    <p class="hint">Hex or decimal codes, negative numbers from logs, stop code names, or words like "access denied".</p>
+    <form id="we-form" novalidate>
+      <div class="row">
+        <div class="field grow">
+          <label for="we-q">Error code, name or words</label>
+          <input id="we-q" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x80070005" aria-describedby="we-status">
+        </div>
+        <button class="btn" type="submit">Look up</button>
+      </div>
+      <div class="presets">Examples:
+        <button type="button" data-example="0x80070005">0x80070005</button>
+        <button type="button" data-example="0xC000006A">0xC000006A</button>
+        <button type="button" data-example="CRITICAL_PROCESS_DIED">CRITICAL_PROCESS_DIED</button>
+        <button type="button" data-example="0x800F081F">0x800F081F</button>
+        <button type="button" data-example="1603">1603</button>
+      </div>
+    </form>
+    <p class="status" id="we-status" role="status"></p>
+    <div id="we-out" aria-live="polite"></div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>The list covers about 230 codes that come up in everyday support: Windows Update and servicing, installers, sign-in and account errors, services, network shares, certificates and TLS, activation, app crashes and blue screens. Each entry is written for this site in plain language, based on Microsoft's error definitions. For anything critical, confirm with Windows' own message (see below).</li>
+      <li>Codes that aren't in the list are still decoded: the tool shows what kind of code it is, the part of Windows it comes from (the facility), and the Win32 error inside it, if any.</li>
+      <li>Many HRESULTs wrap a Win32 error: <code>0x80070005</code> is Win32 error 5, "access denied". The tool unpacks those automatically.</li>
+      <li>The sub-status of a failed sign-in in Security event 4625, such as <code>0xC000006A</code>, is an NTSTATUS code and can be looked up here.</li>
+      <li>On any Windows computer, <code>certutil -error 0x80070005</code> prints Windows' own message for a code, and <code>net helpmsg 5</code> does the same for a Win32 error number.</li>
+      <li>The lookup runs in your browser; nothing you enter is sent anywhere. The address bar updates with every lookup, so you can share a result.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="../">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>
+    <a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var DE = document.documentElement.lang === "de";
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("we-form"), qIn = $("we-q"), status = $("we-status"), out = $("we-out");
+
+  // Text the script writes. German uses the formal "Sie".
+  var EN = {
+    loading: "Loading the code list…", loadFail: "The code list couldn't be loaded. Check your connection and try again.",
+    empty: "Enter an error code, a name or a few words.",
+    found1: "1 match.", foundN: "{0} matches.", none: "No match in the curated list. The code is decoded below.",
+    noText: "Nothing in the list matches \"{0}\". Try fewer words, or the code itself.",
+    textN: "{0} codes match \"{1}\". Select one for details.", textMore: "Showing the first {0}.",
+    kw: "Win32 error", kh: "HRESULT", kn: "NTSTATUS", kb: "Stop code (blue screen)",
+    hex: "Hex", dec: "Decimal", signed: "Signed", asHr: "As HRESULT",
+    steps: "First steps", noSteps: "Nothing to fix.",
+    wraps: "This HRESULT wraps Win32 error {0}. The details below are for that error.",
+    alias: "Also known as {0}.",
+    fromNt: "This HRESULT wraps NTSTATUS {0}.",
+    decoded: "How the code is built", sev: "Severity", fac: "Facility", code: "Code", cust: "Customer bit",
+    sevFail: "Failure", sevOk: "Success", sevErr: "Error", sevWarn: "Warning", sevInfo: "Informational",
+    yes: "set (not a Microsoft code)", no: "not set",
+    unknown: "Not in the curated list",
+    unkHr: "An HRESULT from the facility {0}, code {1}. The facility tells you which part of Windows or which product reported it.",
+    unkNt: "An NTSTATUS code (severity {0}), facility {1}, code {2}.",
+    unkW: "Win32 error {0} isn't in the curated list.",
+    unkSmall: "{0} isn't in the curated list as a Win32 error or a stop code.",
+    tips: "To get Windows' own message on any Windows computer, run:",
+    bsodT: "For any blue screen",
+    bsod: ["Check the Reliability Monitor (search for 'reliability') and the System event log at the time of the crash.",
+      "Look at the dump in C:\\Windows\\Minidump: WinDbg from the Microsoft Store with '!analyze -v' names the driver to blame.",
+      "Update drivers and the BIOS/UEFI from the PC or board maker, and undo anything changed just before the crashes started.",
+      "Run 'sfc /scannow' and 'DISM /Online /Cleanup-Image /RestoreHealth', and test the RAM."],
+    bad: "That doesn't look like a code Windows uses. Codes are up to 8 hex digits (0x…) or a decimal number."
+  };
+  var DE_T = {
+    loading: "Codeliste wird geladen …", loadFail: "Die Codeliste konnte nicht geladen werden. Bitte die Verbindung prüfen und erneut versuchen.",
+    empty: "Bitte einen Fehlercode, einen Namen oder einige Wörter eingeben.",
+    found1: "1 Treffer.", foundN: "{0} Treffer.", none: "Kein Treffer in der kuratierten Liste. Der Code ist unten aufgeschlüsselt.",
+    noText: "Nichts in der Liste passt zu „{0}“. Versuchen Sie weniger Wörter oder den Code selbst.",
+    textN: "{0} Codes passen zu „{1}“. Wählen Sie einen für Details.", textMore: "Angezeigt werden die ersten {0}.",
+    kw: "Win32-Fehler", kh: "HRESULT", kn: "NTSTATUS", kb: "Stoppcode (Bluescreen)",
+    hex: "Hex", dec: "Dezimal", signed: "Mit Vorzeichen", asHr: "Als HRESULT",
+    steps: "Erste Schritte", noSteps: "Nichts zu beheben.",
+    wraps: "Dieses HRESULT enthält den Win32-Fehler {0}. Die Details unten gelten für diesen Fehler.",
+    alias: "Auch bekannt als {0}.",
+    fromNt: "Dieses HRESULT enthält NTSTATUS {0}.",
+    decoded: "So ist der Code aufgebaut", sev: "Schweregrad", fac: "Facility", code: "Code", cust: "Kundenbit",
+    sevFail: "Fehlschlag", sevOk: "Erfolg", sevErr: "Fehler", sevWarn: "Warnung", sevInfo: "Information",
+    yes: "gesetzt (kein Microsoft-Code)", no: "nicht gesetzt",
+    unknown: "Nicht in der kuratierten Liste",
+    unkHr: "Ein HRESULT aus der Facility {0}, Code {1}. Die Facility zeigt, welcher Teil von Windows oder welches Produkt ihn gemeldet hat.",
+    unkNt: "Ein NTSTATUS-Code (Schweregrad {0}), Facility {1}, Code {2}.",
+    unkW: "Der Win32-Fehler {0} ist nicht in der kuratierten Liste.",
+    unkSmall: "{0} ist weder als Win32-Fehler noch als Stoppcode in der kuratierten Liste.",
+    tips: "Die Windows-eigene Meldung erhalten Sie auf jedem Windows-Computer mit:",
+    bsodT: "Bei jedem Bluescreen",
+    bsod: ["Prüfen Sie die Zuverlässigkeitsüberwachung (Suche nach 'Zuverlässigkeit') und das Systemprotokoll zum Zeitpunkt des Absturzes.",
+      "Sehen Sie sich das Abbild in C:\\Windows\\Minidump an: WinDbg aus dem Microsoft Store nennt mit '!analyze -v' den verantwortlichen Treiber.",
+      "Aktualisieren Sie Treiber und BIOS/UEFI vom PC- bzw. Boardhersteller und machen Sie rückgängig, was kurz vor den Abstürzen geändert wurde.",
+      "Führen Sie 'sfc /scannow' und 'DISM /Online /Cleanup-Image /RestoreHealth' aus und testen Sie den RAM."],
+    bad: "Das sieht nicht nach einem Windows-Code aus. Codes haben bis zu 8 Hex-Ziffern (0x…) oder sind eine Dezimalzahl."
+  };
+  var L = DE ? DE_T : EN;
+  function t(k) { var a = arguments; return L[k].replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; }); }
+
+  // HRESULT facilities (bits 16-26) that are well documented.
+  var FAC = { 0: "NULL", 1: "RPC", 2: "DISPATCH", 3: "STORAGE", 4: "ITF", 7: "WIN32", 8: "WINDOWS", 9: "SECURITY", 10: "CONTROL", 11: "CERT",
+    12: "INTERNET", 15: "SETUPAPI", 16: "SCARD", 17: "COMPLUS", 23: "SXS", 25: "HTTP", 32: "BACKGROUNDCOPY (BITS)", 36: "WINDOWSUPDATE",
+    40: "TPM_SERVICES", 41: "TPM_SOFTWARE", 49: "FVE (BitLocker)", 50: "FWP (Windows Filtering Platform)", 51: "WINRM" };
+  // Common names for HRESULTs that wrap a Win32 error.
+  var ALIAS = { 5: "E_ACCESSDENIED", 6: "E_HANDLE", 14: "E_OUTOFMEMORY", 87: "E_INVALIDARG" };
+
+  var D = null;
+  function load() {
+    if (D) return Promise.resolve(D);
+    return fetch("/assets/winerror-" + (DE ? "de" : "en") + ".json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (j) { D = j; return j; });
+  }
+
+  function setStatus(text, err) { status.textContent = text; status.className = "status" + (err ? " error" : ""); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function hex8(v) { return ("0000000" + (v >>> 0).toString(16).toUpperCase()).slice(-8); }
+  function signed(v) { return v | 0; }
+
+  // Turn input into { kind: "num", value, hex } or { kind: "text", words } or { kind: "bad" }.
+  function parse(raw) {
+    var s = raw.trim().replace(/^["'`]+|["'`]+$/g, "");
+    var m = s.match(/0x[0-9a-f]{1,8}\b/i);
+    if (m) return { kind: "num", value: parseInt(m[0].slice(2), 16) >>> 0, hex: true };
+    if (/^-?\d+$/.test(s)) {
+      var n = Number(s);
+      if (n < -2147483648 || n > 4294967295) return { kind: "bad" };
+      // Eight digits starting with 8 or C are almost always hex HRESULT/NTSTATUS codes written without 0x.
+      if (/^[8c]\d{7}$/i.test(s)) return { kind: "num", value: parseInt(s, 16) >>> 0, hex: true };
+      return { kind: "num", value: n >>> 0, hex: false };
+    }
+    if (/^[0-9a-f]{1,8}h?$/i.test(s) && /[a-f]/i.test(s.replace(/h$/i, ""))) return { kind: "num", value: parseInt(s.replace(/h$/i, ""), 16) >>> 0, hex: true };
+    if (/^[0-9a-f]{8}$/i.test(s)) return { kind: "num", value: parseInt(s, 16) >>> 0, hex: true };
+    if (/^[a-z][a-z0-9_]*_[a-z0-9_]+$/i.test(s)) return { kind: "name", name: s.toUpperCase() };
+    var words = s.toLowerCase().split(/\s+/).filter(Boolean);
+    return words.length ? { kind: "text", words: words, raw: s } : { kind: "empty" };
+  }
+
+  function codeLines(kind, v) {
+    var lines = [];
+    if (kind === "w") { lines.push(t("dec") + " " + v); lines.push(t("hex") + " 0x" + v.toString(16).toUpperCase()); if (v > 0 && v < 0x10000) lines.push(t("asHr") + " 0x" + hex8((0x80070000 | v) >>> 0)); }
+    else if (kind === "b") { lines.push("0x" + hex8(v)); lines.push(t("dec") + " " + v); }
+    else { lines.push("0x" + hex8(v)); lines.push(t("dec") + " " + (v >>> 0)); lines.push(t("signed") + " " + signed(v)); }
+    return lines;
+  }
+  function kindKey(kind) { return { w: "kw", h: "kh", n: "kn", b: "kb" }[kind]; }
+  function keyOf(kind, v) { return kind === "w" ? String(v) : kind === "b" ? v.toString(16).toUpperCase() : hex8(v); }
+
+  function decodeTable(v) {
+    var rows = [];
+    if (v >= 0xC0000000) {
+      var sev = [t("sevOk"), t("sevInfo"), t("sevWarn"), t("sevErr")][v >>> 30];
+      rows.push([t("sev"), sev], [t("cust"), (v & 0x20000000) ? t("yes") : t("no")], [t("fac"), String((v >>> 16) & 0xFFF)], [t("code"), "0x" + (v & 0xFFFF).toString(16).toUpperCase() + " (" + (v & 0xFFFF) + ")"]);
+    } else {
+      var f = (v >>> 16) & 0x7FF;
+      rows.push([t("sev"), (v >>> 31) ? t("sevFail") : t("sevOk")], [t("cust"), (v & 0x20000000) ? t("yes") : t("no")], [t("fac"), f + (FAC[f] ? " · " + FAC[f] : "")], [t("code"), "0x" + (v & 0xFFFF).toString(16).toUpperCase() + " (" + (v & 0xFFFF) + ")"]);
+    }
+    var det = el("details"), sum = el("summary", null, t("decoded")), tb = el("table");
+    rows.forEach(function (r) { var tr = el("tr"); tr.appendChild(el("td", null, r[0])); var td = el("td"); td.appendChild(el("code", null, r[1])); tr.appendChild(td); tb.appendChild(tr); });
+    det.appendChild(sum); det.appendChild(tb);
+    return det;
+  }
+
+  function card(kind, v, entry, opts) {
+    opts = opts || {};
+    var box = el("div", "res" + (entry ? "" : " miss"));
+    box.appendChild(el("span", "kind", t(kindKey(kind))));
+    var name = entry ? entry[0] : t("unknown");
+    box.appendChild(el("h3", entry && !/\s/.test(name) ? null : "plain", name));
+    var codes = el("p", "codes"); codeLines(kind, v).forEach(function (c) { codes.appendChild(el("span", null, c)); }); box.appendChild(codes);
+    if (opts.wraps != null) box.appendChild(el("p", "note", t("wraps", opts.wraps)));
+    if (opts.fromNt) box.appendChild(el("p", "note", t("fromNt", opts.fromNt)));
+    if (kind === "w" && ALIAS[v] && opts.wraps != null) box.appendChild(el("p", "note", t("alias", ALIAS[v])));
+    if (entry) {
+      box.appendChild(el("p", "meaning", entry[1]));
+      if (entry[2] && entry[2].length) {
+        box.appendChild(el("h4", null, t("steps")));
+        var ol = el("ol"); entry[2].forEach(function (s) { ol.appendChild(withCode(el("li"), s)); }); box.appendChild(ol);
+      }
+    } else if (opts.unknownText) {
+      box.appendChild(el("p", "meaning", opts.unknownText));
+      var tip = el("p", "note", t("tips") + " "); tip.appendChild(el("code", null, kind === "w" ? "net helpmsg " + v : "certutil -error 0x" + (kind === "b" ? v.toString(16).toUpperCase() : hex8(v)))); box.appendChild(tip);
+    }
+    if (kind === "b") {
+      var det = el("details"); det.appendChild(el("summary", null, t("bsodT")));
+      var ol2 = el("ol"); L.bsod.forEach(function (s) { ol2.appendChild(withCode(el("li"), s)); }); det.appendChild(ol2); box.appendChild(det);
+    }
+    if (kind === "h" || kind === "n" || opts.decodeFrom != null) box.appendChild(decodeTable(opts.decodeFrom != null ? opts.decodeFrom : v));
+    return box;
+  }
+  // Show 'commands' as code.
+  var CMD = /[\\\/]|\s-|^(sfc|net|netstat|nslookup|ping|tracert|chkdsk|diskpart|dism|setspn|slmgr|w32tm|winmgmt|msiexec|nltest|verifier|certutil|netsh|sc|attributes|test-|!analyze|winver)\b/i;
+  function withCode(node, text) {
+    var re = /(^|[\s(])'([^'\n]+?)'(?=[\s,.;:)!?]|$)/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (!CMD.test(m[2])) continue;
+      var start = m.index + m[1].length;
+      if (start > last) node.appendChild(document.createTextNode(text.slice(last, start)));
+      node.appendChild(el("code", null, m[2]));
+      last = start + m[2].length + 2;
+    }
+    if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+    return node;
+  }
+
+  function lookupNumber(p, only) {
+    var v = p.value, cards = [], hx = hex8(v);
+    function want(k) { return !only || only === k; }
+    if (want("h") && D.h[hx]) cards.push(card("h", v, D.h[hx]));
+    if (want("n") && D.n[hx]) cards.push(card("n", v, D.n[hx]));
+    if (want("w") && (v >>> 16) === 0x8007) {
+      var w = v & 0xFFFF;
+      cards.push(card("w", w, D.w[String(w)], { wraps: w, decodeFrom: v, unknownText: t("unkW", w) }));
+    }
+    if (want("n") && (v >>> 28) === 0xD && !D.h[hx]) {
+      var nt = (v & ~0x10000000) >>> 0;
+      cards.push(card("n", nt, D.n[hex8(nt)], { fromNt: "0x" + hex8(nt), decodeFrom: v,
+        unknownText: t("unkNt", [t("sevOk"), t("sevInfo"), t("sevWarn"), t("sevErr")][nt >>> 30], (nt >>> 16) & 0xFFF, "0x" + (nt & 0xFFFF).toString(16).toUpperCase()) }));
+    }
+    if (v < 0x10000) {
+      var order = p.hex ? ["b", "w"] : ["w", "b"];
+      order.forEach(function (k) { if (want(k) && D[k][keyOf(k, v)]) cards.push(card(k, v, D[k][keyOf(k, v)])); });
+      if (!cards.length && !only) {
+        var m = card(p.hex ? "b" : "w", v, null, { unknownText: t("unkSmall", p.hex ? "0x" + v.toString(16).toUpperCase() : String(v)) });
+        cards.push(m);
+      }
+    } else if (!cards.length) {
+      var unk = v >= 0xC0000000
+        ? card("n", v, null, { unknownText: t("unkNt", [t("sevOk"), t("sevInfo"), t("sevWarn"), t("sevErr")][v >>> 30], (v >>> 16) & 0xFFF, "0x" + (v & 0xFFFF).toString(16).toUpperCase()) })
+        : card("h", v, null, { unknownText: t("unkHr", ((v >>> 16) & 0x7FF) + (FAC[(v >>> 16) & 0x7FF] ? " (" + FAC[(v >>> 16) & 0x7FF] + ")" : ""), "0x" + (v & 0xFFFF).toString(16).toUpperCase()) });
+      cards.push(unk);
+    }
+    return cards;
+  }
+
+  function allEntries() {
+    var list = [];
+    ["w", "h", "n", "b"].forEach(function (k) {
+      Object.keys(D[k]).forEach(function (key) {
+        var v = k === "w" ? Number(key) : parseInt(key, 16) >>> 0;
+        list.push({ k: k, v: v, e: D[k][key] });
+      });
+    });
+    return list;
+  }
+  function label(k, v) { return k === "w" ? String(v) : k === "b" ? "0x" + hex8(v) : "0x" + hex8(v); }
+
+  function showList(items, raw) {
+    var max = 30;
+    setStatus(t("textN", items.length, raw) + (items.length > max ? " " + t("textMore", max) : ""));
+    var ul = el("ul", "list");
+    items.slice(0, max).forEach(function (it) {
+      var li = el("li"), b = el("button"); b.type = "button";
+      b.appendChild(el("span", "c", label(it.k, it.v)));
+      b.appendChild(el("span", "n", it.e[0] + " · " + t(kindKey(it.k))));
+      b.appendChild(el("span", "m", it.e[1]));
+      b.addEventListener("click", function () { qIn.value = label(it.k, it.v); run(it.k); qIn.focus(); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    out.appendChild(ul);
+  }
+
+  function run(only) {
+    var raw = qIn.value;
+    out.innerHTML = "";
+    var p = parse(raw);
+    if (p.kind === "empty") { setStatus(t("empty"), true); return; }
+    if (p.kind === "bad") { setStatus(t("bad"), true); return; }
+    history.replaceState(null, "", "#" + new URLSearchParams(only ? { q: raw.trim(), k: only } : { q: raw.trim() }).toString());
+    setStatus(t("loading"));
+    load().then(function () {
+      if (p.kind === "num") {
+        var cards = lookupNumber(p, only);
+        var found = cards.filter(function (c) { return !c.classList.contains("miss"); }).length;
+        setStatus(found ? (found === 1 ? t("found1") : t("foundN", found)) : t("none"));
+        cards.forEach(function (c) { out.appendChild(c); });
+        return;
+      }
+      var all = allEntries();
+      if (p.kind === "name") {
+        var hit = all.filter(function (it) { return it.e[0].toUpperCase() === p.name; });
+        var aliasHit = Object.keys(ALIAS).filter(function (w) { return ALIAS[w] === p.name; });
+        if (aliasHit.length) { qIn.value = "0x" + hex8((0x80070000 | Number(aliasHit[0])) >>> 0); return run(); }
+        if (hit.length === 1) { qIn.value = label(hit[0].k, hit[0].v); return run(hit[0].k); }
+        p = { kind: "text", words: [p.name.toLowerCase()], raw: raw.trim() };
+      }
+      var items = all.filter(function (it) {
+        var hay = (it.e[0] + " " + it.e[1]).toLowerCase();
+        return p.words.every(function (w) { return hay.indexOf(w) >= 0 || hay.replace(/_/g, " ").indexOf(w.replace(/_/g, " ")) >= 0; });
+      });
+      if (!items.length) { setStatus(t("noText", p.raw), true); return; }
+      if (items.length === 1) { qIn.value = label(items[0].k, items[0].v); return run(items[0].k); }
+      showList(items, p.raw);
+    }, function () { setStatus(t("loadFail"), true); });
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
+  document.querySelectorAll("[data-example]").forEach(function (b) { b.addEventListener("click", function () { qIn.value = b.getAttribute("data-example"); run(); }); });
+  var hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get("q")) { qIn.value = hp.get("q"); run(/^[whnb]$/.test(hp.get("k") || "") ? hp.get("k") : undefined); }
+})();
+</script>
+<script src="/assets/theme.js" defer></script>
+</body>
+</html>
