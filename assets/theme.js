@@ -1,5 +1,31 @@
 /* Site chrome for every page: colour themes, EN/DE switch, quick search (Ctrl+K), install as an app and offline use.
    Colour theme switcher: adds a button to the header and remembers the choice in this browser (localStorage, no cookies). Default: Signal Coral. */
+
+/* Language on arrival: someone who switched language before gets that language again. A first-time visitor gets German if the
+   browser prefers German, otherwise English. Only runs when arriving from outside the site, never for crawlers or audits,
+   and never on pages without a twin (<html data-nolang>). Nothing is sent anywhere; the choice stays in this browser. */
+(function () {
+  "use strict";
+  var root = document.documentElement, path = location.pathname;
+  if (root.hasAttribute("data-nolang") || /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || "") || navigator.webdriver) return;
+  var onDe = /^\/de(\/|$)/.test(path), want;
+  try { want = localStorage.getItem("gw-lang"); } catch (e) { return; }
+  var internal = false;
+  try { internal = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  // Remember an explicit switch (EN/DE links in the header, built here or written into the page).
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.lang-switch[hreflang]");
+    if (a) { try { localStorage.setItem("gw-lang", a.hreflang === "de" ? "de" : "en"); } catch (x) {} }
+  });
+  if (internal) return;
+  if (want !== "de" && want !== "en") {
+    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    want = /^de\b/i.test(langs[0] || "") ? "de" : "en";
+  }
+  if ((want === "de") === onDe) return;
+  location.replace((onDe ? (path.replace(/^\/de/, "") || "/") : "/de" + path) + location.search + location.hash);
+})();
+
 (function () {
   "use strict";
   var THEMES = {"violet":{"name":"Violet Ops","bg":"#0e0b1a","raised":"#171229","accent":"#a78bfa","border":"#3a2f5e","light":false},"amber":{"name":"Amber Night","bg":"#0b1424","raised":"#111d33","accent":"#f2a900","border":"#2b3d60","light":false},"green":{"name":"Terminal Green","bg":"#0a0f0c","raised":"#111a15","accent":"#3ddc84","border":"#2c4537","light":false},"ice":{"name":"Ice Blue","bg":"#0a1220","raised":"#101b2e","accent":"#38bdf8","border":"#2a3f63","light":false},"coral":{"name":"Signal Coral","bg":"#121214","raised":"#1b1b1f","accent":"#ff6b4a","border":"#3a3a44","light":false},"paper":{"name":"Paper Light","bg":"#f6f5f1","raised":"#ffffff","accent":"#c2410c","border":"#d3cec1","light":true}};
