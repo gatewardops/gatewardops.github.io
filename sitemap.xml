@@ -25,6 +25,7 @@
   <url><loc>https://gatewardops.com/tools/hash.html</loc></url>
   <url><loc>https://gatewardops.com/tools/jwt.html</loc></url>
   <url><loc>https://gatewardops.com/tools/shutdown.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/winerror.html</loc></url>
   <url><loc>https://gatewardops.com/guides/hardening-a-static-site.html</loc></url>
   <url><loc>https://gatewardops.com/guides/custom-domain-github-pages.html</loc></url>
   <url><loc>https://gatewardops.com/guides/automating-daily-news.html</loc></url>
@@ -58,4 +59,5 @@
   <url><loc>https://gatewardops.com/de/guides/hardening-a-static-site.html</loc></url>
   <url><loc>https://gatewardops.com/de/tools/domain-check.html</loc></url>
   <url><loc>https://gatewardops.com/de/projects/domain-check.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/winerror.html</loc></url>
 </urlset>
