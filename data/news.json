@@ -1,37 +1,33 @@
 {
-  "updated": "2026-12-19T10:43:35Z",
+  "updated": "2026-12-20T10:46:32Z",
   "items": [
-    {
-      "title": "1Password to ditch corporate Linux devices after bogus job interview led to breach",
-      "summary": "Password manager's postmortem reveals holes in endpoint security and software release controls",
-      "link": "https://www.theregister.com/security/2026/12/18/1password-to-ditch-corporate-linux-devices-after-bogus-job-interview-led-to-breach/5317662",
-      "source": "The Register",
-      "published": "2026-12-18T14:27:00Z",
-      "hn_points": 11,
-      "hn_comments": 4,
-      "also": [
-        "BleepingComputer",
-        "SecurityWeek",
-        "The Hacker News"
-      ]
-    },
     {
       "title": "PBS station learned “important lessons” after losing access to 50TB of data",
       "summary": "Nine PBS couldn't access the data after its cloud service provider ghosted it.",
       "link": "https://arstechnica.com/information-technology/2026/12/pbs-station-learned-important-lessons-after-losing-access-to-50tb-of-data/",
       "source": "Ars Technica",
       "published": "2026-12-18T22:55:08Z",
-      "hn_points": 21,
-      "hn_comments": 3,
+      "hn_points": 31,
+      "hn_comments": 6,
       "also": []
     },
     {
-      "title": "Five charged with selling US security clearances to fed jobseekers for as much as $3,500 a pop",
-      "summary": "Around 240 allegedly used their clearances for government work, including 180 working for the Pentagon",
-      "link": "https://www.theregister.com/security/2026/12/18/five-charged-with-selling-us-security-clearances-to-fed-jobseekers-for-as-much-as-3500-a-pop/5317773",
+      "title": "Never-before-seen cyberweapon used in US water system attacks",
+      "summary": "Turntag is the tenth known strain of ICS malware",
+      "link": "https://www.theregister.com/security/2026/12/19/never-before-seen-cyberweapon-used-in-us-water-system-attacks/5317848",
       "source": "The Register",
-      "published": "2026-12-18T18:06:04Z",
-      "hn_points": 5,
+      "published": "2026-12-19T10:39:00Z",
+      "hn_points": 8,
+      "hn_comments": 4,
+      "also": []
+    },
+    {
+      "title": "Fake fixes in OpenAI Codex, Claude Code GitHub Issues push malware",
+      "summary": "Threat actors are replying to GitHub bug reports with tailored fake fixes that trick users into running a PowerShell command that installs malware.",
+      "link": "https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/",
+      "source": "BleepingComputer",
+      "published": "2026-12-19T15:26:32Z",
+      "hn_points": 3,
       "hn_comments": 0,
       "also": []
     }
