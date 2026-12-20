@@ -1,0 +1,21 @@
+{
+ "seg": {
+  "c456f09e0b": "Windows-Fehlercodes nachschlagen — GatewardOps",
+  "5a63ce5569": "Windows-Fehlercodes, HRESULTs, NTSTATUS-Codes und Bluescreen-Stoppcodes nachschlagen. Verständliche Bedeutung und erste Schritte zur Behebung für rund 230 häufige Codes.",
+  "04a085363e": "Tool · Windows · Helpdesk",
+  "f08bc29f7f": "Windows-Fehlercodes nachschlagen",
+  "8354198f63": "Übersetzt Windows-Fehlercodes und Bluescreen-Stoppcodes in verständliche Sprache, mit den ersten Schritten zur Behebung. Fügen Sie den Code so ein, wie er angezeigt wird.",
+  "9025ed10a9": "Code nachschlagen",
+  "8554380f91": "Hex- oder Dezimalcodes, negative Zahlen aus Protokollen, Namen von Stoppcodes oder Wörter wie „access denied“.",
+  "633bedf65f": "Fehlercode, Name oder Wörter",
+  "6d7049b885": "Nachschlagen",
+  "fb3447b632": "Beispiele:",
+  "1dd6a17cb4": "So funktioniert es",
+  "2e140a15d1": "Die Liste umfasst rund 230 Codes, die im Support-Alltag vorkommen: Windows Update und Wartung, Installationsprogramme, Anmelde- und Kontofehler, Dienste, Netzwerkfreigaben, Zertifikate und TLS, Aktivierung, App-Abstürze und Bluescreens. Jeder Eintrag wurde für diese Website verständlich formuliert, auf Basis der Fehlerdefinitionen von Microsoft. Bei kritischen Fällen bestätigen Sie ihn mit der Windows-eigenen Meldung (siehe unten).",
+  "a79bbf922d": "Auch Codes, die nicht in der Liste stehen, werden aufgeschlüsselt: Das Tool zeigt, um welche Art Code es sich handelt, aus welchem Teil von Windows er stammt (die Facility) und welcher Win32-Fehler gegebenenfalls darin steckt.",
+  "22957b4674": "Viele HRESULTs enthalten einen Win32-Fehler: <code>0x80070005</code> ist Win32-Fehler 5, „Zugriff verweigert“. Das Tool entpackt solche Codes automatisch.",
+  "d65bdb4495": "Der Unterstatus einer fehlgeschlagenen Anmeldung im Sicherheitsereignis 4625, etwa <code>0xC000006A</code>, ist ein NTSTATUS-Code und lässt sich hier nachschlagen.",
+  "e61adcfe94": "Auf jedem Windows-Computer gibt <code>certutil -error 0x80070005</code> die Windows-eigene Meldung zu einem Code aus, und <code>net helpmsg 5</code> tut dasselbe für eine Win32-Fehlernummer.",
+  "a76307b516": "Die Suche läuft in Ihrem Browser; nichts von Ihrer Eingabe wird irgendwohin gesendet. Die Adresszeile wird bei jeder Suche aktualisiert, sodass Sie ein Ergebnis teilen können."
+ }
+}
