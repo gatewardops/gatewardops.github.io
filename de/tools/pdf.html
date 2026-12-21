@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-GDCpzjOAkoUriUs3+wlpwpQTvosvt06rgr+4tt8uzUE=' 'sha256-OOIfeheYI36odBMWFztMvx5Nc4qPpr3LJYyW9WJmVOo=' 'sha256-8Rey1R1cz/kMa/mkH5VfFmdY9AzFUQeifJgnO5wIzXM=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-jODaoju6QiZCnrKrhctCfKFEZldB8R9kxFwXjAFD8co=' 'sha256-OOIfeheYI36odBMWFztMvx5Nc4qPpr3LJYyW9WJmVOo=' 'sha256-8Rey1R1cz/kMa/mkH5VfFmdY9AzFUQeifJgnO5wIzXM=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF-Tools — GatewardOps</title>
 <meta name="description" content="PDF-Dateien im Browser zusammenfügen, teilen, komprimieren, sortieren und umwandeln: Word, Bilder und Text in PDF – und PDF in Word, Text oder Bilder. Dateien werden nie hochgeladen.">
@@ -273,16 +273,16 @@
   <!-- Compress -->
   <section class="panel" id="p-compress" role="tabpanel" aria-labelledby="tab-compress" hidden>
     <h2>PDF komprimieren</h2>
-    <p class="hint">Make a PDF smaller by shrinking the photos and scans inside it. Pick a PDF, and the page suggests the right setting. You only get a new file if it is actually smaller.</p>
+    <p class="hint">Eine PDF verkleinern, indem die enthaltenen Fotos und Scans komprimiert werden. Nach der Dateiauswahl schlägt die Seite die passende Einstellung vor. Eine neue Datei gibt es nur, wenn sie tatsächlich kleiner ist.</p>
     <div class="field">
       <label for="compress-input">PDF-Datei</label>
       <input id="compress-input" type="file" accept="application/pdf,.pdf">
     </div>
-    <p class="label" id="compress-l">How small should it get?</p>
+    <p class="label" id="compress-l">Wie klein soll sie werden?</p>
     <div class="choices cards" role="radiogroup" aria-labelledby="compress-l">
-      <label><input type="radio" name="compress-mode" value="images" checked><span class="card-body"><span class="card-title">Balanced</span><span class="tag">Recommended</span><small>Shrinks photos, keeps text sharp and selectable. Right for most files.</small><span class="meters" aria-hidden="true"><span class="meter m2">Saves</span><span class="meter m3">Quality</span></span></span></label>
-      <label><input type="radio" name="compress-mode" value="images-small"><span class="card-body"><span class="card-title">Smallest</span><small>Squeezes photos harder. Good for email and reading on screen.</small><span class="meters" aria-hidden="true"><span class="meter m3">Saves</span><span class="meter m2">Quality</span></span></span></label>
-      <label><input type="radio" name="compress-mode" value="raster"><span class="card-body"><span class="card-title">Scanned paper</span><small>Only for scans: turns each page into one picture. Text can't be selected afterwards.</small><span class="meters" aria-hidden="true"><span class="meter m3">Saves</span><span class="meter m1">Quality</span></span></span></label>
+      <label><input type="radio" name="compress-mode" value="images" checked><span class="card-body"><span class="card-title">Ausgewogen</span><span class="tag">Empfohlen</span><small>Verkleinert Fotos, Text bleibt scharf und markierbar. Richtig für die meisten Dateien.</small><span class="meters" aria-hidden="true"><span class="meter m2">Ersparnis</span><span class="meter m3">Qualität</span></span></span></label>
+      <label><input type="radio" name="compress-mode" value="images-small"><span class="card-body"><span class="card-title">Möglichst klein</span><small>Komprimiert Fotos stärker. Gut für E-Mail und zum Lesen am Bildschirm.</small><span class="meters" aria-hidden="true"><span class="meter m3">Ersparnis</span><span class="meter m2">Qualität</span></span></span></label>
+      <label><input type="radio" name="compress-mode" value="raster"><span class="card-body"><span class="card-title">Gescanntes Papier</span><small>Nur für Scans: Jede Seite wird zu einem Bild. Text lässt sich danach nicht mehr markieren.</small><span class="meters" aria-hidden="true"><span class="meter m3">Ersparnis</span><span class="meter m1">Qualität</span></span></span></label>
     </div>
     <p class="status" id="compress-hint" aria-live="polite"></p>
     <button class="btn" id="compress-run" type="button" disabled>PDF komprimieren</button>
@@ -650,9 +650,9 @@ document.addEventListener("DOMContentLoaded", function () {
           if (e[1] instanceof Raw && String(e[1].dict.lookup(N("Subtype"))) === "/Image" && e[1].contents.length >= 20000) big++;
         });
         if (token !== checkToken) return;
-        if (chars < 20 * n && big > 0) { pick("raster"); hint.textContent = "This looks like a scanned document, so Scanned paper is selected."; }
-        else if (big === 0) { pick("images"); hint.textContent = "This PDF has hardly any photos to shrink, so it may not get much smaller. Balanced is the safe choice."; }
-        else { pick("images"); hint.textContent = "This PDF has text and photos. Balanced keeps the text sharp; Smallest saves more if it is only for the screen."; }
+        if (chars < 20 * n && big > 0) { pick("raster"); hint.textContent = "Das sieht nach einem gescannten Dokument aus, deshalb ist „Gescanntes Papier“ ausgewählt."; }
+        else if (big === 0) { pick("images"); hint.textContent = "Diese PDF enthält kaum Fotos zum Verkleinern, sie wird daher eventuell nicht viel kleiner. „Ausgewogen“ ist die sichere Wahl."; }
+        else { pick("images"); hint.textContent = "Diese PDF enthält Text und Fotos. „Ausgewogen“ hält den Text scharf, „Möglichst klein“ spart mehr, wenn sie nur am Bildschirm gelesen wird."; }
       } catch (e) { /* no suggestion: the normal error appears when compressing */ }
     }
 
@@ -801,7 +801,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var doc = await loadPdf(file, bytes), outBytes, info = null, message;
         if (level === "raster") {
           outBytes = await rasterize(bytes, 110, 0.6);
-          message = "Turning the pages into pictures didn't make this file smaller. That's normal for PDFs that are mostly text. Keep your original, or use Balanced.";
+          message = "Das Umwandeln der Seiten in Bilder hat diese Datei nicht verkleinert. Das ist bei PDFs mit überwiegend Text normal. Am besten das Original behalten oder „Ausgewogen“ verwenden.";
         } else {
           info = level === "images" ? await shrinkImages(doc, 2000, 0.72) : await shrinkImages(doc, 1300, 0.55);
           setStatus(status, "Der Rest der Datei wird komprimiert …");
@@ -809,7 +809,7 @@ document.addEventListener("DOMContentLoaded", function () {
           outBytes = await doc.save({ useObjectStreams: true });
           message = info.images === 0
             ? "Diese PDF enthält keine Fotos oder Scans zum Verkleinern, und Text und Schriften sind bereits kompakt gespeichert. Am besten das Original behalten: Ohne Qualitätsverlust lässt es sich nicht nennenswert verkleinern."
-            : "The images in this PDF are already well compressed, so the result wasn't meaningfully smaller. Keep your original" + (level === "images" ? ", or try Smallest." : ".");
+            : "Die Bilder in dieser PDF sind bereits gut komprimiert, das Ergebnis war daher nicht nennenswert kleiner. Am besten das Original behalten" + (level === "images" ? " oder „Möglichst klein“ ausprobieren." : ".");
         }
         if (outBytes.length < bytes.length * 0.97) {
           var pct = Math.round((1 - outBytes.length / bytes.length) * 100);
