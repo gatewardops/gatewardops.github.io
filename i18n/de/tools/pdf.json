@@ -61,10 +61,6 @@
    "tabindex=\"-1\">Umwandeln<"
   ],
   [
-   "<h2>Merge PDFs</h2>",
-   "<h2>PDFs zusammenfügen</h2>"
-  ],
-  [
    "<label for=\"merge-input\">PDF files</label>",
    "<label for=\"merge-input\">PDF-Dateien</label>"
   ],
@@ -75,10 +71,6 @@
   [
    "disabled>Merge PDFs<",
    "disabled>PDFs zusammenfügen<"
-  ],
-  [
-   "<h2>Split a PDF</h2>",
-   "<h2>PDF teilen</h2>"
   ],
   [
    ">PDF file</label>",
@@ -109,16 +101,8 @@
    "disabled>PDF teilen<"
   ],
   [
-   "<h2>Compress a PDF</h2>",
-   "<h2>PDF komprimieren</h2>"
-  ],
-  [
    "disabled>Compress PDF<",
    "disabled>PDF komprimieren<"
-  ],
-  [
-   "<h2>Organize pages</h2>",
-   "<h2>Seiten sortieren</h2>"
   ],
   [
    "aria-label=\"Pages\"",
@@ -127,10 +111,6 @@
   [
    "disabled>Save PDF<",
    "disabled>PDF speichern<"
-  ],
-  [
-   "<h2>Convert files</h2>",
-   "<h2>Dateien umwandeln</h2>"
   ],
   [
    "id=\"conv-dir-l\">Convert</p>",
