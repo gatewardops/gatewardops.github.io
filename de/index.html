@@ -231,6 +231,23 @@
   @media (max-width: 380px) { nav a { padding: 6px 2px; font-size: 13px; } }
   @media (max-width: 1020px) and (min-width: 561px) { .source-label { display: none; } nav a.source { padding: 7px 9px; } }
   @media (max-width: 880px) and (min-width: 561px) { header.site nav { order: 3; width: 100%; } }
+
+  /* Computer screens: tighter spacing, so more fits without scrolling. Phones and tablets keep their own values above. */
+  @media (min-width: 881px) {
+    .hero { padding: 36px 0; }
+    .quick a { padding: 13px 16px; }
+    section.block { padding: 40px 0; }
+    .section-head { margin-bottom: 18px; }
+    .section-head h2 { font-size: 27px; }
+    .news-list, .cards { gap: 14px; }
+    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .news-item, .card { padding: 18px 20px; }
+    .tool-groups { gap: 14px; }
+    .tool-group { padding: 16px 12px 8px; }
+    .tool-list a { padding: 9px 10px; }
+    .news-updated { margin-top: 14px; }
+    footer { padding: 32px 0 36px; }
+  }
 </style>
 </head>
 <body>
@@ -285,9 +302,9 @@
       </div>
 
       <ul class="quick" aria-label="Hier starten">
-        <li><a href="/de/tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="q-txt"><b>PDF-Tools</b><small>Zusammenfügen, teilen, komprimieren, sortieren. Word, Bilder oder Text in PDF umwandeln und zurück.</small></span></a></li>
-        <li><a href="/de/tools/speed.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></span><span class="q-txt"><b>Internet-Speedtest</b><small>Download, Upload und Ping – und wofür die Verbindung reicht.</small></span></a></li>
-        <li><a href="/de/tools/image.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="q-txt"><b>Bildkompressor</b><small>Fotos verkleinern, skalieren und umwandeln – und versteckte GPS-Standortdaten entfernen.</small></span></a></li>
+        <li><a href="/de/tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="q-txt"><b>PDF-Tools</b><small>Zusammenfügen, teilen, komprimieren, umwandeln.</small></span></a></li>
+        <li><a href="/de/tools/speed.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></span><span class="q-txt"><b>Internet-Speedtest</b><small>Download, Upload und Ping messen.</small></span></a></li>
+        <li><a href="/de/tools/image.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="q-txt"><b>Bildkompressor</b><small>Fotos verkleinern, skalieren und umwandeln.</small></span></a></li>
       </ul>
 
     </div>
