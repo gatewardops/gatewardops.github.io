@@ -5,7 +5,7 @@ name: Preview images
 on:
   push:
     branches: [main]
-    paths: ["scripts/images/**"]
+    paths: ["scripts/images/**", ".github/workflows/images.yml"]
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,6 @@ jobs:
             echo "No changes."
           else
             git commit -m "Update preview images"
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main  # the script also re-renders the app icons; those stay uncommitted
             git push
           fi
