@@ -103,7 +103,9 @@
   header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
   header.site nav a:hover { background: var(--bg-raised); }
   header.site nav a.source { border: 1px solid var(--line); }
-  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 26px 0 22px; margin-bottom: 24px; }
+  .page-head h1 { font-size: clamp(28px, 4vw, 36px); margin: 0 0 6px; }
+  .page-head .lead { font-size: 17px; max-width: none; }
   .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
     background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
     background-size: 40px 40px;
@@ -115,7 +117,7 @@
   footer a { color: var(--text-dim); text-decoration: none; }
   footer a:hover { color: var(--accent); text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+  @media (max-width: 560px) { .page-head { padding: 20px 0 16px; margin-bottom: 18px; } .page-head .lead { font-size: 15.5px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
 
   @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -167,9 +169,8 @@
 <main id="main">
 <div class="page-head">
   <div class="wrap">
-    <p class="eyebrow">Tool · Alltag</p>
     <h1>Wie ist meine IP-Adresse?</h1>
-    <p class="lead">Die öffentliche IPv4- und IPv6-Adresse, ob IPv6 auf dieser Verbindung funktioniert, und die Daten von Browser und Gerät. Praktisch, wenn der IT-Support nach der IP fragt.</p>
+    <p class="lead">Your public IP address, IPv6 support and device details.</p>
   </div>
 </div>
 <div class="wrap">
@@ -199,7 +200,6 @@
 
   <section class="panel" aria-labelledby="dev-h">
     <h2 id="dev-h">Browser und Gerät</h2>
-    <p class="hint">Direkt aus dem Browser gelesen; nichts davon wird irgendwohin gesendet.</p>
     <dl class="out" id="dev"></dl>
     <div class="actions">
       <button class="btn" type="button" id="copy-all">Zusammenfassung für den IT-Support kopieren</button>
