@@ -125,24 +125,8 @@
    "<h2>PDF komprimieren</h2>"
   ],
   [
-   "Make a PDF smaller by shrinking the photos and scans inside it. You only get a new file if it is actually smaller.",
-   "Eine PDF verkleinern, indem die enthaltenen Fotos und Scans komprimiert werden. Eine neue Datei gibt es nur, wenn sie tatsächlich kleiner ist."
-  ],
-  [
-   "aria-label=\"Compression level\"",
-   "aria-label=\"Komprimierungsstufe\""
-  ],
-  [
-   "Recommended<small>Shrinks large images and keeps text sharp and selectable. Best for most files.</small>",
-   "Empfohlen<small>Verkleinert große Bilder, Text bleibt scharf und markierbar. Ideal für die meisten Dateien.</small>"
-  ],
-  [
-   "Smaller<small>Like Recommended, with lower image quality. Fine for email and reading on screen.</small>",
-   "Kleiner<small>Wie „Empfohlen“, aber mit geringerer Bildqualität. Gut für E-Mail und zum Lesen am Bildschirm.</small>"
-  ],
-  [
-   "Scanned document<small>Turns every page into one image. Only for scans: text can no longer be selected, and text-only PDFs get bigger.</small>",
-   "Gescanntes Dokument<small>Macht aus jeder Seite ein Bild. Nur für Scans: Text lässt sich danach nicht mehr markieren, und reine Text-PDFs werden größer.</small>"
+   "Make a PDF smaller by shrinking the photos and scans inside it. Pick a PDF, and the page suggests the right setting. You only get a new file if it is actually smaller.",
+   "Eine PDF verkleinern, indem die enthaltenen Fotos und Scans komprimiert werden. Nach der Dateiauswahl schlägt die Seite die passende Einstellung vor. Eine neue Datei gibt es nur, wenn sie tatsächlich kleiner ist."
   ],
   [
    "disabled>Compress PDF<",
@@ -437,8 +421,8 @@
    "\"Wird komprimiert …\""
   ],
   [
-   "\"Turning the pages into images didn't make this file smaller. That's normal for PDFs that are mostly text. Keep your original, or use Recommended.\"",
-   "\"Das Umwandeln der Seiten in Bilder hat diese Datei nicht verkleinert. Das ist bei PDFs mit überwiegend Text normal. Am besten das Original behalten oder „Empfohlen“ verwenden.\""
+   "\"Turning the pages into pictures didn't make this file smaller. That's normal for PDFs that are mostly text. Keep your original, or use Balanced.\"",
+   "\"Das Umwandeln der Seiten in Bilder hat diese Datei nicht verkleinert. Das ist bei PDFs mit überwiegend Text normal. Am besten das Original behalten oder „Ausgewogen“ verwenden.\""
   ],
   [
    "\"Compressing the rest of the file…\"",
@@ -449,8 +433,8 @@
    "\"Diese PDF enthält keine Fotos oder Scans zum Verkleinern, und Text und Schriften sind bereits kompakt gespeichert. Am besten das Original behalten: Ohne Qualitätsverlust lässt es sich nicht nennenswert verkleinern.\""
   ],
   [
-   "\"The images in this PDF are already well compressed, so the result wasn't meaningfully smaller. Keep your original\" + (level === \"images\" ? \", or try Smaller.\" : \".\")",
-   "\"Die Bilder in dieser PDF sind bereits gut komprimiert, das Ergebnis war daher nicht nennenswert kleiner. Am besten das Original behalten\" + (level === \"images\" ? \" oder „Kleiner“ ausprobieren.\" : \".\")"
+   "\"The images in this PDF are already well compressed, so the result wasn't meaningfully smaller. Keep your original\" + (level === \"images\" ? \", or try Smallest.\" : \".\")",
+   "\"Die Bilder in dieser PDF sind bereits gut komprimiert, das Ergebnis war daher nicht nennenswert kleiner. Am besten das Original behalten\" + (level === \"images\" ? \" oder „Möglichst klein“ ausprobieren.\" : \".\")"
   ],
   [
    "\"Done\" + (info ? \": \" + info.changed + \" of \" + info.images + \" image\" + (info.images === 1 ? \"\" : \"s\") + \" made smaller\" : \"\") + \". Check the result before you delete the original.\"",
@@ -683,6 +667,46 @@
   [
    "\"The conversion failed\"",
    "\"Die Umwandlung ist fehlgeschlagen\""
+  ],
+  [
+   "id=\"compress-l\">How small should it get?</p>",
+   "id=\"compress-l\">Wie klein soll sie werden?</p>"
+  ],
+  [
+   "<span class=\"card-title\">Balanced</span><span class=\"tag\">Recommended</span><small>Shrinks photos, keeps text sharp and selectable. Right for most files.</small>",
+   "<span class=\"card-title\">Ausgewogen</span><span class=\"tag\">Empfohlen</span><small>Verkleinert Fotos, Text bleibt scharf und markierbar. Richtig für die meisten Dateien.</small>"
+  ],
+  [
+   "<span class=\"card-title\">Smallest</span><small>Squeezes photos harder. Good for email and reading on screen.</small>",
+   "<span class=\"card-title\">Möglichst klein</span><small>Komprimiert Fotos stärker. Gut für E-Mail und zum Lesen am Bildschirm.</small>"
+  ],
+  [
+   "<span class=\"card-title\">Scanned paper</span><small>Only for scans: turns each page into one picture. Text can't be selected afterwards.</small>",
+   "<span class=\"card-title\">Gescanntes Papier</span><small>Nur für Scans: Jede Seite wird zu einem Bild. Text lässt sich danach nicht mehr markieren.</small>"
+  ],
+  [
+   "<span class=\"meter m2\">Saves</span><span class=\"meter m3\">Quality</span>",
+   "<span class=\"meter m2\">Ersparnis</span><span class=\"meter m3\">Qualität</span>"
+  ],
+  [
+   "<span class=\"meter m3\">Saves</span><span class=\"meter m2\">Quality</span>",
+   "<span class=\"meter m3\">Ersparnis</span><span class=\"meter m2\">Qualität</span>"
+  ],
+  [
+   "<span class=\"meter m3\">Saves</span><span class=\"meter m1\">Quality</span>",
+   "<span class=\"meter m3\">Ersparnis</span><span class=\"meter m1\">Qualität</span>"
+  ],
+  [
+   "\"This looks like a scanned document, so Scanned paper is selected.\"",
+   "\"Das sieht nach einem gescannten Dokument aus, deshalb ist „Gescanntes Papier“ ausgewählt.\""
+  ],
+  [
+   "\"This PDF has hardly any photos to shrink, so it may not get much smaller. Balanced is the safe choice.\"",
+   "\"Diese PDF enthält kaum Fotos zum Verkleinern, sie wird daher eventuell nicht viel kleiner. „Ausgewogen“ ist die sichere Wahl.\""
+  ],
+  [
+   "\"This PDF has text and photos. Balanced keeps the text sharp; Smallest saves more if it is only for the screen.\"",
+   "\"Diese PDF enthält Text und Fotos. „Ausgewogen“ hält den Text scharf, „Möglichst klein“ spart mehr, wenn sie nur am Bildschirm gelesen wird.\""
   ]
  ]
 }
