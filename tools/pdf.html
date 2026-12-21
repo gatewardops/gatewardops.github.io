@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-GhoowhJh/UXgz9vUybU+cD+/CPjoUUe9K0XLNBW9M+0=' 'sha256-Ee7xV+oAqhzwThBbyONik3QPk2aDe6d50INNQnLCGng=' 'sha256-8Rey1R1cz/kMa/mkH5VfFmdY9AzFUQeifJgnO5wIzXM=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-tyXfjYesENsnuzDtn4Yai4r8nZvZk+LIKhvy6qsnvRc=' 'sha256-Ee7xV+oAqhzwThBbyONik3QPk2aDe6d50INNQnLCGng=' 'sha256-8Rey1R1cz/kMa/mkH5VfFmdY9AzFUQeifJgnO5wIzXM=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF tools — GatewardOps</title>
 <meta name="description" content="Merge, split, compress, organize and convert PDF files in your browser: Word, pictures and text to PDF, and PDF to Word, text or images. Files are never uploaded.">
@@ -138,6 +138,27 @@
   @media (max-width: 560px) { .tabs { flex-wrap: wrap; } .tabs button { flex: 1 1 30%; } }
   /* Fixed line heights, so nothing moves when the web fonts arrive */
   input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
+  /* Compress options as cards */
+  .choices.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .choices.cards label { position: relative; flex-direction: column; gap: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-input); transition: border-color .15s, background .15s; }
+  .choices.cards label:hover { border-color: rgba(var(--accent-rgb),.6); }
+  .choices.cards label:has(input:checked) { border-color: var(--accent); background: rgba(var(--accent-rgb),.08); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .choices.cards label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .choices.cards input { position: absolute; top: 14px; right: 14px; margin: 0; }
+  .choices.cards .card-body { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+  .choices.cards .card-title { font-weight: 600; font-size: 16px; color: var(--text); padding-right: 24px; }
+  .choices.cards .tag { align-self: flex-start; font: 500 11px/1.4 var(--font-mono); color: var(--accent); border: 1px solid rgba(var(--accent-rgb),.4); border-radius: 999px; padding: 1px 8px; }
+  .choices.cards small { font-size: 13.5px; line-height: 1.45; }
+  .choices.cards .meters { margin-top: auto; padding-top: 8px; display: grid; gap: 4px; }
+  .meter { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 12px var(--font-mono); color: var(--text-dim); }
+  .meter::after { content: ""; width: 54px; height: 6px; border-radius: 3px; flex: none;
+    background: linear-gradient(to right, var(--accent) 0 var(--fill), rgba(var(--dim-rgb),.25) var(--fill) 100%); }
+  .meter.m1 { --fill: 33%; } .meter.m2 { --fill: 66%; } .meter.m3 { --fill: 100%; }
+  #compress-hint:empty { display: none; }
+  #compress-hint { margin: -6px 0 16px; padding: 10px 14px; border-left: 3px solid var(--accent); background: rgba(var(--accent-rgb),.06); border-radius: 0 6px 6px 0; color: var(--text); }
+  @media (max-width: 720px) { .choices.cards { grid-template-columns: 1fr; } }
+  /* A button that can't be used yet looks neutral, not like a faded orange */
+  .btn:disabled { opacity: 1; background: var(--bg-input); color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--line); }
   /* Drop zones: a large target for dragging files in. Only the button opens the file picker, so a click that misses does nothing. */
   .drop { position: relative; margin: 8px 0 14px; min-height: 168px; padding: 24px 20px; border: 2px dashed var(--line); border-radius: 12px; background: rgba(var(--accent-rgb),.03); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; transition: border-color .15s, background .15s; }
   .drop.over { border-color: var(--accent); border-style: solid; background: rgba(var(--accent-rgb),.10); }
@@ -249,16 +270,18 @@
   <!-- Compress -->
   <section class="panel" id="p-compress" role="tabpanel" aria-labelledby="tab-compress" hidden>
     <h2>Compress a PDF</h2>
-    <p class="hint">Make a PDF smaller by shrinking the photos and scans inside it. You only get a new file if it is actually smaller.</p>
+    <p class="hint">Make a PDF smaller by shrinking the photos and scans inside it. Pick a PDF, and the page suggests the right setting. You only get a new file if it is actually smaller.</p>
     <div class="field">
       <label for="compress-input">PDF file</label>
       <input id="compress-input" type="file" accept="application/pdf,.pdf">
     </div>
-    <div class="choices" role="radiogroup" aria-label="Compression level">
-      <label><input type="radio" name="compress-mode" value="images" checked><span>Recommended<small>Shrinks large images and keeps text sharp and selectable. Best for most files.</small></span></label>
-      <label><input type="radio" name="compress-mode" value="images-small"><span>Smaller<small>Like Recommended, with lower image quality. Fine for email and reading on screen.</small></span></label>
-      <label><input type="radio" name="compress-mode" value="raster"><span>Scanned document<small>Turns every page into one image. Only for scans: text can no longer be selected, and text-only PDFs get bigger.</small></span></label>
+    <p class="label" id="compress-l">How small should it get?</p>
+    <div class="choices cards" role="radiogroup" aria-labelledby="compress-l">
+      <label><input type="radio" name="compress-mode" value="images" checked><span class="card-body"><span class="card-title">Balanced</span><span class="tag">Recommended</span><small>Shrinks photos, keeps text sharp and selectable. Right for most files.</small><span class="meters" aria-hidden="true"><span class="meter m2">Saves</span><span class="meter m3">Quality</span></span></span></label>
+      <label><input type="radio" name="compress-mode" value="images-small"><span class="card-body"><span class="card-title">Smallest</span><small>Squeezes photos harder. Good for email and reading on screen.</small><span class="meters" aria-hidden="true"><span class="meter m3">Saves</span><span class="meter m2">Quality</span></span></span></label>
+      <label><input type="radio" name="compress-mode" value="raster"><span class="card-body"><span class="card-title">Scanned paper</span><small>Only for scans: turns each page into one picture. Text can't be selected afterwards.</small><span class="meters" aria-hidden="true"><span class="meter m3">Saves</span><span class="meter m1">Quality</span></span></span></label>
     </div>
+    <p class="status" id="compress-hint" aria-live="polite"></p>
     <button class="btn" id="compress-run" type="button" disabled>Compress PDF</button>
     <p class="status" id="compress-status" role="status"></p>
     <ul class="results" id="compress-results"></ul>
@@ -605,7 +628,30 @@ document.addEventListener("DOMContentLoaded", function () {
   (function () {
     var input = $("compress-input"), run = $("compress-run"), status = $("compress-status"), results = $("compress-results");
     var N = function (n) { return PDFLib.PDFName.of(n); };
-    input.addEventListener("change", function () { clearResults(results); setStatus(status, ""); run.disabled = !input.files[0]; });
+    var hint = $("compress-hint"), checkToken = 0;
+    function pick(v) { var r = document.querySelector('input[name="compress-mode"][value="' + v + '"]'); if (r) r.checked = true; }
+    input.addEventListener("change", function () { clearResults(results); setStatus(status, ""); run.disabled = !input.files[0]; suggest(input.files[0]); });
+    // Looks at the chosen PDF and suggests a setting: scans (pages without text) get "Scanned paper", others stay on "Balanced".
+    async function suggest(file) {
+      var token = ++checkToken; hint.textContent = "";
+      if (!file || file.size > 300e6) return;
+      try {
+        await libs();
+        var bytes = new Uint8Array(await file.arrayBuffer());
+        var task = pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }), pdf = await task.promise;
+        var n = Math.min(pdf.numPages, 5), chars = 0;
+        for (var i = 1; i <= n; i++) { var tc = await (await pdf.getPage(i)).getTextContent(); tc.items.forEach(function (it) { chars += (it.str || "").trim().length; }); }
+        await task.destroy();
+        var doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false }), big = 0, Raw = PDFLib.PDFRawStream;
+        doc.context.enumerateIndirectObjects().forEach(function (e) {
+          if (e[1] instanceof Raw && String(e[1].dict.lookup(N("Subtype"))) === "/Image" && e[1].contents.length >= 20000) big++;
+        });
+        if (token !== checkToken) return;
+        if (chars < 20 * n && big > 0) { pick("raster"); hint.textContent = "This looks like a scanned document, so Scanned paper is selected."; }
+        else if (big === 0) { pick("images"); hint.textContent = "This PDF has hardly any photos to shrink, so it may not get much smaller. Balanced is the safe choice."; }
+        else { pick("images"); hint.textContent = "This PDF has text and photos. Balanced keeps the text sharp; Smallest saves more if it is only for the screen."; }
+      } catch (e) { /* no suggestion: the normal error appears when compressing */ }
+    }
 
     function canvasToJpeg(canvas, quality) {
       return new Promise(function (resolve, reject) {
@@ -752,7 +798,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var doc = await loadPdf(file, bytes), outBytes, info = null, message;
         if (level === "raster") {
           outBytes = await rasterize(bytes, 110, 0.6);
-          message = "Turning the pages into images didn't make this file smaller. That's normal for PDFs that are mostly text. Keep your original, or use Recommended.";
+          message = "Turning the pages into pictures didn't make this file smaller. That's normal for PDFs that are mostly text. Keep your original, or use Balanced.";
         } else {
           info = level === "images" ? await shrinkImages(doc, 2000, 0.72) : await shrinkImages(doc, 1300, 0.55);
           setStatus(status, "Compressing the rest of the file…");
@@ -760,7 +806,7 @@ document.addEventListener("DOMContentLoaded", function () {
           outBytes = await doc.save({ useObjectStreams: true });
           message = info.images === 0
             ? "This PDF has no photos or scanned images to shrink, and its text and fonts are already stored compactly. Keep your original: it can't be made meaningfully smaller without losing quality."
-            : "The images in this PDF are already well compressed, so the result wasn't meaningfully smaller. Keep your original" + (level === "images" ? ", or try Smaller." : ".");
+            : "The images in this PDF are already well compressed, so the result wasn't meaningfully smaller. Keep your original" + (level === "images" ? ", or try Smallest." : ".");
         }
         if (outBytes.length < bytes.length * 0.97) {
           var pct = Math.round((1 - outBytes.length / bytes.length) * 100);
