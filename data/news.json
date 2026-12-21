@@ -1,33 +1,33 @@
 {
-  "updated": "2026-12-20T10:46:32Z",
+  "updated": "2026-12-21T12:55:17Z",
   "items": [
     {
-      "title": "PBS station learned “important lessons” after losing access to 50TB of data",
-      "summary": "Nine PBS couldn't access the data after its cloud service provider ghosted it.",
-      "link": "https://arstechnica.com/information-technology/2026/12/pbs-station-learned-important-lessons-after-losing-access-to-50tb-of-data/",
-      "source": "Ars Technica",
-      "published": "2026-12-18T22:55:08Z",
-      "hn_points": 31,
-      "hn_comments": 6,
+      "title": "How One Script Turned Thousands of Honeypot Events Into Attack Observations [Guest Diary], (Mon, Dec 21st)",
+      "summary": "[This is a Guest Diary by Alain Jesulus (The Tech Dr.), an ISC intern as part of the SANS.edu BACS program]",
+      "link": "https://isc.sans.edu/diary/rss/33644",
+      "source": "SANS ISC",
+      "published": "2026-12-21T12:07:47Z",
+      "hn_points": 0,
+      "hn_comments": 0,
       "also": []
     },
     {
-      "title": "Never-before-seen cyberweapon used in US water system attacks",
-      "summary": "Turntag is the tenth known strain of ICS malware",
-      "link": "https://www.theregister.com/security/2026/12/19/never-before-seen-cyberweapon-used-in-us-water-system-attacks/5317848",
-      "source": "The Register",
-      "published": "2026-12-19T10:39:00Z",
-      "hn_points": 8,
-      "hn_comments": 4,
-      "also": []
-    },
-    {
-      "title": "Fake fixes in OpenAI Codex, Claude Code GitHub Issues push malware",
-      "summary": "Threat actors are replying to GitHub bug reports with tailored fake fixes that trick users into running a PowerShell command that installs malware.",
-      "link": "https://www.bleepingcomputer.com/news/security/fake-fixes-in-openai-codex-claude-code-github-issues-push-malware/",
+      "title": "European railway operator Eurostar discloses data breach",
+      "summary": "Eurostar, the operator of the largest high-speed rail network in Western Europe, disclosed a data breach after hackers stole the information of an undisclosed number of customers.",
+      "link": "https://www.bleepingcomputer.com/news/security/european-railway-operator-eurostar-discloses-data-breach/",
       "source": "BleepingComputer",
-      "published": "2026-12-19T15:26:32Z",
-      "hn_points": 3,
+      "published": "2026-12-21T11:38:02Z",
+      "hn_points": 0,
+      "hn_comments": 0,
+      "also": []
+    },
+    {
+      "title": "Investment Scam Spreads Android Rooting and iOS Malware Targeting 150+ Crypto Wallet Apps",
+      "summary": "Cybersecurity researchers have disclosed details of two different mobile malware families that are distributed through a fraudulent online investment platform named AuroraEx.",
+      "link": "https://thehackernews.com/2026/12/investment-scam-spreads-android-rooting.html",
+      "source": "The Hacker News",
+      "published": "2026-12-21T11:30:25Z",
+      "hn_points": 0,
       "hn_comments": 0,
       "also": []
     }
