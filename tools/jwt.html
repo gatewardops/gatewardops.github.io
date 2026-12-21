@@ -53,9 +53,8 @@
   header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
   header.site nav a:hover { background: var(--bg-raised); }
   header.site nav a.source { border: 1px solid var(--line); }
-  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 26px 0 22px; margin-bottom: 24px; }
-  .page-head h1 { font-size: clamp(28px, 4vw, 36px); margin: 0 0 6px; }
-  .page-head .lead { font-size: 17px; max-width: none; }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 24px 0 22px; margin-bottom: 24px; }
+  .page-head h1 { font-size: clamp(28px, 4vw, 36px); margin: 0; }
   .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
     background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
     background-size: 40px 40px;
@@ -67,7 +66,7 @@
   footer a { color: var(--text-dim); text-decoration: none; }
   footer a:hover { color: var(--accent); text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-  @media (max-width: 560px) { .page-head { padding: 20px 0 16px; margin-bottom: 18px; } .page-head .lead { font-size: 15.5px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+  @media (max-width: 560px) { .page-head { padding: 20px 0 16px; margin-bottom: 18px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
 
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -145,7 +144,6 @@
 <div class="page-head">
   <div class="wrap">
     <h1>JWT decoder</h1>
-    <p class="lead">Read a JSON Web Token's header, payload and expiry.</p>
   </div>
 </div>
 <div class="wrap">
