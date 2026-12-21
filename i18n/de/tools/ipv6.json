@@ -3,9 +3,7 @@
   "2683727601": "Neue Präfixlänge",
   "7b3a000e0f": "IPv6-Subnetzrechner — GatewardOps",
   "16d3f2d09f": "IPv6-Subnetzrechner: Netz, erste und letzte Adresse, Anzahl der Adressen, Adresstyp, Reverse-DNS-Zone und Aufteilen eines Präfixes in kleinere Subnetze.",
-  "f6a1d3a2c0": "Tool · Netzwerk",
   "cb4759f70b": "IPv6-Subnetzrechner",
-  "79861dab1d": "Eine IPv6-Adresse mit Präfixlänge eingeben und Netz, Adressbereich, Größe und Typ, die Reverse-DNS-Zone sowie die Aufteilung in kleinere Subnetze sehen.",
   "f58b95e2cf": "Adresse und Präfix",
   "b8bc5f89ed": "Zum Beispiel <code>2001:db8:abcd:12::1/64</code>. Ohne Präfix wird /64 verwendet.",
   "40150e8dd0": "IPv6-Adresse / Präfix",
@@ -23,7 +21,8 @@
   "4cf1e4f221": "Adressen werden nach Standard gekürzt (RFC 5952): Kleinbuchstaben, keine führenden Nullen, und die längste Folge von Null-Gruppen wird durch <code>::</code> ersetzt.",
   "fae0c4e11f": "Ein normales LAN ist ein /64. Standorte bekommen vom Provider oft ein /48 (65.536 LANs) oder ein /56 (256 LANs).",
   "3dd6bfe9bd": "Reverse DNS für IPv6 nutzt ein Label pro Hex-Ziffer unter <code>ip6.arpa</code>, Zonen liegen also auf 4-Bit-Grenzen. Ein Präfix wie /62 umfasst mehrere Zonen.",
-  "2cd91f69aa": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen."
+  "2cd91f69aa": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen.",
+  "b11d235e82": "Netz, Adressbereich und Subnetze für jede IPv6-Adresse."
  },
  "pairs": [
   [

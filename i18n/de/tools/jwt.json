@@ -3,7 +3,6 @@
   "0f89ab6849": "JWT-Decoder — GatewardOps",
   "c665767074": "Ein JSON Web Token im Browser dekodieren: Header, Payload, Ablauf und Aussteller. Das Token wird nirgendwohin gesendet.",
   "ea6868bd63": "JWT-Decoder",
-  "7c9079ed4f": "Ein JSON Web Token einfügen, um Header und Payload zu lesen und zu sehen, wann es ausgestellt wurde und wann es abläuft. Das Token wird auf dem eigenen Gerät dekodiert und nirgendwohin gesendet.",
   "a1141eb968": "Token",
   "d6b3b29f2b": "Kodiertes Token",
   "76bbccea88": "Beispiel-Token laden",
@@ -12,7 +11,8 @@
   "3085fa720d": "Zeitangaben wie <code>iat</code>, <code>nbf</code> und <code>exp</code> sind Unix-Zeitstempel. Sie werden in UTC angezeigt, zusammen mit dem Abstand zu jetzt.",
   "00aea6cb1c": "Ein vorangestelltes <code>Bearer </code> wird entfernt, ein Authorization-Header kann also unverändert eingefügt werden.",
   "020a360e4e": "Tokens mit <code>alg: none</code> oder ohne Ablaufdatum werden markiert, weil das häufige Sicherheitsprobleme sind.",
-  "ff755ae5c0": "Echte Tokens wie Passwörter behandeln: Wer ein gültiges Token hat, kann es bis zum Ablauf benutzen."
+  "ff755ae5c0": "Echte Tokens wie Passwörter behandeln: Wer ein gültiges Token hat, kann es bis zum Ablauf benutzen.",
+  "23a9ed60f1": "Header, Payload und Ablaufzeit eines JSON Web Tokens lesen."
  },
  "pairs": [
   [

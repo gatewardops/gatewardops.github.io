@@ -3,19 +3,18 @@
   "f2e6fece65": "Wie ist meine IP-Adresse? — GatewardOps",
   "18458d1a77": "Die eigene öffentliche IPv4- und IPv6-Adresse sehen, prüfen, ob IPv6 funktioniert, und die Browser- und Gerätedaten anzeigen. Mit einem Klick eine Zusammenfassung für den IT-Support kopieren.",
   "2613bc52d8": "Wie ist meine IP-Adresse?",
-  "c858c36481": "Die öffentliche IPv4- und IPv6-Adresse, ob IPv6 auf dieser Verbindung funktioniert, und die Daten von Browser und Gerät. Praktisch, wenn der IT-Support nach der IP fragt.",
   "c813e40026": "Die eigenen IP-Adressen",
   "2b9b3d70d5": "IPv4-Adresse</span> <code class=\"ip\" id=\"ip4\">Wird geprüft …",
   "50f1735e0b": "IPv6-Adresse</span> <code class=\"ip\" id=\"ip6\">Wird geprüft …",
   "ac87a541f1": "Internetanbieter und ungefähren Standort anzeigen",
   "bc54eb9b29": "Dabei wird <a href=\"https://ipwho.is/\">ipwho.is</a> nach der IP-Adresse gefragt. Erst ein Klick löst das aus.",
   "01f3c02866": "Browser und Gerät",
-  "a1a86d2452": "Direkt aus dem Browser gelesen; nichts davon wird irgendwohin gesendet.",
   "b1e34ab496": "Zusammenfassung für den IT-Support kopieren",
   "cf661857ae": "Die öffentliche IP-Adresse ist die Adresse, die Websites bei einer Verbindung sehen. Zu Hause gehört sie meist zum Router, sodass sich alle Geräte im Haushalt dieselbe IPv4-Adresse teilen; bei IPv6 bekommt oft jedes Gerät eine eigene.",
   "63cf25e569": "Für beide Adressen fragt die Seite die Server von Cloudflare einmal über IPv4 (<code>1.1.1.1</code>) und einmal über IPv6 (<code>2606:4700:4700::1111</code>). Kommt die IPv6-Anfrage nicht durch, unterstützt die Verbindung noch kein IPv6. Der Hostname stammt aus einer Rückwärtsauflösung per DNS over HTTPS.",
   "53c921443c": "Das Land kommt von Cloudflare. Anbieter und Stadt werden nur nach Klick auf den Button abgefragt und sind eine Schätzung: Bei mobilen Daten oder einem VPN können sie weit danebenliegen.",
-  "b8db31e0a5": "Diese Website speichert nichts: keine Cookies, keine Logs, kein Tracking. Cloudflare und ipwho.is sehen die IP-Adresse, wenn der Browser sie fragt – wie jede besuchte Website."
+  "b8db31e0a5": "Diese Website speichert nichts: keine Cookies, keine Logs, kein Tracking. Cloudflare und ipwho.is sehen die IP-Adresse, wenn der Browser sie fragt – wie jede besuchte Website.",
+  "409807d5a5": "Ihre öffentliche IP-Adresse, IPv6-Unterstützung und Gerätedetails."
  },
  "pairs": [
   [

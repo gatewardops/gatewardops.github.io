@@ -3,7 +3,6 @@
   "14ad319891": "Hash-Generator — GatewardOps",
   "3ad92f3209": "SHA-1-, SHA-256-, SHA-384- und SHA-512-Hashes von Text oder Dateien im Browser erzeugen. Dateien werden nie hochgeladen.",
   "b17e089b8c": "Hash-Generator",
-  "0ad79799fb": "SHA-1- und SHA-2-Prüfsummen für Text oder eine Datei, zum Beispiel um einen Download mit dem Hash des Herausgebers zu vergleichen. Dateien werden auf dem eigenen Gerät gelesen und nie hochgeladen.",
   "fe2e2f09bc": "Text oder Datei",
   "bbc803b08f": "Text (UTF-8)",
   "a19d5bc54a": "Oder eine Datei:",
@@ -12,7 +11,8 @@
   "a39aa5c032": "Text wird als UTF-8 genau so gehasht, wie er eingegeben wurde – mit Leerzeichen und Zeilenumbrüchen. Ein Zeilenumbruch am Ende ändert den Hash.",
   "cf86c84846": "Zum Prüfen eines Downloads die Datei wählen und den SHA-256-Wert mit dem auf der Website des Herausgebers vergleichen. Weicht auch nur ein Zeichen ab, ist es nicht dieselbe Datei.",
   "3ad3d9947c": "SHA-1 wird nur für ältere Prüfsummen angezeigt. Gegen gezielte Kollisionen ist es nicht mehr sicher, daher besser SHA-256 verwenden.",
-  "1bed47ab12": "Dateien bis 512 MB lassen sich hashen. Die ganze Datei wird dafür zuerst in den Arbeitsspeicher gelesen."
+  "1bed47ab12": "Dateien bis 512 MB lassen sich hashen. Die ganze Datei wird dafür zuerst in den Arbeitsspeicher gelesen.",
+  "c4dddc3d56": "SHA-Prüfsummen für Text oder Dateien, etwa um einen Download zu prüfen."
  },
  "pairs": [
   [

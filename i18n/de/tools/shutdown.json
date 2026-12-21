@@ -3,7 +3,6 @@
   "80d97632bd": "Shutdown-Timer — GatewardOps",
   "d38bfad36d": "Herunterfahren, Neustart, Energiesparmodus oder Ruhezustand unter Windows, macOS oder Linux planen. Countdown oder Uhrzeit wählen und den Befehl zum Ausführen und zum Abbrechen erhalten.",
   "d309988f6e": "Shutdown-Timer",
-  "c65881e6d3": "Den Computer nach einem Countdown oder zu einer festen Uhrzeit herunterfahren, neu starten, in den Energiesparmodus oder Ruhezustand versetzen. System wählen, und die Seite schreibt den passenden Befehl – und den zum Abbrechen.",
   "6d9ca5522a": "1 · Das eigene System",
   "65eed37639": "2 · Was soll passieren",
   "e75039654b": "Herunterfahren",
@@ -32,7 +31,8 @@
   "920ed0e06b": "<b>Kurzbefehle</b> öffnen → <b>Automation</b> → <b>Neue Automation</b> → <b>Tageszeit</b>, dann die Aktion <b>Ausschalten</b> hinzufügen.",
   "30a799a194": "iOS fragt vor dem Ausschalten immer nach einer Bestätigung, das funktioniert also eher als Erinnerung denn als vollautomatisches Ausschalten.",
   "5c804e064e": "Viele Smartphones (zum Beispiel von Xiaomi und OnePlus) haben in den Einstellungen <b>Geplantes Ein-/Ausschalten</b>; in den Einstellungen nach „Ein-/Ausschalten planen“ suchen.",
-  "d0a5920c33": "Viele neuere Samsung-Smartphones bieten unter Gerätewartung nur <b>Automatischer Neustart</b> an – das startet das Telefon neu, statt es auszuschalten."
+  "d0a5920c33": "Viele neuere Samsung-Smartphones bieten unter Gerätewartung nur <b>Automatischer Neustart</b> an – das startet das Telefon neu, statt es auszuschalten.",
+  "638b2842bf": "Computer per Countdown oder zur festen Uhrzeit herunterfahren oder neu starten."
  },
  "pairs": [
   [

@@ -37,8 +37,8 @@
    "<h1>PDF-Tools</h1>"
   ],
   [
-   "Merge, split, compress, reorganize and convert PDF files. Everything happens in your browser, so your files are never uploaded anywhere.",
-   "PDF-Dateien zusammenfügen, teilen, komprimieren, neu sortieren und umwandeln. Alles passiert im Browser – die Dateien werden nirgendwohin hochgeladen."
+   "Merge, split, compress and convert PDFs, right in your browser.",
+   "PDFs zusammenfügen, teilen, verkleinern und umwandeln – direkt im Browser."
   ],
   [
    "aria-label=\"PDF tools\"",
@@ -69,10 +69,6 @@
    "<h2>PDFs zusammenfügen</h2>"
   ],
   [
-   "Choose two or more PDFs, put them in order, and combine them into one file.",
-   "Zwei oder mehr PDFs auswählen, in die richtige Reihenfolge bringen und zu einer Datei zusammenfügen."
-  ],
-  [
    "<label for=\"merge-input\">PDF files</label>",
    "<label for=\"merge-input\">PDF-Dateien</label>"
   ],
@@ -87,10 +83,6 @@
   [
    "<h2>Split a PDF</h2>",
    "<h2>PDF teilen</h2>"
-  ],
-  [
-   "Take pages out of a PDF, or cut it into several files.",
-   "Seiten aus einer PDF herausholen oder sie in mehrere Dateien aufteilen."
   ],
   [
    ">PDF file</label>",
@@ -125,20 +117,12 @@
    "<h2>PDF komprimieren</h2>"
   ],
   [
-   "Make a PDF smaller by shrinking the photos and scans inside it. Pick a PDF, and the page suggests the right setting. You only get a new file if it is actually smaller.",
-   "Eine PDF verkleinern, indem die enthaltenen Fotos und Scans komprimiert werden. Nach der Dateiauswahl schlägt die Seite die passende Einstellung vor. Eine neue Datei gibt es nur, wenn sie tatsächlich kleiner ist."
-  ],
-  [
    "disabled>Compress PDF<",
    "disabled>PDF komprimieren<"
   ],
   [
    "<h2>Organize pages</h2>",
    "<h2>Seiten sortieren</h2>"
-  ],
-  [
-   "Rotate, remove or reorder pages, then save a new PDF.",
-   "Seiten drehen, entfernen oder neu anordnen und dann als neue PDF speichern."
   ],
   [
    "aria-label=\"Pages\"",
@@ -151,10 +135,6 @@
   [
    "<h2>Convert files</h2>",
    "<h2>Dateien umwandeln</h2>"
-  ],
-  [
-   "Turn Word documents, pictures and text files into a PDF, or turn a PDF into Word, text or images.",
-   "Word-Dokumente, Bilder und Textdateien in eine PDF umwandeln – oder eine PDF in Word, Text oder Bilder."
   ],
   [
    "id=\"conv-dir-l\">Convert</p>",
@@ -673,30 +653,6 @@
    "id=\"compress-l\">Wie klein soll sie werden?</p>"
   ],
   [
-   "<span class=\"card-title\">Balanced</span><span class=\"tag\">Recommended</span><small>Shrinks photos, keeps text sharp and selectable. Right for most files.</small>",
-   "<span class=\"card-title\">Ausgewogen</span><span class=\"tag\">Empfohlen</span><small>Verkleinert Fotos, Text bleibt scharf und markierbar. Richtig für die meisten Dateien.</small>"
-  ],
-  [
-   "<span class=\"card-title\">Smallest</span><small>Squeezes photos harder. Good for email and reading on screen.</small>",
-   "<span class=\"card-title\">Möglichst klein</span><small>Komprimiert Fotos stärker. Gut für E-Mail und zum Lesen am Bildschirm.</small>"
-  ],
-  [
-   "<span class=\"card-title\">Scanned paper</span><small>Only for scans: turns each page into one picture. Text can't be selected afterwards.</small>",
-   "<span class=\"card-title\">Gescanntes Papier</span><small>Nur für Scans: Jede Seite wird zu einem Bild. Text lässt sich danach nicht mehr markieren.</small>"
-  ],
-  [
-   "<span class=\"meter m2\">Saves</span><span class=\"meter m3\">Quality</span>",
-   "<span class=\"meter m2\">Ersparnis</span><span class=\"meter m3\">Qualität</span>"
-  ],
-  [
-   "<span class=\"meter m3\">Saves</span><span class=\"meter m2\">Quality</span>",
-   "<span class=\"meter m3\">Ersparnis</span><span class=\"meter m2\">Qualität</span>"
-  ],
-  [
-   "<span class=\"meter m3\">Saves</span><span class=\"meter m1\">Quality</span>",
-   "<span class=\"meter m3\">Ersparnis</span><span class=\"meter m1\">Qualität</span>"
-  ],
-  [
    "\"This looks like a scanned document, so Scanned paper is selected.\"",
    "\"Das sieht nach einem gescannten Dokument aus, deshalb ist „Gescanntes Papier“ ausgewählt.\""
   ],
@@ -707,6 +663,23 @@
   [
    "\"This PDF has text and photos. Balanced keeps the text sharp; Smallest saves more if it is only for the screen.\"",
    "\"Diese PDF enthält Text und Fotos. „Ausgewogen“ hält den Text scharf, „Möglichst klein“ spart mehr, wenn sie nur am Bildschirm gelesen wird.\""
+  ],
+  [
+   "Balanced (recommended)<small>Shrinks photos, keeps text sharp and selectable.</small>",
+   "Ausgewogen (empfohlen)<small>Verkleinert Fotos, Text bleibt scharf und markierbar.</small>"
+  ],
+  [
+   "Smallest<small>Squeezes photos harder. Good for email and screen reading.</small>",
+   "Möglichst klein<small>Komprimiert Fotos stärker. Gut für E-Mail und Bildschirm.</small>"
+  ],
+  [
+   "Scanned paper<small>Only for scans. Text can't be selected afterwards.</small>",
+   "Gescanntes Papier<small>Nur für Scans. Text lässt sich danach nicht mehr markieren.</small>"
+  ],
+  [
+   "<li>Compress only gives you a new file when it is actually smaller.</li>",
+   "<li>Beim Komprimieren gibt es nur dann eine neue Datei, wenn sie tatsächlich kleiner ist.</li>"
   ]
- ]
+ ],
+ "seg": {}
 }

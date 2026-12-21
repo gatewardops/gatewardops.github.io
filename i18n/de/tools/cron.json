@@ -2,11 +2,8 @@
  "seg": {
   "7d792c6f0d": "Cron-Erklärer — GatewardOps",
   "92f3f383e1": "Einen Crontab-Zeitplan Feld für Feld in Klartext erklärt bekommen und die nächsten Ausführungszeiten in jeder Zeitzone sehen.",
-  "6186149b81": "Tool · Linux",
   "d985d8e0df": "Cron-Erklärer",
-  "a1c255213d": "Einen Crontab-Zeitplan wie <code>*/15 9-17 * * 1-5</code> einfügen, um ihn in Klartext zu lesen, die Bedeutung jedes Felds zu sehen und zu prüfen, wann er als Nächstes läuft.",
   "0a8adac9d6": "Zeitplan",
-  "42998d12b4": "Fünf Felder: Minute, Stunde, Tag des Monats, Monat, Wochentag. Eine ganze Crontab-Zeile mit Befehl funktioniert auch.",
   "0a2e9455d0": "Cron-Ausdruck",
   "b0ab890b44": "Minute</span><span>Stunde</span><span>Tag des Monats</span><span>Monat</span><span>Wochentag",
   "f78f5f4b7a": "Täglich um 03:00",
@@ -25,7 +22,9 @@
   "44d38e98f4": "Sind Tag des Monats und Wochentag beide eingeschränkt, läuft cron, sobald <em>einer</em> der beiden passt. <code>0 0 1 * 1</code> bedeutet am 1. des Monats und jeden Montag – nicht „Montage, die auf den 1. fallen“.",
   "0795e36267": "Cron verwendet die Zeitzone des Servers, also die Zone wählen, in der der Server läuft. Rund um die Zeitumstellung verhalten sich die Implementierungen unterschiedlich: Jobs in einer übersprungenen Stunde laufen eventuell später oder gar nicht.",
   "dffb025cf7": "Erklärt wird die übliche Crontab-Syntax von Vixie / cronie unter Linux. Quartz, Spring und manche Cloud-Scheduler nutzen zusätzliche Felder (Sekunden, Jahr) und Zeichen wie <code>?</code>, <code>L</code> und <code>#</code>.",
-  "4d73b1e30f": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Zeitplan lässt sich also als Lesezeichen speichern oder teilen."
+  "4d73b1e30f": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Zeitplan lässt sich also als Lesezeichen speichern oder teilen.",
+  "0b1f084e63": "Einen Crontab-Zeitplan verständlich lesen und die nächsten Läufe sehen.",
+  "5f211912af": "Minute, Stunde, Tag im Monat, Monat, Wochentag. Eine ganze Crontab-Zeile geht auch."
  },
  "pairs": [
   [

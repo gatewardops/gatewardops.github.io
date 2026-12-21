@@ -3,7 +3,6 @@
   "a7781749ad": "Bildkompressor und Bildgröße ändern — GatewardOps",
   "19e8e7c7ab": "Fotos im Browser verkleinern, skalieren und in JPG, WebP oder PNG umwandeln. Entfernt versteckte GPS-Standortdaten. Nichts wird hochgeladen.",
   "8c267c6c57": "Bildkompressor",
-  "412c4e9c5d": "Fotos für E-Mails und Upload-Formulare verkleinern, skalieren oder in JPG, WebP oder PNG umwandeln. Versteckte Daten wie der GPS-Standort werden entfernt. Die Bilder verlassen das Gerät nie.",
   "54278b126a": "Bilder und Einstellungen",
   "cbeeee565c": "Bilder hierher ziehen</strong> oder",
   "f8c3bed988": "Bilder auswählen",
@@ -23,7 +22,8 @@
   "b6897f008d": "Handyfotos enthalten oft versteckte EXIF-Daten: die GPS-Position der Aufnahme, das Kameramodell und die Uhrzeit. Beim Neuspeichern wird all das entfernt, und die Liste zeigt, was gefunden wurde.",
   "5db8802160": "Würde Neuspeichern ein JPG oder PNG nicht verkleinern, bleiben die Original-Pixel unverändert und nur die versteckten Daten werden entfernt – durch das Neuspeichern allein wird eine Datei also nie größer.",
   "b2871d0622": "„Automatisch“ speichert Fotos als JPG und Bilder mit Transparenz als WebP. JPG kennt keine Transparenz, transparente Bereiche werden daher weiß. WebP behält die Transparenz und ist meist am kleinsten; fast alle Browser und Apps öffnen es, manche ältere Programme aber nicht.",
-  "95073e6993": "Sehr große Fotos werden auf etwa 16 Megapixel begrenzt – mehr schaffen die Browser mancher Smartphones nicht."
+  "95073e6993": "Sehr große Fotos werden auf etwa 16 Megapixel begrenzt – mehr schaffen die Browser mancher Smartphones nicht.",
+  "3c5d362b7b": "Fotos verkleinern, skalieren oder in JPG, WebP oder PNG umwandeln."
  },
  "pairs": [
   [

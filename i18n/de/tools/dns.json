@@ -3,9 +3,7 @@
   "d0596eef26": "Für eine bewertete Prüfung der E-Mail- und Web-Sicherheit einer Domain, mit den Einträgen, die jede Lücke schließen, nutzen Sie den <a href=\"domain-check.html\">Domain-Sicherheitscheck</a>.",
   "7247a485ef": "DNS-Abfrage — GatewardOps",
   "55f153c701": "DNS-Einträge abfragen (A, AAAA, MX, TXT, NS, CAA und mehr), die E-Mail-Einrichtung einer Domain prüfen oder eine Rückwärtsauflösung machen – im Browser per DNS over HTTPS.",
-  "a51f551e70": "Tool · DNS",
   "3e414de2dd": "DNS-Abfrage",
-  "ffdc9a9346": "A-, AAAA-, MX-, TXT-, NS- und andere Einträge für jede Domain abfragen, die E-Mail-Einrichtung einer Domain prüfen oder den Namen hinter einer IP-Adresse finden.",
   "096ed5c704": "Einträge abfragen",
   "ac37481839": "Eine Domain wie <code>example.com</code> eingeben oder eine IP-Adresse für die Rückwärtsauflösung.",
   "7d5063c708": "Domain oder IP-Adresse",
@@ -19,7 +17,8 @@
   "7800835c1d": "Der Browser schickt jede Abfrage per HTTPS (DNS over HTTPS) direkt an den gewählten Resolver, Cloudflare oder Google. Diese Website sieht und speichert die Abfragen nie.",
   "595ae0f8d4": "Die Ergebnisse zeigen, was dieser öffentliche Resolver sieht. Ein Firmennetz, ein VPN oder eine lokale hosts-Datei können andere Antworten liefern.",
   "612666bfca": "„DNSSEC validiert“ bedeutet, dass der Resolver die digitalen Signaturen der Einträge geprüft hat.",
-  "013ff97dba": "Die Adresszeile wird bei jeder Abfrage aktualisiert, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen."
+  "013ff97dba": "Die Adresszeile wird bei jeder Abfrage aktualisiert, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen.",
+  "5650b2c284": "DNS-Einträge einer Domain oder den Namen hinter einer IP-Adresse nachschlagen."
  },
  "pairs": [
   [

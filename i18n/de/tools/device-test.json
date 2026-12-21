@@ -2,9 +2,7 @@
  "seg": {
   "522effecd6": "Webcam-, Mikrofon- und Tastaturtest — GatewardOps",
   "5e4fbe728b": "Webcam, Mikrofon, Lautsprecher, Tastatur und Maus vor einem Videocall im Browser prüfen. Nichts wird aufgezeichnet oder hochgeladen.",
-  "5f55b71449": "Tool · Alltag",
   "fd5a1585ad": "Webcam-, Mikrofon- und Tastaturtest",
-  "df04610f47": "Kamera, Mikrofon, Lautsprecher, Tastatur und Maus vor einem Teams- oder Zoom-Call prüfen – oder wenn etwas nicht funktioniert. Nichts wird aufgezeichnet oder irgendwohin gesendet.",
   "b72af37eba": "Tests auf dieser Seite",
   "6f5d31900b": "Webcam",
   "2428053784": "Mikrofon",
@@ -22,7 +20,6 @@
   "d142008311": "leise</span><span>normales Sprechen</span><span>laut",
   "714afead8e": "Mikrofon starten, dann sprechen oder klatschen.",
   "2ea0efa26f": "Lautsprecher und Kopfhörer",
-  "949ea4fda0": "Einen kurzen Klang links, rechts oder auf beiden Seiten abspielen. Kommt er auf der falschen Seite, ist der Kopfhörer falsch herum aufgesetzt oder die Balance verstellt.",
   "9cca1fa476": "◀ Links",
   "d7031f3a11": "Beide Seiten",
   "e3c0bfbd9d": "Rechts ▶",
@@ -47,6 +44,8 @@
   "69160236c5": "Ist Kamera oder Mikrofon blockiert, auf das Kamera- oder Schloss-Symbol in der Adressleiste klicken und den Zugriff erlauben. Unter Windows zusätzlich <b>Einstellungen › Datenschutz und Sicherheit › Kamera / Mikrofon</b> prüfen, auf dem Mac <b>Systemeinstellungen › Datenschutz &amp; Sicherheit</b>.",
   "f61e42fbcd": "„Wird von einer anderen App verwendet“ bedeutet meist, dass Teams, Zoom oder ein anderer Browser-Tab die Kamera noch belegt. Diese schließen und erneut versuchen.",
   "bb510b814d": "Der Tastaturtest zeigt Namen und Code jeder Taste. Tasten wie Fn sowie manche Medien- oder Windows-Tastenkürzel verarbeitet das System selbst; sie erreichen den Browser nie.",
-  "4f2a173242": "Gleichzeitig gedrückt</b> zeigt, wie viele Tasten die Tastatur zusammen meldet – nützlich, um Gaming-Tastaturen zu prüfen (N-Key-Rollover)."
+  "4f2a173242": "Gleichzeitig gedrückt</b> zeigt, wie viele Tasten die Tastatur zusammen meldet – nützlich, um Gaming-Tastaturen zu prüfen (N-Key-Rollover).",
+  "429ce607f3": "Kamera, Mikrofon, Lautsprecher, Tastatur und Maus vor einem Call testen.",
+  "30f54b87d5": "Spielt einen Ton links, rechts oder auf beiden Seiten."
  }
 }

@@ -2,11 +2,8 @@
  "seg": {
   "0b6704bf19": "chmod-Rechner — GatewardOps",
   "6f74a8726f": "Linux-Dateirechte berechnen: Kästchen anklicken oder 755 bzw. rwxr-xr-x eingeben und den chmod-Befehl, die ls-l-Ansicht und eine Erklärung in Klartext erhalten.",
-  "6186149b81": "Tool · Linux",
   "baab0066b6": "chmod-Rechner",
-  "895752531d": "Die gewünschten Rechte anklicken oder einen Modus wie <code>755</code> oder <code>rwxr-xr-x</code> eingeben. Dazu gibt es den chmod-Befehl, die <code>ls -l</code>-Ansicht und die Bedeutung in Klartext.",
   "d06d555709": "Rechte",
-  "7397a0c53a": "Jede Änderung aktualisiert sofort die anderen Felder.",
   "67ab139f8a": "Numerisch (oktal)",
   "a73744b59c": "Symbolisch",
   "31987528ef": "Kästchen für die Rechte",
@@ -31,12 +28,13 @@
   "5fff425ad6": "775 gemeinsamer Ordner",
   "354acb19b2": "1777 wie /tmp",
   "4b824f445e": "umask",
-  "cfed0fce04": "Die umask entfernt Rechte von neuen Dateien und Ordnern. Eine umask eingeben, um zu sehen, welche Rechte neue Einträge bekommen.",
   "2038a3cb90": "Jede Ziffer addiert Lesen (4), Schreiben (2) und Ausführen (1): 7 = rwx, 5 = r-x, 4 = r--. Die drei Ziffern gelten für den Besitzer, die Gruppe und alle anderen.",
   "41513b95e1": "Bei einem Ordner erlaubt Lesen das Auflisten, Schreiben das Anlegen und Löschen von Dateien darin und Ausführen das Öffnen des Ordners.",
   "e87a40e252": "In <code>ls -l</code> bedeutet ein kleines <code>s</code> oder <code>t</code>, dass Spezial-Bit und Ausführen beide gesetzt sind; ein großes <code>S</code> oder <code>T</code> bedeutet, dass das Spezial-Bit ohne Ausführen gesetzt ist.",
   "e0646232b5": "Unter Linux behält ein Ordner bei <code>chmod 755</code> ein bereits gesetztes setuid- oder setgid-Bit. Zum Entfernen fünf Ziffern verwenden, etwa <code>chmod 00755</code>, oder <code>chmod g-s</code>.",
-  "6fbd52aa2e": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Modus lässt sich also als Lesezeichen speichern oder teilen."
+  "6fbd52aa2e": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Modus lässt sich also als Lesezeichen speichern oder teilen.",
+  "98ea5c0491": "Linux-Dateirechte setzen und den passenden chmod-Befehl erhalten.",
+  "78cbff3aed": "Entzieht neuen Dateien und Ordnern Rechte."
  },
  "pairs": [
   [

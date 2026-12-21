@@ -3,9 +3,7 @@
   "8a7d2f7d3a": "Domain-Sicherheitscheck — GatewardOps",
   "b59997d9fe": "SPF, DKIM, DMARC, CAA, DNSSEC und HTTPS einer beliebigen Domain prüfen, eine Bewertung erhalten und die genauen DNS-Einträge kopieren, die jede Lücke schließen. Läuft im Browser.",
   "71beaea8bf": "Domain-Sicherheitscheck",
-  "f3e9b0a178": "Bewertet die E-Mail- und Web-Sicherheit einer Domain: SPF, DKIM, DMARC, CAA, DNSSEC und HTTPS. Zu jeder Lücke gibt es den genauen Eintrag, der sie schließt.",
   "d20358f564": "Domain prüfen",
-  "a263c200cb": "Geben Sie Ihre eigene Domain ein oder die Domain eines Unternehmens, das Sie sich ansehen möchten.",
   "9b10914d8b": "Domain",
   "6fe87847d3": "DKIM-Selektor (optional)",
   "b240d04328": "Selektor",
@@ -16,6 +14,7 @@
   "6d46e2b97a": "Für die HTTPS-Prüfung öffnet Ihr Browser die Startseite der Domain im Hintergrund. Er erfährt dabei nur, ob Verbindung und Zertifikat funktionieren, nicht, was auf der Seite steht.",
   "0b40dcf2d3": "DMARC, SPF, DKIM und HTTPS zählen für die Bewertung am meisten, weil sie entscheiden, ob jemand im Namen der Domain E-Mails senden oder ihre Website nachahmen kann.",
   "b378460c11": "DNS-Änderungen können je nach TTL der Einträge bis zu einer Stunde brauchen, bis sie sichtbar sind.",
-  "2d5a0ef762": "Warum diese Einträge wichtig sind und wie diese Website sie einrichtet: <a href=\"../guides/hardening-a-static-site.html\">Eine statische Website auf GitHub Pages absichern</a>."
+  "2d5a0ef762": "Warum diese Einträge wichtig sind und wie diese Website sie einrichtet: <a href=\"../guides/hardening-a-static-site.html\">Eine statische Website auf GitHub Pages absichern</a>.",
+  "c6a7773f4a": "E-Mail- und Websicherheit einer Domain bewerten, mit der Lösung für jede Lücke."
  }
 }

@@ -2,9 +2,7 @@
  "seg": {
   "0a33011024": "IPv4-Subnetzrechner — GatewardOps",
   "dc408bd4b9": "Kostenloser CIDR- und IPv4-Subnetzrechner: Netz, Broadcast, Hostbereich, Subnetz- und Wildcard-Maske für jede Adresse. Läuft im Browser.",
-  "f6a1d3a2c0": "Tool · Netzwerk",
   "1e0c401294": "IPv4-Subnetzrechner",
-  "bb59909a21": "Eine IPv4-Adresse mit Präfix oder Subnetzmaske eingeben und Netzadresse, Broadcast-Adresse, nutzbaren Hostbereich und Masken erhalten. Alles wird auf dem eigenen Gerät berechnet.",
   "a534f99f70": "CIDR-/Subnetzrechner",
   "278efc478b": "Eine IPv4-Adresse mit Präfix eingeben, z. B. <code>10.0.0.0/8</code>, oder mit einer Maske wie <code>192.168.1.10 255.255.255.0</code>.",
   "099a5f58eb": "IPv4-Adresse / Präfix",
@@ -14,7 +12,8 @@
   "3adcd98668": "Die Netzadresse ist die IP-Adresse mit allen Host-Bits auf 0, bei der Broadcast-Adresse stehen sie alle auf 1. Die Adressen dazwischen sind die nutzbaren Hosts.",
   "2a6d24cc0b": "Ein <code>/31</code> hat weder Netz- noch Broadcast-Adresse: Auf Punkt-zu-Punkt-Verbindungen sind beide Adressen nutzbar (RFC 3021). Ein <code>/32</code> ist ein einzelner Host.",
   "85fcb3215e": "Die Wildcard-Maske ist die invertierte Subnetzmaske. Cisco-ACLs und OSPF verwenden sie.",
-  "bc9d2676cd": "Der Adresstyp zeigt private Bereiche (RFC 1918), CGNAT, Loopback, Link-local, Multicast und die Dokumentationsbereiche."
+  "bc9d2676cd": "Der Adresstyp zeigt private Bereiche (RFC 1918), CGNAT, Loopback, Link-local, Multicast und die Dokumentationsbereiche.",
+  "4612074f5c": "Netz, Broadcast-Adresse und Hostbereich für jede IPv4-Adresse."
  },
  "pairs": [
   [

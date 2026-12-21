@@ -3,7 +3,6 @@
   "90e46c19f2": "QR-Code-Generator — GatewardOps",
   "562a7e06f4": "QR-Codes für Links, WLAN-Zugänge, Kontaktkarten, E-Mails, Telefonnummern und SMS erstellen. Download als PNG oder SVG. Erstellt im Browser; nichts wird hochgeladen.",
   "cd101fc234": "QR-Code-Generator",
-  "4d0872bac7": "Einen QR-Code für einen Link, das eigene WLAN, eine Kontaktkarte, eine E-Mail, eine Telefonnummer oder eine SMS erstellen und als PNG oder SVG herunterladen. Alles entsteht auf dem eigenen Gerät – selbst ein WLAN-Passwort verlässt es nie.",
   "69cd53ba45": "Inhalt des QR-Codes",
   "795b02cc83": "Link oder Text",
   "780ff71c8f": "WLAN",
@@ -18,17 +17,14 @@
   "a661c38f1d": "WEP (veraltet)",
   "85fbfd8917": "Keine (offenes Netz)",
   "1666f0bd7c": "Verstecktes Netzwerk",
-  "50e73beee8": "Smartphones verbinden sich beim Scannen mit dem Netz – praktisch für Gäste oder als gedruckte Karte am Router.",
   "7e568a9022": "Vorname",
   "adec36a821": "Nachname",
   "7a1994999d": "Firma",
   "2e8a57cc5c": "Website",
-  "1fc0331d52": "Beim Scannen wird angeboten, den Kontakt zu speichern (vCard 3.0). Nur ausfüllen, was geteilt werden soll.",
   "ae79ea1e9c": "An",
   "8d183dbdce": "Betreff",
   "68f4145fee": "Nachricht",
   "8961d3bf56": "Telefonnummer",
-  "623e7f11c2": "Das internationale Format (+Ländervorwahl) verwenden, dann funktioniert es von jedem Telefon aus.",
   "6bf5da9c08": "Optionen",
   "e2fc83daad": "Fehlerkorrektur",
   "0baa8140a9": "Niedrig (7 %)",
@@ -51,7 +47,9 @@
   "5dbfbc1e9a": "Dank Fehlerkorrektur lässt sich ein Code auch dann noch scannen, wenn er teilweise verschmutzt, zerkratzt oder verdeckt ist. Höhere Stufen machen den Code dichter; ist Platz frei, wird automatisch eine höhere Stufe verwendet.",
   "8b1a6c52f7": "WLAN-Codes nutzen das verbreitete <code>WIFI:</code>-Format, das die Kameras von iPhone und Android verstehen. Kontakt-Codes nutzen vCard 3.0.",
   "04048661d3": "Dunkle Module auf hellem Hintergrund mit gutem Kontrast verwenden und den weißen Rand um den Code lassen: Viele Scanner brauchen ihn. SVG bleibt in jeder Druckgröße scharf.",
-  "7f36e61b8a": "QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED."
+  "7f36e61b8a": "QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED.",
+  "c6e9e6317f": "Einen QR-Code für einen Link, das eigene WLAN, eine Kontaktkarte oder eine E-Mail erstellen.",
+  "42108d5666": "Internationales Format, z. B. +49 30 1234567."
  },
  "pairs": [
   [

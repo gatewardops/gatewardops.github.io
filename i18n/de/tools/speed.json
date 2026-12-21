@@ -3,9 +3,7 @@
   "2780635514": "Ping ist die Zeit, die eine winzige Anfrage zum Server und zurück braucht, 20-mal gemessen; angezeigt wird der mittlere Wert. Jitter gibt an, wie stark diese Zeiten schwanken. Unter 30 ms Ping und 10 ms Jitter fühlt sich alles verzögerungsfrei an.",
   "46e5ac199a": "Internet-Speedtest — GatewardOps",
   "3eeb736c62": "Kostenloser Internet-Speedtest: Download, Upload, Ping, Jitter und Verzögerung unter Last, mit verständlicher Einschätzung zu Streaming, Videocalls und Gaming. Ohne Anmeldung, ohne Werbung.",
-  "f6a1d3a2c0": "Tool · Netzwerk",
   "144da58ca0": "Internet-Speedtest",
-  "6f558af8dd": "Wie schnell ist das Internet wirklich? Download, Upload, Ping und Jitter messen und in Klartext sehen, wofür die Verbindung reicht: Streaming, Videocalls, Gaming oder Homeoffice.",
   "9ce2d5721f": "Speedtest",
   "ef4aac827d": "Dauert etwa 25 Sekunden. Für ein genaues Ergebnis andere Downloads und Videos schließen.",
   "d1dca7fb4b": "Test starten",
@@ -23,6 +21,7 @@
   "643b71e644": "Der Test kann viele Daten verbrauchen: auf einer schnellen Leitung mehrere hundert Megabyte. Die Menge wird nach jedem Test angezeigt – bei mobilen Daten also im Blick behalten.",
   "6c7244c174": "Diese Website speichert nichts und sieht nichts. Cloudflare sieht die IP-Adresse, wie jede besuchte Website.",
   "ce1c91da1d": "IP-Adresse</span> <span class=\"ipv\"><small>IPv4</small> <code id=\"ip4\">wird geprüft …</code></span> <span class=\"ipv\"><small>IPv6</small> <code id=\"ip6\">wird geprüft …</code></span> <span class=\"ipv\" id=\"ip-prov\" hidden><small>Anbieter</small> <b id=\"ip-isp\"></b></span> <a href=\"myip.html\">Mehr Details →",
-  "c356083fe5": "Die IP-Adresse wird beim Öffnen der Seite ermittelt: Cloudflare wird einmal über IPv4 (<code>1.1.1.1</code>) und einmal über IPv6 gefragt. Kommt die IPv6-Anfrage nicht durch, nutzt die Verbindung kein IPv6."
+  "c356083fe5": "Die IP-Adresse wird beim Öffnen der Seite ermittelt: Cloudflare wird einmal über IPv4 (<code>1.1.1.1</code>) und einmal über IPv6 gefragt. Kommt die IPv6-Anfrage nicht durch, nutzt die Verbindung kein IPv6.",
+  "d383c779cb": "Download, Upload und Ping messen und sehen, wofür die Verbindung reicht."
  }
 }
