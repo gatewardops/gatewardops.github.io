@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-GhoowhJh/UXgz9vUybU+cD+/CPjoUUe9K0XLNBW9M+0=' 'sha256-Ee7xV+oAqhzwThBbyONik3QPk2aDe6d50INNQnLCGng=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-zvv7pEhJz5UJ0WUhPBK2Asm+BkDuGNo41iJ5wevk7bA=' 'sha256-GhoowhJh/UXgz9vUybU+cD+/CPjoUUe9K0XLNBW9M+0=' 'sha256-Ee7xV+oAqhzwThBbyONik3QPk2aDe6d50INNQnLCGng=' 'sha256-8Rey1R1cz/kMa/mkH5VfFmdY9AzFUQeifJgnO5wIzXM=' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF tools — GatewardOps</title>
 <meta name="description" content="Merge, split, compress, organize and convert PDF files in your browser: Word, pictures and text to PDF, and PDF to Word, text or images. Files are never uploaded.">
@@ -138,6 +138,48 @@
   @media (max-width: 560px) { .tabs { flex-wrap: wrap; } .tabs button { flex: 1 1 30%; } }
   /* Fixed line heights, so nothing moves when the web fonts arrive */
   input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
+  /* Drop zones: a large target for dragging files in. Only the button opens the file picker, so a click that misses does nothing. */
+  .drop { position: relative; margin: 8px 0 14px; min-height: 168px; padding: 24px 20px; border: 2px dashed var(--line); border-radius: 12px; background: rgba(var(--accent-rgb),.03); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; transition: border-color .15s, background .15s; }
+  .drop.over { border-color: var(--accent); border-style: solid; background: rgba(var(--accent-rgb),.10); }
+  .drop .drop-icon { width: 34px; height: 34px; color: var(--accent); stroke-width: 1.5; }
+  .drop .drop-title { margin: 0; font-weight: 600; color: var(--text); }
+  .drop .drop-or { margin: 0; color: var(--text-dim); font-size: 14px; }
+  .drop .drop-msg { margin: 0; color: var(--error); font-size: 14px; }
+  .drop .drop-msg:empty { display: none; }
+  .drop [hidden] { display: none; }
+  .pick { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; cursor: pointer; font: 500 14px/1.3 var(--font-sans); }
+  .pick:hover { border-color: var(--accent); }
+  .pick:focus-visible, .pv-thumb:focus-visible, .pv-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .drop input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  /* Preview of the chosen file inside the drop zone */
+  .pv { display: flex; align-items: center; gap: 16px; width: 100%; max-width: 520px; text-align: left; }
+  .pv[hidden] { display: none; }
+  .pv-thumb { flex: none; width: 128px; height: 168px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-input); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; }
+  .pv-thumb img { max-width: 100%; max-height: 100%; display: block; background: #fff; }
+  .pv-thumb .pv-doc { font: 600 12px var(--font-mono); color: var(--accent); }
+  .pv-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .pv-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pv-meta { font: 13px var(--font-mono); color: var(--text-dim); }
+  .pv-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pv-nav button { background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; min-width: 34px; padding: 5px 10px; cursor: pointer; font: 500 14px/1.3 var(--font-sans); }
+  .pv-nav button:disabled { opacity: .4; cursor: default; }
+  .pv-nav .pv-count { font: 13px var(--font-mono); color: var(--text-dim); }
+  .drop.has-file { min-height: 0; }
+  /* Small previews in the file lists (Merge, Convert) */
+  .file-list .pv-thumb { width: 40px; height: 52px; border-radius: 4px; }
+  .file-list .pv-thumb .pv-doc { font-size: 9px; }
+  /* Larger preview */
+  dialog.pv-dlg { width: min(860px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-raised); color: var(--text); }
+  dialog.pv-dlg::backdrop { background: rgba(0,0,0,.7); }
+  .pv-dlg .pv-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .pv-dlg .pv-head .pv-name { flex: 1; }
+  .pv-dlg .pv-body { padding: 16px; display: flex; justify-content: center; overflow: auto; max-height: calc(100vh - 150px); }
+  .pv-dlg .pv-body img { max-width: 100%; height: auto; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+  .pv-dlg .pv-body pre { margin: 0; width: 100%; white-space: pre-wrap; word-break: break-word; font: 13px/1.5 var(--font-mono); }
+  .pv-dlg .pv-foot { display: flex; justify-content: center; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
+  .pv-dlg .pv-foot[hidden] { display: none; }
+  @media (max-width: 560px) { .drop { min-height: 140px; padding: 18px 14px; } .pv-thumb { width: 96px; height: 126px; } .pv { gap: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .drop { transition: none; } }
 </style>
 </head>
 <body>
@@ -2322,6 +2364,239 @@ document.addEventListener("DOMContentLoaded", function () {
     } finally { busy(fromRun, false); }
   });
 })();
+</script>
+<script>
+// Drop zones and previews for every file input on this page. Runs after the tools above have set up their own handlers.
+document.addEventListener("DOMContentLoaded", function () {
+  "use strict";
+  var DE = /^de/i.test(document.documentElement.lang || "");
+  var S = DE ? {
+    one: "PDF-Datei hierher ziehen und ablegen", many: "PDF-Dateien hierher ziehen und ablegen", any: "Dateien hierher ziehen und ablegen",
+    or: "oder", pick1: "Datei auswählen", pickN: "Dateien auswählen", other: "Andere Datei auswählen",
+    notPdf: "Das ist keine PDF-Datei. Bitte eine .pdf-Datei ablegen.", page: "Seite {0} von {1}", pages: "{0} Seiten", page1: "1 Seite",
+    prev: "Vorherige Seite", next: "Nächste Seite", larger: "Größere Vorschau von {0}", close: "Schließen",
+    none: "Für diesen Dateityp gibt es keine Vorschau.", bad: "Keine Vorschau: Die Datei konnte nicht gelesen werden.",
+    pw: "Keine Vorschau: Die PDF-Datei ist passwortgeschützt.", loading: "Vorschau wird geladen …", cut: "… (gekürzt)"
+  } : {
+    one: "Drag and drop a PDF here", many: "Drag and drop PDFs here", any: "Drag and drop files here",
+    or: "or", pick1: "Choose file", pickN: "Choose files", other: "Choose another file",
+    notPdf: "That is not a PDF. Drop a .pdf file.", page: "Page {0} of {1}", pages: "{0} pages", page1: "1 page",
+    prev: "Previous page", next: "Next page", larger: "Larger preview of {0}", close: "Close",
+    none: "No preview for this kind of file.", bad: "No preview: the file could not be read.",
+    pw: "No preview: the PDF is password-protected.", loading: "Loading preview…", cut: "… (shortened)"
+  };
+  function t(k) { var a = arguments; return S[k].replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var SVG = "http://www.w3.org/2000/svg";
+  function icon() {
+    var s = document.createElementNS(SVG, "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "i drop-icon"); s.setAttribute("aria-hidden", "true");
+    var p = document.createElementNS(SVG, "path"); p.setAttribute("d", "M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15");
+    s.appendChild(p); return s;
+  }
+  function isPdf(f) { return f.type === "application/pdf" || /\.pdf$/i.test(f.name); }
+  function isImage(f) { return /^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|bmp|avif|svg)$/i.test(f.name); }
+  function isText(f) { return /^text\//.test(f.type) || /\.(txt|text|md|markdown|csv|tsv|log|json|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i.test(f.name); }
+  function size(n) { return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
+
+  /* ----- Reading and drawing files (PDF.js is shared with the tools, so nothing loads twice) ----- */
+  var docs = new WeakMap(), thumbs = new WeakMap();
+  function pdfDoc(file) {
+    if (!docs.has(file)) docs.set(file, window.gwPdfLibs().then(function () { return file.arrayBuffer(); })
+      .then(function (buf) { return pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise; }));
+    return docs.get(file);
+  }
+  function errText(e) { return e && e.name === "PasswordException" ? S.pw : S.bad; }
+  // Draws page n (1-based) so it is `px` pixels tall, and returns it as an image URL.
+  function pageImage(file, n, px) {
+    return pdfDoc(file).then(function (doc) { return doc.getPage(n); }).then(function (page) {
+      var v1 = page.getViewport({ scale: 1 }), scale = px / v1.height, vp = page.getViewport({ scale: scale });
+      var c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () { return c.toDataURL("image/jpeg", 0.85); });
+    });
+  }
+  var urls = new WeakMap();
+  function objUrl(file) { if (!urls.has(file)) urls.set(file, URL.createObjectURL(file)); return urls.get(file); }
+  // Fills a thumbnail button with page 1 (PDF), the picture itself, or a file-type label.
+  function fillThumb(btn, file, n, px) {
+    btn.textContent = "";
+    if (isImage(file)) { var im = el("img"); im.alt = ""; im.src = objUrl(file); btn.appendChild(im); return Promise.resolve(); }
+    if (!isPdf(file)) { btn.appendChild(el("span", "pv-doc", (file.name.split(".").pop() || "?").toUpperCase().slice(0, 5))); return Promise.resolve(); }
+    var key = n + ":" + px, cache = thumbs.get(file) || {}; thumbs.set(file, cache);
+    if (!cache[key]) cache[key] = pageImage(file, n, px);
+    return cache[key].then(function (src) { btn.textContent = ""; var im = el("img"); im.alt = ""; im.src = src; btn.appendChild(im); },
+      function (e) { delete cache[key]; btn.textContent = ""; btn.appendChild(el("span", "pv-doc", "PDF")); throw e; });
+  }
+
+  /* ----- Larger preview in a dialog ----- */
+  var dlg = el("dialog", "pv-dlg"), dHead = el("div", "pv-head"), dName = el("span", "pv-name"), dClose = el("button", "pick", S.close),
+      dBody = el("div", "pv-body"), dFoot = el("div", "pv-foot"), dNav = navBar(), dFile = null, dPage = 1, dToken = 0;
+  dClose.type = "button"; dClose.addEventListener("click", function () { dlg.close(); });
+  dHead.append(dName, dClose); dFoot.appendChild(dNav.box); dlg.append(dHead, dBody, dFoot);
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" && !dNav.next.disabled) { e.preventDefault(); dShow(dPage + 1); }
+    if (e.key === "ArrowLeft" && !dNav.prev.disabled) { e.preventDefault(); dShow(dPage - 1); }
+  });
+  dNav.prev.addEventListener("click", function () { dShow(dPage - 1); });
+  dNav.next.addEventListener("click", function () { dShow(dPage + 1); });
+  document.body.appendChild(dlg);
+  function dShow(n) {
+    var token = ++dToken; dPage = n; dBody.textContent = S.loading;
+    pdfDoc(dFile).then(function (doc) {
+      var px = Math.min(1400, Math.round((window.innerHeight - 170) * (window.devicePixelRatio || 1)));
+      dNav.set(n, doc.numPages);
+      return pageImage(dFile, n, Math.max(400, px)).then(function (src) {
+        if (token !== dToken) return;
+        var im = el("img"); im.alt = t("page", n, doc.numPages); im.src = src;
+        im.style.maxHeight = (window.innerHeight - 170) + "px";
+        dBody.textContent = ""; dBody.appendChild(im);
+      });
+    }).catch(function (e) { if (token === dToken) dBody.textContent = errText(e); });
+  }
+  function openLarge(file, page) {
+    dFile = file; dName.textContent = file.name; dFoot.hidden = true; dBody.textContent = "";
+    if (!dlg.open) dlg.showModal();
+    if (isPdf(file)) { dFoot.hidden = false; dShow(page || 1); }
+    else if (isImage(file)) { var im = el("img"); im.alt = file.name; im.src = objUrl(file); dBody.appendChild(im); }
+    else if (isText(file)) {
+      dBody.textContent = S.loading;
+      file.slice(0, 20000).text().then(function (s) { var pre = el("pre", "", s + (file.size > 20000 ? "\n" + S.cut : "")); dBody.textContent = ""; dBody.appendChild(pre); },
+        function () { dBody.textContent = S.bad; });
+    } else dBody.textContent = S.none;
+    dClose.focus();
+  }
+  function navBar() {
+    var box = el("div", "pv-nav"), prev = el("button", "", "‹"), next = el("button", "", "›"), count = el("span", "pv-count");
+    prev.type = next.type = "button"; prev.setAttribute("aria-label", S.prev); next.setAttribute("aria-label", S.next);
+    count.setAttribute("aria-live", "polite");
+    box.append(prev, count, next);
+    return { box: box, prev: prev, next: next, set: function (n, total) { count.textContent = t("page", n, total); prev.disabled = n <= 1; next.disabled = n >= total; } };
+  }
+
+  /* ----- Drop zones ----- */
+  var zones = [];
+  // Remember which File objects passed through each input, so list rows can find their file again.
+  var seen = [];
+  document.addEventListener("change", function (e) {
+    var i = e.target;
+    if (i && i.type === "file" && i.files) Array.prototype.forEach.call(i.files, function (f) { seen.push(f); });
+  }, true);
+
+  function makeZone(input) {
+    var multi = input.multiple, pdfOnly = /pdf/.test(input.accept) && !/image|docx/.test(input.accept);
+    var preview = !multi && input.id !== "org-input"; // Organize shows every page already
+    var zone = el("div", "drop"), title = el("p", "drop-title", multi ? (pdfOnly ? S.many : S.any) : S.one), or = el("p", "drop-or", S.or),
+        pick = el("button", "pick", multi ? S.pickN : S.pick1), msg = el("p", "drop-msg"), idle = [icon(), title, or];
+    pick.type = "button";
+    var lab = document.querySelector('label[for="' + input.id + '"]');
+    if (lab) { if (!lab.id) lab.id = input.id + "-l"; pick.setAttribute("aria-describedby", lab.id); }
+    input.tabIndex = -1; input.setAttribute("aria-hidden", "true");
+    input.parentNode.insertBefore(zone, input);
+    idle.forEach(function (n) { zone.appendChild(n); });
+    var pv = null;
+    if (preview) {
+      pv = { box: el("div", "pv"), thumb: el("button", "pv-thumb"), info: el("div", "pv-info"), name: el("span", "pv-name"), meta: el("span", "pv-meta"), nav: navBar(), page: 1, file: null };
+      pv.thumb.type = "button"; pv.box.hidden = true;
+      pv.info.append(pv.name, pv.meta, pv.nav.box);
+      pv.box.append(pv.thumb, pv.info);
+      zone.appendChild(pv.box);
+      pv.thumb.addEventListener("click", function () { if (pv.file) openLarge(pv.file, pv.page); });
+      pv.nav.prev.addEventListener("click", function () { showPage(pv.page - 1); });
+      pv.nav.next.addEventListener("click", function () { showPage(pv.page + 1); });
+    }
+    zone.append(pick, msg, input);
+    pick.addEventListener("click", function () { input.click(); });
+
+    function showPage(n) {
+      pv.page = n;
+      return pdfDoc(pv.file).then(function (doc) {
+        pv.nav.set(n, doc.numPages); pv.nav.box.hidden = doc.numPages < 2;
+        pv.meta.textContent = size(pv.file.size) + " · " + (doc.numPages === 1 ? S.page1 : t("pages", doc.numPages));
+        return fillThumb(pv.thumb, pv.file, n, 336);
+      }).catch(function (e) { pv.nav.box.hidden = true; pv.meta.textContent = size(pv.file.size) + " · " + errText(e); });
+    }
+    function show(file) {
+      if (!pv) return;
+      pv.file = file || null;
+      zone.classList.toggle("has-file", !!file);
+      idle.forEach(function (n) { n.toggleAttribute("hidden", !!file); });
+      pick.textContent = file ? S.other : S.pick1;
+      pv.box.hidden = !file;
+      if (!file) return;
+      pv.name.textContent = file.name; pv.name.title = file.name;
+      pv.thumb.setAttribute("aria-label", t("larger", file.name));
+      pv.meta.textContent = size(file.size); pv.nav.box.hidden = true; pv.thumb.textContent = "";
+      if (isPdf(file)) showPage(1); else fillThumb(pv.thumb, file, 1, 336);
+    }
+    input.addEventListener("change", function () { msg.textContent = ""; if (!multi) show(input.files && input.files[0]); });
+
+    function take(list) {
+      var files = Array.prototype.slice.call(list || []);
+      if (!files.length) return;
+      if (pdfOnly) files = files.filter(isPdf);
+      if (!files.length) { msg.textContent = S.notPdf; return; }
+      msg.textContent = "";
+      var dt = new DataTransfer();
+      (multi ? files : files.slice(0, 1)).forEach(function (f) { dt.items.add(f); });
+      input.files = dt.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    var depth = 0;
+    zone.addEventListener("dragenter", function (e) { e.preventDefault(); depth++; zone.classList.add("over"); });
+    zone.addEventListener("dragover", function (e) { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; zone.classList.add("over"); });
+    zone.addEventListener("dragleave", function () { if (--depth <= 0) { depth = 0; zone.classList.remove("over"); } });
+    zone.addEventListener("drop", function (e) {
+      e.preventDefault(); e.stopPropagation(); depth = 0; zone.classList.remove("over");
+      var p = zone.closest(".panel"); if (p) p.classList.remove("over");
+      take(e.dataTransfer && e.dataTransfer.files);
+    });
+    var z = { zone: zone, input: input, take: take };
+    zones.push(z);
+    return z;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('main input[type="file"]'), makeZone);
+
+  // A file dropped somewhere else on the page never opens in the browser (and replaces this page).
+  // On a tool panel it goes to that panel's drop zone; the Convert panel already handles its own drops.
+  function visibleZone(panel) {
+    for (var i = 0; i < zones.length; i++) if (panel.contains(zones[i].zone) && zones[i].zone.offsetParent !== null) return zones[i];
+    return null;
+  }
+  window.addEventListener("dragover", function (e) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = e.target.closest && e.target.closest(".panel") ? "copy" : "none"; });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".panel"), function (panel) {
+    if (panel.id === "p-convert") return;
+    var depth = 0;
+    panel.addEventListener("dragenter", function () { depth++; panel.classList.add("over"); });
+    panel.addEventListener("dragleave", function () { if (--depth <= 0) { depth = 0; panel.classList.remove("over"); } });
+    panel.addEventListener("drop", function (e) {
+      e.preventDefault(); depth = 0; panel.classList.remove("over");
+      var z = visibleZone(panel); if (z) z.take(e.dataTransfer && e.dataTransfer.files);
+    });
+  });
+
+  /* ----- Small previews in the Merge and Convert file lists ----- */
+  function fileFor(li) {
+    var n = li.querySelector(".name"); if (!n) return null;
+    var name = n.title || n.textContent.replace(/^\d+\.\s/, "");
+    for (var i = seen.length - 1; i >= 0; i--) if (seen[i].name === name) return seen[i];
+    return null;
+  }
+  ["merge-list", "to-list"].forEach(function (id) {
+    var list = document.getElementById(id); if (!list) return;
+    new MutationObserver(function () {
+      Array.prototype.forEach.call(list.children, function (li) {
+        if (li.querySelector(".pv-thumb") || li.classList.contains("bad")) return;
+        var file = fileFor(li); if (!file) return;
+        var b = el("button", "pv-thumb"); b.type = "button"; b.setAttribute("aria-label", t("larger", file.name));
+        b.addEventListener("click", function () { openLarge(file, 1); });
+        li.insertBefore(b, li.firstChild);
+        fillThumb(b, file, 1, 104).catch(function () {});
+      });
+    }).observe(list, { childList: true });
+  });
+});
 </script>
 <script src="/assets/theme.js" defer></script>
 </body>
