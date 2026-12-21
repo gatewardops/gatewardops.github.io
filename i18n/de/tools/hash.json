@@ -11,8 +11,7 @@
   "a39aa5c032": "Text wird als UTF-8 genau so gehasht, wie er eingegeben wurde – mit Leerzeichen und Zeilenumbrüchen. Ein Zeilenumbruch am Ende ändert den Hash.",
   "cf86c84846": "Zum Prüfen eines Downloads die Datei wählen und den SHA-256-Wert mit dem auf der Website des Herausgebers vergleichen. Weicht auch nur ein Zeichen ab, ist es nicht dieselbe Datei.",
   "3ad3d9947c": "SHA-1 wird nur für ältere Prüfsummen angezeigt. Gegen gezielte Kollisionen ist es nicht mehr sicher, daher besser SHA-256 verwenden.",
-  "1bed47ab12": "Dateien bis 512 MB lassen sich hashen. Die ganze Datei wird dafür zuerst in den Arbeitsspeicher gelesen.",
-  "c4dddc3d56": "SHA-Prüfsummen für Text oder Dateien, etwa um einen Download zu prüfen."
+  "1bed47ab12": "Dateien bis 512 MB lassen sich hashen. Die ganze Datei wird dafür zuerst in den Arbeitsspeicher gelesen."
  },
  "pairs": [
   [

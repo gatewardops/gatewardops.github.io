@@ -21,8 +21,7 @@
   "4cf1e4f221": "Adressen werden nach Standard gekürzt (RFC 5952): Kleinbuchstaben, keine führenden Nullen, und die längste Folge von Null-Gruppen wird durch <code>::</code> ersetzt.",
   "fae0c4e11f": "Ein normales LAN ist ein /64. Standorte bekommen vom Provider oft ein /48 (65.536 LANs) oder ein /56 (256 LANs).",
   "3dd6bfe9bd": "Reverse DNS für IPv6 nutzt ein Label pro Hex-Ziffer unter <code>ip6.arpa</code>, Zonen liegen also auf 4-Bit-Grenzen. Ein Präfix wie /62 umfasst mehrere Zonen.",
-  "2cd91f69aa": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen.",
-  "b11d235e82": "Netz, Adressbereich und Subnetze für jede IPv6-Adresse."
+  "2cd91f69aa": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen."
  },
  "pairs": [
   [

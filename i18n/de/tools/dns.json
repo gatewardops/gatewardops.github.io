@@ -17,8 +17,7 @@
   "7800835c1d": "Der Browser schickt jede Abfrage per HTTPS (DNS over HTTPS) direkt an den gewählten Resolver, Cloudflare oder Google. Diese Website sieht und speichert die Abfragen nie.",
   "595ae0f8d4": "Die Ergebnisse zeigen, was dieser öffentliche Resolver sieht. Ein Firmennetz, ein VPN oder eine lokale hosts-Datei können andere Antworten liefern.",
   "612666bfca": "„DNSSEC validiert“ bedeutet, dass der Resolver die digitalen Signaturen der Einträge geprüft hat.",
-  "013ff97dba": "Die Adresszeile wird bei jeder Abfrage aktualisiert, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen.",
-  "5650b2c284": "DNS-Einträge einer Domain oder den Namen hinter einer IP-Adresse nachschlagen."
+  "013ff97dba": "Die Adresszeile wird bei jeder Abfrage aktualisiert, ein Ergebnis lässt sich also als Lesezeichen speichern oder teilen."
  },
  "pairs": [
   [

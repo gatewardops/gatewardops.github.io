@@ -29,8 +29,7 @@
   "971a50dc93": "Die automatische Erkennung richtet sich nach der Länge: bis 11 Ziffern Sekunden, 12–14 Millisekunden, 15–17 Mikrosekunden, 18 Windows FILETIME und 19 Nanosekunden. Liegt sie daneben, die Einheit selbst wählen.",
   "e70445573a": "Windows FILETIME zählt 100-Nanosekunden-Schritte seit dem 1. Januar 1601 UTC. Active Directory nutzt es für <code>pwdLastSet</code>, <code>lastLogonTimestamp</code> und <code>accountExpires</code>; dort bedeutet 0 oder 9223372036854775807 „nie“.",
   "854d1a57ab": "Vorzeichenbehaftete 32-Bit-Unix-Zeit endet bei 2147483647, am 19. Januar 2038 um 03:14:07 UTC.",
-  "c8adc18c3d": "Zeitzonen und Sommerzeit stammen aus den eingebauten Zeitzonendaten des Browsers. Alles läuft auf dem eigenen Gerät.",
-  "3f0c18b8ee": "Unix-Zeitstempel, ISO-Daten und Windows-FILETIME in lesbare Daten umwandeln."
+  "c8adc18c3d": "Zeitzonen und Sommerzeit stammen aus den eingebauten Zeitzonendaten des Browsers. Alles läuft auf dem eigenen Gerät."
  },
  "pairs": [
   [

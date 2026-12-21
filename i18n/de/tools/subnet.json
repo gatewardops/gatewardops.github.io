@@ -12,8 +12,7 @@
   "3adcd98668": "Die Netzadresse ist die IP-Adresse mit allen Host-Bits auf 0, bei der Broadcast-Adresse stehen sie alle auf 1. Die Adressen dazwischen sind die nutzbaren Hosts.",
   "2a6d24cc0b": "Ein <code>/31</code> hat weder Netz- noch Broadcast-Adresse: Auf Punkt-zu-Punkt-Verbindungen sind beide Adressen nutzbar (RFC 3021). Ein <code>/32</code> ist ein einzelner Host.",
   "85fcb3215e": "Die Wildcard-Maske ist die invertierte Subnetzmaske. Cisco-ACLs und OSPF verwenden sie.",
-  "bc9d2676cd": "Der Adresstyp zeigt private Bereiche (RFC 1918), CGNAT, Loopback, Link-local, Multicast und die Dokumentationsbereiche.",
-  "4612074f5c": "Netz, Broadcast-Adresse und Hostbereich für jede IPv4-Adresse."
+  "bc9d2676cd": "Der Adresstyp zeigt private Bereiche (RFC 1918), CGNAT, Loopback, Link-local, Multicast und die Dokumentationsbereiche."
  },
  "pairs": [
   [

@@ -13,8 +13,7 @@
   "cf661857ae": "Die öffentliche IP-Adresse ist die Adresse, die Websites bei einer Verbindung sehen. Zu Hause gehört sie meist zum Router, sodass sich alle Geräte im Haushalt dieselbe IPv4-Adresse teilen; bei IPv6 bekommt oft jedes Gerät eine eigene.",
   "63cf25e569": "Für beide Adressen fragt die Seite die Server von Cloudflare einmal über IPv4 (<code>1.1.1.1</code>) und einmal über IPv6 (<code>2606:4700:4700::1111</code>). Kommt die IPv6-Anfrage nicht durch, unterstützt die Verbindung noch kein IPv6. Der Hostname stammt aus einer Rückwärtsauflösung per DNS over HTTPS.",
   "53c921443c": "Das Land kommt von Cloudflare. Anbieter und Stadt werden nur nach Klick auf den Button abgefragt und sind eine Schätzung: Bei mobilen Daten oder einem VPN können sie weit danebenliegen.",
-  "b8db31e0a5": "Diese Website speichert nichts: keine Cookies, keine Logs, kein Tracking. Cloudflare und ipwho.is sehen die IP-Adresse, wenn der Browser sie fragt – wie jede besuchte Website.",
-  "409807d5a5": "Ihre öffentliche IP-Adresse, IPv6-Unterstützung und Gerätedetails."
+  "b8db31e0a5": "Diese Website speichert nichts: keine Cookies, keine Logs, kein Tracking. Cloudflare und ipwho.is sehen die IP-Adresse, wenn der Browser sie fragt – wie jede besuchte Website."
  },
  "pairs": [
   [

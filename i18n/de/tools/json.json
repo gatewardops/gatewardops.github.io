@@ -24,7 +24,7 @@
   "a8dd1055c6": "Reparieren</b> behebt die üblichen Probleme beim Kopieren: Kommentare, überzählige Kommas, einfache Anführungszeichen, Schlüssel ohne Anführungszeichen, typografische Anführungszeichen und Pythons <code>True</code>, <code>False</code> und <code>None</code>.",
   "0758715903": "Zahlen bleiben genau so, wie sie geschrieben sind. Lange IDs wie <code>12345678901234567890</code> werden nicht gerundet, wie es viele Formatierer tun.",
   "26dfc6fa34": "Doppelte Schlüssel sind laut JSON-Standard erlaubt, aber meist ein Versehen. Sie werden deshalb als Warnung gemeldet.",
-  "dc7b88681b": "Auch große Dateien funktionieren. Ab 1 MB werden die Farben im Ergebnis abgeschaltet, damit die Seite schnell bleibt.",
-  "7b1ae7c00b": "JSON formatieren, prüfen und reparieren."
- }
+  "dc7b88681b": "Auch große Dateien funktionieren. Ab 1 MB werden die Farben im Ergebnis abgeschaltet, damit die Seite schnell bleibt."
+ },
+ "pairs": []
 }

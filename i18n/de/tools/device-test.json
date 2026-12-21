@@ -45,7 +45,7 @@
   "f61e42fbcd": "„Wird von einer anderen App verwendet“ bedeutet meist, dass Teams, Zoom oder ein anderer Browser-Tab die Kamera noch belegt. Diese schließen und erneut versuchen.",
   "bb510b814d": "Der Tastaturtest zeigt Namen und Code jeder Taste. Tasten wie Fn sowie manche Medien- oder Windows-Tastenkürzel verarbeitet das System selbst; sie erreichen den Browser nie.",
   "4f2a173242": "Gleichzeitig gedrückt</b> zeigt, wie viele Tasten die Tastatur zusammen meldet – nützlich, um Gaming-Tastaturen zu prüfen (N-Key-Rollover).",
-  "429ce607f3": "Kamera, Mikrofon, Lautsprecher, Tastatur und Maus vor einem Call testen.",
   "30f54b87d5": "Spielt einen Ton links, rechts oder auf beiden Seiten."
- }
+ },
+ "pairs": []
 }

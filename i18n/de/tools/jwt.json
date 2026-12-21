@@ -11,8 +11,7 @@
   "3085fa720d": "Zeitangaben wie <code>iat</code>, <code>nbf</code> und <code>exp</code> sind Unix-Zeitstempel. Sie werden in UTC angezeigt, zusammen mit dem Abstand zu jetzt.",
   "00aea6cb1c": "Ein vorangestelltes <code>Bearer </code> wird entfernt, ein Authorization-Header kann also unverändert eingefügt werden.",
   "020a360e4e": "Tokens mit <code>alg: none</code> oder ohne Ablaufdatum werden markiert, weil das häufige Sicherheitsprobleme sind.",
-  "ff755ae5c0": "Echte Tokens wie Passwörter behandeln: Wer ein gültiges Token hat, kann es bis zum Ablauf benutzen.",
-  "23a9ed60f1": "Header, Payload und Ablaufzeit eines JSON Web Tokens lesen."
+  "ff755ae5c0": "Echte Tokens wie Passwörter behandeln: Wer ein gültiges Token hat, kann es bis zum Ablauf benutzen."
  },
  "pairs": [
   [

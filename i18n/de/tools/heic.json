@@ -20,7 +20,7 @@
   "810b51341c": "Die umgewandelten Bilder enthalten keine versteckten Metadaten. Der GPS-Standort, an dem ein Foto aufgenommen wurde, wird dadurch entfernt, ebenso das Aufnahmedatum.",
   "840d112b73": "JPG mit Qualität 90 sieht für das Auge aus wie das Original und ist meist etwas größer als die HEIC-Datei. PNG nur wählen, wenn verlustfreie Bilder nötig sind – PNG-Dateien sind deutlich größer.",
   "24028ddb1d": "Damit das iPhone gleich JPG speichert: <b>Einstellungen › Kamera › Formate</b> öffnen und <b>Maximale Kompatibilität</b> wählen.",
-  "70a9ae57da": "Sehr große Fotos (48 Megapixel) werden auf iPhone und iPad auf etwa 16 Megapixel verkleinert, weil Safari größere Bilder im Browser nicht verarbeiten kann.",
-  "8924bc0cef": "iPhone-Fotos von HEIC in JPG oder PNG umwandeln, auch mehrere auf einmal."
- }
+  "70a9ae57da": "Sehr große Fotos (48 Megapixel) werden auf iPhone und iPad auf etwa 16 Megapixel verkleinert, weil Safari größere Bilder im Browser nicht verarbeiten kann."
+ },
+ "pairs": []
 }

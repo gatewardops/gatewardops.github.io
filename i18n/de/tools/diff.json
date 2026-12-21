@@ -20,7 +20,7 @@
   "6e78172ef7": "Geänderte Zeilen werden zusätzlich Wort für Wort verglichen, und genau die abweichenden Wörter werden hervorgehoben.",
   "0cee633415": "Lange Abschnitte ohne Änderungen werden eingeklappt. Ein Klick darauf zeigt diese Zeilen.",
   "2f85e4d371": "Leerzeichen ignorieren</b> behandelt Zeilen als gleich, wenn sich nur Einrückung oder Abstände unterscheiden. Das hilft bei neu formatiertem Code und Konfigurationsdateien.",
-  "79995060dd": "Beide Texte bleiben in dieser Seite. Sie werden weder hochgeladen noch gespeichert.",
-  "03b3297d50": "Zwei Texte vergleichen und genau sehen, was sich geändert hat."
- }
+  "79995060dd": "Beide Texte bleiben in dieser Seite. Sie werden weder hochgeladen noch gespeichert."
+ },
+ "pairs": []
 }

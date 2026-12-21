@@ -33,7 +33,6 @@
   "e87a40e252": "In <code>ls -l</code> bedeutet ein kleines <code>s</code> oder <code>t</code>, dass Spezial-Bit und Ausführen beide gesetzt sind; ein großes <code>S</code> oder <code>T</code> bedeutet, dass das Spezial-Bit ohne Ausführen gesetzt ist.",
   "e0646232b5": "Unter Linux behält ein Ordner bei <code>chmod 755</code> ein bereits gesetztes setuid- oder setgid-Bit. Zum Entfernen fünf Ziffern verwenden, etwa <code>chmod 00755</code>, oder <code>chmod g-s</code>.",
   "6fbd52aa2e": "Alles läuft im Browser. Die Adresszeile wird mitgeführt, ein Modus lässt sich also als Lesezeichen speichern oder teilen.",
-  "98ea5c0491": "Linux-Dateirechte setzen und den passenden chmod-Befehl erhalten.",
   "78cbff3aed": "Entzieht neuen Dateien und Ordnern Rechte."
  },
  "pairs": [

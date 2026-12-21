@@ -14,7 +14,7 @@
   "22957b4674": "Viele HRESULTs enthalten einen Win32-Fehler: <code>0x80070005</code> ist Win32-Fehler 5, „Zugriff verweigert“. Das Tool entpackt solche Codes automatisch.",
   "d65bdb4495": "Der Unterstatus einer fehlgeschlagenen Anmeldung im Sicherheitsereignis 4625, etwa <code>0xC000006A</code>, ist ein NTSTATUS-Code und lässt sich hier nachschlagen.",
   "e61adcfe94": "Auf jedem Windows-Computer gibt <code>certutil -error 0x80070005</code> die Windows-eigene Meldung zu einem Code aus, und <code>net helpmsg 5</code> tut dasselbe für eine Win32-Fehlernummer.",
-  "a76307b516": "Die Suche läuft in Ihrem Browser; nichts von Ihrer Eingabe wird irgendwohin gesendet. Die Adresszeile wird bei jeder Suche aktualisiert, sodass Sie ein Ergebnis teilen können.",
-  "119906c512": "Windows-Fehlercodes und Stoppcodes verständlich erklärt, mit ersten Lösungen."
- }
+  "a76307b516": "Die Suche läuft in Ihrem Browser; nichts von Ihrer Eingabe wird irgendwohin gesendet. Die Adresszeile wird bei jeder Suche aktualisiert, sodass Sie ein Ergebnis teilen können."
+ },
+ "pairs": []
 }

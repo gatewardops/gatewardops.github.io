@@ -31,8 +31,7 @@
   "920ed0e06b": "<b>Kurzbefehle</b> öffnen → <b>Automation</b> → <b>Neue Automation</b> → <b>Tageszeit</b>, dann die Aktion <b>Ausschalten</b> hinzufügen.",
   "30a799a194": "iOS fragt vor dem Ausschalten immer nach einer Bestätigung, das funktioniert also eher als Erinnerung denn als vollautomatisches Ausschalten.",
   "5c804e064e": "Viele Smartphones (zum Beispiel von Xiaomi und OnePlus) haben in den Einstellungen <b>Geplantes Ein-/Ausschalten</b>; in den Einstellungen nach „Ein-/Ausschalten planen“ suchen.",
-  "d0a5920c33": "Viele neuere Samsung-Smartphones bieten unter Gerätewartung nur <b>Automatischer Neustart</b> an – das startet das Telefon neu, statt es auszuschalten.",
-  "638b2842bf": "Computer per Countdown oder zur festen Uhrzeit herunterfahren oder neu starten."
+  "d0a5920c33": "Viele neuere Samsung-Smartphones bieten unter Gerätewartung nur <b>Automatischer Neustart</b> an – das startet das Telefon neu, statt es auszuschalten."
  },
  "pairs": [
   [
