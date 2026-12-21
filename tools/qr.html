@@ -103,7 +103,9 @@
   header.site nav a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 6px; transition: color .15s, background .15s; }
   header.site nav a:hover { background: var(--bg-raised); }
   header.site nav a.source { border: 1px solid var(--line); }
-  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 56px 0 40px; margin-bottom: 40px; }
+  .page-head { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-soft); padding: 26px 0 22px; margin-bottom: 24px; }
+  .page-head h1 { font-size: clamp(28px, 4vw, 36px); margin: 0 0 6px; }
+  .page-head .lead { font-size: 17px; max-width: none; }
   .page-head::before { content: ""; position: absolute; inset: 0; z-index: -2;
     background-image: linear-gradient(to right, rgba(var(--dim-rgb),.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--dim-rgb),.07) 1px, transparent 1px);
     background-size: 40px 40px;
@@ -115,11 +117,11 @@
   footer a { color: var(--text-dim); text-decoration: none; }
   footer a:hover { color: var(--accent); text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-  @media (max-width: 560px) { .page-head { padding: 36px 0 28px; margin-bottom: 28px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
+  @media (max-width: 560px) { .page-head { padding: 20px 0 16px; margin-bottom: 18px; } .page-head .lead { font-size: 15.5px; } header.site nav a { padding: 6px 8px; } .source-label { display: none; } }
 
   @media (max-width: 560px) { .panel { padding: 18px; } .tabs { display: flex; border-radius: 12px; } .tabs button { flex: 1; padding: 8px 10px; border-radius: 9px; } }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .qr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+  .qr-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
   .qr-layout .panel { margin: 0; }
   textarea, input[type="email"], input[type="tel"], input[type="url"] { width: 100%; background: var(--bg-input); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font: 500 15px/1.4 var(--font-mono); }
   textarea { resize: vertical; min-height: 80px; }
@@ -135,19 +137,22 @@
   details.opts summary, details.payload summary { cursor: pointer; font-weight: 500; color: var(--text-dim); }
   details.opts[open] summary { margin-bottom: 14px; }
   details.opts summary:hover, details.payload summary:hover { color: var(--accent); }
-  .preview { position: sticky; top: 84px; text-align: center; }
+  /* Preview under the input: the code on the left, size info and downloads beside it */
+  .preview { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .preview > .canvas-wrap { grid-row: 1 / span 5; }
+  .preview > :not(.canvas-wrap) { grid-column: 2; }
   .canvas-wrap { background: #fff; border-radius: 10px; padding: 0; display: inline-block; line-height: 0; box-shadow: 0 8px 30px rgba(0,0,0,.35); }
-  #qr-canvas { width: 280px; height: 280px; border-radius: 10px; image-rendering: pixelated; }
-  .info { color: var(--text-dim); font-size: 14px; margin: 10px 0 0; min-height: 1.4em; }
-  .preview .status { margin: 10px 0 0; text-align: left; }
+  #qr-canvas { width: 200px; height: 200px; border-radius: 10px; image-rendering: pixelated; }
+  .info { color: var(--text-dim); font-size: 14px; margin: 0; min-height: 1.4em; }
+  .preview .status { margin: 0 0 10px; text-align: left; }
   .preview .status:empty { display: none; }
-  .dl { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .dl { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
   .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   .btn-ghost:hover { border-color: var(--accent); color: var(--accent); filter: none; }
   .btn[disabled] { opacity: .45; cursor: not-allowed; }
   details.payload { margin-top: 16px; text-align: left; }
   details.payload pre { margin: 8px 0 0; padding: 10px 12px; background: var(--bg-input); border: 1px solid var(--line); border-radius: 6px; font: 400 13px/1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; color: var(--text-dim); }
-  @media (max-width: 880px) { .qr-layout { grid-template-columns: 1fr; } .preview { position: static; } }
+  @media (max-width: 560px) { .preview { grid-template-columns: 1fr; text-align: center; } .preview > :not(.canvas-wrap) { grid-column: 1; } .preview > .canvas-wrap { grid-row: auto; justify-self: center; margin-bottom: 12px; } .dl { justify-content: center; } }
   @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } #qr-canvas { width: 240px; height: 240px; } .tabs button { flex: 1 1 30%; } }
   /* Fixed line heights, so nothing moves when the web fonts arrive */
   input[type="text"], input[type="number"], .btn, .icon-btn, .tabs button { line-height: 1.3; }
@@ -168,9 +173,8 @@
 <main id="main">
 <div class="page-head">
   <div class="wrap">
-    <p class="eyebrow">Tool · Everyday</p>
     <h1>QR code generator</h1>
-    <p class="lead">Make a QR code for a link, your Wi-Fi, a contact card, an email, a phone number or a text message. Download it as PNG or SVG. Everything is made on your device, so even a Wi-Fi password never leaves it.</p>
+    <p class="lead">Make a QR code for a link, your Wi-Fi, a contact card or an email.</p>
   </div>
 </div>
 <div class="wrap">
@@ -199,7 +203,6 @@
             <select id="f-wsec"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP (old)</option><option value="nopass">None (open network)</option></select></div>
           <div class="field check"><label><input type="checkbox" id="f-whidden"> Hidden network</label></div>
         </div>
-        <p class="hint">Phones join the network when they scan it: handy for guests or a printed card by the router.</p>
       </div>
       <div class="kind" data-kind="vcard" hidden>
         <div class="grid2">
@@ -210,7 +213,6 @@
           <div class="field"><label for="f-org">Company</label><input id="f-org" type="text" autocomplete="off"></div>
           <div class="field"><label for="f-url">Website</label><input id="f-url" type="url" autocomplete="off"></div>
         </div>
-        <p class="hint">Scanning it offers to save the contact (vCard 3.0). Fill in only what you want to share.</p>
       </div>
       <div class="kind" data-kind="email" hidden>
         <div class="field"><label for="f-to">To</label><input id="f-to" type="email" autocomplete="off" placeholder="name@example.com"></div>
@@ -219,7 +221,7 @@
       </div>
       <div class="kind" data-kind="tel" hidden>
         <div class="field"><label for="f-tel">Phone number</label><input id="f-tel" type="tel" autocomplete="off" placeholder="+49 30 1234567"></div>
-        <p class="hint">Use the international format (+country code) so it works from any phone.</p>
+        <p class="hint">International format, e.g. +49 30 1234567.</p>
       </div>
       <div class="kind" data-kind="sms" hidden>
         <div class="field"><label for="f-smsto">Phone number</label><input id="f-smsto" type="tel" autocomplete="off" placeholder="+49 151 1234567"></div>
