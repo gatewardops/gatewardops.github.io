@@ -134,7 +134,7 @@
   @media (max-width: 560px) { .file-list .name { flex-basis: 100%; } }
   @media (max-width: 720px) { .settings, .settings.two { grid-template-columns: 1fr; } }
   .panel.over { border-color: var(--accent); }
-  #p-convert .label { margin-top: 2px; }
+  #p-convert .label:not(:first-child) { margin-top: 2px; }
   #conv-to, #conv-from { border-top: 1px solid var(--line); padding-top: 18px; }
   @media (max-width: 560px) { .tabs { flex-wrap: wrap; } .tabs button { flex: 1 1 30%; } }
   /* Fixed line heights, so nothing moves when the web fonts arrive */
@@ -216,7 +216,6 @@
 
   <!-- Merge -->
   <section class="panel" id="p-merge" role="tabpanel" aria-labelledby="tab-merge">
-    <h2>Merge PDFs</h2>
     <label for="merge-input">PDF files</label>
     <input id="merge-input" type="file" accept="application/pdf,.pdf" multiple>
     <ul class="file-list" id="merge-list" aria-label="Files to merge"></ul>
@@ -227,7 +226,6 @@
 
   <!-- Split -->
   <section class="panel" id="p-split" role="tabpanel" aria-labelledby="tab-split" hidden>
-    <h2>Split a PDF</h2>
     <div class="field">
       <label for="split-input">PDF file</label>
       <input id="split-input" type="file" accept="application/pdf,.pdf">
@@ -249,7 +247,6 @@
 
   <!-- Compress -->
   <section class="panel" id="p-compress" role="tabpanel" aria-labelledby="tab-compress" hidden>
-    <h2>Compress a PDF</h2>
     <div class="field">
       <label for="compress-input">PDF file</label>
       <input id="compress-input" type="file" accept="application/pdf,.pdf">
@@ -268,7 +265,6 @@
 
   <!-- Organize -->
   <section class="panel" id="p-organize" role="tabpanel" aria-labelledby="tab-organize" hidden>
-    <h2>Organize pages</h2>
     <label for="org-input">PDF file</label>
     <input id="org-input" type="file" accept="application/pdf,.pdf">
     <div class="pages" id="org-pages" aria-label="Pages"></div>
@@ -279,7 +275,6 @@
 
   <!-- Convert -->
   <section class="panel" id="p-convert" role="tabpanel" aria-labelledby="tab-convert" hidden>
-    <h2>Convert files</h2>
     <p class="label" id="conv-dir-l">Convert</p>
     <div class="choices" role="radiogroup" aria-labelledby="conv-dir-l">
       <label><input type="radio" name="conv-dir" value="to" checked><span>To PDF<small>Word documents (.docx), pictures (JPG, PNG, WebP, GIF and more) and text files (.txt, .md, .csv). Several files can be combined into one PDF.</small></span></label>
