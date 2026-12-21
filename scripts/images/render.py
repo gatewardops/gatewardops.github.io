@@ -1,7 +1,8 @@
 """Renders the link-preview images (assets/og.png, assets/og-de.png) and the app icons (assets/icon-*.png, assets/apple-touch-icon.png).
 
-Run it by hand after changing the headline: pip install playwright pillow, python -m playwright install chromium,
-then python scripts/images/render.py. Playwright's Chromium loads the site's real fonts (IBM Plex from Google Fonts).
+The workflow .github/workflows/images.yml runs it on GitHub whenever this file changes and commits the two preview images.
+To run it by hand: pip install playwright pillow, python -m playwright install chromium, then python scripts/images/render.py.
+Playwright's Chromium loads the site's real fonts (IBM Plex from Google Fonts).
 """
 import asyncio
 import pathlib
@@ -11,9 +12,9 @@ from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 PREVIEWS = {
-    "og.png": {"lang": "en", "line1": "Serious IT tools.", "line2": "Surprisingly simple.",
+    "og.png": {"lang": "en", "line1": "Your data.", "line2": "Stays yours.",
                "chips": ["PDF tools", "Speed test", "HEIC to JPG", "Passwords", "DNS", "Subnets"]},
-    "og-de.png": {"lang": "de", "line1": "Starke IT-Tools.", "line2": "Erstaunlich einfach.",
+    "og-de.png": {"lang": "de", "line1": "Ihre Daten.", "line2": "Bleiben bei Ihnen.",
                   "chips": ["PDF-Tools", "Speedtest", "HEIC zu JPG", "Passwörter", "DNS", "Subnetze"]},
 }
 
