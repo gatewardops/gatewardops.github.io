@@ -243,8 +243,11 @@
     .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .news-item, .card { padding: 18px 20px; }
     .tool-groups { gap: 14px; }
-    .tool-group { padding: 16px 12px 8px; }
-    .tool-list a { padding: 9px 10px; }
+    .tool-group { padding: 12px 10px 6px; }
+    .tool-group-head { padding-bottom: 8px; }
+    .tool-list a { grid-template-columns: 34px minmax(0, 1fr) 16px; gap: 12px; padding: 6px 10px; }
+    .tool-list .icon { width: 34px; height: 34px; }
+    .tool-list .t small { font-size: 13.5px; }
     .news-updated { margin-top: 14px; }
     footer { padding: 32px 0 36px; }
   }
@@ -333,47 +336,47 @@
         <section class="tool-group wide" aria-labelledby="tg-files">
           <div class="tool-group-head"><h3 id="tg-files">Alltag</h3></div>
           <ul class="tool-list">
-            <li><a href="/de/tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="t"><b>PDF-Tools</b><small>PDFs zusammenfügen, teilen, komprimieren und sortieren.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/pdf.html#convert"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-convert"/></svg></span><span class="t"><b>PDF-Konverter</b><small>Word, Bilder und Text in PDF – und PDF in Word, Text oder Bilder.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/heic.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span><span class="t"><b>HEIC-zu-JPG-Konverter</b><small>iPhone-Fotos in JPG oder PNG umwandeln, die überall funktionieren.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/image.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="t"><b>Bildkompressor</b><small>Fotos verkleinern, skalieren und umwandeln, versteckte GPS-Daten entfernen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/qr.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></span><span class="t"><b>QR-Code-Generator</b><small>QR-Codes für Links, WLAN, Kontakte, E-Mails und SMS.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/device-test.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-video"/></svg></span><span class="t"><b>Webcam-, Mikrofon- und Tastaturtest</b><small>Kamera, Mikrofon, Lautsprecher und Tasten vor einem Call prüfen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/pdf.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><span class="t"><b>PDF-Tools</b><small>Zusammenfügen, teilen, komprimieren, sortieren.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/pdf.html#convert"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-convert"/></svg></span><span class="t"><b>PDF-Konverter</b><small>Word, Bilder und Text in PDF und zurück.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/heic.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-camera"/></svg></span><span class="t"><b>HEIC-zu-JPG-Konverter</b><small>iPhone-Fotos in JPG oder PNG.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/image.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><span class="t"><b>Bildkompressor</b><small>Fotos verkleinern und umwandeln.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/qr.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></span><span class="t"><b>QR-Code-Generator</b><small>Für Links, WLAN, Kontakte und E-Mails.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/device-test.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-video"/></svg></span><span class="t"><b>Webcam-, Mikrofon- und Tastaturtest</b><small>Technik vor einem Call prüfen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
         <section class="tool-group" aria-labelledby="tg-net">
           <div class="tool-group-head"><h3 id="tg-net">Netzwerk</h3></div>
           <ul class="tool-list">
-            <li><a href="/de/tools/subnet.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="t"><b>CIDR-/Subnetzrechner</b><small>IPv4-Netz, Broadcast, Hostbereich und Maske für jeden CIDR-Block.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/ipv6.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="t"><b>IPv6-Subnetzrechner</b><small>Präfixe, Adresstypen, Reverse-DNS-Zonen und Subnetz-Aufteilung.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/dns.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="t"><b>DNS-Abfrage</b><small>A, AAAA, MX, TXT und mehr – plus E-Mail-Check für SPF und DMARC.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/speed.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></span><span class="t"><b>Internet-Speedtest</b><small>Download, Upload, Ping und Verzögerung unter Last, mit verständlicher Einschätzung.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/subnet.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-network"/></svg></span><span class="t"><b>CIDR-/Subnetzrechner</b><small>Netz, Hostbereich und Maske.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/ipv6.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="t"><b>IPv6-Subnetzrechner</b><small>Präfixe, Bereiche, Reverse-Zonen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/dns.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="t"><b>DNS-Abfrage</b><small>A, MX, TXT und weitere Einträge.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/speed.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg></span><span class="t"><b>Internet-Speedtest</b><small>Download, Upload und Ping.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
         <section class="tool-group" aria-labelledby="tg-sec">
           <div class="tool-group-head"><h3 id="tg-sec">Sicherheit</h3></div>
           <ul class="tool-list">
-            <li><a href="/de/tools/domain-check.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="t"><b>Domain-Sicherheitscheck</b><small>Bewertet SPF, DKIM, DMARC, CAA, DNSSEC und HTTPS – mit den Einträgen, die jede Lücke schließen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/password.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="t"><b>Passwortgenerator</b><small>Starke Passwörter und leicht tippbare Passphrasen, mit Stärke-Einschätzung.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/hash.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span><span class="t"><b>Hash-Generator</b><small>SHA-1- und SHA-2-Prüfsummen für Text oder Dateien, z. B. um einen Download zu prüfen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/jwt.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></span><span class="t"><b>JWT-Decoder</b><small>Header und Payload eines Tokens lesen und prüfen, wann es abläuft.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/domain-check.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="t"><b>Domain-Sicherheitscheck</b><small>SPF, DKIM, DMARC, DNSSEC, HTTPS.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/password.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><span class="t"><b>Passwortgenerator</b><small>Starke Passwörter und Passphrasen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/hash.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span><span class="t"><b>Hash-Generator</b><small>SHA-Prüfsummen für Text und Dateien.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/jwt.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></span><span class="t"><b>JWT-Decoder</b><small>Token und Ablaufzeit lesen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
         <section class="tool-group" aria-labelledby="tg-admin">
           <div class="tool-group-head"><h3 id="tg-admin">Windows, Linux und Administration</h3></div>
           <ul class="tool-list">
-            <li><a href="/de/tools/winerror.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg></span><span class="t"><b>Windows-Fehlercodes nachschlagen</b><small>Fehlercodes und Bluescreen-Stoppcodes verständlich erklärt, mit ersten Schritten zur Behebung.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/chmod.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span class="t"><b>chmod-Rechner</b><small>Dateirechte als Kästchen, Zahlen oder Buchstaben, mit umask-Hilfe.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/cron.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="t"><b>Cron-Erklärer</b><small>Jeder Crontab-Zeitplan in Klartext erklärt, mit den nächsten Ausführungszeiten.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/shutdown.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></span><span class="t"><b>Shutdown-Timer</b><small>Windows, macOS oder Linux per Countdown herunterfahren, neu starten oder schlafen legen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/winerror.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg></span><span class="t"><b>Windows-Fehlercodes nachschlagen</b><small>Fehler- und Bluescreen-Codes erklärt.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/chmod.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-terminal"/></svg></span><span class="t"><b>chmod-Rechner</b><small>Linux-Dateirechte.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/cron.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="t"><b>Cron-Erklärer</b><small>Crontab-Zeitpläne verständlich.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/shutdown.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></span><span class="t"><b>Shutdown-Timer</b><small>Herunterfahren oder Neustart per Timer.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
         <section class="tool-group" aria-labelledby="tg-data">
           <div class="tool-group-head"><h3 id="tg-data">Text und Daten</h3></div>
           <ul class="tool-list">
-            <li><a href="/de/tools/json.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg></span><span class="t"><b>JSON-Formatierer</b><small>JSON formatieren, prüfen und verkleinern, mit genauer Fehlerzeile.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/diff.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-diff"/></svg></span><span class="t"><b>Textvergleich</b><small>Jede hinzugefügte, entfernte und geänderte Zeile zwischen zwei Texten.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="/de/tools/timestamp.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="t"><b>Zeitstempel-Umrechner</b><small>Unix-Zeit, ISO-Daten und Active-Directory-Werte in jeder Zeitzone.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/json.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-braces"/></svg></span><span class="t"><b>JSON-Formatierer</b><small>JSON formatieren, prüfen, reparieren.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/diff.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-diff"/></svg></span><span class="t"><b>Textvergleich</b><small>Unterschiede zwischen zwei Texten.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            <li><a href="/de/tools/timestamp.html"><span class="icon"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg></span><span class="t"><b>Zeitstempel-Umrechner</b><small>Unix-Zeit und ISO-Daten lesbar machen.</small></span><svg class="i go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
           </ul>
         </section>
       </div>
