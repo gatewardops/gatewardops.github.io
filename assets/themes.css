@@ -164,3 +164,35 @@ dialog.gw-search[open] { display: flex; }
   header.site .wrap:has(nav > ul) nav a.source { padding: 7px 9px; }
   header.site .wrap:has(nav > ul) .search-open, header.site .wrap:has(nav > ul) .lang-switch, header.site .wrap:has(nav > ul) .theme-pick { margin-left: 4px; }
 }
+
+/* Compact spacing on computer screens, for tools, guides and project pages. Phones and tablets keep the values in each page.
+   "body" in front makes these win over the page's own basic rules, but not over its more specific ones. */
+@media screen and (min-width: 881px) {
+  body .page-head { padding: 15px 0 13px; margin-bottom: 16px; }
+  body .page-head h1 { font-size: 28px; }
+  body main { padding-bottom: 36px; }
+  body .panel { padding: 20px 22px; }
+  body .panel h2 { font-size: 18px; margin-bottom: 10px; }
+  body .panel h2:has(+ .hint) { margin-bottom: 3px; }
+  body .panel + .panel:not([role="tabpanel"]) { margin-top: 14px; }
+  body .qr-layout { gap: 14px; }
+  body .qr-layout .panel + .panel { margin-top: 0; }
+  body .cols { gap: 18px; }
+  body .tabs { margin-bottom: 14px; }
+  body .tabs button { padding: 6px 16px; }
+  body .field, body .hint { margin-bottom: 12px; }
+  body .drop { min-height: 132px; padding: 16px; gap: 6px; }
+  body .panel .status:empty, body .panel .results:empty { min-height: 0; margin: 0; } /* no space for messages that aren't there */
+  body .panel .say, body .panel .status:empty + .out { margin-top: 14px; }
+  body dl.results dt, body dl.results dd { padding: 5px 0; }
+  body .about { margin-top: 20px; }
+  body .about li { margin-bottom: 3px; }
+  body main:has(.page-head) + footer { padding: 22px 0 26px; }
+  /* Guides and project pages: these have a tag above the title and an introduction below it */
+  body .page-head:has(.eyebrow) { padding: 22px 0 20px; margin-bottom: 20px; }
+  body .page-head .eyebrow { margin-bottom: 10px; }
+  body .page-head:has(.eyebrow) h1 { font-size: 34px; margin-bottom: 8px; max-width: none; }
+  body .page-head .lead { font-size: 16.5px; max-width: none; }
+  body .page-head .meta { margin-top: 8px; }
+  body article > h2 { margin-top: 28px; padding-top: 18px; font-size: 21px; }
+}
