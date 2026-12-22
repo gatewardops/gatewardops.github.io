@@ -156,6 +156,8 @@ def build(src, common, built):
     en_url, de_url = SITE + url_for(src), SITE + "/" + LANG + url_for(src)
     html = html.replace('href="' + en_url + '"', 'href="' + de_url + '"').replace('content="' + en_url + '"', 'content="' + de_url + '"')
     html = localize_links(html, src, built)
+    html = re.sub(r'<a class="lang-switch"[^>]*>DE</a>',
+                  '<a class="lang-switch" href="%s" hreflang="en" lang="en" title="English version">EN</a>' % url_for(src), html)
     alt = ('<link rel="alternate" hreflang="en" href="%s">\n<link rel="alternate" hreflang="de" href="%s">\n'
            '<link rel="alternate" hreflang="x-default" href="%s">\n') % (en_url, de_url, en_url)
     if 'hreflang="de"' not in html:
