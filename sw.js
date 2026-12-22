@@ -1,17 +1,19 @@
 /* GatewardOps service worker: makes the site installable and lets the tools work offline.
    - Pages and site files: network first, so visitors always get the latest version; the saved copy is used when offline.
-   - Fonts and the code libraries some tools load from cdnjs: saved on first use, then served from the cache.
+   - The code libraries some tools load from cdnjs: saved on first use, then served from the cache.
    - Everything else (speed test, DNS and IP lookups) goes straight to the network and is never stored. */
 "use strict";
-var VERSION = "gw-2026-12-21f";
-var CORE = ["/", "/de/", "/assets/theme.js", "/assets/themes.css", "/manifest.webmanifest", "/de/manifest.webmanifest",
+var VERSION = "gw-2026-12-23a";
+var CORE = ["/", "/de/", "/assets/site.css", "/assets/site.js", "/assets/home.js", "/assets/favicon.svg", "/assets/winerror-en.json", "/assets/winerror-de.json",
+  "/assets/fonts/barlow-400.woff2", "/assets/fonts/barlow-500.woff2", "/assets/fonts/barlow-600.woff2", "/assets/fonts/barlow-condensed-500.woff2", "/assets/fonts/barlow-condensed-600.woff2",
+  "/manifest.webmanifest", "/de/manifest.webmanifest",
   "/assets/icon-192.png", "/assets/icon-512.png", "/404.html"];
 var PAGES = ["tools/pdf.html", "tools/heic.html", "tools/image.html", "tools/qr.html", "tools/device-test.html", "tools/json.html", "tools/diff.html",
   "tools/password.html", "tools/hash.html", "tools/jwt.html", "tools/subnet.html", "tools/ipv6.html", "tools/chmod.html", "tools/cron.html",
   "tools/timestamp.html", "tools/shutdown.html", "tools/speed.html", "tools/myip.html", "tools/dns.html", "tools/domain-check.html", "tools/winerror.html",
   "guides/custom-domain-github-pages.html", "guides/automating-daily-news.html", "guides/hardening-a-static-site.html", "downloads/subnetting-cheat-sheet.html",
   "downloads/linux-command-reference.html", "projects/website.html", "projects/pdf-compressor.html", "projects/domain-check.html"];
-var LIB_HOSTS = ["cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+var LIB_HOSTS = ["cdnjs.cloudflare.com"];
 
 function save(cache, url) {
   return fetch(url, { cache: "no-cache" }).then(function (r) { if (r.ok) return cache.put(url, r); }).catch(function () {});
@@ -40,7 +42,7 @@ self.addEventListener("message", function (e) {
 function offlinePage(lang) {
   var de = lang === "de";
   var html = '<!doctype html><html lang="' + lang + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
-    (de ? "Offline" : "Offline") + ' — GatewardOps</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121214;color:#ededf0;font:16px/1.6 system-ui,sans-serif;padding:24px;text-align:center}a{color:#ff6b4a}</style><div><h1>' +
+    (de ? "Offline" : "Offline") + ' — GatewardOps</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1b2125;color:#eef2f3;font:17px/1.6 system-ui,sans-serif;padding:24px;text-align:center}a{color:#ffd21f}</style><div><h1>' +
     (de ? "Sie sind offline" : "You're offline") + "</h1><p>" +
     (de ? "Diese Seite wurde noch nicht gespeichert. Gespeicherte Tools funktionieren weiter:" : "This page hasn't been saved yet. Saved tools keep working:") +
     ' <a href="' + (de ? "/de/" : "/") + '">' + (de ? "zur Startseite" : "go to the home page") + "</a>.</p></div></html>";
@@ -70,7 +72,7 @@ self.addEventListener("fetch", function (e) {
     return;
   }
   if (LIB_HOSTS.indexOf(url.hostname) >= 0) {
-    // Versioned libraries and fonts: cache first.
+    // Versioned libraries: cache first.
     e.respondWith(caches.match(req).then(function (hit) {
       return hit || fetch(req).then(function (res) {
         if (res.ok || res.type === "opaque") { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }

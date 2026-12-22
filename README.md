@@ -6,7 +6,11 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | Home page. All HTML, CSS and JavaScript in one file. Colours are CSS variables at the top. |
+| `index.html`, `de/index.html` | Home page in English and German. |
+| `assets/site.css` | The look of every page: colours for day and night, fonts, header, buttons, form fields, results. Pages only add the rules of their own tool. |
+| `assets/site.js` | Shared behaviour: language, day and night, search, handing files to a tool, install and offline use. |
+| `assets/home.js` | The home page: the big field, the contact address and the news. |
+| `assets/fonts/` | Barlow and Barlow Condensed (SIL Open Font License), served from the site so nothing is loaded from Google. |
 | `guides/` | Step-by-step guides as standalone HTML pages. |
 | `downloads/` | Scripts offered for download (the SHA-256 of each is shown on the home page) and printable cheat sheets. |
 | `data/news.json` | Daily headlines, written automatically. Don't edit it by hand. |
@@ -15,9 +19,21 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 | `CNAME` | Custom domain for GitHub Pages. |
 | `.nojekyll` | Serves the files as they are, without a Jekyll build. |
 
-## Colour themes
+## Design
 
-Visitors can pick one of six colour schemes with the palette button in the header: Signal Coral (default), Violet Ops, Amber Night, Terminal Green, Ice Blue and Paper Light. The colours are CSS variables in `assets/themes.css`; `assets/theme.js` adds the button and remembers the choice in the browser's localStorage (no cookies). The logo and favicon follow the chosen accent colour.
+Inspired by a tidy workbench: plain surfaces, strong lines, and yellow label tape for whatever was found or chosen. Colours are CSS variables at the top of `assets/site.css`, once for day and once for night. The site follows the device setting until the visitor presses the sun or moon button; that choice is kept in the browser's localStorage (no cookies).
+
+## The big field
+
+The field on the home page recognises what is typed, pasted or dropped and offers the matching tool:
+
+- Windows error codes (`0x80070005`, `-2147024891`, `1603`, `CRITICAL_PROCESS_DIED`) with their meaning
+- IPv4 networks with the number of hosts and the range, IPv6 addresses, domains, web and email addresses
+- file permissions (`755`, `rwxr-xr-x`), cron schedules, Unix timestamps, checksums, JSON and JWTs
+- files of any kind; PDFs, photos, Word documents and text files get the actions that fit them
+- anything else searches the tools, guides and downloads
+
+All of this happens in the browser. Values go to the tool in the part of the address after `#`, which browsers don't send to a server. Tokens, JSON and files are handed over through the browser's own storage instead and removed as soon as the tool has opened.
 
 ## Tools
 
@@ -53,13 +69,13 @@ The site is hardened without a server; the full write-up is in `guides/hardening
 - **Content Security Policy** in a `<meta>` tag on every page (GitHub Pages can't send custom headers). Inline scripts and event handlers are allowed only by their SHA-256 hash; each page may only contact the servers it needs. `scripts/csp.py` computes the hashes and rewrites the policy (`--check` lists stale pages); `scripts/build_i18n.py` applies it to the German pages after translation. Page-specific exceptions are listed in `EXTRA` in that script.
 - **Subresource Integrity** on every CDN library, including those loaded on first use.
 - **`/.well-known/security.txt`** (RFC 9116) with the contact address; served because of `.nojekyll`.
-- No cookies, no analytics; `localStorage` only holds the colour theme.
+- No cookies, no analytics; `localStorage` only holds the language and the choice between day and night.
 
 ## Search, install and offline use
 
-- **Quick search**: `assets/theme.js` adds a search button to every page; Ctrl+K / Cmd+K or `/` opens it. The index of tools and pages (English and German names, descriptions and extra keywords) lives in that file.
+- **Quick search**: the search button in the header, Ctrl+K / Cmd+K or `/` opens it (on the home page they lead to the big field). The index of tools and pages (English and German names, descriptions and extra keywords) lives in `assets/site.js`.
 - **Install as an app**: `manifest.webmanifest` (and `de/manifest.webmanifest`, which starts on the German home page) with icons in `assets/`. Browsers that support it get an "Install as an app" button in the footer; iPhone and iPad get the Add to Home Screen steps.
-- **Offline**: `sw.js` is a small service worker. Pages and site files are network first, so visitors always get the latest version, with the saved copy used offline; after the first visit, every tool page in the visitor's language is saved in the background (skipped on data-saver connections). Fonts and cdnjs libraries are cached on first use. Lookups that need the internet (speed test, DNS, IP) are never cached.
+- **Offline**: `sw.js` is a small service worker. Pages and site files are network first, so visitors always get the latest version, with the saved copy used offline; after the first visit, every tool page in the visitor's language is saved in the background (skipped on data-saver connections). The cdnjs libraries are cached on first use. Lookups that need the internet (speed test, DNS, IP) are never cached.
 
 ## Daily news
 
