@@ -2,7 +2,6 @@
  "seg": {
   "6307f261eb": "gatewardops.com aufbauen — GatewardOps",
   "ff9ee319e2": "Fallstudie: wie gatewardops.com mit GitHub Pages, eigener Domain, einer automatischen News-Seite und reinen Browser-Tools entstand und Lighthouse 100 erreichte.",
-  "52b12908b7": "← Alle Projekte",
   "dadf666960": "Projekt · Web · Automatisierung",
   "52aa573699": "gatewardops.com aufbauen",
   "bb56ed376e": "Eine schnelle, datenschutzfreundliche IT-Werkzeugkiste unter eigener Domain: statisches Hosting, eine sich selbst aktualisierende News-Seite, reine Browser-Tools und volle Lighthouse-Punktzahl.",
@@ -37,6 +36,8 @@
   "850a344e0b": "Was unterwegs schiefging",
   "e22e58f85d": "Dateien im falschen Ordner.</strong> Ein Upload legte zwei Dateien ins Stammverzeichnis des Repositorys statt in ihre Ordner, sodass neue Links ins Leere führten. Nach jeder Änderung jeden Link auf der Live-Website zu prüfen, gehört seitdem zur Routine.",
   "0d76a528d0": "Ein Fehlalarm im Diagnoseskript.</strong> Das <a href=\"../#downloads\">Netzwerk-Diagnoseskript</a> meldete einen DHCP-Fehler, sobald irgendein Adapter eine selbst vergebene 169.254-Adresse hatte – auch wenn ein anderer Adapter funktionierte. Ein Test an einem echten PC brachte es ans Licht; jetzt schlägt die Prüfung nur fehl, wenn kein Adapter eine funktionierende Adresse und ein Gateway hat.",
-  "2104bc7298": "Ein Kompressor, der Dateien größer machte.</strong> Der erste PDF-Kompressor verwandelte Textseiten in Bilder. Diese Geschichte ist eine eigene Fallstudie: <a href=\"pdf-compressor.html\">Einen PDF-Kompressor reparieren</a>."
+  "2104bc7298": "Ein Kompressor, der Dateien größer machte.</strong> Der erste PDF-Kompressor verwandelte Textseiten in Bilder. Diese Geschichte ist eine eigene Fallstudie: <a href=\"pdf-compressor.html\">Einen PDF-Kompressor reparieren</a>.",
+  "efeda07f3e": "Die Schriften kommen von dieser Website selbst. Von Google wird nichts geladen, sodass kein anderes Unternehmen erfährt, wer eine Seite öffnet.",
+  "8a0549ce32": "Das Feld auf der Startseite arbeitet genauso. Es erkennt einen Fehlercode, ein Netz, eine Domain oder eine abgelegte Datei und öffnet damit das passende Tool. Eine abgelegte Datei liegt nur für den Moment, in dem sich das Tool öffnet, im Speicher des Browsers und wird dort sofort wieder gelöscht."
  }
 }

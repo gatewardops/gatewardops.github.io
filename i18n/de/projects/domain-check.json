@@ -2,7 +2,6 @@
  "seg": {
   "0cb15ec978": "Einen Domain-Sicherheitscheck bauen — GatewardOps",
   "766e35df9f": "Fallstudie: wie ein Tool entstand, das SPF, DKIM, DMARC, CAA, DNSSEC und HTTPS einer Domain im Browser bewertet, und welche Probleme dabei auftraten.",
-  "52b12908b7": "← Alle Projekte",
   "7284c1b774": "Projekt · Sicherheit · DNS · JavaScript",
   "2a0a9079af": "Einen Domain-Sicherheitscheck bauen",
   "c62b198868": "Ein Tool, das die E-Mail- und Web-Sicherheit jeder Domain im Browser bewertet, ohne Server, und zu jeder Lücke den genauen DNS-Eintrag liefert, der sie schließt. Dafür mussten mehrere Eigenheiten von DNS umschifft werden, und beim Testen tauchte ein Fehlalarm auf.",
