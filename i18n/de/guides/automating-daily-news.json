@@ -2,7 +2,6 @@
  "seg": {
   "41a9b71e83": "Eine tägliche News-Seite automatisieren — GatewardOps",
   "3b3c1a7e0a": "So funktionieren die täglichen IT-News auf gatewardops.com: Ein Python-Skript ohne Zusatzpakete liest RSS- und Atom-Feeds, bewertet Meldungen nach Hacker-News-Diskussion und Verbreitung, und eine geplante GitHub Action committet die drei wichtigsten.",
-  "ba3a920b00": "← Alle Anleitungen",
   "d90560c790": "Anleitung · Python · CI",
   "7eb164e6c9": "Eine tägliche News-Seite automatisieren",
   "5b865f2839": "Wie sich die Schlagzeilen auf dieser Website jeden Morgen aktualisieren – ohne Server, ohne Datenbank und ohne dass jemand Hand anlegt.",

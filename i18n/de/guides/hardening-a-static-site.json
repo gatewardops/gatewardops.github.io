@@ -1,6 +1,5 @@
 {
  "seg": {
-  "ba3a920b00": "← Alle Anleitungen",
   "7e439c353e": "Auf dieser Seite",
   "edcb27bbad": "Eine statische Website auf GitHub Pages absichern — GatewardOps",
   "45a791976f": "Wie gatewardops.com ohne Server abgesichert ist: Content Security Policy mit Skript-Hashes, Subresource Integrity, SPF, DKIM, DMARC, CAA und security.txt.",
