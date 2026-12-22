@@ -1,10 +1,11 @@
 """Renders the link-preview images (assets/og.png, assets/og-de.png) and the app icons (assets/icon-*.png, assets/apple-touch-icon.png).
 
-The workflow .github/workflows/images.yml runs it on GitHub whenever this file changes and commits the two preview images.
+The workflow .github/workflows/images.yml runs it on GitHub whenever this file changes and commits the pictures.
 To run it by hand: pip install playwright pillow, python -m playwright install chromium, then python scripts/images/render.py.
-Playwright's Chromium loads the site's real fonts (IBM Plex from Google Fonts).
+The pictures use the site's own fonts from assets/fonts/.
 """
 import asyncio
+import base64
 import pathlib
 
 from playwright.async_api import async_playwright
@@ -12,36 +13,40 @@ from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 PREVIEWS = {
-    "og.png": {"lang": "en", "line1": "Your data.", "line2": "Stays yours.",
-               "chips": ["PDF tools", "Speed test", "HEIC to JPG", "Passwords", "DNS", "Subnets"]},
-    "og-de.png": {"lang": "de", "line1": "Ihre Daten.", "line2": "Bleiben bei Ihnen.",
-                  "chips": ["PDF-Tools", "Speedtest", "HEIC zu JPG", "Passwörter", "DNS", "Subnetze"]},
+    "og.png": {"lang": "en", "line": "Your data stays yours.", "sub": "IT tools that run in your browser, not on a server.",
+               "tapes": [("scan.pdf", "PDF tools"), ("0x80070005", "Windows error"), ("10.0.0.0/22", "Subnets")]},
+    "og-de.png": {"lang": "de", "line": "Ihre Daten bleiben bei Ihnen.", "sub": "IT-Tools, die im Browser laufen, nicht auf einem Server.",
+                  "tapes": [("scan.pdf", "PDF-Tools"), ("0x80070005", "Windows-Fehler"), ("10.0.0.0/22", "Subnetze")]},
 }
 
-TOWER = ('<path d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25Z" fill="#ff6b4a"/>'
-         '<path d="M17 38V28.5a7 7 0 0 1 14 0V38Z" fill="#1b1b1f"/>'
-         '<path d="M21 22.5V38M24 21.6V38M27 22.5V38M17 31h14" fill="none" stroke="#ff6b4a" stroke-width="1.8"/>')
+INK, TAPE = "#14181b", "#ffd21f"
+GATE = ('<path fill="%s" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/>'
+        '<path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="%s" stroke-width="1.8"/>' % (INK, INK))
 
 PREVIEW_HTML = """<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@500;700&display=block">
 <style>
-html,body{{margin:0;width:1200px;height:630px;overflow:hidden;background:#121214;font-family:"IBM Plex Sans",sans-serif;color:#ededf0}}
-.bg{{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(161,161,170,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(161,161,170,.07) 1px,transparent 1px);background-size:40px 40px;
--webkit-mask-image:radial-gradient(ellipse 75% 95% at 85% 0%,#000 25%,transparent 75%)}}
-.glow{{position:absolute;width:900px;height:900px;right:-300px;top:-480px;background:radial-gradient(circle,rgba(255,107,74,.2),transparent 62%)}}
-.c{{position:absolute;left:80px;top:72px;right:80px}}
-.brand{{display:flex;align-items:center;gap:20px;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:30px}}
-.brand svg{{width:60px;height:60px}}
-h1{{font-size:96px;line-height:1.04;letter-spacing:-.028em;font-weight:700;margin:96px 0 0}}
-h1 span{{display:block}}.a{{color:#ff6b4a}}
-.chips{{position:absolute;left:80px;bottom:78px;display:flex;gap:12px}}
-.chip{{font-size:24px;font-weight:500;padding:10px 20px;border-radius:999px;border:1px solid #3a3a44;color:#c9c9d1;background:rgba(27,27,31,.8)}}
-.chip.h{{border-color:rgba(255,107,74,.5);color:#ff8f75;background:rgba(255,107,74,.08)}}
-.bar{{position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,transparent,#ff6b4a 50%,transparent)}}
-</style></head><body><div class="bg"></div><div class="glow"></div>
-<div class="c"><div class="brand"><svg viewBox="0 0 48 48"><rect x=".75" y=".75" width="46.5" height="46.5" rx="11" fill="#1b1b1f" stroke="#3a3a44" stroke-width="1.5"/>{tower}</svg>gatewardops.com</div>
-<h1><span>{line1}</span><span class="a">{line2}</span></h1></div>
-<div class="chips">{chips}</div><div class="bar"></div></body></html>"""
+{fonts}
+html,body{{margin:0;width:1200px;height:630px;overflow:hidden;background:#e6eaec;font-family:Barlow,sans-serif;color:#14181b}}
+.brand{{display:flex;align-items:center;gap:16px;padding:44px 72px 34px;border-bottom:4px solid #14181b;font:600 40px/1 "Barlow Condensed"}}
+.brand svg{{width:50px;height:43px}}
+h1{{margin:74px 72px 0;font:600 {size}px/.95 "Barlow Condensed";letter-spacing:-.01em;white-space:nowrap}}
+p{{margin:24px 72px 0;font-size:35px;color:#4c575f}}
+.tapes{{position:absolute;left:72px;bottom:62px;display:flex;gap:22px;font:500 34px/1 "Barlow Condensed"}}
+.tapes b{{display:inline-block;background:#ffd21f;padding:13px 19px;font-weight:600;border-radius:5px 0 0 5px}}
+.tapes span span{{display:inline-block;background:#fff;padding:13px 19px;border-radius:0 5px 5px 0}}
+</style></head><body><div class="brand"><svg viewBox="7 11 34 29">{gate}</svg>gatewardops.com</div>
+<h1>{line}</h1><p>{sub}</p><div class="tapes">{tapes}</div></body></html>"""
+
+
+def fonts():
+    """The site's own font files, embedded so the picture always uses them."""
+    out = []
+    for family, name, weights in (("Barlow", "barlow", (400,)), ("Barlow Condensed", "barlow-condensed", (500, 600))):
+        for w in weights:
+            data = base64.b64encode((ROOT / "assets" / "fonts" / f"{name}-{w}.woff2").read_bytes()).decode()
+            out.append(f'@font-face{{font-family:"{family}";font-weight:{w};src:url(data:font/woff2;base64,{data})}}')
+    return "\n".join(out)
+
 
 ICONS = {
     # name: (size, style) - "round": transparent corners like the favicon; "full": full square (iOS rounds it); "mask": logo inside the 80 % safe zone
@@ -54,10 +59,10 @@ ICONS = {
 
 def icon_html(size, style):
     if style == "round":
-        inner = f'<rect width="48" height="48" rx="11" fill="#1b1b1f"/>{TOWER}'
+        inner = f'<rect width="48" height="48" rx="8" fill="{TAPE}"/>{GATE}'
     else:
         scale = 0.82 if style == "full" else 0.62
-        inner = f'<rect width="48" height="48" fill="#1b1b1f"/><g transform="translate(24 25.5) scale({scale}) translate(-24 -25.5)">{TOWER}</g>'
+        inner = f'<rect width="48" height="48" fill="{TAPE}"/><g transform="translate(24 25.5) scale({scale}) translate(-24 -25.5)">{GATE}</g>'
     return (f'<html><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
             f'viewBox="0 0 48 48" style="display:block">{inner}</svg></body></html>')
 
@@ -67,9 +72,9 @@ async def main():
         browser = await p.chromium.launch()
         page = await browser.new_page(viewport={"width": 1200, "height": 630})
         for name, d in PREVIEWS.items():
-            chips = "".join(f'<span class="chip{" h" if i < 2 else ""}">{c}</span>' for i, c in enumerate(d["chips"]))
-            await page.set_content(PREVIEW_HTML.format(lang=d["lang"], tower=TOWER.replace('stroke-width="1.8"', 'stroke-width="1.6"'),
-                                                       line1=d["line1"], line2=d["line2"], chips=chips), wait_until="networkidle")
+            tapes = "".join(f"<span><b>{a}</b><span>{b}</span></span>" for a, b in d["tapes"])
+            await page.set_content(PREVIEW_HTML.format(lang=d["lang"], gate=GATE, fonts=fonts(), line=d["line"], sub=d["sub"], tapes=tapes,
+                                                       size=132 if len(d["line"]) < 25 else 108), wait_until="load")
             await page.evaluate("document.fonts.ready")
             await page.screenshot(path=str(ROOT / "assets" / name))
             print("rendered assets/" + name)
