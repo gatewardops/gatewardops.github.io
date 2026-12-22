@@ -30,16 +30,23 @@ The field on the home page recognises what is typed, pasted or dropped and offer
 - Windows error codes (`0x80070005`, `-2147024891`, `1603`, `CRITICAL_PROCESS_DIED`) with their meaning
 - IPv4 networks with the number of hosts and the range, IPv6 addresses, domains, web and email addresses
 - file permissions (`755`, `rwxr-xr-x`), cron schedules, Unix timestamps, checksums, JSON and JWTs
-- files of any kind; PDFs, photos, Word documents and text files get the actions that fit them
+- pasted email headers, certificates and parts of a log
+- files of any kind; PDFs, photos, Word documents, certificates, saved emails and logs get the actions that fit them
 - anything else searches the tools, guides and downloads
 
 All of this happens in the browser. Values go to the tool in the part of the address after `#`, which browsers don't send to a server. Tokens, JSON and files are handed over through the browser's own storage instead and removed as soon as the tool has opened.
 
 ## Tools
 
+Besides the tools there is a page for employers (`skills.html`) that links each skill to its proof, and a plain-language privacy page (`privacy.html`).
+
 - **IPv4 subnet calculator** (`tools/subnet.html`): network, broadcast, host range, masks and address type for IPv4.
 - **Hash generator** (`tools/hash.html`): SHA-1/256/384/512 for text or files, via the Web Crypto API.
 - **JWT decoder** (`tools/jwt.html`): header, payload and time claims. Decodes only; it does not verify signatures.
+- **Email header check** (`tools/mail-header.html`): SPF, DKIM and DMARC results, sender mismatches, and the route with the delay at each server.
+- **Certificate reader** (`tools/certificate.html`): X.509 certificates, chains, P7B files and requests (PEM or DER) through its own small ASN.1 parser. Shows validity, names, issuer, key and fingerprints, and warns about weak keys or private keys. It does not verify signatures or trust.
+- **Log file viewer** (`tools/logs.html`): finds level and time in common formats (ISO, syslog, web server, Windows CBS, CMTrace, JSON lines), groups repeated problems, filters by level, text and time. Reads .gz too.
+- **Sign a PDF** (`tools/sign.html`): draw a signature, place it with an optional date and save, also on turned pages. Uses pdf-lib and PDF.js.
 - **PDF tools** (`tools/pdf.html`): merge, split, compress and organize PDFs in the browser, using pdf-lib and PDF.js from cdnjs.
 - **DNS lookup** (`tools/dns.html`): DNS records, email-setup check and reverse lookups via DNS over HTTPS (Cloudflare or Google).
 - **Domain security check** (`tools/domain-check.html`): grades a domain's SPF (including the 10-lookup limit), DKIM, DMARC, CAA, DNSSEC, HTTPS and MTA-STS via DNS over HTTPS, and shows the record that fixes each gap.

@@ -24,6 +24,12 @@
   <url><loc>https://gatewardops.com/tools/subnet.html</loc></url>
   <url><loc>https://gatewardops.com/tools/hash.html</loc></url>
   <url><loc>https://gatewardops.com/tools/jwt.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/mail-header.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/certificate.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/logs.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/sign.html</loc></url>
+  <url><loc>https://gatewardops.com/skills.html</loc></url>
+  <url><loc>https://gatewardops.com/privacy.html</loc></url>
   <url><loc>https://gatewardops.com/tools/shutdown.html</loc></url>
   <url><loc>https://gatewardops.com/tools/winerror.html</loc></url>
   <url><loc>https://gatewardops.com/guides/hardening-a-static-site.html</loc></url>
@@ -60,4 +66,10 @@
   <url><loc>https://gatewardops.com/de/tools/domain-check.html</loc></url>
   <url><loc>https://gatewardops.com/de/projects/domain-check.html</loc></url>
   <url><loc>https://gatewardops.com/de/tools/winerror.html</loc></url>
+  <url><loc>https://gatewardops.com/de/privacy.html</loc></url>
+  <url><loc>https://gatewardops.com/de/skills.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/certificate.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/logs.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/mail-header.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/sign.html</loc></url>
 </urlset>

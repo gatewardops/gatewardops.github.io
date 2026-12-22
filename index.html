@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gatewardops.com/">
 <meta property="og:title" content="GatewardOps — practical IT tools that run in your browser">
-<meta property="og:description" content="21 free IT tools, scripts, cheat sheets and guides: subnet calculators, DNS lookup, PDF tools and converter and more. Everything runs on your device: no sign-up, no tracking.">
+<meta property="og:description" content="25 free IT tools, scripts, cheat sheets and guides: subnet calculators, DNS lookup, PDF tools and converter and more. Everything runs on your device: no sign-up, no tracking.">
 <meta property="og:image" content="https://gatewardops.com/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -58,6 +58,7 @@
   .sf-tool:hover :is(span, small), .sf-tool:focus-visible :is(span, small) { color: inherit; }
   .sf-none { margin: 0; padding: 14px 26px; border-top: 1px solid var(--line); color: var(--text-dim); }
   .tapes { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 1216px) { .tapes { flex-wrap: nowrap; } .tapes li { flex: none; } }
   .tapes a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Lists of tools, projects, guides and downloads */
@@ -167,6 +168,7 @@
       <ul>
         <li><a href="/tools/pdf.html"><b>PDF tools</b><small>Merge, split, compress, sort</small></a></li>
         <li><a href="/tools/pdf.html#convert"><b>PDF converter</b><small>Word and images to PDF</small></a></li>
+        <li><a href="/tools/sign.html"><b>Sign a PDF</b><small>Draw and place a signature</small></a></li>
         <li><a href="/tools/heic.html"><b>HEIC to JPG</b><small>For iPhone photos</small></a></li>
         <li><a href="/tools/image.html"><b>Image compressor</b><small>Shrink, resize, convert</small></a></li>
         <li><a href="/tools/qr.html"><b>QR code generator</b><small>Links, Wi-Fi, contacts</small></a></li>
@@ -188,6 +190,8 @@
         <li><a href="/tools/domain-check.html"><b>Domain check</b><small>SPF, DKIM, DMARC, HTTPS</small></a></li>
         <li><a href="/tools/password.html"><b>Password generator</b><small>Passwords and passphrases</small></a></li>
         <li><a href="/tools/hash.html"><b>Hash generator</b><small>SHA for text and files</small></a></li>
+        <li><a href="/tools/mail-header.html"><b>Email header check</b><small>Who really sent it</small></a></li>
+        <li><a href="/tools/certificate.html"><b>Certificate reader</b><small>Issuer, names, expiry</small></a></li>
         <li><a href="/tools/jwt.html"><b>JWT decoder</b><small>Token contents and expiry</small></a></li>
       </ul>
     </section>
@@ -205,6 +209,7 @@
       <ul>
         <li><a href="/tools/json.html"><b>JSON formatter</b><small>Format, check, repair</small></a></li>
         <li><a href="/tools/diff.html"><b>Text compare</b><small>Spot every difference</small></a></li>
+        <li><a href="/tools/logs.html"><b>Log file viewer</b><small>Errors first, grouped</small></a></li>
         <li><a href="/tools/timestamp.html"><b>Timestamp converter</b><small>Unix time and ISO dates</small></a></li>
       </ul>
     </section>
@@ -214,6 +219,7 @@
     <section id="projects" aria-labelledby="projects-h">
       <h2 id="projects-h">Projects</h2>
       <ul>
+        <li><a href="/skills.html">Skills behind this site</a></li>
         <li><a href="/projects/domain-check.html">Building a domain security check</a></li>
         <li><a href="/projects/website.html">Building gatewardops.com</a></li>
         <li><a href="/projects/pdf-compressor.html">Fixing a PDF compressor that made files bigger</a></li>
@@ -248,7 +254,7 @@
   <div class="wrap">
     <div class="who"><h2 id="contact-h">Contact</h2><a class="mail" id="contact" data-u="contact" data-d="gatewardops.com">contact [at] gatewardops [dot] com</a></div>
     <span>Static site on GitHub Pages. No cookies, no analytics.</span>
-    <nav aria-label="Footer"><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></nav>
+    <nav aria-label="Footer"><a href="/privacy.html">Privacy</a><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></nav>
   </div>
 </footer>
 
