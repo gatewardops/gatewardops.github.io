@@ -1,7 +1,7 @@
 name: Preview images
 
-# Renders the link-preview images (assets/og.png, assets/og-de.png) with scripts/images/render.py
-# whenever the headline or design in that script changes. The runner loads the site's real fonts.
+# Renders the link-preview images and the app icons with scripts/images/render.py
+# whenever the headline or design in that script changes.
 on:
   push:
     branches: [main]
@@ -34,11 +34,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/og.png assets/og-de.png
+          git add assets/*.png
           if git diff --cached --quiet; then
             echo "No changes."
           else
             git commit -m "Update preview images"
-            git pull --rebase --autostash origin main  # the script also re-renders the app icons; those stay uncommitted
+            git pull --rebase --autostash origin main
             git push
           fi
