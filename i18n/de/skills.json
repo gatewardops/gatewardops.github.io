@@ -1,0 +1,30 @@
+{
+ "seg": {
+  "93d5c628a1": "Kenntnisse hinter dieser Website — GatewardOps",
+  "027d2c86f5": "Netzwerk, Sicherheit, Windows und Linux, Automatisierung und Web: jede Kenntnis mit einem Tool, Skript oder Text auf dieser Website, der sie zeigt.",
+  "39b2e1fc88": "Kenntnisse hinter dieser Website",
+  "a3920b13f8": "Für Arbeitgeber: Zu jeder Kenntnis gibt es etwas zum Öffnen und Ausprobieren.",
+  "1e91748557": "Netzwerk",
+  "0829995054": "IPv4- und IPv6-Adressierung, Subnetting</span><span class=\"see\"><a href=\"tools/subnet.html\">Subnetzrechner</a><a href=\"downloads/subnetting-cheat-sheet.html\">Subnetting-Spickzettel",
+  "cf1e886b06": "DNS: Einträge, Rückwärtsauflösung, Mail-Routing</span><span class=\"see\"><a href=\"tools/dns.html\">DNS-Abfrage",
+  "763bc04272": "Fehler Schritt für Schritt eingrenzen, vom Adapter bis zum Internet</span><span class=\"see\"><a href=\"/#downloads\">Netzwerk-Diagnoseskript",
+  "f25ce1b8a3": "Sicherheit",
+  "1b579d1102": "E-Mail-Schutz mit SPF, DKIM und DMARC</span><span class=\"see\"><a href=\"tools/mail-header.html\">E-Mail-Header prüfen</a><a href=\"projects/domain-check.html\">Einen Domain-Sicherheitscheck bauen",
+  "54f0c173e8": "Zertifikate, HTTPS und Prüfsummen</span><span class=\"see\"><a href=\"tools/certificate.html\">Zertifikat lesen</a><a href=\"tools/hash.html\">Hash-Generator",
+  "b3764d713d": "Eine Website absichern: Content Security Policy, Integritätsprüfung, CAA</span><span class=\"see\"><a href=\"guides/hardening-a-static-site.html\">Anleitung zur Absicherung",
+  "08100eae53": "Windows und Linux",
+  "24ebb08457": "Support: Fehlercodes und Logs auswerten</span><span class=\"see\"><a href=\"tools/winerror.html\">Windows-Fehlercodes</a><a href=\"tools/logs.html\">Log-Dateien ansehen",
+  "7e7a893a1d": "Linux-Befehlszeile, Rechte, geplante Aufgaben</span><span class=\"see\"><a href=\"downloads/linux-command-reference.html\">Linux-Befehlsreferenz</a><a href=\"tools/chmod.html\">chmod-Rechner</a><a href=\"tools/cron.html\">Cron-Erklärer",
+  "a15fde5173": "Automatisierung",
+  "a8e6919b62": "Python und GitHub Actions: eine News-Seite, die sich jeden Morgen selbst aktualisiert</span><span class=\"see\"><a href=\"guides/automating-daily-news.html\">So ist sie gebaut",
+  "b847f976d1": "PowerShell für den Support-Alltag</span><span class=\"see\"><a href=\"https://github.com/gatewardops/gatewardops.github.io/blob/main/downloads/network-diagnostics.ps1\">Quelltext des Skripts",
+  "48d1798046": "HTML, CSS und JavaScript ohne Framework, auf Smartphone und Computer</span><span class=\"see\"><a href=\"https://github.com/gatewardops/gatewardops.github.io\">Quellcode auf GitHub",
+  "114a75468b": "Hosting, Domain und DNS einrichten</span><span class=\"see\"><a href=\"guides/custom-domain-github-pages.html\">Anleitung zur eigenen Domain",
+  "baf534c9a1": "Tempo, Barrierefreiheit und Tests, mit gemessenen Ergebnissen</span><span class=\"see\"><a href=\"projects/website.html#quality\">gatewardops.com aufbauen",
+  "b5c80a2bd0": "Arbeitsweise",
+  "8e7726df46": "Die wahre Ursache finden und festhalten, was schiefging</span><span class=\"see\"><a href=\"projects/pdf-compressor.html\">Ein PDF-Kompressor wird repariert",
+  "f4f58d9666": "Technisches verständlich erklären, auf Deutsch und Englisch</span><span class=\"see\"><a href=\"/#guides\">Anleitungen",
+  "26e8675a90": "Sorgsamer Umgang mit Daten: Dateien werden nie hochgeladen</span><span class=\"see\"><a href=\"privacy.html\">Datenschutz",
+  "c49bb4c242": "Kontakt aufnehmen"
+ }
+}
