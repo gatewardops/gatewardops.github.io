@@ -20,7 +20,8 @@
     json: "JSON", jsonOk: ["Gültiges JSON", ""], jsonBad: ["JSON mit einem Fehler", "Das Tool zeigt die genaue Stelle."], jsonOpen: "Formatieren",
     hash: "Prüfsumme", hashD: "Mit einer Datei vergleichen.", hashOpen: "Hash-Generator öffnen",
     ask: "Was möchten Sie tun?", files: function (n) { return n + " Dateien"; },
-    a: { compress: "Verkleinern", split: "Teilen", merge: "Zusammenfügen", word: "In Word umwandeln", jpg: "In JPG umwandeln", shrink: "Verkleinern", toPdf: "In PDF umwandeln", format: "Formatieren", compare: "Mit einem anderen Text vergleichen", sum: "Prüfsumme berechnen" },
+    a: { compress: "Verkleinern", split: "Teilen", merge: "Zusammenfügen", word: "In Word umwandeln", jpg: "In JPG umwandeln", shrink: "Verkleinern", toPdf: "In PDF umwandeln", format: "Formatieren", compare: "Mit einem anderen Text vergleichen", sum: "Prüfsumme berechnen", sign: "Unterschreiben", cert: "Zertifikat lesen", head: "Header prüfen", log: "Fehler zeigen" },
+    mail: ["E-Mail-Header", "Wer hat die E-Mail wirklich gesendet?"], crt: ["Zertifikat", "Für wen, von wem und wie lange?"], crtTag: "Zertifikat", logs: ["Log-Einträge", ""], lines: function (n) { return n + " Zeilen"; },
     none: "Nichts gefunden. Versuchen Sie ein anderes Wort.", count: function (n) { return n === 1 ? "1 Treffer" : n + " Treffer"; }, drop: "Datei hier loslassen",
     upd: "Aktualisiert ", noNews: "Die News konnten gerade nicht geladen werden."
   } : {
@@ -35,7 +36,8 @@
     json: "JSON", jsonOk: ["Valid JSON", ""], jsonBad: ["JSON with an error", "The tool shows the exact spot."], jsonOpen: "Format it",
     hash: "Checksum", hashD: "Compare it with a file.", hashOpen: "Open hash generator",
     ask: "What do you want to do?", files: function (n) { return n + " files"; },
-    a: { compress: "Compress", split: "Split", merge: "Merge", word: "Convert to Word", jpg: "Convert to JPG", shrink: "Compress", toPdf: "Convert to PDF", format: "Format it", compare: "Compare with another text", sum: "Get its checksum" },
+    a: { compress: "Compress", split: "Split", merge: "Merge", word: "Convert to Word", jpg: "Convert to JPG", shrink: "Compress", toPdf: "Convert to PDF", format: "Format it", compare: "Compare with another text", sum: "Get its checksum", sign: "Sign", cert: "Read the certificate", head: "Check the header", log: "Show the errors" },
+    mail: ["Email header", "Who really sent it?"], crt: ["Certificate", "For whom, from whom and until when?"], crtTag: "Certificate", logs: ["Log entries", ""], lines: function (n) { return n + " lines"; },
     none: "Nothing found. Try another word.", count: function (n) { return n === 1 ? "1 match" : n + " matches"; }, drop: "Let go to add the file",
     upd: "Updated ", noNews: "The news could not be loaded right now."
   };
@@ -94,7 +96,7 @@
   function when(ms, time) { var o = { day: "numeric", month: "long", year: "numeric" }; if (time) { o.hour = "2-digit"; o.minute = "2-digit"; o.timeZoneName = "short"; } return new Date(ms).toLocaleString(DE ? "de-DE" : "en-GB", o); }
   function octal(rwx) { return [0, 3, 6].map(function (i) { return (rwx[i] === "r" ? 4 : 0) + (rwx[i + 1] === "w" ? 2 : 0) + (/[xst]/.test(rwx[i + 2]) ? 1 : 0); }).join(""); }
   function rights(d) { return (d & 4 ? "r" : "-") + (d & 2 ? "w" : "-") + (d & 1 ? "x" : "-"); }
-  var FILE = /\.(pdf|heic|heif|jpe?g|png|webp|gif|docx?|txt|md|csv|json|log)$/i, KIND = { pdf: "pdf", heic: "heic", heif: "heic", jpg: "jpg", jpeg: "jpg", png: "png", webp: "webp", gif: "jpg", doc: "docx", docx: "docx", json: "json" };
+  var FILE = /\.(pdf|heic|heif|jpe?g|png|webp|gif|docx?|txt|md|csv|json|log|eml|pem|crt|cer|csr|p7b)$/i, KIND = { pdf: "pdf", heic: "heic", heif: "heic", jpg: "jpg", jpeg: "jpg", png: "png", webp: "webp", gif: "jpg", doc: "docx", docx: "docx", json: "json", eml: "header", log: "log", pem: "x509", crt: "x509", cer: "x509", csr: "x509", p7b: "x509" };
 
   function recognise(q) {
     var m, v, rows = [];
@@ -146,6 +148,17 @@
     return rows;
   }
 
+  // Pasted text with several lines: an email header, a certificate or part of a log. The one-line field would lose its line breaks.
+  function pasted(t) {
+    var l = t.replace(/\r\n?/g, "\n").trim().split("\n"), name = l[0].slice(0, 16) + (l[0].length > 16 ? "…" : "");
+    function go(tag, words, label, page, sel) { return row(name, tag, words[0] + ".", words[1], [{ label: T.a[label], run: function () { gwHand.send({ path: BASE + page + ".html", sel: sel, text: t }); } }]); }
+    if (/-----BEGIN [A-Z0-9 ]*(?:CERTIFICATE|PKCS7|PRIVATE KEY)/.test(t)) return go(T.crtTag, T.crt, "cert", "certificate", "#ce-in");
+    if (l.length < 3) return null;
+    var known = l.filter(function (x) { return /^(?:received|from|to|subject|date|message-id|return-path|delivered-to|mime-version|authentication-results|dkim-signature|received-spf|arc-[a-z-]+|x-[\w-]+):/i.test(x); }).length;
+    if (known >= 3 && /^[\w-]+:|^From /.test(l[0])) return go(T.lines(l.length), T.mail, "head", "mail-header", "#mh-in");
+    if (l.filter(function (x) { return /\d\d:\d\d:\d\d/.test(x.slice(0, 120)); }).length >= l.length / 2) return go(T.lines(l.length), T.logs, "log", "logs", "#lg-text");
+    return null;
+  }
   function toolRow(it) {
     var a = el("a", "sf-tool"); a.href = it.href;
     a.appendChild(el("b", null, it.name)); a.appendChild(el("span", null, it.desc)); a.appendChild(el("small", null, it.group));
@@ -171,11 +184,14 @@
     var one = files.length === 1, act;
     var toPdf = to("toPdf", "pdf", "#to-files", "convert", 'input[name="conv-dir"][value="to"]');
     if (all(/\.pdf$/i, /^application\/pdf$/)) act = one
-      ? [to("compress", "pdf", "#compress-input", "compress"), to("split", "pdf", "#split-input", "split"), to("merge", "pdf", "#merge-input", "merge"), to("word", "pdf", "#from-file", "convert", 'input[name="conv-dir"][value="from"]')]
+      ? [to("compress", "pdf", "#compress-input", "compress"), to("split", "pdf", "#split-input", "split"), to("merge", "pdf", "#merge-input", "merge"), to("word", "pdf", "#from-file", "convert", 'input[name="conv-dir"][value="from"]'), to("sign", "sign", "#sg-file")]
       : [to("merge", "pdf", "#merge-input", "merge")];
     else if (all(/\.hei[cf]$/i, /^image\/hei[cf]$/)) act = [to("jpg", "heic", "#hc-file")];
     else if (all(/\.(jpe?g|png|webp|gif|bmp|avif)$/i, /^image\/(jpeg|png|webp|gif|bmp|avif)$/)) act = [to("shrink", "image", "#im-files"), toPdf];
     else if (one && all(/\.json$/i)) act = [to("format", "json", "#js-file"), to("sum", "hash", "#hash-file")];
+    else if (all(/\.(pem|crt|cer|der|csr|req|p7b|p7c)$/i)) act = [to("cert", "certificate", "#ce-file"), to("sum", "hash", "#hash-file")];
+    else if (one && all(/\.eml$/i, /^message\/rfc822$/)) act = [to("head", "mail-header", "#mh-file"), to("sum", "hash", "#hash-file")];
+    else if (one && all(/\.log(\.gz|\.\d+)?$/i)) act = [to("log", "logs", "#lg-file"), to("compare", "diff", "#df-fa"), to("sum", "hash", "#hash-file")];
     else if (all(/\.(docx|jpe?g|png|webp|gif|txt|md|markdown|csv|tsv|log|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i)) act = one && all(/\.(txt|md|csv|log|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i) ? [toPdf, to("compare", "diff", "#df-fa"), to("sum", "hash", "#hash-file")] : [toPdf];
     else act = [to("sum", "hash", "#hash-file")];
     var total = files.reduce(function (s, f) { return s + f.size; }, 0);
@@ -185,6 +201,10 @@
   }
 
   field.addEventListener("input", typed);
+  field.addEventListener("paste", function (e) {
+    var t = e.clipboardData && e.clipboardData.getData("text"), r = t && /\S[\r\n]+\s*\S/.test(t) ? pasted(t) : null; if (!r) return;
+    e.preventDefault(); field.value = ""; show([r], T.count(1)); box.querySelector(".btn").focus({ preventScroll: true });
+  });
   form.addEventListener("submit", function (e) { e.preventDefault(); var a = box.hidden ? null : box.querySelector("a, button"); if (a) a.click(); });
   form.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { field.value = ""; show([]); field.focus(); return; }
