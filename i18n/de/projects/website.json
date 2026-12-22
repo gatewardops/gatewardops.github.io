@@ -24,7 +24,6 @@
   "a52a987e42": "Die Kontaktadresse setzt ein kleines Skript zusammen, sodass einfache Spam-Bots sie nicht aus dem HTML lesen können.",
   "9c33d74820": "Externe Bibliotheken werden mit Integritäts-Hashes geladen, damit der Browser sie ablehnt, falls sie je verändert werden.",
   "15821e8b54": "Qualität messen",
-  "9f37d90237": "Jede Seite wurde mit Lighthouse über Google PageSpeed Insights geprüft, im strengeren Smartphone-Profil.",
   "fb06270f7c": "Seite",
   "63c9045599": "Leistung",
   "d660049bc1": "Barrierefreiheit",
@@ -38,6 +37,8 @@
   "0d76a528d0": "Ein Fehlalarm im Diagnoseskript.</strong> Das <a href=\"../#downloads\">Netzwerk-Diagnoseskript</a> meldete einen DHCP-Fehler, sobald irgendein Adapter eine selbst vergebene 169.254-Adresse hatte – auch wenn ein anderer Adapter funktionierte. Ein Test an einem echten PC brachte es ans Licht; jetzt schlägt die Prüfung nur fehl, wenn kein Adapter eine funktionierende Adresse und ein Gateway hat.",
   "2104bc7298": "Ein Kompressor, der Dateien größer machte.</strong> Der erste PDF-Kompressor verwandelte Textseiten in Bilder. Diese Geschichte ist eine eigene Fallstudie: <a href=\"pdf-compressor.html\">Einen PDF-Kompressor reparieren</a>.",
   "efeda07f3e": "Die Schriften kommen von dieser Website selbst. Von Google wird nichts geladen, sodass kein anderes Unternehmen erfährt, wer eine Seite öffnet.",
-  "8a0549ce32": "Das Feld auf der Startseite arbeitet genauso. Es erkennt einen Fehlercode, ein Netz, eine Domain oder eine abgelegte Datei und öffnet damit das passende Tool. Eine abgelegte Datei liegt nur für den Moment, in dem sich das Tool öffnet, im Speicher des Browsers und wird dort sofort wieder gelöscht."
+  "8a0549ce32": "Das Feld auf der Startseite arbeitet genauso. Es erkennt einen Fehlercode, ein Netz, eine Domain oder eine abgelegte Datei und öffnet damit das passende Tool. Eine abgelegte Datei liegt nur für den Moment, in dem sich das Tool öffnet, im Speicher des Browsers und wird dort sofort wieder gelöscht.",
+  "d3b2c584f3": "Die wichtigsten Seiten werden mit Lighthouse über Google PageSpeed Insights geprüft, im strengeren Mobilprofil. Letzte Messung: 23. Dezember 2026, nach dem neuen Design.",
+  "4e345b05da": "Vier neueste Tools"
  }
 }
