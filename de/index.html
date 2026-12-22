@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://gatewardops.com/de/">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="GatewardOps — praktische IT-Tools, die im Browser laufen">
-<meta property="og:description" content="21 kostenlose IT-Tools, Skripte, Spickzettel und Anleitungen: Subnetzrechner, DNS-Abfrage, PDF-Tools und -Konverter und mehr. Alles läuft auf dem eigenen Gerät: ohne Anmeldung, ohne Tracking.">
+<meta property="og:description" content="25 kostenlose IT-Tools, Skripte, Spickzettel und Anleitungen: Subnetzrechner, DNS-Abfrage, PDF-Tools und -Konverter und mehr. Alles läuft auf dem eigenen Gerät: ohne Anmeldung, ohne Tracking.">
 <meta property="og:image" content="https://gatewardops.com/assets/og-de.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -59,6 +59,7 @@
   .sf-tool:hover :is(span, small), .sf-tool:focus-visible :is(span, small) { color: inherit; }
   .sf-none { margin: 0; padding: 14px 26px; border-top: 1px solid var(--line); color: var(--text-dim); }
   .tapes { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 16px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 1216px) { .tapes { flex-wrap: nowrap; } .tapes li { flex: none; } }
   .tapes a:hover span { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Lists of tools, projects, guides and downloads */
@@ -168,6 +169,7 @@
       <ul>
         <li><a href="/de/tools/pdf.html"><b>PDF-Tools</b><small>Teilen, verkleinern, sortieren</small></a></li>
         <li><a href="/de/tools/pdf.html#convert"><b>PDF-Konverter</b><small>Word und Bilder in PDF</small></a></li>
+        <li><a href="/de/tools/sign.html"><b>PDF unterschreiben</b><small>Zeichnen und platzieren</small></a></li>
         <li><a href="/de/tools/heic.html"><b>HEIC zu JPG</b><small>Für iPhone-Fotos</small></a></li>
         <li><a href="/de/tools/image.html"><b>Bildkompressor</b><small>Verkleinern und umwandeln</small></a></li>
         <li><a href="/de/tools/qr.html"><b>QR-Code-Generator</b><small>Links, WLAN, Kontakte</small></a></li>
@@ -189,6 +191,8 @@
         <li><a href="/de/tools/domain-check.html"><b>Domain-Check</b><small>SPF, DKIM, DMARC, HTTPS</small></a></li>
         <li><a href="/de/tools/password.html"><b>Passwortgenerator</b><small>Passwörter und Passphrasen</small></a></li>
         <li><a href="/de/tools/hash.html"><b>Hash-Generator</b><small>SHA für Text und Dateien</small></a></li>
+        <li><a href="/de/tools/mail-header.html"><b>E-Mail-Header prüfen</b><small>Wer sie wirklich gesendet hat</small></a></li>
+        <li><a href="/de/tools/certificate.html"><b>Zertifikat lesen</b><small>Aussteller, Namen, Ablauf</small></a></li>
         <li><a href="/de/tools/jwt.html"><b>JWT-Decoder</b><small>Inhalt und Ablaufzeit</small></a></li>
       </ul>
     </section>
@@ -206,6 +210,7 @@
       <ul>
         <li><a href="/de/tools/json.html"><b>JSON-Formatierer</b><small>Formatieren und prüfen</small></a></li>
         <li><a href="/de/tools/diff.html"><b>Textvergleich</b><small>Jeden Unterschied sehen</small></a></li>
+        <li><a href="/de/tools/logs.html"><b>Log-Dateien ansehen</b><small>Fehler zuerst, gruppiert</small></a></li>
         <li><a href="/de/tools/timestamp.html"><b>Zeitstempel-Umrechner</b><small>Unix-Zeit und ISO-Daten</small></a></li>
       </ul>
     </section>
@@ -215,6 +220,7 @@
     <section id="projects" aria-labelledby="projects-h">
       <h2 id="projects-h">Projekte</h2>
       <ul>
+        <li><a href="/de/skills.html">Kenntnisse hinter dieser Website</a></li>
         <li><a href="/de/projects/domain-check.html">Einen Domain-Sicherheitscheck bauen</a></li>
         <li><a href="/de/projects/website.html">gatewardops.com aufbauen</a></li>
         <li><a href="/de/projects/pdf-compressor.html">Ein PDF-Kompressor, der Dateien größer machte</a></li>
@@ -249,7 +255,7 @@
   <div class="wrap">
     <div class="who"><h2 id="contact-h">Kontakt</h2><a class="mail" id="contact" data-u="contact" data-d="gatewardops.com">contact [at] gatewardops [dot] com</a></div>
     <span>Statische Website auf GitHub Pages. Keine Cookies, kein Tracking.</span>
-    <nav aria-label="Fußzeile"><a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a></nav>
+    <nav aria-label="Fußzeile"><a href="/de/privacy.html">Datenschutz</a><a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a></nav>
   </div>
 </footer>
 
