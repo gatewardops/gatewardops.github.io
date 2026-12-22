@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-NDgW0CFUuNrgvK3mtddHJRFCQSIoIrvQeV0y2g0SA6o='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log file viewer — GatewardOps</title>
+<meta name="description" content="Open a log file and see the errors first: repeated ones are grouped, and you can filter by time or text. Runs in your browser, nothing is uploaded.">
+<link rel="canonical" href="https://gatewardops.com/tools/logs.html">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6eaec">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .lg-drop { min-height: 230px; }
+  .lg-drop .t { font-weight: 600; font-size: 19px; }
+  .lg-drop .s { color: var(--text-dim); font-size: 16px; }
+  .lg-pick { position: relative; overflow: hidden; }
+  .lg-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .lg-pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 14px; }
+  .lg-head b { font-size: 19px; overflow-wrap: anywhere; }
+  .lg-head .meta { color: var(--text-dim); margin-right: auto; }
+  .lg-filter { display: grid; grid-template-columns: auto minmax(160px, 1fr) 215px 215px; gap: 12px 16px; align-items: start; }
+  .lg-filter > div { min-width: 0; } .lg-filter :is(label, .label) { line-height: 1.5; }
+  .lg-seg { display: flex; border: 1px solid var(--field); border-radius: var(--radius-sm); overflow: hidden; }
+  .lg-seg button { flex: 1 0 auto; padding: 10px 14px; border: 0; background: var(--bg-input); color: var(--text-dim); font: 500 16px/1.3 var(--font-sans); cursor: pointer; }
+  .lg-seg button:hover { color: var(--text); }
+  .lg-seg button[aria-pressed="true"] { background: var(--tape); color: var(--on-tape); }
+  .lg-seg button:focus-visible { outline-offset: -3px; }
+  .lg-time { display: flex; align-items: flex-end; gap: 1px; height: 64px; margin: 18px 0 2px; border-bottom: 2px solid var(--rule); }
+  .lg-time i { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; cursor: pointer; }
+  .lg-time i:hover { background: var(--tag); }
+  .lg-time i.out { opacity: .3; }
+  .lg-time u { display: block; background: var(--line); } .lg-time u.w { background: var(--warn); } .lg-time u.e { background: var(--error); }
+  .lg-ends { display: flex; justify-content: space-between; margin: 0; color: var(--text-dim); font-size: 15px; }
+  #lg-start + #lg-view { margin-top: 6px; padding: 0; border: 0; }
+  .lg-filter input, .lg-seg { height: 44px; }
+  #lg-view h3 { margin: 24px 0 6px; padding-top: 16px; border-top: 2px solid var(--rule); font: 600 25px/1.1 var(--font-head); }
+  .lg-groups { list-style: none; margin: 0; padding: 0; }
+  .lg-groups button { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: baseline; width: 100%; padding: 8px 6px 8px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: 400 16px/1.4 var(--font-sans); text-align: left; cursor: pointer; }
+  .lg-groups button:hover { background: var(--tag); }
+  .lg-groups button[aria-pressed="true"] { background: rgba(var(--tape-rgb),.28); }
+  .lg-groups b { text-align: right; font-variant-numeric: tabular-nums; } .lg-groups b.e { color: var(--error); } .lg-groups b.w { color: var(--warn); }
+  .lg-groups .m { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+  .lg-groups .d { color: var(--text-dim); font-size: 15px; white-space: nowrap; }
+  .lg-lines { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--code-bg); font: 400 14px/1.5 var(--font-mono); overflow: hidden; }
+  .lg-lines li { display: grid; grid-template-columns: 62px 1fr; border-left: 5px solid transparent; }
+  .lg-lines li.e { border-left-color: var(--error); background: rgba(var(--error-rgb),.09); } .lg-lines li.w { border-left-color: var(--warn); background: rgba(var(--warn-rgb),.09); }
+  .lg-lines span { padding: 2px 10px 2px 0; text-align: right; color: var(--text-dim); user-select: none; }
+  .lg-lines code { padding: 2px 10px 2px 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .lg-lines mark { background: var(--tape); color: var(--on-tape); }
+  .lg-foot { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+  @media (max-width: 900px) { .lg-filter { grid-template-columns: 1fr 1fr; } .lg-filter > .wide { grid-column: 1 / -1; } }
+  @media (max-width: 480px) { .lg-filter { grid-template-columns: 1fr; } .lg-groups button { grid-template-columns: 46px 1fr; gap: 10px; } .lg-groups .d { grid-column: 2; } .lg-lines li { grid-template-columns: 44px 1fr; } .lg-lines, .lg-lines code { font-size: 13px; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="GatewardOps home"><svg viewBox="7 11 34 29" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/><path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>gatewardops</a>
+    <nav aria-label="Main"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#news">News</a></nav>
+    <div class="head-tools">
+      <button type="button" class="search-open" aria-label="Search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button type="button" class="theme-switch" aria-label="Switch to night"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button>
+      <a class="lang-switch" href="/de/tools/logs.html" hreflang="de" lang="de" title="Deutsche Version">DE</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <h1>Log file viewer</h1>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel box" id="lg-start" aria-labelledby="lg-h">
+    <h2 id="lg-h" class="sr-only">Log file</h2>
+    <div class="drop lg-drop" id="lg-drop" style="margin:0">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+      <p class="t">Drop a log file here, or paste its text</p>
+      <label class="btn lg-pick">Choose file<input type="file" id="lg-file" accept=".log,.txt,.gz,.json,.jsonl,.out,.err,.csv,text/plain"></label>
+      <p class="s">Windows, Linux, web server and app logs, also as .gz</p>
+      <button type="button" class="icon-btn" id="lg-sample">Show an example</button>
+    </div>
+    <textarea id="lg-text" hidden tabindex="-1" aria-hidden="true"></textarea>
+    <p class="status" id="lg-status" role="status"></p>
+  </section>
+
+  <section class="panel" id="lg-view" aria-labelledby="lg-name" hidden>
+    <h2 class="sr-only">Contents</h2>
+    <div class="lg-head"><b id="lg-name"></b><span class="meta" id="lg-meta"></span><button type="button" class="btn btn-ghost" id="lg-new">Other file</button></div>
+    <div class="lg-filter">
+      <div class="wide"><span class="label" id="lg-lv">Show</span><div class="lg-seg" id="lg-seg" role="group" aria-labelledby="lg-lv"></div></div>
+      <div class="wide"><label for="lg-q">Contains</label><input type="text" id="lg-q" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+      <div id="lg-f1"><label for="lg-from">From</label><input type="datetime-local" id="lg-from" step="1"></div>
+      <div id="lg-f2"><label for="lg-to">To</label><input type="datetime-local" id="lg-to" step="1"></div>
+    </div>
+    <div class="lg-time" id="lg-time" aria-hidden="true"></div>
+    <p class="lg-ends" id="lg-ends" aria-hidden="true"></p>
+    <div id="lg-gwrap"><h3>Most frequent problems</h3><ul class="lg-groups" id="lg-groups"></ul></div>
+    <h3><span id="lg-count" role="status"></span></h3>
+    <ol class="lg-lines" id="lg-lines"></ol>
+    <div class="lg-foot"><button type="button" class="btn btn-ghost" id="lg-more">Show more</button><button type="button" class="btn btn-ghost" id="lg-save">Save these lines</button></div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>The file is read in this browser tab and not sent anywhere. Logs often contain names, addresses and keys, so that matters.</li>
+      <li>Errors and warnings are found by their level (ERROR, WARN). Without one, words such as "failed" or a web status of 500 count.</li>
+      <li>Lines that differ only in numbers, addresses or IDs count as the same problem.</li>
+      <li>Lines without their own time, such as a stack trace, stay with the entry above them.</li>
+      <li>Times are shown as they are in the file, without converting time zones.</li>
+      <li>Files up to 200 MB. The Windows event log (.evtx) is not a text file: in Event Viewer, save it as .txt or .csv first.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Static site on GitHub Pages. No cookies, no analytics.</span>
+    <nav aria-label="Footer"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#downloads">Downloads</a><a href="/privacy.html">Privacy</a><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></nav>
+  </div>
+</footer>
+
+<script>
+/* ===== Log file viewer: finds the level and time of each line, groups what repeats, filters. ===== */
+(function () {
+  "use strict";
+  var DE = /^de/i.test(document.documentElement.lang || ""), LOC = DE ? "de-DE" : "en-GB", PAGE = 300;
+  function $(id) { return document.getElementById(id); }
+  var T = DE ? {
+    reading: "Wird gelesen …", big: "Die Datei ist größer als 200 MB. Bitte vorher teilen.", empty: "Die Datei ist leer.", bin: "Das ist keine Textdatei.", evtx: "Das ist ein Windows-Ereignisprotokoll (.evtx). Bitte in der Ereignisanzeige als .txt oder .csv speichern.", gz: "Das gepackte Archiv konnte nicht gelesen werden.",
+    all: "Alles", err: "Fehler", warn: "Warnungen", lines: function (n) { return n === 1 ? "1 Zeile" : num(n) + " Zeilen"; }, of: function (a, b) { return num(a) + " von " + num(b) + " Zeilen"; }, pasted: "Eingefügter Text", sample: "beispiel.log", to: " bis ", none: "Keine Fehler oder Warnungen gefunden", more: " weitere Arten"
+  } : {
+    reading: "Reading…", big: "The file is larger than 200 MB. Please split it first.", empty: "The file is empty.", bin: "This is not a text file.", evtx: "This is a Windows event log (.evtx). In Event Viewer, save it as .txt or .csv first.", gz: "The compressed file could not be read.",
+    all: "All", err: "Errors", warn: "Warnings", lines: function (n) { return n === 1 ? "1 line" : num(n) + " lines"; }, of: function (a, b) { return num(a) + " of " + num(b) + " lines"; }, pasted: "Pasted text", sample: "example.log", to: " to ", none: "No errors or warnings found", more: " more kinds"
+  };
+  function num(n) { return n.toLocaleString(LOC); }
+
+  /* ----- Time of a line, as if it were UTC, so nothing is shifted ----- */
+  var MON = { jan: 0, feb: 1, mar: 2, "mär": 2, apr: 3, may: 4, mai: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, okt: 9, nov: 10, dec: 11, dez: 11 }, YEAR = new Date().getFullYear(), NOW = Date.now();
+  var FORMS = [
+    [/(\d{4})[-\/.](\d\d)[-\/.](\d\d)[T ,;\t]+(\d\d):(\d\d)(?::(\d\d))?(?:[.,](\d{1,3}))?/, function (m) { return [m[1], m[2] - 1, m[3], m[4], m[5], m[6], m[7]]; }],
+    [/\b(\d{1,2})\/([A-Za-zä]{3})\/(\d{4})[: ](\d\d):(\d\d):(\d\d)/, function (m) { return [m[3], MON[m[2].toLowerCase()], m[1], m[4], m[5], m[6]]; }],
+    [/\b(\d{1,2})\.(\d{1,2})\.(\d{4})[ ,;\tT]+(\d{1,2}):(\d\d)(?::(\d\d))?/, function (m) { return [m[3], m[2] - 1, m[1], m[4], m[5], m[6]]; }],
+    [/\b(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,;\tT]+(\d{1,2}):(\d\d)(?::(\d\d))?(?:\s*([AP])M)?/i, function (m) { var us = +m[2] > 12 || m[7] || +m[1] <= 12, h = +m[4]; if (m[7]) h = h % 12 + (/p/i.test(m[7]) ? 12 : 0); return us ? [m[3], m[1] - 1, m[2], h, m[5], m[6]] : [m[3], m[2] - 1, m[1], h, m[5], m[6]]; }],
+    [/time="(\d\d):(\d\d):(\d\d)[^"]*" date="(\d{1,2})-(\d{1,2})-(\d{4})"/, function (m) { return [m[6], m[4] - 1, m[5], m[1], m[2], m[3]]; }],
+    [/^(?:<\d+>)?(?:[A-Za-z]{3} )?([A-Za-zä]{3})\s+(\d{1,2}) (\d\d):(\d\d):(\d\d)(?:\.\d+)?(?: (\d{4}))?/, function (m) { var mo = MON[m[1].toLowerCase()], y = +m[6] || YEAR; if (!m[6] && Date.UTC(y, mo, +m[2]) > NOW + 2 * 864e5) y--; return [y, mo, m[2], m[3], m[4], m[5]]; }],
+    [/^\W{0,2}(?:"?(?:ts|time|timestamp)"?[:=]\s*)?(1[4-9]\d{8})(?:\.(\d{1,3})|(\d{3}))?\b/, function (m) { return +m[1] * 1000; }]
+  ];
+  var STRIP = FORMS.map(function (f) { return new RegExp(f[0].source + "(?:\\s?(?:Z|[+-]\\d\\d:?\\d\\d))?\\b", f[0].flags); }), lastForm = 0; // the time with its zone
+  function timeOf(s) {
+    var head = s.length > 400 ? s.slice(0, 300) + s.slice(-200) : s;
+    for (var i = 0; i < FORMS.length; i++) {
+      var k = (lastForm + i) % FORMS.length, m = FORMS[k][0].exec(head); if (!m) continue;
+      var v = FORMS[k][1](m); if (typeof v === "number") { lastForm = k; return v; }
+      if (v[1] === undefined || v[1] > 11 || +v[2] > 31 || +v[3] > 24) continue;
+      lastForm = k; return Date.UTC(+v[0], +v[1], +v[2], +v[3], +v[4], +(v[5] || 0), +((v[6] || "0") + "00").slice(0, 3));
+    }
+    return NaN;
+  }
+
+  /* ----- Level: 2 error, 1 warning, 0 other ----- */
+  var LEVEL = /(?:^|[\s\[(<|"'=:,;])(FATAL|CRITICAL|CRIT|EMERG(?:ENCY)?|ALERT|PANIC|SEVERE|ERROR|ERR|Error|Fehler|Kritisch|Critical|WARNING|WARN|Warning|Warnung|NOTICE|INFO|Info|Information|Informationen|DEBUG|Debug|TRACE|VERBOSE|SUCCESS)(?=$|[\s\])>|"',:;])/;
+  var LOW = /"?(?:level|lvl|severity|log\.level)"?\s*[:=]\s*"?(\w+)/i, WEB = /"\s+([1-5]\d\d)\s+(?:\d+|-)(?:\s|$)/, CM = /type="([123])"/;
+  var BAD = /\b(?:error|fail(?:ed|ure)?|fatal|exception|panic|segfault|denied|refused|unable to|cannot|could not|crash(?:ed)?|corrupt(?:ed)?|out of memory|traceback|fehler(?:haft)?|fehlgeschlagen|verweigert)\b/i;
+  var MILD = /\b(?:warn(?:ing|ung)?|deprecated|time(?:d )?-?out|retry(?:ing)?|veraltet)\b/i, FINE = /\b(?:0|no|without|keine?|ohne) (?:error|errors|failures|failed|fehler)\b|\b(?:errors?|failed|failures|fehler)\s*[:=]\s*0\b/i;
+  function rank(w) { return /^(fatal|crit|emerg|alert|panic|severe|err|fehler|kritisch)/i.test(w) ? 2 : /^warn/i.test(w) ? 1 : 0; }
+  function levelOf(s) {
+    var m; if (s.length > 2000) s = s.slice(0, 2000);
+    if ((m = LOW.exec(s)) && /^(fatal|crit|emerg|alert|panic|severe|err|warn|notice|info|debug|trace|verbose)/i.test(m[1])) return rank(m[1]);
+    if (s.indexOf("<![LOG[") >= 0 && (m = CM.exec(s))) return m[1] - 1;
+    if ((m = WEB.exec(s))) return m[1] >= "500" ? 2 : m[1] >= "400" ? 1 : 0;
+    if ((m = LEVEL.exec(s.slice(0, 160)))) return rank(m[1]);
+    if (BAD.test(s) && !FINE.test(s)) return 2;
+    return MILD.test(s) ? 1 : 0;
+  }
+  // The same problem with other numbers: strip the time and everything that changes from line to line
+  function shape(s) {
+    var c = /<!\[LOG\[([\s\S]*?)\]LOG\]!>/.exec(s); if (c) s = c[1];
+    var j = /"(?:msg|message|error)"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(s); if (j) s = j[1];
+    var web = /"([A-Z]{3,7}) ([^ "?]*)[^"]*"\s+(\d{3})/.exec(s); if (web) return web[1] + " " + web[2] + " → " + web[3];
+    for (var i = 0; i < FORMS.length; i++) if (STRIP[i].test(s)) { s = s.replace(STRIP[i], " "); break; }
+    return s.slice(0, 400).replace(/\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b/gi, "#").replace(/(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?/g, "#").replace(/\b0x[0-9a-f]+\b/gi, function (x) { return x.length > 10 ? "#" : x; }).replace(/\b(?=[a-f]*\d)[0-9a-f]{12,}\b/gi, "#").replace(/\[\d+\]/g, "").replace(/\b\d+(?:[.,:]\d+)*\b/g, "#").replace(/\s+/g, " ").replace(/^[\s\W]*(?:#[\s\W]*)*/, "").trim();
+  }
+
+  /* ----- Reading ----- */
+  var L = [], lev, tim, grp, groups = [], timed = false, level = 0, only = -1, hits = [], shown = 0, title = "", t0, t1;
+  function status(s, bad) { $("lg-status").textContent = s || ""; $("lg-status").className = "status" + (bad ? " error" : ""); }
+  function pause() { return new Promise(function (r) { setTimeout(r, 0); }); }
+  async function open(f) {
+    if (!f) return; status(T.reading); await pause();
+    try {
+      if (f.size > 209715200) return status(T.big, true);
+      var h = new Uint8Array(await f.slice(0, 4096).arrayBuffer()), blob = f, enc = "utf-8";
+      if (!h.length) return status(T.empty, true);
+      if (new TextDecoder().decode(h.subarray(0, 7)) === "ElfFile") return status(T.evtx, true);
+      if (h[0] === 0x1F && h[1] === 0x8B) { try { blob = await new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).blob(); } catch (e) { return status(T.gz, true); } if (blob.size > 209715200) return status(T.big, true); h = new Uint8Array(await blob.slice(0, 4096).arrayBuffer()); }
+      if (h[0] === 0xFF && h[1] === 0xFE) enc = "utf-16le"; else if (h[0] === 0xFE && h[1] === 0xFF) enc = "utf-16be";
+      else { var z = 0; h.forEach(function (v) { if (!v) z++; }); if (z > h.length / 5) { enc = "utf-16le"; if (h[1]) return status(T.bin, true); } else if (z) return status(T.bin, true); }
+      var b = await blob.arrayBuffer(), s = new TextDecoder(enc).decode(b);
+      if (enc === "utf-8" && s.slice(0, 200000).indexOf("\uFFFD") >= 0) s = new TextDecoder("windows-1252").decode(b); // older Windows logs
+      await load(s, f.name.replace(/^.*[\\/]/, ""));
+    } catch (e) { status(T.bin, true); }
+  }
+  async function load(s, name) {
+    L = s.split(/\r\n|\n|\r/); while (L.length && !L[L.length - 1].trim()) L.pop();
+    if (!L.length) return status(T.empty, true);
+    title = name; lev = new Uint8Array(L.length); tim = new Float64Array(L.length); grp = new Int32Array(L.length); groups = []; lastForm = 0;
+    // Do most entries carry a time? Then lines without one belong to the entry above.
+    var probe = 0, n = Math.min(L.length, 400); for (var p = 0; p < n; p++) if (!isNaN(timeOf(L[p]))) probe++;
+    timed = probe >= Math.max(1, n / 25);
+    var map = new Map(), last = NaN, lv = 0, stop = performance.now() + 60; t0 = Infinity; t1 = -Infinity;
+    for (var i = 0; i < L.length; i++) {
+      var t = timed ? timeOf(L[i]) : NaN, own = !timed || !isNaN(t), x = 0; grp[i] = -1;
+      if (own) { lv = levelOf(L[i]); if (timed) { last = t; if (t < t0) t0 = t; if (t > t1) t1 = t; } }
+      else { x = L[i].trim() && isNaN(last) ? levelOf(L[i]) : lv; }
+      lev[i] = own ? lv : x; tim[i] = last;
+      if (own && lv) { var k = shape(L[i]) || L[i].trim(), g = map.get(lv + k); if (!g) { g = { k: k, l: lv, n: 0, a: last, b: last, id: groups.length }; map.set(lv + k, g); groups.push(g); } g.n++; g.b = last; grp[i] = g.id; }
+      else if (!own && i) grp[i] = grp[i - 1];
+      if (!(i & 1023) && performance.now() > stop) { status(T.reading + " " + Math.round(i / L.length * 100) + " %"); await pause(); stop = performance.now() + 60; }
+    }
+    groups.sort(function (a, b) { return b.l - a.l || b.n - a.n; });
+    if (t0 >= t1) timed = timed && t0 === t1;
+    status(""); $("lg-start").hidden = true; $("lg-view").hidden = false;
+    $("lg-name").textContent = title; $("lg-meta").textContent = T.lines(L.length) + (timed ? ", " + stamp(t0) + (stamp(t1) !== stamp(t0) ? T.to + stamp(t1) : "") : "");
+    $("lg-f1").hidden = $("lg-f2").hidden = !timed; $("lg-q").value = ""; only = -1;
+    if (timed) ["lg-from", "lg-to"].forEach(function (id) { $(id).value = ""; $(id).min = local(t0); $(id).max = local(t1 + 999); });
+    level = groups.some(function (g) { return g.l === 2; }) ? 2 : 0;
+    filter(); window.scrollTo(0, 0); $("lg-new").focus({ preventScroll: true });
+  }
+  function local(t) { return new Date(t).toISOString().slice(0, 19); }
+  function stamp(t) { return new Date(t).toLocaleString(LOC, { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+
+  /* ----- Filtering and showing ----- */
+  function mk(tag, cls, s) { var e = document.createElement(tag); if (cls) e.className = cls; if (s != null) e.textContent = s; return e; }
+  function range() { var a = timed && $("lg-from").value ? Date.parse($("lg-from").value + ($("lg-from").value.length < 17 ? ":00Z" : "Z")) : -Infinity, b = timed && $("lg-to").value ? Date.parse($("lg-to").value + ($("lg-to").value.length < 17 ? ":59Z" : "Z")) + 999 : Infinity; return [a, b]; }
+  function filter() {
+    var q = $("lg-q").value.toLowerCase(), r = range(), any = r[0] > -Infinity || r[1] < Infinity, c = [0, 0, 0], N = 90, bins = [], w = (t1 - t0) / N || 1; hits = [];
+    for (var b = 0; b < N; b++) bins.push([0, 0, 0]);
+    for (var i = 0; i < L.length; i++) {
+      if (q && L[i].toLowerCase().indexOf(q) < 0) continue;
+      if (timed && !isNaN(tim[i])) bins[Math.min(N - 1, Math.floor((tim[i] - t0) / w))][lev[i]]++;
+      if (any && !(tim[i] >= r[0] && tim[i] <= r[1])) continue;
+      c[lev[i]]++;
+      if ((only < 0 || grp[i] === only) && (!level || lev[i] === level)) hits.push(i);
+    }
+    var seg = $("lg-seg"); seg.textContent = "";
+    [[2, T.err, c[2]], [1, T.warn, c[1]], [0, T.all, c[0] + c[1] + c[2]]].forEach(function (x) { var e = mk("button", null, x[1] + " " + num(x[2])); e.type = "button"; e.setAttribute("aria-pressed", level === x[0]); e.addEventListener("click", function () { level = x[0]; only = -1; filter(); var l = $("lg-seg").children[2 - level]; if (l) l.focus(); }); seg.appendChild(e); });
+    chart(bins, w, r); list(r, any); $("lg-lines").textContent = ""; shown = 0; more();
+    $("lg-count").textContent = hits.length === L.length ? T.lines(L.length) : T.of(hits.length, L.length);
+  }
+  function chart(bins, w, r) {
+    var box = $("lg-time"), on = timed && t1 > t0; box.hidden = $("lg-ends").hidden = !on; if (!on) return;
+    box.textContent = ""; var max = Math.max.apply(null, bins.map(function (b) { return b[0] + b[1] + b[2]; })) || 1;
+    bins.forEach(function (b, i) {
+      var a = t0 + i * w, z = a + w, e = mk("i", z < r[0] || a > r[1] ? "out" : null); e.title = stamp(a) + ": " + b[2] + " " + T.err + ", " + b[1] + " " + T.warn;
+      // Root scale, so that a few errors stay visible beside thousands of normal lines
+      var sum = b[0] + b[1] + b[2], h = sum ? Math.max(3, Math.sqrt(sum / max) * 62) : 0, he = b[2] ? Math.max(3, h * Math.sqrt(b[2] / sum)) : 0, hw = b[1] ? Math.max(2, (h - he) * Math.sqrt(b[1] / sum)) : 0;
+      [["", h - he - hw], ["w", hw], ["e", he]].forEach(function (x) { if (x[1] > 0) { var u = mk("u", x[0]); u.style.height = x[1] + "px"; e.appendChild(u); } });
+      e.addEventListener("click", function () { var f = local(a), t = local(z), same = $("lg-from").value === f && $("lg-to").value === t; $("lg-from").value = same ? "" : f; $("lg-to").value = same ? "" : t; filter(); });
+      box.appendChild(e);
+    });
+    var ends = $("lg-ends"); ends.textContent = ""; ends.appendChild(mk("span", null, stamp(t0))); ends.appendChild(mk("span", null, stamp(t1)));
+  }
+  var allGroups = false;
+  function list(r, any) {
+    var ul = $("lg-groups"), gs = groups.filter(function (g) { return (!level || g.l === level) && (!any || (g.b >= r[0] && g.a <= r[1])); }), n = allGroups ? 200 : 6; ul.textContent = "";
+    if (!gs.length) { ul.appendChild(mk("li", "hint", T.none)); return; }
+    gs.slice(0, n).forEach(function (g) {
+      var li = mk("li"), b = mk("button"); b.type = "button"; b.setAttribute("aria-pressed", only === g.id);
+      b.appendChild(mk("b", g.l === 2 ? "e" : "w", num(g.n) + " ×")); b.appendChild(mk("span", "m", g.k)); b.appendChild(mk("span", "d", timed && !isNaN(g.a) ? stamp(g.a) + (stamp(g.b) !== stamp(g.a) ? T.to + stamp(g.b) : "") : ""));
+      b.addEventListener("click", function () { only = only === g.id ? -1 : g.id; filter(); var p = document.querySelector('.lg-groups [aria-pressed="true"]'); if (p) p.focus({ preventScroll: true }); }); li.appendChild(b); ul.appendChild(li);
+    });
+    if (gs.length > n) { var m = mk("li"), b2 = mk("button", null); b2.type = "button"; b2.appendChild(mk("b", null, "+")); b2.appendChild(mk("span", "m", num(gs.length - n) + T.more)); b2.addEventListener("click", function () { allGroups = true; filter(); }); if (!allGroups) { m.appendChild(b2); ul.appendChild(m); } }
+  }
+  function more() {
+    var ol = $("lg-lines"), q = $("lg-q").value.toLowerCase(), f = document.createDocumentFragment();
+    hits.slice(shown, shown + PAGE).forEach(function (i) {
+      var li = mk("li", ["", "w", "e"][lev[i]]), c = mk("code"), s = L[i].length > 3000 ? L[i].slice(0, 3000) + "…" : L[i]; li.appendChild(mk("span", null, i + 1));
+      if (q) { var p = 0, k, low = s.toLowerCase(); while ((k = low.indexOf(q, p)) >= 0) { c.appendChild(document.createTextNode(s.slice(p, k))); c.appendChild(mk("mark", null, s.slice(k, k + q.length))); p = k + q.length; } c.appendChild(document.createTextNode(s.slice(p))); } else c.textContent = s;
+      li.appendChild(c); f.appendChild(li);
+    });
+    ol.appendChild(f); shown = Math.min(hits.length, shown + PAGE); ol.hidden = !hits.length; $("lg-more").hidden = shown >= hits.length; $("lg-save").hidden = !hits.length;
+  }
+
+  var wait; $("lg-q").addEventListener("input", function () { clearTimeout(wait); wait = setTimeout(filter, L.length > 50000 ? 300 : 80); });
+  ["lg-from", "lg-to"].forEach(function (id) { $(id).addEventListener("change", filter); });
+  $("lg-more").addEventListener("click", more);
+  $("lg-save").addEventListener("click", function () { var a = mk("a"), u = URL.createObjectURL(new Blob([hits.map(function (i) { return L[i]; }).join("\r\n") + "\r\n"], { type: "text/plain" })); a.href = u; a.download = title.replace(/\.(log|txt|gz)$/i, "").replace(/\.log$/i, "") + "-filter.log"; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000); });
+  $("lg-new").addEventListener("click", function () { $("lg-view").hidden = true; $("lg-start").hidden = false; L = []; hits = []; $("lg-lines").textContent = ""; allGroups = false; $("lg-file").focus(); });
+  $("lg-file").addEventListener("change", function () { open(this.files[0]); this.value = ""; });
+  document.addEventListener("paste", function (e) { if ($("lg-start").hidden) return; var d = e.clipboardData; if (d.files.length) open(d.files[0]); else if (d.getData("text").trim()) load(d.getData("text"), T.pasted); });
+  $("lg-text").addEventListener("input", function () { var t = this.value; this.value = ""; if (t.trim()) load(t, T.pasted); }); // filled by the field on the home page
+  $("lg-sample").addEventListener("click", function () {
+    var out = [], t = Date.now() - 5 * 36e5, seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function add(lv, m) { out.push(local(t).replace("T", " ") + " " + lv + " " + m); }
+    for (var i = 0; i < 900; i++) {
+      t += rnd() * 38000; var r = rnd(), bad = i > 520 && i < 640;
+      if (bad && r < .45) { add("ERROR", "Database connection to 10.0.4.12:5432 failed after " + (3000 + Math.floor(rnd() * 900)) + " ms"); if (r < .12) out.push("    at Pool.connect (pool.js:" + (40 + i % 9) + ":11)", "    at OrderService.load (orders.js:88:7)"); }
+      else if (r < .02) add("ERROR", "Request " + Math.floor(rnd() * 1e6) + ": file /srv/export/report-" + (i % 40) + ".pdf not found");
+      else if (r < .07) add("WARN", "Slow query: " + (900 + Math.floor(rnd() * 2000)) + " ms"); else if (r < .09) add("WARN", "Disk /var is " + (81 + i % 9) + " % full");
+      else add("INFO", ["GET /orders/" + i + " 200", "User " + (100 + i % 60) + " signed in", "Cache refreshed", "Backup job: 0 errors"][Math.floor(rnd() * 4)]);
+    }
+    load(out.join("\n"), T.sample);
+  });
+  var drop = $("lg-drop"), deep = 0;
+  function has(e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
+  document.addEventListener("dragenter", function (e) { if (has(e)) { deep++; drop.classList.add("over"); } });
+  document.addEventListener("dragleave", function (e) { if (has(e) && --deep <= 0) { deep = 0; drop.classList.remove("over"); } });
+  document.addEventListener("dragover", function (e) { if (has(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+  document.addEventListener("drop", function (e) { if (has(e)) { e.preventDefault(); deep = 0; drop.classList.remove("over"); open(e.dataTransfer.files[0]); } });
+})();
+</script>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
