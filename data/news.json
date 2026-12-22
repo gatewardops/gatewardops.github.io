@@ -1,35 +1,39 @@
 {
-  "updated": "2026-12-21T12:55:17Z",
+  "updated": "2026-12-22T12:38:29Z",
   "items": [
     {
-      "title": "How One Script Turned Thousands of Honeypot Events Into Attack Observations [Guest Diary], (Mon, Dec 21st)",
-      "summary": "[This is a Guest Diary by Alain Jesulus (The Tech Dr.), an ISC intern as part of the SANS.edu BACS program]",
-      "link": "https://isc.sans.edu/diary/rss/33644",
-      "source": "SANS ISC",
-      "published": "2026-12-21T12:07:47Z",
-      "hn_points": 0,
-      "hn_comments": 0,
+      "title": "Santa has a database... But how does it work?",
+      "summary": "El Reg recruits experts to answer every year's thorniest computer challenge: making the naughty-vs-nice list and getting presents under the right trees. For 2 billion children. In 1 day",
+      "link": "https://www.theregister.com/databases/2026/12/21/santa-has-a-database-but-how-does-it-work/5317407",
+      "source": "The Register",
+      "published": "2026-12-21T10:34:00Z",
+      "hn_points": 5,
+      "hn_comments": 1,
       "also": []
     },
     {
-      "title": "European railway operator Eurostar discloses data breach",
-      "summary": "Eurostar, the operator of the largest high-speed rail network in Western Europe, disclosed a data breach after hackers stole the information of an undisclosed number of customers.",
-      "link": "https://www.bleepingcomputer.com/news/security/european-railway-operator-eurostar-discloses-data-breach/",
+      "title": "Nestlé data breach exposed information of 1 million accounts",
+      "summary": "Breach notification service Have I Been Pwned (HIBP) says attackers who breached the systems of Swiss food and beverage giant Nestlé stole the email addresses and other personal information of more than 1 million accounts.",
+      "link": "https://www.bleepingcomputer.com/news/security/nestl-data-breach-exposed-information-of-1-million-accounts/",
       "source": "BleepingComputer",
-      "published": "2026-12-21T11:38:02Z",
+      "published": "2026-12-21T12:56:24Z",
       "hn_points": 0,
       "hn_comments": 0,
-      "also": []
+      "also": [
+        "SecurityWeek"
+      ]
     },
     {
-      "title": "Investment Scam Spreads Android Rooting and iOS Malware Targeting 150+ Crypto Wallet Apps",
-      "summary": "Cybersecurity researchers have disclosed details of two different mobile malware families that are distributed through a fraudulent online investment platform named AuroraEx.",
-      "link": "https://thehackernews.com/2026/12/investment-scam-spreads-android-rooting.html",
-      "source": "The Hacker News",
-      "published": "2026-12-21T11:30:25Z",
+      "title": "Ivanti shuts down ITSM cloud services after AI-driven cyberattack",
+      "summary": "Ivanti suspended all IT Service Management (ITSM) cloud environments on Monday to respond to an AI-powered cyberattack that first affected the Washington (WAZ) data center region.",
+      "link": "https://www.bleepingcomputer.com/news/security/ivanti-suspends-itsm-cloud-environments-after-ai-powered-cyberattack/",
+      "source": "BleepingComputer",
+      "published": "2026-12-22T11:11:31Z",
       "hn_points": 0,
       "hn_comments": 0,
-      "also": []
+      "also": [
+        "SecurityWeek"
+      ]
     }
   ]
 }
