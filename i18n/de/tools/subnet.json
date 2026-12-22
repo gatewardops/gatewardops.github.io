@@ -4,7 +4,6 @@
   "dc408bd4b9": "Kostenloser CIDR- und IPv4-Subnetzrechner: Netz, Broadcast, Hostbereich, Subnetz- und Wildcard-Maske für jede Adresse. Läuft im Browser.",
   "1e0c401294": "IPv4-Subnetzrechner",
   "a534f99f70": "CIDR-/Subnetzrechner",
-  "278efc478b": "Eine IPv4-Adresse mit Präfix eingeben, z. B. <code>10.0.0.0/8</code>, oder mit einer Maske wie <code>192.168.1.10 255.255.255.0</code>.",
   "099a5f58eb": "IPv4-Adresse / Präfix",
   "8e5903a8e4": "Berechnen",
   "ff866c630a": "Ergebnisse als Text kopieren",

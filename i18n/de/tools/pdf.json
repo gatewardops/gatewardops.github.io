@@ -17,22 +17,6 @@
    ">Zum Inhalt springen<"
   ],
   [
-   "<a class=\"brand\" href=\"../\" aria-label=\"GatewardOps home\">",
-   "<a class=\"brand\" href=\"/de/\" aria-label=\"GatewardOps Startseite\">"
-  ],
-  [
-   "<nav aria-label=\"Main\"><a href=\"../#tools\">← All tools</a>",
-   "<nav aria-label=\"Hauptmenü\"><a href=\"/de/#tools\">← Alle Tools</a>"
-  ],
-  [
-   "aria-label=\"Source code on GitHub\"",
-   "aria-label=\"Quellcode auf GitHub\""
-  ],
-  [
-   "<span class=\"source-label\">Source</span>",
-   "<span class=\"source-label\">Quellcode</span>"
-  ],
-  [
    "<h1>PDF tools</h1>",
    "<h1>PDF-Tools</h1>"
   ],
@@ -247,14 +231,6 @@
   [
    "Very large files (hundreds of MB) may be slow or run out of memory, especially on phones.",
    "Sehr große Dateien (Hunderte MB) können langsam sein oder den Speicher sprengen, besonders auf Smartphones."
-  ],
-  [
-   "<span><a href=\"../\">gatewardops.com</a> · Static site hosted on GitHub Pages. No cookies, no analytics.</span>",
-   "<span><a href=\"/de/\">gatewardops.com</a> · Statische Website, gehostet auf GitHub Pages. Keine Cookies, kein Tracking.</span>"
-  ],
-  [
-   ">Source on GitHub</a>",
-   ">Quellcode auf GitHub</a>"
   ],
   [
    "\"The PDF libraries could not be loaded. Check your connection or content blocker, then try again.\"",
