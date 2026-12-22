@@ -4,7 +4,7 @@ name: German pages
 on:
   push:
     branches: [main]
-    paths: ["i18n/**", "scripts/build_i18n.py", "tools/**", "guides/**", "projects/**", "downloads/**"]
+    paths: ["i18n/**", "scripts/build_i18n.py", "tools/**", "guides/**", "projects/**", "downloads/**", "skills.html", "privacy.html"]
   workflow_dispatch:
 
 permissions:
