@@ -36,6 +36,8 @@ BASE = [
 EXTRA = {
     # pdf-lib, PDF.js (its worker runs from a blob: URL), fontkit and the DejaVu fonts for non-Latin text
     "tools/pdf.html": {"script-src": [CDNJS, JSDELIVR], "connect-src": [CDNJS, JSDELIVR], "worker-src": ["blob:"]},
+    # the same two PDF libraries as above
+    "tools/sign.html": {"script-src": [CDNJS], "connect-src": [CDNJS], "worker-src": ["blob:"]},
     # heic2any (libheif compiled to JavaScript) builds functions at runtime and decodes in a blob: worker
     "tools/heic.html": {"script-src": [CDNJS, "'unsafe-eval'"], "worker-src": ["blob:"]},
     "tools/dns.html": {"connect-src": ["https://cloudflare-dns.com", "https://dns.google"]},
