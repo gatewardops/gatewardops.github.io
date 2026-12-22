@@ -1,0 +1,27 @@
+{
+ "seg": {
+  "058ac62033": "Log-Dateien ansehen — GatewardOps",
+  "5ae1a4f9ac": "Eine Log-Datei öffnen und zuerst die Fehler sehen: Wiederholungen sind zusammengefasst, Filter nach Zeit oder Text. Läuft im Browser, kein Upload.",
+  "a13bc3024b": "Log-Dateien ansehen",
+  "60c1e625e1": "Log-Datei",
+  "9de02cbd87": "Log-Datei hier ablegen oder den Text einfügen",
+  "eb7eb7a819": "Datei auswählen",
+  "1ab889674f": "Logs von Windows, Linux, Webservern und Programmen, auch als .gz",
+  "409f340b0d": "Beispiel zeigen",
+  "f5cbdf6bfb": "Inhalt",
+  "9b96f362ff": "Andere Datei",
+  "d97d1ee339": "Anzeigen",
+  "33e15d008d": "Enthält",
+  "3f66052a10": "Von",
+  "ae79ea1e9c": "Bis",
+  "93dea52735": "Häufigste Probleme",
+  "25911d48e0": "Mehr anzeigen",
+  "1dac9fd71a": "Diese Zeilen speichern",
+  "793e2eb358": "Die Datei wird in diesem Browser-Tab gelesen und nirgendwohin gesendet. Logs enthalten oft Namen, Adressen und Schlüssel, deshalb ist das wichtig.",
+  "9c24d7e931": "Fehler und Warnungen erkennt das Tool an der Stufe (ERROR, WARN). Fehlt sie, zählen Wörter wie „failed“ oder ein Webstatus ab 500.",
+  "e3a67430b9": "Zeilen, die sich nur in Zahlen, Adressen oder IDs unterscheiden, zählen als dasselbe Problem.",
+  "c2d63c688f": "Zeilen ohne eigene Zeit, etwa ein Stacktrace, bleiben beim Eintrag darüber.",
+  "681d84fa48": "Zeiten erscheinen so, wie sie in der Datei stehen, ohne Umrechnung der Zeitzone.",
+  "d4817481c9": "Dateien bis 200 MB. Das Windows-Ereignisprotokoll (.evtx) ist keine Textdatei: in der Ereignisanzeige zuerst als .txt oder .csv speichern."
+ }
+}

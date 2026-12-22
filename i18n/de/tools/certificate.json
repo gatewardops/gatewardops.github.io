@@ -1,0 +1,17 @@
+{
+ "seg": {
+  "052e980f14": "Zertifikat lesen — GatewardOps",
+  "f0fdda3949": "Eine Zertifikatsdatei öffnen und sehen, für wen sie gilt, wer sie ausgestellt hat und wann sie abläuft. PEM, CER, CRT, P7B und CSR. Läuft im Browser, kein Upload.",
+  "b08258918e": "Zertifikat lesen",
+  "10de46b3b3": "Zertifikat",
+  "9ccaa5ad45": "Zertifikatsdatei hier ablegen",
+  "eb7eb7a819": "Datei auswählen",
+  "c5ff20c18b": "Oder den Text einfügen",
+  "677146095f": "Die Datei wird in diesem Browser-Tab gelesen und nirgendwohin gesendet. Damit eignet sich das Tool auch für interne Zertifikate.",
+  "9e41f5c6da": "Eine Datei mit mehreren Zertifikaten (eine Kette) zeigt jedes davon und ob sie zusammenpassen.",
+  "053cd64fdb": "Das Tool liest, was im Zertifikat steht. Es prüft nicht die Signatur und nicht, ob der Aussteller vertrauenswürdig ist oder es zurückgezogen hat.",
+  "b2bc36aef1": "PFX- und P12-Dateien enthalten einen privaten Schlüssel und sind mit einem Passwort geschützt. Sie lassen sich hier nicht öffnen. Exportieren Sie daraus nur das Zertifikat.",
+  "fc1352ca6b": "Das Zertifikat einer Website speichern: auf das Symbol neben der Adresse klicken, dann Zertifikat, Details, Exportieren.",
+  "fd227bf023": "Ein privater Schlüssel gehört nie in ein Tool, eine E-Mail oder ein Ticket. Diese Seite warnt nur, wenn sie einen findet."
+ }
+}

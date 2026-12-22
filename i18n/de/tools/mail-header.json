@@ -1,0 +1,17 @@
+{
+ "seg": {
+  "7d6f18355e": "E-Mail-Header prüfen — GatewardOps",
+  "4be40e41ae": "Einen E-Mail-Header einfügen und sehen, wer die E-Mail wirklich gesendet hat: SPF, DKIM und DMARC, Weg und Verzögerungen. Läuft im Browser, nichts wird gesendet.",
+  "32cc81bffa": "E-Mail-Header prüfen",
+  "0ecfe7aa14": "E-Mail-Header, oder eine .eml-Datei ablegen",
+  "289ccd2d6e": ".eml-Datei öffnen",
+  "b9f8abcd32": "Phishing-Beispiel",
+  "719ea396ad": "Leeren",
+  "6ce2e0d59d": "Outlook:</strong> E-Mail öffnen, dann Datei, Eigenschaften, „Internetkopfzeilen“. <strong>Gmail:</strong> drei Punkte, „Original anzeigen“. <strong>Thunderbird:</strong> Ansicht, Nachrichten-Quelltext.",
+  "e67e672297": "SPF, DKIM und DMARC stammen aus dem, was der empfangende Mailserver in den Header geschrieben hat. Das Tool prüft sie nicht noch einmal.",
+  "61cbbe7029": "Den Weg vom Ende her lesen: Sicher sind nur die Zeilen des eigenen Mailservers. Frühere Zeilen kann ein Absender erfinden.",
+  "777e21e938": "Bestandene Prüfungen belegen die Domain, nicht die Absicht. Auch Betrüger können eine Domain mit perfekten Einträgen besitzen.",
+  "10232dbfd7": "Die Uhren von Mailservern weichen um einige Sekunden ab. Winzige oder negative Verzögerungen bedeuten daher nichts.",
+  "67265a3822": "Der Header enthält Adressen und Servernamen. Er bleibt auf dieser Seite und wird nirgendwohin gesendet."
+ }
+}
