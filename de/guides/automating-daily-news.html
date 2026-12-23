@@ -6,6 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eine tägliche News-Seite automatisieren — GatewardOps</title>
 <meta name="description" content="So funktionieren die täglichen IT-News auf gatewardops.com: Ein Python-Skript ohne Zusatzpakete liest RSS- und Atom-Feeds, bewertet Meldungen nach Hacker-News-Diskussion und Verbreitung, und eine geplante GitHub Action committet die drei wichtigsten.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/de/guides/automating-daily-news.html">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Eine tägliche News-Seite automatisieren">
+<meta property="og:description" content="So funktionieren die täglichen IT-News auf gatewardops.com: Ein Python-Skript ohne Zusatzpakete liest RSS- und Atom-Feeds, bewertet Meldungen nach Hacker-News-Diskussion und Verbreitung, und eine geplante GitHub Action committet die drei wichtigsten.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/de/guides/automating-daily-news.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Eine tägliche News-Seite automatisieren">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -59,7 +70,7 @@
 
   <h2 id="design">1. Der Aufbau</h2>
   <p>GitHub Pages liefert nur statische Dateien aus, beim Öffnen der Seite kann also nichts laufen. Die Arbeit passiert stattdessen vorher, einmal am Tag:</p>
-  <div class="flow">GitHub Action (05:15 UTC)
+  <div class="flow">GitHub Action (jede Nacht)
   └─ scripts/fetch_news.py  liest 8 öffentliche Feeds, fragt Hacker News, behält die Top 3
        └─ data/news.json    wird ins Repository committet
             └─ GitHub Pages veröffentlicht die Website neu
@@ -89,7 +100,7 @@ WINDOW_HOURS = 36     # "today": the last day and a half
 FALLBACK_HOURS = 96   # widen the window on quiet days
 PER_SOURCE = 25       # newest items considered from each feed
 SUMMARY_CHARS = 240   # length of the short summary</code></pre>
-  <p>Die kurze Zusammenfassung unter jeder Schlagzeile sind die ersten ein, zwei Sätze der Beschreibung aus dem Feed selbst, ohne HTML und Textbausteine wie „The post ... appeared first on“. Titel werden genauso bereinigt und auf 200 Zeichen begrenzt, und Links, die nicht mit <code>http://</code> oder <code>https://</code> beginnen, werden verworfen.</p>
+  <p>Titel werden von HTML befreit und auf 200 Zeichen begrenzt, und Links, die nicht mit <code>http://</code> oder <code>https://</code> beginnen, werden verworfen. Zu jeder Meldung wird außerdem eine kurze Zusammenfassung gespeichert: die ersten ein, zwei Sätze der Beschreibung aus dem Feed. Die Startseite zeigt sie nicht, damit sie kurz bleibt.</p>
 
   <h2 id="failures">4. Mit kaputten Feeds umgehen</h2>
   <p>Feeds fallen aus, ändern ihre Adresse oder liefern ungültiges XML. Jeder Feed wird in einem eigenen <code>try</code>-Block abgerufen, ein Fehler gibt also nur eine Warnung aus und die anderen laufen weiter. Das Log eines Laufs sieht so aus (Beispiel):</p>
@@ -97,14 +108,14 @@ SUMMARY_CHARS = 240   # length of the short summary</code></pre>
 WARN SANS ISC: HTTP Error 403: Forbidden
 PICK   73.9   410 pts  300 comments 1 outlets  VMware now requires logins for support articles
 Wrote 3 stories to data/news.json</code></pre>
-  <p>Schlagen alle Feeds fehl, etwa weil der Runner kein Netz hat, beendet sich das Skript mit einem Fehler und lässt die bisherige <code>news.json</code> unverändert. Die Website zeigt dann die Schlagzeilen vom Vortag statt einer leeren Liste.</p>
+  <p>Schlagen alle Feeds fehl, etwa weil der Runner kein Netz hat, beendet sich das Skript mit einem Fehler und lässt die bisherige <code>news.json</code> unverändert. Die Website zeigt dann die Schlagzeilen vom Vortag statt einer leeren Liste, und der nächste Start versucht es erneut.</p>
   <p>Ist die Hacker-News-API nicht erreichbar, werden die Meldungen nur nach Verbreitung sortiert. Zwei weitere Grenzen schützen vor einem fehlerhaften Server: ein Timeout von 20 Sekunden pro Anfrage und eine Obergrenze von 5 MB für die gelesene Antwort.</p>
 
   <h2 id="action">5. Zeitplanung mit GitHub Actions</h2>
   <p>Der Workflow in <code>.github/workflows/news.yml</code> läuft nach Zeitplan und lässt sich auch von Hand im Actions-Tab starten:</p>
   <pre><code>on:
   schedule:
-    - cron: "15 5 * * *"   # every day at 05:15 UTC
+    - cron: "37 0,2,4,18,20,22 * * *"   # six starts, one update a day
   workflow_dispatch:
 
 permissions:
@@ -115,11 +126,13 @@ if git diff --cached --quiet; then
   echo "No changes."
 else
   git commit -m "Update daily news"
+  git pull --rebase origin main   # in case somebody pushed meanwhile
   git push
 fi</code></pre>
   <p>Ein paar Entscheidungen sind bewusst getroffen:</p>
   <ul>
-    <li><strong>05:15 statt 00:00.</strong> Geplante Läufe verzögern sich zur vollen Stunde oft, weil dann viele Workflows gleichzeitig starten. Eine krumme Minute umgeht den Andrang.</li>
+    <li><strong>Sechs Starts, eine Aktualisierung.</strong> GitHub startet geplante Läufe nicht immer pünktlich. Ein einzelner Start um 05:15 UTC lief an manchen Tagen mehr als sieben Stunden zu spät, und die Morgennachrichten erschienen erst mittags. Jetzt gibt es sechs Starts am Abend und in der Nacht. Der erste Lauf nach 02:00 UTC holt die News. Die anderen sehen, dass der Tag erledigt ist, und hören auf.</li>
+    <li><strong>Eine krumme Minute.</strong> Die meisten Verzögerungen gibt es zur vollen Stunde, weil dann viele Workflows gleichzeitig starten.</li>
     <li><strong>Minimale Rechte.</strong> Der Job bekommt <code>contents: write</code> und sonst nichts.</li>
     <li><strong>Keine überlappenden Läufe.</strong> Eine <code>concurrency</code>-Gruppe lässt einen manuellen Lauf auf einen geplanten warten, statt dass beide gleichzeitig pushen.</li>
     <li><strong>Bot-Identität.</strong> Commits laufen als <code>github-actions[bot]</code> mit dessen noreply-Adresse, so landet keine persönliche Adresse in der Historie.</li>
@@ -128,11 +141,11 @@ fi</code></pre>
   <h2 id="page">6. Die Schlagzeilen sicher anzeigen</h2>
   <p>Die Startseite lädt die Datei mit <code>fetch("data/news.json", { cache: "no-cache" })</code> und baut die Liste im Browser. Die Schlagzeilen stammen von anderen Websites, daher behandelt die Seite sie als nicht vertrauenswürdig:</p>
   <ul>
-    <li>Titel und Zusammenfassungen werden mit <code>textContent</code> eingefügt, nie mit <code>innerHTML</code> – ein Titel mit HTML oder Skript erscheint also als reiner Text.</li>
+    <li>Titel werden mit <code>textContent</code> eingefügt, nie mit <code>innerHTML</code> – ein Titel mit HTML oder Skript erscheint also als reiner Text.</li>
     <li>Jeder Link wird mit <code>new URL()</code> geprüft, und nur <code>http:</code> und <code>https:</code> werden akzeptiert. Das blockiert <code>javascript:</code>-Links.</li>
     <li>Links öffnen sich mit <code>rel="noopener noreferrer"</code>, damit die andere Website diesen Tab nicht steuern und nicht sehen kann, woher der Besucher kam.</li>
   </ul>
-  <div class="callout"><p>Jede Meldung verlinkt den Originalartikel und nennt die Quelle. Die Zusammenfassung ist der kurze Anreißer, den der Herausgeber selbst in seinen Feed stellt, nicht der Artikeltext.</p></div>
+  <div class="callout"><p>Jede Meldung verlinkt den Originalartikel und nennt die Quelle. Gezeigt wird nur die Schlagzeile, nie der Artikeltext.</p></div>
 
   <h2 id="trouble">7. Fehlersuche</h2>
   <h3>Die Schlagzeilen aktualisieren sich nicht mehr</h3>

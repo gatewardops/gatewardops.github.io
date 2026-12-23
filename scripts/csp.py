@@ -113,7 +113,7 @@ def main():
         if new != old:
             stale.append(rel)
             if not check:
-                with open(path, "w", encoding="utf-8") as f:
+                with open(path, "w", encoding="utf-8", newline="\n") as f:
                     f.write(new)
     print(("out of date: " if check else "updated: ") + (", ".join(stale) if stale else "nothing"))
     return 1 if check and stale else 0

@@ -6,6 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gatewardops.com aufbauen — GatewardOps</title>
 <meta name="description" content="Fallstudie: wie gatewardops.com mit GitHub Pages, eigener Domain, einer automatischen News-Seite und reinen Browser-Tools entstand und Lighthouse 100 erreichte.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/de/projects/website.html">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="gatewardops.com aufbauen">
+<meta property="og:description" content="Fallstudie: wie gatewardops.com mit GitHub Pages, eigener Domain, einer automatischen News-Seite und reinen Browser-Tools entstand und Lighthouse 100 erreichte.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/de/projects/website.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: gatewardops.com aufbauen">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -59,10 +70,10 @@
   <p>Statisches Hosting war eine bewusste Entscheidung gegen den Server eines Freundes: Es kostet nichts, es gibt keinen Server zu patchen, und ein späterer Umzug zu einem anderen Anbieter bedeutet nur, DNS-Einträge zu ändern.</p>
 
   <h2 id="news">Eine News-Seite, die sich selbst aktualisiert</h2>
-  <p>Ein Python-Skript, das nur die Standardbibliothek nutzt, liest sechs öffentliche RSS- und Atom-Feeds, behält aktuelle Einträge, entfernt Duplikate und schreibt <code>data/news.json</code>. Eine geplante GitHub Action führt es jeden Morgen aus und committet die Datei nur bei Änderungen, was ein neues Deployment auslöst. Die Seite behandelt jede Schlagzeile als nicht vertrauenswürdig: Titel werden als Text eingefügt, und nur <code>http</code>- und <code>https</code>-Links werden akzeptiert. Details stehen in <a href="/de/guides/automating-daily-news.html">Eine tägliche News-Seite automatisieren</a>.</p>
+  <p>Ein Python-Skript, das nur die Standardbibliothek nutzt, liest acht öffentliche RSS- und Atom-Feeds, wählt die drei meistdiskutierten Meldungen aus und schreibt <code>data/news.json</code>. Eine geplante GitHub Action führt es jeden Morgen aus und committet die Datei nur bei Änderungen, was ein neues Deployment auslöst. Die Seite behandelt jede Schlagzeile als nicht vertrauenswürdig: Titel werden als Text eingefügt, und nur <code>http</code>- und <code>https</code>-Links werden akzeptiert. Details stehen in <a href="/de/guides/automating-daily-news.html">Eine tägliche News-Seite automatisieren</a>.</p>
 
   <h2 id="tools">Tools, die im Browser laufen</h2>
-  <p>Subnetzrechner, Hash-Generator, JWT-Decoder und die <a href="/de/tools/pdf.html">PDF-Tools</a> laufen alle im Browser der Besucher. Dateien und Tokens verlassen das Gerät nie – das macht die Tools sicher für Arbeitsdaten, und es gibt kein Backend, das abgesichert werden müsste.</p>
+  <p>Mehr als 20 Tools, von den <a href="/de/tools/pdf.html">PDF-Tools</a> bis zur <a href="/de/tools/mail-header.html">E-Mail-Header-Prüfung</a>, laufen im Browser der Besucher. Dateien und Tokens verlassen das Gerät nie – das macht die Tools sicher für Arbeitsdaten, und es gibt kein Backend, das abgesichert werden müsste. Nur Abfragen brauchen das Internet: DNS, Domain-Check, IP-Adresse und Speedtest.</p>
 
   <p>Das Feld auf der Startseite arbeitet genauso. Es erkennt einen Fehlercode, ein Netz, eine Domain oder eine abgelegte Datei und öffnet damit das passende Tool. Eine abgelegte Datei liegt nur für den Moment, in dem sich das Tool öffnet, im Speicher des Browsers und wird dort sofort wieder gelöscht.</p>
 

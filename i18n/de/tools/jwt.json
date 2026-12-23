@@ -39,20 +39,20 @@
    "\"Die Payload ist kein gültiges Base64URL-kodiertes JSON.\""
   ],
   [
-   "row(\"Algorithm\", header.alg || \"not set\"",
-   "row(\"Algorithmus\", header.alg || \"nicht gesetzt\""
+   "row(\"Algorithm\", header.alg ? String(header.alg) : \"not set\"",
+   "row(\"Algorithmus\", header.alg ? String(header.alg) : \"nicht gesetzt\""
   ],
   [
-   "row(\"Issued (iat)\"",
-   "row(\"Ausgestellt (iat)\""
+   "time(\"Issued (iat)\"",
+   "time(\"Ausgestellt (iat)\""
   ],
   [
-   "row(\"Not before (nbf)\"",
-   "row(\"Gültig ab (nbf)\""
+   "time(\"Not before (nbf)\"",
+   "time(\"Gültig ab (nbf)\""
   ],
   [
-   "row(\"Expires (exp)\", fmtTime",
-   "row(\"Läuft ab (exp)\", fmtTime"
+   "time(\"Expires (exp)\"",
+   "time(\"Läuft ab (exp)\""
   ],
   [
    "row(\"Status\", expired ? \"Expired\" : \"Not expired\"",
@@ -77,6 +77,18 @@
   [
    "section(\"Summary\", ul);",
    "section(\"Übersicht\", ul);"
+  ],
+  [
+   "\"Not a number, so it is not valid\"",
+   "\"Keine Zahl, daher ungültig\""
+  ],
+  [
+   "\"The header is not a JSON object, so this is not a JWT.\"",
+   "\"Der Header ist kein JSON-Objekt, das ist also kein JWT.\""
+  ],
+  [
+   "\"The payload is not a JSON object, so this is not a JWT.\"",
+   "\"Die Payload ist kein JSON-Objekt, das ist also kein JWT.\""
   ]
  ]
 }

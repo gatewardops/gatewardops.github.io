@@ -6,6 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eine statische Website auf GitHub Pages absichern — GatewardOps</title>
 <meta name="description" content="Wie gatewardops.com ohne Server abgesichert ist: Content Security Policy mit Skript-Hashes, Subresource Integrity, SPF, DKIM, DMARC, CAA und security.txt.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/de/guides/hardening-a-static-site.html">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Eine statische Website auf GitHub Pages absichern">
+<meta property="og:description" content="Wie gatewardops.com ohne Server abgesichert ist: Content Security Policy mit Skript-Hashes, Subresource Integrity, SPF, DKIM, DMARC, CAA und security.txt.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/de/guides/hardening-a-static-site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Eine statische Website auf GitHub Pages absichern">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -97,7 +108,7 @@
   <ul>
     <li><strong>Kein <code>'unsafe-inline'</code> für Skripte.</strong> Die eigenen Inline-Skripte jeder Seite sind über ihren SHA-256-Hash erlaubt. Wird ein Zeichen eines Skripts geändert oder ein neues eingeschleust, verweigert der Browser die Ausführung.</li>
     <li><strong>Jede Seite erreicht nur die Server, die sie braucht.</strong> Die meisten Seiten dürfen nur gatewardops.com kontaktieren. Die DNS-Abfrage darf zusätzlich die DNS-over-HTTPS-Dienste von Cloudflare und Google erreichen, die PDF-Tools die beiden CDNs, die ihre Bibliotheken ausliefern.</li>
-    <li><strong>Ausnahmen sind ausdrücklich und auf jeweils eine Seite beschränkt.</strong> Der Decoder des HEIC-Konverters (libheif, nach JavaScript kompiliert) erzeugt zur Laufzeit Funktionen, deshalb erlaubt nur diese Seite <code>'unsafe-eval'</code>. Speedtest und IP-Prüfung müssen rohe IP-Adressen wie <code>1.1.1.1</code> ansprechen, um IPv4 oder IPv6 zu erzwingen. Eine Richtlinie kann keine IP-Adressen auflisten, daher dürfen diese beiden Seiten jeden HTTPS-Server kontaktieren. Ihre Skripte bleiben trotzdem an ihre Hashes gebunden.</li>
+    <li><strong>Ausnahmen sind ausdrücklich und auf einzelne Seiten beschränkt.</strong> Der Decoder des HEIC-Konverters (libheif, nach JavaScript kompiliert) erzeugt zur Laufzeit Funktionen, deshalb erlaubt nur diese Seite <code>'unsafe-eval'</code>. Speedtest und IP-Prüfung müssen rohe IP-Adressen wie <code>1.1.1.1</code> ansprechen, um IPv4 oder IPv6 zu erzwingen, und eine Richtlinie kann keine IP-Adressen auflisten. Der Domain-Check testet das HTTPS-Zertifikat jeder eingegebenen Domain. Diese drei Seiten dürfen daher jeden HTTPS-Server kontaktieren. Ihre Skripte bleiben trotzdem an ihre Hashes gebunden.</li>
     <li><strong>Stile erlauben Inline-CSS.</strong> Eingeschleustes CSS kann das Aussehen einer Seite ändern, aber keinen Code ausführen – ein üblicher und vertretbarer Kompromiss.</li>
   </ul>
 
@@ -162,7 +173,8 @@ Policy: https://gatewardops.com/guides/hardening-a-static-site.html</code></pre>
   </ul>
   <pre><code># PowerShell
 Resolve-DnsName _dmarc.example.com -Type TXT
-Resolve-DnsName example.com -Type CAA
+# Resolve-DnsName kennt CAA nicht, daher die Abfrage über Googles DNS-Dienst:
+(Invoke-RestMethod 'https://dns.google/resolve?name=example.com&amp;type=CAA').Answer.data
 
 # Linux / macOS
 dig +short TXT _dmarc.example.com

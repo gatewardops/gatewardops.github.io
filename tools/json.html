@@ -2,11 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-oAnqE7NBxx64u0ND9ETY+Yc4REq4J1STJnxsZBFtpxk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-pnil0douyaZply262q9h3exdOa4s9MxxOrAIUTJRCpc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JSON formatter and validator — GatewardOps</title>
 <meta name="description" content="Format, validate and minify JSON in your browser, with the exact line of any error and a one-click repair for common mistakes. Nothing is uploaded.">
 <link rel="canonical" href="https://gatewardops.com/tools/json.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/tools/json.html">
+<meta property="og:title" content="JSON formatter and validator">
+<meta property="og:description" content="Format, validate and minify JSON in your browser, with the exact line of any error and a one-click repair for common mistakes. Nothing is uploaded.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/tools/json.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: JSON formatter and validator">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -149,7 +159,7 @@
   var DE = /^de/i.test(document.documentElement.lang);
   var LOC = DE ? "de-DE" : "en-GB";
   var T = DE ? {
-    valid: "Gültiges JSON.", invalid: "Kein gültiges JSON.", at: "Zeile {l}, Spalte {c}", values: "Werte", deep: "Ebenen tief", result: "Ergebnis",
+    valid: "Gültiges JSON.", invalid: "Kein gültiges JSON.", at: "Zeile {l}, Spalte {c}", values: ["Wert", "Werte"], deep: ["Ebene tief", "Ebenen tief"], result: "Ergebnis",
     empty: "Das formatierte JSON erscheint hier.", emptyIn: "Bitte JSON einfügen oder eine Datei öffnen.", big: "Großer Text: zum Prüfen auf „Formatieren“ klicken.",
     repair: "Reparieren", repairNote: "Lässt sich automatisch reparieren:", goto: "Fehler im Text zeigen", repaired: "Repariert:",
     dup: "Doppelter Schlüssel „{k}“ in Zeile {l}. Erlaubt, aber meist ein Fehler – Programme verwenden oft nur den letzten Wert.",
@@ -175,7 +185,7 @@
       bom: "Am Anfang steht ein unsichtbares Byte-Order-Mark (BOM)."
     }
   } : {
-    valid: "Valid JSON.", invalid: "Not valid JSON.", at: "Line {l}, column {c}", values: "values", deep: "levels deep", result: "result",
+    valid: "Valid JSON.", invalid: "Not valid JSON.", at: "Line {l}, column {c}", values: ["value", "values"], deep: ["level deep", "levels deep"], result: "result",
     empty: "The formatted JSON appears here.", emptyIn: "Paste some JSON or open a file.", big: "Large input: click Format to check it.",
     repair: "Repair", repairNote: "This can be repaired automatically:", goto: "Show error in the text", repaired: "Repaired:",
     dup: "Duplicate key “{k}” on line {l}. Allowed, but usually a mistake: most programs only keep the last value.",
@@ -441,7 +451,7 @@
     lastRoot = r;
     tree.innerHTML = "";
     if (view === "tree") tree.appendChild(treeNode(null, r, true));
-    var msg = '<b class="ok">' + T.valid + "</b> " + info.count.toLocaleString(LOC) + " " + T.values + " · " + info.depth + " " + T.deep + " · " + kb(bytes(input.value)) + " → " + T.result + " " + kb(bytes(lastText));
+    var msg = '<b class="ok">' + T.valid + "</b> " + info.count.toLocaleString(LOC) + " " + T.values[info.count === 1 ? 0 : 1] + " · " + info.depth + " " + T.deep[info.depth === 1 ? 0 : 1] + " · " + kb(bytes(input.value)) + " → " + T.result + " " + kb(bytes(lastText));
     if (big) msg += "<p>" + T.noColour + "</p>";
     info.dups.slice(0, 3).forEach(function (d) { msg += '<p class="warn">' + esc(fmt(T.dup, { k: d[0], l: lineCol(input.value, d[1]).l })) + "</p>"; });
     if (info.fixes && info.fixes.length && info.repaired) msg += "<p>" + T.repaired + " " + info.fixes.map(function (f) { return T.fix[f]; }).join(", ") + ".</p>";

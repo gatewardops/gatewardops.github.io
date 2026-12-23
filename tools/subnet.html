@@ -2,11 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-AEfaR000n5UHPMZNdOubmMMAg251c23kUHvKtIWCmz8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-PjcaTfsurYfoSomTQPgVT7rchjC2e/BEZaz7o6jvAR4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IPv4 subnet calculator — GatewardOps</title>
 <meta name="description" content="Free CIDR and IPv4 subnet calculator: network, broadcast, host range, subnet and wildcard mask for any address. Runs in your browser.">
 <link rel="canonical" href="https://gatewardops.com/tools/subnet.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/tools/subnet.html">
+<meta property="og:title" content="IPv4 subnet calculator">
+<meta property="og:description" content="Free CIDR and IPv4 subnet calculator: network, broadcast, host range, subnet and wildcard mask for any address. Runs in your browser.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/tools/subnet.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: IPv4 subnet calculator">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -134,6 +144,8 @@
     if (a >= 224 && a <= 239) return "Multicast";
     if (a >= 240) return "Reserved";
     if (a === 0) return "\"This\" network";
+    if (a === 198 && (b === 18 || b === 19)) return "Benchmark tests (RFC 2544)";
+    if (a === 192 && b === 0 && ((ip >>> 8) & 255) === 0) return "IETF protocols (RFC 6890)";
     if ((a === 192 && b === 0 && ((ip >>> 8) & 255) === 2) ||
         (a === 198 && b === 51 && ((ip >>> 8) & 255) === 100) ||
         (a === 203 && b === 0 && ((ip >>> 8) & 255) === 113)) return "Documentation (TEST-NET)";
@@ -143,23 +155,20 @@
   function parseInput(raw) {
     var s = raw.trim();
     var ipStr, prefix;
-    var m = s.match(/^([\d.]+)\s*\/\s*(\d{1,2})$/);
-    if (m) {
+    var m = s.match(/^([\d.]+)(?:\s*\/\s*|\s+)([\d.]+)$/); // a prefix or a mask, after a slash or a space
+    if (m && m[2].indexOf(".") < 0) {
       ipStr = m[1]; prefix = Number(m[2]);
       if (prefix > 32) return { error: "The prefix must be between 0 and 32." };
+    } else if (m) {
+      ipStr = m[1];
+      var mask = parseIp(m[2]);
+      if (mask === null) return { error: "That subnet mask is not a valid IPv4 address." };
+      prefix = prefixFromMask(mask);
+      if (prefix < 0) return { error: "That subnet mask is not contiguous (for example 255.255.0.255 is not valid)." };
+    } else if (/^[\d.]+$/.test(s)) {
+      ipStr = s; prefix = 32;
     } else {
-      m = s.match(/^([\d.]+)\s+([\d.]+)$/);
-      if (m) {
-        ipStr = m[1];
-        var mask = parseIp(m[2]);
-        if (mask === null) return { error: "That subnet mask is not a valid IPv4 address." };
-        prefix = prefixFromMask(mask);
-        if (prefix < 0) return { error: "That subnet mask is not contiguous (for example 255.255.0.255 is not valid)." };
-      } else if (/^[\d.]+$/.test(s)) {
-        ipStr = s; prefix = 32;
-      } else {
-        return { error: "Use the form 192.168.1.0/24 or 192.168.1.0 255.255.255.0." };
-      }
+      return { error: "Use the form 192.168.1.0/24 or 192.168.1.0 255.255.255.0." };
     }
     var ip = parseIp(ipStr);
     if (ip === null) return { error: "Each part of the address must be a number from 0 to 255." };
@@ -206,11 +215,18 @@
     });
   }
 
+  function blank() { // the old values don't belong to what is typed now
+    if (!lastRows.length) return;
+    lastRows = [];
+    out.querySelectorAll("dd").forEach(function (dd) { dd.textContent = "–"; });
+  }
+
   function run() {
     var res = parseInput(input.value);
     if (res.error) {
       errorEl.textContent = res.error;
       input.setAttribute("aria-invalid", "true");
+      blank();
       return;
     }
     errorEl.textContent = "";
@@ -221,7 +237,7 @@
 
   form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
   input.addEventListener("input", function () {
-    if (!parseInput(input.value).error) run();
+    if (parseInput(input.value).error) blank(); else run();
   });
   document.querySelectorAll("#cidr-form .examples button").forEach(function (b) {
     b.addEventListener("click", function () { input.value = b.getAttribute("data-v"); run(); input.focus(); });

@@ -1,9 +1,11 @@
 name: Daily news
 
+# GitHub often starts scheduled runs hours late. So there are six starts through the evening and
+# the night. The first run after 02:00 UTC fetches the news, the others stop right away.
 on:
   schedule:
-    - cron: "15 5 * * *"   # every day at 05:15 UTC
-  workflow_dispatch:        # allows a manual run from the Actions tab
+    - cron: "37 0,2,4,18,20,22 * * *"
+  workflow_dispatch:        # allows a manual run from the Actions tab, which always fetches
 
 permissions:
   contents: write           # needed to commit data/news.json
@@ -17,14 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Fetch headlines
-        run: python scripts/fetch_news.py
+        run: python scripts/fetch_news.py ${{ github.event_name == 'schedule' && '--once-a-day' || '' }}
 
       - name: Commit if changed
         run: |

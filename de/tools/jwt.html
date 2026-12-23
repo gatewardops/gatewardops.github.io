@@ -2,11 +2,22 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-cGd11JVeWrBOW7FBJeqGa915HdDGdhErPU/9lVx4fpI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-bAOdURd3gGDEesj029oAgVT5w+u1m0cJhiXffLW+ddU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JWT-Decoder — GatewardOps</title>
 <meta name="description" content="Ein JSON Web Token im Browser dekodieren: Header, Payload, Ablauf und Aussteller. Das Token wird nirgendwohin gesendet.">
 <link rel="canonical" href="https://gatewardops.com/de/tools/jwt.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/de/tools/jwt.html">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="JWT-Decoder">
+<meta property="og:description" content="Ein JSON Web Token im Browser dekodieren: Header, Payload, Ablauf und Aussteller. Das Token wird nirgendwohin gesendet.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/de/tools/jwt.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: JWT-Decoder">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -127,9 +138,27 @@
     out.appendChild(h); out.appendChild(node);
   }
 
-  function pre(obj) {
-    var p = document.createElement("pre"); p.textContent = JSON.stringify(obj, null, 2); return p;
+  // Indents the token's own JSON text. Writing the parsed values again would round long numbers.
+  function pretty(text) {
+    var out = "", depth = 0, tok = text.match(/"(?:[^"\\]|\\.)*"|[{}\[\],:]|[^\s{}\[\],:"]+/g) || [];
+    function open(t) { return t === "{" || t === "["; }
+    function close(t) { return t === "}" || t === "]"; }
+    function line() { return "\n" + new Array(depth + 1).join("  "); }
+    tok.forEach(function (t, i) {
+      if (open(t)) { out += t; if (!close(tok[i + 1])) { depth++; out += line(); } }
+      else if (close(t)) { if (!open(tok[i - 1])) { depth--; out += line(); } out += t; }
+      else if (t === ",") out += t + line();
+      else if (t === ":") out += ": ";
+      else out += t.charAt(0) === "\"" ? JSON.stringify(JSON.parse(t)) : t; // shows letters instead of codes such as \u00fc
+    });
+    return out;
   }
+
+  function pre(text) {
+    var p = document.createElement("pre"); p.textContent = pretty(text); return p;
+  }
+
+  function isObject(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 
   function decode() {
     out.innerHTML = "";
@@ -139,13 +168,15 @@
     var fail = function (msg) { err.textContent = msg; input.setAttribute("aria-invalid", "true"); };
     if (parts.length === 5) return fail("Das sieht nach einem verschlüsselten Token (JWE) aus. Ohne Schlüssel lassen sich nur signierte Tokens (JWS, drei Teile) dekodieren.");
     if (parts.length !== 3) return fail("Ein JWT hat drei durch Punkte getrennte Teile: header.payload.signature.");
-    var header, payload;
-    try { header = JSON.parse(b64urlToText(parts[0])); } catch (e) { return fail("Der Header ist kein gültiges Base64URL-kodiertes JSON."); }
-    try { payload = JSON.parse(b64urlToText(parts[1])); } catch (e) { return fail("Die Payload ist kein gültiges Base64URL-kodiertes JSON."); }
+    var header, payload, headerText, payloadText;
+    try { headerText = b64urlToText(parts[0]); header = JSON.parse(headerText); } catch (e) { return fail("Der Header ist kein gültiges Base64URL-kodiertes JSON."); }
+    try { payloadText = b64urlToText(parts[1]); payload = JSON.parse(payloadText); } catch (e) { return fail("Die Payload ist kein gültiges Base64URL-kodiertes JSON."); }
+    if (!isObject(header)) return fail("Der Header ist kein JSON-Objekt, das ist also kein JWT.");
+    if (!isObject(payload)) return fail("Die Payload ist kein JSON-Objekt, das ist also kein JWT.");
     err.textContent = ""; input.removeAttribute("aria-invalid");
 
-    section("Header", pre(header));
-    section("Payload", pre(payload));
+    section("Header", pre(headerText));
+    section("Payload", pre(payloadText));
 
     var ul = document.createElement("ul"); ul.className = "claims";
     function row(k, v, cls) {
@@ -154,16 +185,20 @@
       var b = document.createElement("span"); b.textContent = v; if (cls) b.className = cls;
       li.appendChild(a); li.appendChild(b); ul.appendChild(li);
     }
-    row("Algorithmus", header.alg || "nicht gesetzt", header.alg === "none" ? "status-bad" : "");
+    function time(k, v, cls) {
+      if (v === undefined) return;
+      if (typeof v !== "number") row(k, "Keine Zahl, daher ungültig", "status-bad");
+      else row(k, fmtTime(v) + " · " + rel(v), cls);
+    }
+    row("Algorithmus", header.alg ? String(header.alg) : "nicht gesetzt", !header.alg || /^none$/i.test(header.alg) ? "status-bad" : "");
     var now = Date.now() / 1000;
-    if (typeof payload.iat === "number") row("Ausgestellt (iat)", fmtTime(payload.iat) + " · " + rel(payload.iat));
-    if (typeof payload.nbf === "number") row("Gültig ab (nbf)", fmtTime(payload.nbf) + " · " + rel(payload.nbf), payload.nbf > now ? "status-bad" : "");
-    if (typeof payload.exp === "number") {
+    time("Ausgestellt (iat)", payload.iat);
+    time("Gültig ab (nbf)", payload.nbf, payload.nbf > now ? "status-bad" : "");
+    if (payload.exp === undefined) row("Läuft ab (exp)", "Kein Ablaufdatum angegeben", "status-bad");
+    else {
       var expired = payload.exp < now;
-      row("Läuft ab (exp)", fmtTime(payload.exp) + " · " + rel(payload.exp), expired ? "status-bad" : "status-ok");
-      row("Status", expired ? "Abgelaufen" : "Nicht abgelaufen", expired ? "status-bad" : "status-ok");
-    } else {
-      row("Läuft ab (exp)", "Kein Ablaufdatum angegeben", "status-bad");
+      time("Läuft ab (exp)", payload.exp, expired ? "status-bad" : "status-ok");
+      if (typeof payload.exp === "number") row("Status", expired ? "Abgelaufen" : "Nicht abgelaufen", expired ? "status-bad" : "status-ok");
     }
     if (payload.iss) row("Aussteller (iss)", String(payload.iss));
     if (payload.aud) row("Zielgruppe (aud)", Array.isArray(payload.aud) ? payload.aud.join(", ") : String(payload.aud));

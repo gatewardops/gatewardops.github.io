@@ -8,7 +8,7 @@
   "b9f8abcd32": "Phishing-Beispiel",
   "719ea396ad": "Leeren",
   "6ce2e0d59d": "Outlook:</strong> E-Mail öffnen, dann Datei, Eigenschaften, „Internetkopfzeilen“. <strong>Gmail:</strong> drei Punkte, „Original anzeigen“. <strong>Thunderbird:</strong> Ansicht, Nachrichten-Quelltext.",
-  "e67e672297": "SPF, DKIM und DMARC stammen aus dem, was der empfangende Mailserver in den Header geschrieben hat. Das Tool prüft sie nicht noch einmal.",
+  "ddf8b4431a": "SPF, DKIM und DMARC stammen aus dem, was der empfangende Mailserver in den Header geschrieben hat. Das Tool prüft sie nicht noch einmal. Ergebnisse von anderen zählen nicht, denn ein Absender kann sie erfinden.",
   "61cbbe7029": "Den Weg vom Ende her lesen: Sicher sind nur die Zeilen des eigenen Mailservers. Frühere Zeilen kann ein Absender erfinden.",
   "777e21e938": "Bestandene Prüfungen belegen die Domain, nicht die Absicht. Auch Betrüger können eine Domain mit perfekten Einträgen besitzen.",
   "10232dbfd7": "Die Uhren von Mailservern weichen um einige Sekunden ab. Winzige oder negative Verzögerungen bedeuten daher nichts.",

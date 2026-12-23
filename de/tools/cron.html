@@ -2,10 +2,21 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-X6vt9kFtUXWECH8UaBqtgeCVZuIudi3MHbOt/uLzzhY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-gPbpNpZY1UvrQiZolHaYwLXWrC+WB/jpreHWk4rn5Pg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cron-Erklärer — GatewardOps</title>
 <meta name="description" content="Einen Crontab-Zeitplan Feld für Feld in Klartext erklärt bekommen und die nächsten Ausführungszeiten in jeder Zeitzone sehen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/de/tools/cron.html">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Cron-Erklärer">
+<meta property="og:description" content="Einen Crontab-Zeitplan Feld für Feld in Klartext erklärt bekommen und die nächsten Ausführungszeiten in jeder Zeitzone sehen.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/de/tools/cron.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Cron-Erklärer">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -174,7 +185,7 @@
   function adv(p) { return { f: { unit: p.f.unit, min: p.f.min, max: p.f.max, fmt: function (d) { return DAYS[d].toLowerCase() + "s"; } }, terms: p.terms, vals: p.vals }; }
   function setTextDE(p, or) {
     var f = p.f, t = p.terms;
-    if (t.length === 1 && t[0].step > 1 && f.max !== 7 && f.max !== 12) {
+    if (stepped(p) && f.max !== 7 && f.max !== 12) {
       var base = "alle " + t[0].step + " " + (PLURAL[f.unit] || f.unit);
       return t[0].star ? base : base + " von " + fmt(f, t[0].a) + " bis " + fmt(f, t[0].b);
     }
@@ -197,11 +208,11 @@
     }
     var single = M.vals.length === 1, s;
     if (M.all) s = "Jede Minute";
-    else if (M.terms.length === 1 && M.terms[0].step > 1) s = "Alle " + M.terms[0].step + " Minuten" + (M.terms[0].star ? "" : " von Minute " + M.terms[0].a + " bis " + M.terms[0].b);
+    else if (stepped(M)) s = "Alle " + M.terms[0].step + " Minuten" + (M.terms[0].star ? "" : " von Minute " + M.terms[0].a + " bis " + M.terms[0].b);
     else if (single) s = "Zur Minute " + M.vals[0];
     else s = "Zu den Minuten " + setTextDE(M);
     if (H.all) return single ? s + " jeder Stunde" : s;
-    var ht = H.terms.length === 1 && H.terms[0].step > 1;
+    var ht = stepped(H);
     var hours = { f: { unit: "Stunde", max: 23 }, terms: H.terms, vals: H.vals };
     if (single) {
       if (ht) return s + ", " + setTextDE(H);
@@ -214,7 +225,7 @@
   }
   function describeDE(P) {
     var M = P[0], H = P[1], D = P[2], Mo = P[3], W = P[4], parts = [timeTextDE(M, H)], notes = [];
-    var dText = D.all ? "" : (D.terms.length === 1 && D.terms[0].step > 1 ? setTextDE(D) : D.vals.length > 1 ? "an den Tagen " + setTextDE(D) + " des Monats" : "am " + D.vals[0] + ". des Monats");
+    var dText = D.all ? "" : (stepped(D) ? setTextDE(D) : D.vals.length > 1 ? "an den Tagen " + setTextDE(D) + " des Monats" : "am " + D.vals[0] + ". des Monats");
     var wText = W.all ? "" : setTextDE(adv(W));
     if (dText && wText) {
       if (!D.star && !W.star) { parts.push(dText + " oder " + wText); notes.push("Tag des Monats und Wochentag sind beide gesetzt, daher läuft es, sobald einer von beiden passt."); }
@@ -223,19 +234,25 @@
     if (!Mo.all) parts.push((Mo.vals.length === 1 ? "im " : "in den Monaten ") + setTextDE(Mo));
     [M, H].forEach(function (p) {
       var t = p.terms[0];
-      if (p.terms.length === 1 && t.star && t.step > 1 && (p.f.max + 1) % t.step) {
+      if (stepped(p) && t.star && (p.f.max + 1) % t.step) {
         var lastV = p.vals[p.vals.length - 1], gap = p.f.max + 1 - lastV;
         notes.push(p.raw + " beginnt " + (p.f.unit === "Minute" ? "jede Stunde" : "jeden Tag") + " neu: Nach " + lastV + " folgt der nächste Lauf schon bei " + p.f.min + ", nur " + gap + " " + (gap > 1 ? PLURAL[p.f.unit] : p.f.unit) + " später.");
       }
     });
-    P.forEach(function (p) { notes = notes.concat(p.extra); });
+    P.forEach(function (p) {
+      if (onlyOne(p)) notes.push(p.raw + " trifft nur " + single(p) + ", weil der Schritt größer ist als der Bereich. Das heißt nicht „alle " + p.terms[0].step + " " + (p.f.max === 7 ? "Tage" : PLURAL[p.f.unit]) + "“.");
+      notes = notes.concat(p.extra);
+    });
     return { text: parts.join(", ") + ".", notes: notes };
   }
   function fmt(f, v) { return f.fmt ? f.fmt(v) : String(v); }
+  function stepped(p) { return p.terms.length === 1 && p.terms[0].step > 1 && p.vals.length > 1; }
+  function onlyOne(p) { var t = p.terms[0], round = { 59: 60, 23: 24, 12: 12, 7: 7 }[p.f.max]; return p.terms.length === 1 && t.step > 1 && p.vals.length === 1 && t.b > t.a && !(t.star && t.step === round); } // the step is larger than the range, e.g. */90 minutes. But */60 is right: once an hour
+  function single(p) { return p.f.max === 7 || p.f.max === 12 ? fmt(p.f, p.vals[0]) : p.f.unit.split(" ")[0] + " " + p.vals[0]; }
   function setText(p, or) { return setTextDE(p, or); }
   function setTextEN(p, or) {
     var f = p.f, t = p.terms;
-    if (t.length === 1 && t[0].step > 1 && f.max !== 7 && f.max !== 12) {
+    if (stepped(p) && f.max !== 7 && f.max !== 12) {
       var base = "every " + ordinal(t[0].step) + " " + f.unit;
       return t[0].star ? base : base + " from " + fmt(f, t[0].a) + " through " + fmt(f, t[0].b);
     }
@@ -262,11 +279,11 @@
     }
     var single = M.vals.length === 1, s;
     if (M.all) s = "Every minute";
-    else if (M.terms.length === 1 && M.terms[0].step > 1) s = "Every " + M.terms[0].step + " minutes" + (M.terms[0].star ? "" : " from minute " + M.terms[0].a + " through " + M.terms[0].b);
+    else if (stepped(M)) s = "Every " + M.terms[0].step + " minutes" + (M.terms[0].star ? "" : " from minute " + M.terms[0].a + " through " + M.terms[0].b);
     else if (single) s = "At minute " + M.vals[0];
     else s = "At minutes " + setText(M).replace(/^every/, "every");
     if (H.all) return single ? s + " past every hour" : s;
-    var ht = H.terms.length === 1 && H.terms[0].step > 1;
+    var ht = stepped(H);
     if (single) {
       if (ht) return s + " past " + setText(H).replace(/^every (\d+\w+) hour/, "every $1 hour");
       var hs = setText({ f: { unit: "hour", max: 23 }, terms: H.terms, vals: H.vals });
@@ -281,7 +298,7 @@
   function describe(P) { return describeDE(P); }
   function describeEN(P) {
     var M = P[0], H = P[1], D = P[2], Mo = P[3], W = P[4], parts = [timeText(M, H)], notes = [];
-    var dText = D.all ? "" : (D.terms.length === 1 && D.terms[0].step > 1 ? "on " + setText(D) : "on day" + (D.vals.length > 1 ? "s " : " ") + setText(D) + " of the month");
+    var dText = D.all ? "" : (stepped(D) ? "on " + setText(D) : "on day" + (D.vals.length > 1 ? "s " : " ") + setText(D) + " of the month");
     var wText = W.all ? "" : "on " + setText(W);
     if (dText && wText) {
       if (!D.star && !W.star) { parts.push(dText + " or " + wText); notes.push("Day of month and day of week are both set, so it runs when either one matches."); }
@@ -290,12 +307,15 @@
     if (!Mo.all) parts.push("in " + setText(Mo));
     [M, H].forEach(function (p) {
       var t = p.terms[0];
-      if (p.terms.length === 1 && t.star && t.step > 1 && (p.f.max + 1) % t.step) {
+      if (stepped(p) && t.star && (p.f.max + 1) % t.step) {
         var lastV = p.vals[p.vals.length - 1];
         notes.push(p.raw + " restarts every " + (p.f.unit === "minute" ? "hour" : "day") + ": after " + lastV + " the next run is at " + p.f.min + ", only " + (p.f.max + 1 - lastV) + " " + p.f.unit + (p.f.max + 1 - lastV > 1 ? "s" : "") + " later.");
       }
     });
-    P.forEach(function (p) { notes = notes.concat(p.extra); });
+    P.forEach(function (p) {
+      if (onlyOne(p)) notes.push(p.raw + " leaves only " + single(p) + ", because the step is larger than the range. It does not mean every " + p.terms[0].step + " " + p.f.unit.split(" ")[0] + "s.");
+      notes = notes.concat(p.extra);
+    });
     return { text: parts.join(", ") + ".", notes: notes };
   }
 

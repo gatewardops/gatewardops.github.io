@@ -109,6 +109,14 @@
   [
    "copyBtn.textContent = \"Copy failed\"",
    "copyBtn.textContent = \"Kopieren fehlgeschlagen\""
+  ],
+  [
+   "return \"Benchmark tests (RFC 2544)\"",
+   "return \"Benchmark-Tests (RFC 2544)\""
+  ],
+  [
+   "return \"IETF protocols (RFC 6890)\"",
+   "return \"IETF-Protokolle (RFC 6890)\""
   ]
  ]
 }

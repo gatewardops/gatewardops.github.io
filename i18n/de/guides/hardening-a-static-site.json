@@ -38,7 +38,7 @@
   "0f46f0f740": "Die wichtigsten Entscheidungen:",
   "e17a73aa52": "Kein <code>'unsafe-inline'</code> für Skripte.</strong> Die eigenen Inline-Skripte jeder Seite sind über ihren SHA-256-Hash erlaubt. Wird ein Zeichen eines Skripts geändert oder ein neues eingeschleust, verweigert der Browser die Ausführung.",
   "a9c29b934d": "Jede Seite erreicht nur die Server, die sie braucht.</strong> Die meisten Seiten dürfen nur gatewardops.com kontaktieren. Die DNS-Abfrage darf zusätzlich die DNS-over-HTTPS-Dienste von Cloudflare und Google erreichen, die PDF-Tools die beiden CDNs, die ihre Bibliotheken ausliefern.",
-  "df7bd23e01": "Ausnahmen sind ausdrücklich und auf jeweils eine Seite beschränkt.</strong> Der Decoder des HEIC-Konverters (libheif, nach JavaScript kompiliert) erzeugt zur Laufzeit Funktionen, deshalb erlaubt nur diese Seite <code>'unsafe-eval'</code>. Speedtest und IP-Prüfung müssen rohe IP-Adressen wie <code>1.1.1.1</code> ansprechen, um IPv4 oder IPv6 zu erzwingen. Eine Richtlinie kann keine IP-Adressen auflisten, daher dürfen diese beiden Seiten jeden HTTPS-Server kontaktieren. Ihre Skripte bleiben trotzdem an ihre Hashes gebunden.",
+  "7228f05cf3": "Ausnahmen sind ausdrücklich und auf einzelne Seiten beschränkt.</strong> Der Decoder des HEIC-Konverters (libheif, nach JavaScript kompiliert) erzeugt zur Laufzeit Funktionen, deshalb erlaubt nur diese Seite <code>'unsafe-eval'</code>. Speedtest und IP-Prüfung müssen rohe IP-Adressen wie <code>1.1.1.1</code> ansprechen, um IPv4 oder IPv6 zu erzwingen, und eine Richtlinie kann keine IP-Adressen auflisten. Der Domain-Check testet das HTTPS-Zertifikat jeder eingegebenen Domain. Diese drei Seiten dürfen daher jeden HTTPS-Server kontaktieren. Ihre Skripte bleiben trotzdem an ihre Hashes gebunden.",
   "2c74e63b12": "Stile erlauben Inline-CSS.</strong> Eingeschleustes CSS kann das Aussehen einer Seite ändern, aber keinen Code ausführen – ein üblicher und vertretbarer Kompromiss.",
   "4d77e3c381": "4. Skript-Hashes aktuell halten",
   "f407dc1e2d": "Hashes haben einen Nachteil: Jede Änderung an einem Inline-Skript ändert seinen Hash, und ein veralteter Hash legt die Seite lahm. Deshalb schreibt sie niemand von Hand. Ein kleines Python-Skript, <code>scripts/csp.py</code>, liest jede Seite, berechnet die Hashes aller Inline-Skripte und Inline-Event-Handler und schreibt die Richtlinie neu:",
@@ -76,5 +76,11 @@
   "5daba400dc": "Lighthouse</strong> (in den Entwicklertools von Chrome oder bei PageSpeed Insights) prüft die Richtlinie unter „Best Practices“. Die Seiten dieser Website erreichen 100.",
   "bcd6bb531e": "DNS-Einträge</strong> im Terminal:",
   "c2578132e8": "Der <a href=\"../tools/domain-check.html\">Domain-Sicherheitscheck</a> dieser Website führt all diese Prüfungen im Browser aus und bewertet das Ergebnis; die <a href=\"../tools/dns.html\">DNS-Abfrage</a> zeigt die rohen Einträge."
- }
+ },
+ "pairs": [
+  [
+   "# Resolve-DnsName doesn't know CAA, so ask Google's DNS service:",
+   "# Resolve-DnsName kennt CAA nicht, daher die Abfrage über Googles DNS-Dienst:"
+  ]
+ ]
 }

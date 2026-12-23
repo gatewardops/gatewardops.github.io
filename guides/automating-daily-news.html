@@ -6,6 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Automating a daily news page — GatewardOps</title>
 <meta name="description" content="How the daily IT news on gatewardops.com works: a standard-library Python script reads RSS and Atom feeds, ranks stories by Hacker News discussion and coverage, and a scheduled GitHub Action commits the top three.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/guides/automating-daily-news.html">
+<meta property="og:title" content="Automating a daily news page">
+<meta property="og:description" content="How the daily IT news on gatewardops.com works: a standard-library Python script reads RSS and Atom feeds, ranks stories by Hacker News discussion and coverage, and a scheduled GitHub Action commits the top three.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/guides/automating-daily-news.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Automating a daily news page">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -56,7 +66,7 @@
 
   <h2 id="design">1. The design</h2>
   <p>GitHub Pages only serves static files, so nothing can run when a visitor opens the page. The work happens earlier instead, once a day:</p>
-  <div class="flow">GitHub Action (05:15 UTC)
+  <div class="flow">GitHub Action (every night)
   └─ scripts/fetch_news.py  reads 8 public feeds, asks Hacker News, keeps the top 3
        └─ data/news.json    committed to the repository
             └─ GitHub Pages redeploys the site
@@ -86,7 +96,7 @@ WINDOW_HOURS = 36     # "today": the last day and a half
 FALLBACK_HOURS = 96   # widen the window on quiet days
 PER_SOURCE = 25       # newest items considered from each feed
 SUMMARY_CHARS = 240   # length of the short summary</code></pre>
-  <p>The short summary under each headline is the first sentence or two of the feed's own description, with HTML and boilerplate such as "The post ... appeared first on" removed. Titles are cleaned the same way and capped at 200 characters, and links that don't start with <code>http://</code> or <code>https://</code> are dropped.</p>
+  <p>Titles are cleaned of HTML and capped at 200 characters, and links that don't start with <code>http://</code> or <code>https://</code> are dropped. Each story is also saved with a short summary, the first sentence or two of the feed's own description. The home page doesn't show it, to stay short.</p>
 
   <h2 id="failures">4. Handling broken feeds</h2>
   <p>Feeds go down, change address or return invalid XML. Each feed is fetched inside its own <code>try</code> block, so one failure prints a warning and the others still run. A run's log looks like this (example):</p>
@@ -94,14 +104,14 @@ SUMMARY_CHARS = 240   # length of the short summary</code></pre>
 WARN SANS ISC: HTTP Error 403: Forbidden
 PICK   73.9   410 pts  300 comments 1 outlets  VMware now requires logins for support articles
 Wrote 3 stories to data/news.json</code></pre>
-  <p>If every feed fails, for example because the runner has no network, the script exits with an error and leaves the previous <code>news.json</code> untouched. The site then shows yesterday's headlines instead of an empty list.</p>
+  <p>If every feed fails, for example because the runner has no network, the script exits with an error and leaves the previous <code>news.json</code> untouched. The site then shows yesterday's headlines instead of an empty list, and the next start tries again.</p>
   <p>If the Hacker News API can't be reached, the stories are ranked by coverage alone. Two more limits protect against a misbehaving server: a 20-second timeout per request, and a 5 MB cap on how much of a response is read.</p>
 
   <h2 id="action">5. Scheduling with GitHub Actions</h2>
   <p>The workflow in <code>.github/workflows/news.yml</code> runs on a schedule and can also be started by hand from the Actions tab:</p>
   <pre><code>on:
   schedule:
-    - cron: "15 5 * * *"   # every day at 05:15 UTC
+    - cron: "37 0,2,4,18,20,22 * * *"   # six starts, one update a day
   workflow_dispatch:
 
 permissions:
@@ -112,11 +122,13 @@ if git diff --cached --quiet; then
   echo "No changes."
 else
   git commit -m "Update daily news"
+  git pull --rebase origin main   # in case somebody pushed meanwhile
   git push
 fi</code></pre>
   <p>A few choices are deliberate:</p>
   <ul>
-    <li><strong>05:15, not 00:00.</strong> Scheduled runs are often delayed at the top of the hour, when many workflows start at once. An odd minute avoids the rush.</li>
+    <li><strong>Six starts, one update.</strong> GitHub doesn't promise to start scheduled runs on time. A single start at 05:15 UTC ran more than seven hours late on some days, so the morning news appeared at noon. Now there are six starts through the evening and the night. The first run after 02:00 UTC fetches the news. The others see that the day is done and stop.</li>
+    <li><strong>An odd minute.</strong> Most delays happen at the top of the hour, when many workflows start at once.</li>
     <li><strong>Least privilege.</strong> The job gets <code>contents: write</code> and nothing else.</li>
     <li><strong>No overlapping runs.</strong> A <code>concurrency</code> group makes a manual run wait for a scheduled one instead of both pushing at the same time.</li>
     <li><strong>Bot identity.</strong> Commits are made as <code>github-actions[bot]</code> with its noreply email, so no personal address ends up in the history.</li>
@@ -125,11 +137,11 @@ fi</code></pre>
   <h2 id="page">6. Showing the headlines safely</h2>
   <p>The home page loads the file with <code>fetch("data/news.json", { cache: "no-cache" })</code> and builds the list in the browser. Headlines come from other websites, so the page treats them as untrusted:</p>
   <ul>
-    <li>Titles and summaries are inserted with <code>textContent</code>, never <code>innerHTML</code>, so a title containing HTML or a script is shown as plain text.</li>
+    <li>Titles are inserted with <code>textContent</code>, never <code>innerHTML</code>, so a title containing HTML or a script is shown as plain text.</li>
     <li>Each link is parsed with <code>new URL()</code> and only <code>http:</code> and <code>https:</code> are accepted. That blocks <code>javascript:</code> links.</li>
     <li>Links open with <code>rel="noopener noreferrer"</code>, so the other site can't control this tab or see where the visitor came from.</li>
   </ul>
-  <div class="callout"><p>Every story links to the original article and names its source. The summary is the short teaser the publisher puts in its own feed, not the article text.</p></div>
+  <div class="callout"><p>Every story links to the original article and names its source. Only the headline is shown, never the article text.</p></div>
 
   <h2 id="trouble">7. Troubleshooting</h2>
   <h3>The headlines stopped updating</h3>

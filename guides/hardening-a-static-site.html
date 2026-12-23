@@ -6,6 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hardening a static site on GitHub Pages — GatewardOps</title>
 <meta name="description" content="How gatewardops.com is hardened without a server: a Content Security Policy with script hashes, Subresource Integrity, SPF, DKIM, DMARC, CAA and security.txt.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/guides/hardening-a-static-site.html">
+<meta property="og:title" content="Hardening a static site on GitHub Pages">
+<meta property="og:description" content="How gatewardops.com is hardened without a server: a Content Security Policy with script hashes, Subresource Integrity, SPF, DKIM, DMARC, CAA and security.txt.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/guides/hardening-a-static-site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Hardening a static site on GitHub Pages">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -94,7 +104,7 @@
   <ul>
     <li><strong>No <code>'unsafe-inline'</code> for scripts.</strong> Each page's own inline scripts are allowed by their SHA-256 hash. Change one character of a script, or inject a new one, and the browser refuses to run it.</li>
     <li><strong>Each page only reaches the servers it needs.</strong> Most pages may contact nothing but gatewardops.com. The DNS lookup may also reach Cloudflare's and Google's DNS-over-HTTPS services. The PDF tools may also reach the two CDNs that serve their libraries.</li>
-    <li><strong>Exceptions are explicit and limited to one page each.</strong> The HEIC converter's decoder (libheif compiled to JavaScript) builds functions at runtime, so only that page allows <code>'unsafe-eval'</code>. The speed test and the IP checker must connect to raw IP addresses such as <code>1.1.1.1</code> to force IPv4 or IPv6. A policy can't list IP addresses, so those two pages may connect to any HTTPS server. Their scripts are still locked to their hashes.</li>
+    <li><strong>Exceptions are explicit and limited to single pages.</strong> The HEIC converter's decoder (libheif compiled to JavaScript) builds functions at runtime, so only that page allows <code>'unsafe-eval'</code>. The speed test and the IP checker must connect to raw IP addresses such as <code>1.1.1.1</code> to force IPv4 or IPv6, and a policy can't list IP addresses. The domain check tests the HTTPS certificate of whatever domain is typed in. So these three pages may connect to any HTTPS server. Their scripts are still locked to their hashes.</li>
     <li><strong>Styles allow inline CSS.</strong> Injected CSS can change how a page looks but can't run code, so this is a common and reasonable trade-off.</li>
   </ul>
 
@@ -159,7 +169,8 @@ Policy: https://gatewardops.com/guides/hardening-a-static-site.html</code></pre>
   </ul>
   <pre><code># PowerShell
 Resolve-DnsName _dmarc.example.com -Type TXT
-Resolve-DnsName example.com -Type CAA
+# Resolve-DnsName doesn't know CAA, so ask Google's DNS service:
+(Invoke-RestMethod 'https://dns.google/resolve?name=example.com&amp;type=CAA').Answer.data
 
 # Linux / macOS
 dig +short TXT _dmarc.example.com

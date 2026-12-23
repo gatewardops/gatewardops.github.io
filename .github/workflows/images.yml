@@ -1,11 +1,11 @@
 name: Preview images
 
-# Renders the link-preview images and the app icons with scripts/images/render.py
-# whenever the headline or design in that script changes.
+# Draws the link-preview pictures and the app icons with scripts/images/render.py. Runs when the
+# design or the names of the pages (PAGES in assets/site.js) may have changed, and draws only what did.
 on:
   push:
     branches: [main]
-    paths: ["scripts/images/**", ".github/workflows/images.yml"]
+    paths: ["scripts/images/**", "assets/site.js", "assets/fonts/**", ".github/workflows/images.yml"]
   workflow_dispatch:
 
 permissions:
@@ -20,21 +20,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Is there anything to draw?
+        id: look
+        run: python scripts/images/render.py --check || echo "draw=yes" >> "$GITHUB_OUTPUT"
       - name: Install Playwright and Pillow
+        if: steps.look.outputs.draw == 'yes'
         run: |
           pip install playwright pillow
           python -m playwright install --with-deps chromium
-      - name: Render images
+      - name: Draw the pictures
+        if: steps.look.outputs.draw == 'yes'
         run: python scripts/images/render.py
       - name: Commit if changed
+        if: steps.look.outputs.draw == 'yes'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/*.png
+          git add -A assets/og assets/*.png scripts/images/rendered.json
           if git diff --cached --quiet; then
             echo "No changes."
           else

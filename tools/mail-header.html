@@ -2,11 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-vdr4eLkTfXAQMMcpxxvblmcIzlVmIXF4sPV/dMhIboc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-CEhDp1KydM2EI863Qy4U+l4NpnBRVSNzNhI/oTQOuR0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Email header check — GatewardOps</title>
 <meta name="description" content="Paste an email header and see who really sent it: SPF, DKIM and DMARC, the route and the delays. Runs in your browser, nothing is sent.">
 <link rel="canonical" href="https://gatewardops.com/tools/mail-header.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/tools/mail-header.html">
+<meta property="og:title" content="Email header check">
+<meta property="og:description" content="Paste an email header and see who really sent it: SPF, DKIM and DMARC, the route and the delays. Runs in your browser, nothing is sent.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/tools/mail-header.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Email header check">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -74,7 +84,7 @@
     <h2>How it works</h2>
     <ul>
       <li><strong>Outlook:</strong> open the email, then File, Properties, "Internet headers". <strong>Gmail:</strong> three dots, "Show original". <strong>Thunderbird:</strong> View, Message Source.</li>
-      <li>SPF, DKIM and DMARC are read from what the receiving mail server wrote into the header. The tool does not test them again.</li>
+      <li>SPF, DKIM and DMARC are read from what the receiving mail server wrote into the header. The tool does not test them again. Results from anyone else don't count, because a sender can invent them.</li>
       <li>Read the route from the end: only the lines written by your own mail server are certain. A sender can invent the earlier ones.</li>
       <li>Passing all checks proves the domain, not the intention. A fraudster can own a domain with perfect records.</li>
       <li>Clocks on mail servers differ by a few seconds, so tiny or negative delays mean nothing.</li>
@@ -100,12 +110,17 @@
   var input = $("mh-in"), out = $("mh-out"), status = $("mh-status");
   var T = DE ? {
     none: "Das sieht nicht nach einem E-Mail-Header aus. Er enthält Zeilen wie „Received:“ und „From:“.",
-    good: "Keine Auffälligkeiten", goodD: "SPF, DKIM und DMARC sind in Ordnung und die Absenderangaben passen zusammen. Der Inhalt kann trotzdem betrügerisch sein.",
+    good: "Keine Auffälligkeiten", goodD: "Der empfangende Server hat die Absenderdomain bestätigt und die Angaben passen zusammen. Der Inhalt kann trotzdem betrügerisch sein.",
     bad: "Verdächtig", badD: "Mindestens eine Angabe spricht dagegen, dass die E-Mail wirklich vom angezeigten Absender kommt.",
     mid: "Bitte genauer ansehen", midD: "Nicht alles passt zusammen. Das kommt auch bei echten E-Mails vor, etwa bei Newslettern und Weiterleitungen.",
+    open: "Es ist nicht sicher, dass der empfangende Server diese Ergebnisse geschrieben hat. Damit bleibt offen, wer die E-Mail wirklich gesendet hat.",
     unk: "Zu wenig Angaben", unkD: "Der Header enthält keine Prüfergebnisse eines Mailservers. Ist er vollständig kopiert?",
     res: { pass: "bestanden", fail: "nicht bestanden", softfail: "nicht bestanden (softfail)", neutral: "ohne Aussage (neutral)", none: "nicht eingerichtet", temperror: "vorübergehender Fehler", permerror: "fehlerhafter Eintrag", bestguesspass: "vermutlich bestanden" },
-    spf: "Darf dieser Server für die Domain senden?", missing: "Kein Ergebnis im Header.", forD: " für ", sigBy: " signiert von ", policy: ", Vorgabe der Domain: ",
+    spf: "Darf dieser Server für die Domain senden?", missing: "Kein Ergebnis vom empfangenden Server.", unsure: ", aber nicht bestätigt", forD: " für ", sigBy: " signiert von ", policy: ", Vorgabe der Domain: ",
+    who: "Herkunft der Ergebnisse", whoD: function (a, b) { return (a && b ? "Geschrieben von " + a + ", angenommen hat die E-Mail aber " + b + "." : "Sie stehen in dem Teil des Headers, der schon mit der E-Mail kam.") + " Solche Zeilen kann ein Absender erfinden."; },
+    noRoute: "Die Zeilen „Received:“ fehlen. Deshalb lässt sich nicht erkennen, wer diese Ergebnisse geschrieben hat. Bitte kopieren Sie den vollständigen Header.",
+    others: "Weitere Ergebnisse", othersD: function (a) { return (a ? "Zeilen von " + a : "Weitere Zeilen") + " kamen schon mit der E-Mail und zählen nicht. Ein Absender kann sie erfinden."; },
+    proof: "Absenderdomain", proofD: function (d) { return "Keines der Ergebnisse bestätigt " + d + "."; }, noFrom: "Die Zeile „From:“ fehlt. Ist der Header vollständig kopiert?",
     fromN: "Absendername", fromBad: function (a, b) { return "Der Name zeigt " + a + ", die echte Adresse ist " + b + "."; },
     ret: "Rücksendeadresse", same: function (d) { return "Passt zur Absenderdomain (" + d + ")."; }, diff: function (a, b) { return a + " gehört zu einer anderen Domain als " + b + "."; },
     reply: "Antwortadresse", replyBad: function (a, b) { return "Antworten gehen an " + a + ", nicht an " + b + "."; },
@@ -116,12 +131,17 @@
     less: "unter 1 s", check: "Domain prüfen", at: " von ", parsed: function (n) { return n + (n === 1 ? " Kopfzeile gelesen." : " Kopfzeilen gelesen."); }
   } : {
     none: "This doesn't look like an email header. It contains lines such as \"Received:\" and \"From:\".",
-    good: "Nothing unusual", goodD: "SPF, DKIM and DMARC are fine and the sender details match. The content can still be fraudulent.",
+    good: "Nothing unusual", goodD: "The receiving server confirmed the sender's domain, and the details match. The content can still be fraudulent.",
     bad: "Suspicious", badD: "At least one detail suggests that the email does not really come from the sender it shows.",
     mid: "Look closer", midD: "Not everything matches. This also happens with real emails, for example newsletters and forwarded mail.",
+    open: "It isn't certain that the receiving server wrote these results, so it's unclear who really sent the email.",
     unk: "Not enough information", unkD: "The header has no check results from a mail server. Was it copied completely?",
     res: { pass: "passed", fail: "failed", softfail: "failed (softfail)", neutral: "no statement (neutral)", none: "not set up", temperror: "temporary error", permerror: "broken record", bestguesspass: "probably passed" },
-    spf: "May this server send for the domain?", missing: "No result in the header.", forD: " for ", sigBy: " signed by ", policy: ", the domain asks for: ",
+    spf: "May this server send for the domain?", missing: "No result from the receiving server.", unsure: ", but not confirmed", forD: " for ", sigBy: " signed by ", policy: ", the domain asks for: ",
+    who: "Origin of the results", whoD: function (a, b) { return (a && b ? "Written by " + a + ", but the email was received by " + b + "." : "They are in the part of the header that came with the email.") + " A sender can invent such lines."; },
+    noRoute: "The \"Received:\" lines are missing, so it can't be seen who wrote these results. Please copy the complete header.",
+    others: "Other results", othersD: function (a) { return (a ? "Lines by " + a : "Further lines") + " came with the email and don't count. A sender can invent them."; },
+    proof: "Sender's domain", proofD: function (d) { return "None of the results confirms " + d + "."; }, noFrom: "The \"From:\" line is missing. Was the header copied completely?",
     fromN: "Sender name", fromBad: function (a, b) { return "The name shows " + a + ", the real address is " + b + "."; },
     ret: "Return address", same: function (d) { return "Matches the sender's domain (" + d + ")."; }, diff: function (a, b) { return a + " belongs to a different domain than " + b + "."; },
     reply: "Reply address", replyBad: function (a, b) { return "Replies go to " + a + ", not to " + b + "."; },
@@ -157,59 +177,116 @@
   function org(d) { var p = d.split("."), n = /\.(co|com|org|net|gov|ac|or|gv|edu|ne|go)\.[a-z]{2}$/.test(d) ? 3 : 2; return p.slice(-n).join("."); }
   function same(a, b) { return a && b && org(a) === org(b); }
   function noComments(s) { var p; do { p = s; s = s.replace(/\([^()]*\)/g, " "); } while (s !== p); return s; }
-  function results(h) { // the first (topmost) result comes from the last server, the recipient's own
-    var r = {};
-    h.forEach(function (x) {
+
+  /* ----- Whose results count? -----
+     Every server adds its lines at the top. So the lines above the one with which the recipient's server took the email over
+     are certain. Everything below came with the email, and a sender can invent it. Many servers write their results directly
+     below that line; there they count only if they carry the receiving server's name. */
+  var FAMILIES = [/\.(outlook|office365|exchangelabs|microsoft|hotmail|live)\.com$/, /\.(google|gmail|googlemail)\.com$/, /\.(icloud|me|mac|apple)\.com$|^\.p\d+-(icloud|mailgateway)/,
+    /\.(yahoo\.com|yahoodns\.net|aol\.com)$/, /\.(mailbox\.org|heinlein-(hosting|support)\.de)$/, /\.(strato\.(de|com)|rzone\.de)$/, /\.(amazonses\.com|inbound-smtp\.[a-z0-9-]+\.amazonaws\.com)$/]; // one company, several names
+  function owner(host) { // whose server is it? Empty if the name doesn't tell
+    host = (host || "").toLowerCase().replace(/^\[|[\].]+$/g, "");
+    for (var i = 0; i < FAMILIES.length; i++) if (FAMILIES[i].test("." + host)) return "#" + i;
+    if (host.indexOf(".") < 0 || /^[\d.]+$|:/.test(host) || /\.(internal|intern|local|localdomain|lan|corp|home|arpa)$/.test(host)) return "";
+    return org(host);
+  }
+  function takeover(h) { // finds the "Received:" line with which the recipient's server took the email from somebody else
+    var all = [], names = [], sure = h.length;
+    h.forEach(function (x, i) { if (x.k === "received") { var p = hop(x.v); p.i = i; all.push(p); } });
+    for (var n = 0; n < all.length; n++) {
+      var x = all[n], next = all[n + 1], a = owner(x.name), b = owner(x.by), c = next ? owner(next.by) : "";
+      if (x.by && !/^localhost\b/i.test(x.by)) names.push(x.by.toLowerCase());
+      if (x.inside) { if (!x.from && !next) sure = Math.min(sure, x.i); continue; }
+      var stranger = !(a && a === b) && !!(x.addr || (a && b));
+      if (stranger || (c && c !== a && c !== b)) return { i: x.i, sure: Math.min(sure, x.i), end: x.login ? x.i : next ? next.i : h.length, names: names, by: x.by, hop: stranger ? x : null };
+      if (x.addr || !a) sure = Math.min(sure, x.i); // the same company, going by the name: below this line only its own name counts
+    }
+    return all.length ? { i: h.length, sure: sure, end: h.length, names: names, by: all[all.length - 1].by, hop: null } : null;
+  }
+  function passed(x) { return !!x && (x.v === "pass" || x.v === "bestguesspass"); }
+  function results(h, fd) {
+    var own = {}, other = {}, claims = [], edge = takeover(h);
+    function certain(i, who) {
+      if (!edge) return false;
+      if (i < edge.sure || (!who && i < edge.i && owner(edge.by) === "#0")) return true; // Microsoft writes no server name
+      if (i > edge.end || !who) return false;
+      who = who.toLowerCase();
+      return edge.names.some(function (by) { return (owner(who) && owner(who) === owner(by)) || who === by || by.indexOf(who + ".") === 0 || who.indexOf(by + ".") === 0; }); // "mx.example.org", "example.org" or just "mx"
+    }
+    function put(into, k, who, v, d, p) { if (into === other && !into.by) into.by = who; into[k] = { v: v.toLowerCase(), d: d && d.toLowerCase() !== "none" ? dom(d) : "", p: p || "" }; }
+    h.forEach(function (x, i) { // the topmost result comes from the last server
       if (x.k !== "authentication-results" && x.k !== "arc-authentication-results") return;
-      noComments(x.v).split(";").forEach(function (part) {
+      var parts = noComments(x.v).split(";"), who = (/^\s*i\s*=/.test(parts[0]) ? parts[1] : parts[0]) || "", here = {};
+      who = /=/.test(who) ? "" : who.trim().split(/\s+/)[0];
+      var mine = certain(i, who), into = mine ? own : other;
+      parts.forEach(function (part) {
         var m = /^\s*(spf|dkim|dmarc)\s*=\s*([a-z]+)/i.exec(part); if (!m) return;
-        var k = m[1].toLowerCase(), v = m[2].toLowerCase(), d = /(?:header\.d|header\.i|smtp\.mailfrom|header\.from)\s*=\s*"?([^\s";]+)/i.exec(part);
+        var k = m[1].toLowerCase(), v = m[2].toLowerCase(), d = (/(?:header\.d|header\.i|smtp\.mailfrom|header\.from)\s*=\s*"?([^\s";]+)/i.exec(part) || [])[1] || "";
         var pol = /\b(?:p|policy|action)\s*=\s*(none|quarantine|reject|oreject)/i.exec(x.v);
-        if (r[k] && !(k === "dkim" && r[k].v !== "pass" && v === "pass")) return; // one valid signature is enough
-        r[k] = { v: v, d: d ? dom(d[1]) : "", p: k === "dmarc" && pol ? pol[1].toLowerCase() : "" };
+        if (!mine && v === "pass" && x.k === "authentication-results") claims.push({ k: k, who: who });
+        // An email can have several signatures. One valid signature is enough, the best is one by the sender's domain
+        var better = k === "dkim" && v === "pass" && (here.dkim || (edge && i < edge.sure)) && into.dkim && (into.dkim.v !== "pass" || (!same(into.dkim.d, fd) && same(dom(d), fd)));
+        if (into[k] && !better) return;
+        here[k] = true; put(into, k, who, v, d, k === "dmarc" && pol ? pol[1].toLowerCase() : "");
       });
     });
-    if (!r.spf) { var s = first(h, "received-spf"); if (s) { var m = /^([a-z]+)/i.exec(s); r.spf = { v: m[1].toLowerCase(), d: dom((/envelope-from="?<?([^\s">;]+)/i.exec(s) || [])[1] || "") }; } }
-    return r;
+    h.forEach(function (x, i) {
+      var m = x.k === "received-spf" && /^([a-z]+)/i.exec(x.v); if (!m) return;
+      var who = (/\breceiver=([^\s;]+)/i.exec(x.v) || /^\w+\s+\(([^\s:()]+):/.exec(x.v) || [])[1] || "", into = certain(i, who) ? own : other;
+      if (!into.spf) put(into, "spf", who, m[1], (/envelope-from="?<?([^\s">;]+)/i.exec(x.v) || [])[1]);
+    });
+    var sure = !!(own.spf || own.dkim || own.dmarc);
+    return { r: sure ? own : other, sure: sure, routed: !!edge, claim: claims.filter(function (x) { return !passed(own[x.k]); })[0], by: edge ? edge.by : "", hop: edge ? edge.hop : null };
   }
   function first(h, k) { for (var i = 0; i < h.length; i++) if (h[i].k === k) return h[i].v; return ""; }
+  function hop(v) { // one "Received:" line
+    var semi = v.lastIndexOf(";"), t = Date.parse(noComments(v.slice(semi + 1)).trim()), s = semi > 0 ? v.slice(0, semi) : v;
+    var fr = /^\s*from\s+(\S+)/i.exec(s), by = /\bby\s+(\S+)/i.exec(s), wi = /\bwith\s+([a-z0-9]+(?:\s+SMTP Server)?)/i.exec(s), before = by ? s.slice(0, by.index) : s;
+    var ip = /\[(?:IPv6:)?([0-9a-f:.]{7,})\]/i.exec(before) || /\((\d+\.\d+\.\d+\.\d+)\)/.exec(before) || /^\s*from\s+(\d+\.\d+\.\d+\.\d+)\s/i.exec(before);
+    var real = /\((?:[^\s()\[\]@]*@)?([^\s()\[\]]+)\s+\[/.exec(before); // the name that belongs to the address; "from" is only what the other side claimed
+    var any = ip || /\[(?:IPv6:)?([0-9a-f:.]{3,})(?:%\w+)?\]/i.exec(before) || /\(((?:[0-9a-f]{0,4}:){2,}[0-9a-f:.]*)(?:%\w+)?\)/i.exec(before), how = wi ? wi[1] : "";
+    var inside = /^(LMTP|POP3|IMAP)/i.test(how) || (!/\(EHLO\s/i.test(before) && (any ? isPrivate(any[1]) : !fr || /^localhost\b/i.test(fr[1]))); // handed over inside the same machine or network
+    return { from: fr ? fr[1] : "", name: real ? real[1] : fr ? fr[1] : "", ip: ip ? ip[1] : "", addr: any ? any[1] : "", inside: inside, login: /^E?SMTPS?A$/i.test(how), by: by ? by[1] : "", t: isNaN(t) ? null : t, tls: /\b(E?SMTPSA?|LMTPSA?|HTTPS)\b/i.test(wi ? wi[1] : "") || /TLS|cipher/i.test(s), smtp: /\bwith\s+E?SMTP\b/i.test(s) };
+  }
   function hops(h) {
-    var list = h.filter(function (x) { return x.k === "received"; }).map(function (x) {
-      var semi = x.v.lastIndexOf(";"), t = Date.parse(noComments(x.v.slice(semi + 1)).trim()), s = semi > 0 ? x.v.slice(0, semi) : x.v;
-      var fr = /^\s*from\s+(\S+)/i.exec(s), by = /\bby\s+(\S+)/i.exec(s), wi = /\bwith\s+([a-z0-9]+(?:\s+SMTP Server)?)/i.exec(s), before = by ? s.slice(0, by.index) : s;
-      var ip = /\[(?:IPv6:)?([0-9a-f:.]{7,})\]/i.exec(before) || /\((\d+\.\d+\.\d+\.\d+)\)/.exec(before);
-      return { from: fr ? fr[1] : "", ip: ip ? ip[1] : "", by: by ? by[1] : "", t: isNaN(t) ? null : t, tls: /\b(E?SMTPSA?|LMTPSA?|HTTPS)\b/i.test(wi ? wi[1] : "") || /TLS|cipher/i.test(s), smtp: /\bwith\s+E?SMTP\b/i.test(s) };
-    }).reverse();
+    var list = h.filter(function (x) { return x.k === "received"; }).map(function (x) { return hop(x.v); }).reverse();
     list.forEach(function (x, i) { x.d = i && x.t !== null && list[i - 1].t !== null ? Math.round((x.t - list[i - 1].t) / 1000) : null; });
     return list;
   }
-  function isPrivate(ip) { return /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|::1$|f[cd]|fe80)/i.test(ip); }
+  function isPrivate(ip) { return /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|::1$|f[cd]|fe80)/i.test(ip); }
   function took(s) { if (s === null) return "–"; if (Math.abs(s) < 1) return T.less; var a = Math.abs(s), u = a < 60 ? a + " s" : a < 3600 ? Math.floor(a / 60) + " min " + (a % 60 ? a % 60 + " s" : "") : Math.floor(a / 3600) + " h " + Math.round(a % 3600 / 60) + " min"; return (s < 0 ? "−" : "") + u.trim(); }
 
   /* ----- Judging it ----- */
   function judge(h) {
-    var r = results(h), c = [], from = words(first(h, "from")), fa = addr(from), fd = dom(fa), any = r.spf || r.dkim || r.dmarc;
+    var c = [], from = words(first(h, "from")), fa = addr(from), fd = dom(fa), w = results(h, fd), r = w.r, any = r.spf || r.dkim || r.dmarc, dmarcOk = w.sure && !!r.dmarc && r.dmarc.v === "pass";
     function add(mark, name, text) { c.push({ m: mark, n: name, t: text }); }
     function word(v) { return T.res[v] || v; }
     ["dmarc", "spf", "dkim"].forEach(function (k) {
       var x = r[k], N = k.toUpperCase();
       if (!x) { add("info", N, T.missing); return; }
-      var ok = x.v === "pass" || x.v === "bestguesspass", soft = /^(none|neutral|temperror)$/.test(x.v);
+      var ok = passed(x), soft = /^(none|neutral|temperror)$/.test(x.v);
       // A forwarded email breaks SPF while DMARC still passes through DKIM, so that alone is only a hint.
-      var mark = ok ? "pass" : soft || (k !== "dmarc" && r.dmarc && r.dmarc.v === "pass") ? "warn" : "fail";
-      add(mark, N, word(x.v).charAt(0).toUpperCase() + word(x.v).slice(1) + (x.d ? (k === "dkim" ? "," + T.sigBy : T.forD) + x.d : "") + (x.p && !ok ? T.policy + x.p : "") + ".");
+      var mark = ok ? (w.sure ? "pass" : "info") : soft || (k !== "dmarc" && dmarcOk) ? "warn" : "fail";
+      add(mark, N, word(x.v).charAt(0).toUpperCase() + word(x.v).slice(1) + (x.d ? (k === "dkim" ? "," + T.sigBy : T.forD) + x.d : "") + (x.p && !ok ? T.policy + x.p : "") + (ok && !w.sure ? T.unsure : "") + ".");
     });
+    if (any && !w.sure) add("warn", T.who, w.routed ? T.whoD(owner(r.by) === owner(w.by) ? "" : r.by, w.by) : T.noRoute);
+    else if (any && w.claim) add("info", T.others, T.othersD(w.claim.who));
     var shown = /([^\s<>"'()]+@[^\s<>"'()]+\.[a-z]{2,})/i.exec(from.replace(/<[^>]*>\s*$/, ""));
     if (shown && fa && !same(dom(shown[1].toLowerCase()), fd)) add("fail", T.fromN, T.fromBad(shown[1], fa));
     var ret = addr(first(h, "return-path")), rep = addr(words(first(h, "reply-to")));
-    if (ret && fd) add(same(dom(ret), fd) ? "pass" : r.dmarc && r.dmarc.v === "pass" ? "info" : "warn", T.ret, same(dom(ret), fd) ? T.same(org(fd)) : T.diff(ret, fd));
+    if (ret && fd) add(same(dom(ret), fd) ? "pass" : dmarcOk ? "info" : "warn", T.ret, same(dom(ret), fd) ? T.same(org(fd)) : T.diff(ret, fd));
     if (rep && fd && !same(dom(rep), fd)) add("warn", T.reply, T.replyBad(rep, fa));
-    if (r.dkim && r.dkim.v === "pass" && r.dkim.d && fd && !same(r.dkim.d, fd)) add(r.dmarc && r.dmarc.v === "pass" ? "info" : "warn", T.sign, T.signDiff(r.dkim.d, org(fd)));
+    if (r.dkim && r.dkim.v === "pass" && r.dkim.d && fd && !same(r.dkim.d, fd)) add(dmarcOk ? "info" : "warn", T.sign, T.signDiff(r.dkim.d, org(fd)));
     var scl = /(?:SCL:)(-?\d+)/i.exec(first(h, "x-forefront-antispam-report")) || /^(-?\d+)/.exec(first(h, "x-ms-exchange-organization-scl")), sp = first(h, "x-spam-status") || first(h, "x-spam-flag");
-    if (scl) add(+scl[1] >= 5 ? "warn" : "pass", T.spam, T.scl(+scl[1]));
-    else if (sp) add(/^yes/i.test(sp) ? "warn" : "pass", T.spam, /^yes/i.test(sp) ? T.spamYes : T.spamNo);
-    var fail = c.some(function (x) { return x.m === "fail"; }), warn = c.some(function (x) { return x.m === "warn"; });
-    return { c: c, v: fail ? "bad" : !any ? "unk" : warn ? "mid" : "good", fd: fd };
+    if (scl) add(+scl[1] >= 5 ? "warn" : "info", T.spam, T.scl(+scl[1]));
+    else if (sp) add(/^yes/i.test(sp) ? "warn" : "info", T.spam, /^yes/i.test(sp) ? T.spamYes : T.spamNo);
+    function has(m) { return c.some(function (x) { return x.m === m; }); }
+    if (any && !fd) add("warn", T.f.from, T.noFrom);
+    // At least one result has to confirm the domain that the email shows as its sender
+    var proven = (passed(r.dmarc) && (!r.dmarc.d || same(r.dmarc.d, fd))) || (passed(r.dkim) && same(r.dkim.d, fd)) || (passed(r.spf) && same(r.spf.d, fd));
+    if (any && !proven && !has("warn") && !has("fail")) add("warn", T.proof, T.proofD(org(fd)));
+    var v = has("fail") ? "bad" : !any ? "unk" : has("warn") ? "mid" : "good";
+    return { c: c, v: v, d: v === "mid" && !w.sure ? T.open : T[v + "D"], fd: fd, hop: w.hop };
   }
 
   /* ----- Showing it ----- */
@@ -220,15 +297,15 @@
     var h = parse(raw), has = function (k) { return !!first(h, k); };
     if (!(has("received") || has("authentication-results") || (has("from") && (has("date") || has("message-id"))))) { status.textContent = T.none; status.className = "status error"; return; }
     status.textContent = T.parsed(h.length);
-    var j = judge(h), box = el("div", "mh-sum"); box.appendChild(el("h2", { good: "pass", bad: "fail", mid: "warn", unk: "info" }[j.v], T[j.v])); box.appendChild(el("p", null, T[j.v + "D"])); out.appendChild(box);
+    var j = judge(h), box = el("div", "mh-sum"); box.appendChild(el("h2", { good: "pass", bad: "fail", mid: "warn", unk: "info" }[j.v], T[j.v])); box.appendChild(el("p", null, j.d)); out.appendChild(box);
     var ul = el("ul", "mh-checks");
     j.c.forEach(function (x) { var li = el("li"), m = el("span", "m " + x.m, { pass: "✓", warn: "!", fail: "✕", info: "i" }[x.m]); m.setAttribute("aria-hidden", "true"); li.appendChild(m); li.appendChild(el("b", null, x.n)); li.appendChild(el("span", x.m === "fail" ? "fail" : null, x.t)); ul.appendChild(li); });
     out.appendChild(ul);
 
-    var hp = hops(h), hand = hp.filter(function (x) { return x.ip && !isPrivate(x.ip); }).pop(), dl = el("dl", "out");
+    var hp = hops(h), hand = j.hop || hp.filter(function (x) { return x.ip && !isPrivate(x.ip); }).pop(), dl = el("dl", "out");
     out.appendChild(el("h3", null, T.mail));
     var d = Date.parse(noComments(first(h, "date")));
-    [["from", words(first(h, "from"))], ["reply", words(first(h, "reply-to"))], ["ret", first(h, "return-path")], ["to", words(first(h, "to"))], ["subject", words(first(h, "subject"))], ["date", isNaN(d) ? first(h, "date") : new Date(d).toLocaleString(LOC, { dateStyle: "full", timeStyle: "medium" })], ["ip", hand ? (hand.from && !/^\[/.test(hand.from) ? hand.from + ", " : "") + hand.ip : ""], ["id", first(h, "message-id")], ["mua", first(h, "x-mailer") || first(h, "user-agent")]].forEach(function (x) {
+    [["from", words(first(h, "from"))], ["reply", words(first(h, "reply-to"))], ["ret", first(h, "return-path")], ["to", words(first(h, "to"))], ["subject", words(first(h, "subject"))], ["date", isNaN(d) ? first(h, "date") : new Date(d).toLocaleString(LOC, { dateStyle: "full", timeStyle: "medium" })], ["ip", hand ? [hand.from.replace(/^\[.*/, ""), hand.ip].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(", ") : ""], ["id", first(h, "message-id")], ["mua", first(h, "x-mailer") || first(h, "user-agent")]].forEach(function (x) {
       if (!x[1]) return; var r = el("div"); r.appendChild(el("dt", null, T.f[x[0]])); r.appendChild(el("dd", null, x[1])); dl.appendChild(r);
     });
     out.appendChild(dl);
@@ -261,8 +338,8 @@
     input.value = ["Return-Path: <bounce@mailer.example.net>",
       "Received: from mx.example.com (10.0.0.12) by mailbox.example.com with ESMTPS; " + ago(3600),
       "Received: from mailer.example.net (mailer.example.net [203.0.113.45]) by mx.example.com with ESMTP id 4T9x; " + ago(3604),
-      "Received: from [198.51.100.7] (unknown [198.51.100.7]) by mailer.example.net with ESMTPA; " + ago(4270),
       "Authentication-Results: mx.example.com; spf=softfail smtp.mailfrom=mailer.example.net; dkim=none; dmarc=fail (p=QUARANTINE) header.from=secure-login.example.net",
+      "Received: from [198.51.100.7] (unknown [198.51.100.7]) by mailer.example.net with ESMTPA; " + ago(4270),
       "From: \"Example Bank service@example.org\" <alerts@secure-login.example.net>", "Reply-To: help.desk@example.info", "To: you@example.com",
       "Subject: =?utf-8?Q?" + (DE ? "Ihr_Konto_wurde_gesperrt_=E2=80=93_bitte_best=C3=A4tigen" : "Your_account_is_locked_=E2=80=93_confirm_now") + "?=", "Date: " + ago(4275), "Message-ID: <a1b2c3@mailer.example.net>", "X-Mailer: PHPMailer 5.2"].join("\n");
     show();

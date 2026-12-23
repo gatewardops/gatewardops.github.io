@@ -14,6 +14,7 @@ import hashlib, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import csp  # noqa: E402  (Content Security Policy: hashes are recomputed after translation)
+import previews  # noqa: E402  (link previews: written again from the German title and description)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANG = "de"
@@ -131,10 +132,11 @@ def localize_links(html, src, built):
     return re.sub(r'\b(href|src)=(["\'])([^"\']*)\2', fix, html)
 
 
-def build(src, common, built):
+def translate(src, common, built):
+    """Return the German page, and what needs attention: pairs not found, untranslated blocks, unused keys."""
     data = load(os.path.join(I18N, src[:-5] + ".json"))
     with open(os.path.join(ROOT, src), encoding="utf-8") as f:
-        html = f.read()
+        html = previews.strip(f.read())
     problems = []
     for en, de in common.get("pairs", []) + data.get("pairs", []):
         if en in html:
@@ -162,12 +164,16 @@ def build(src, common, built):
            '<link rel="alternate" hreflang="x-default" href="%s">\n') % (en_url, de_url, en_url)
     if 'hreflang="de"' not in html:
         html = html.replace("</head>", alt + "</head>", 1)
-    html = csp.apply(html, LANG + "/" + src)
+    return csp.apply(previews.apply(html, LANG + "/" + src), LANG + "/" + src), problems, missing, stale
+
+
+def build(src, common, built):
+    html, problems, missing, stale = translate(src, common, built)
     out = os.path.join(ROOT, LANG, src)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     old = open(out, encoding="utf-8").read() if os.path.exists(out) else None
     if html != old:
-        with open(out, "w", encoding="utf-8") as f:
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
             f.write(html)
     return problems, missing, stale, html != old
 
@@ -182,13 +188,13 @@ def update_sitemap(built):
             add += "  <url><loc>" + loc + "</loc></url>\n"
     if add:
         xml = xml.replace("</urlset>", add + "</urlset>")
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(xml)
 
 
 def main():
     if len(sys.argv) > 2 and sys.argv[1] == "--list":
-        html = open(os.path.join(ROOT, sys.argv[2]), encoding="utf-8").read()
+        html = previews.strip(open(os.path.join(ROOT, sys.argv[2]), encoding="utf-8").read())
         seen = set()
         for s, e, text in blocks(html):
             k = key(text)

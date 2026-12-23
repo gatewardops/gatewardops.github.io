@@ -13,6 +13,10 @@ Writes data/news.json, which the home page reads. Uses only the Python standard
 library, so the GitHub Action needs no pip install.
 
 Run locally:  python scripts/fetch_news.py
+
+With --once-a-day the script stops when today's stories are already there. The workflow
+uses it for its scheduled runs: GitHub often starts them hours late, so there are several
+starts every night and the first one after 02:00 UTC does the work.
 """
 
 from __future__ import annotations
@@ -45,6 +49,7 @@ WINDOW_HOURS = 36       # "today": stories published in the last day and a half
 FALLBACK_HOURS = 96     # widen the window on quiet days
 PER_SOURCE = 25         # newest items considered from each feed
 SUMMARY_CHARS = 240     # length of the short summary
+DAY_STARTS = 2          # hour (UTC) from which a run counts for the new day
 TIMEOUT = 20            # seconds per request
 USER_AGENT = "GatewardOps-NewsBot/2.0 (+https://gatewardops.com)"
 HN_SEARCH = "https://hn.algolia.com/api/v1/search?"
@@ -203,8 +208,21 @@ def rank(items: list[dict], now: datetime) -> list[dict]:
     return ranked
 
 
+def done_today(now: datetime) -> bool:
+    """True if data/news.json was already written in the current news day."""
+    try:
+        last = parse_date(json.loads(OUT.read_text(encoding="utf-8"))["updated"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False  # missing or damaged file: write a new one
+    shift = timedelta(hours=DAY_STARTS)
+    return last is not None and last <= now and (last - shift).date() == (now - shift).date()
+
+
 def main() -> int:
     now = datetime.now(timezone.utc)
+    if "--once-a-day" in sys.argv and done_today(now):
+        print("Today's stories are already there. Nothing to do.")
+        return 0
     collected, failures = [], 0
     for source, url in FEEDS:
         try:
@@ -251,7 +269,8 @@ def main() -> int:
         print(f"PICK {c['score']:6.1f}  {c['points']:4} pts {c['comments']:4} comments {c['outlets']} outlets  {lead['title']}")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": picked}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    text = json.dumps({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": picked}, indent=2, ensure_ascii=False) + "\n"
+    OUT.write_bytes(text.encode("utf-8"))  # the same line ends on every system
     print(f"Wrote {len(picked)} stories to {OUT}")
     return 0
 
