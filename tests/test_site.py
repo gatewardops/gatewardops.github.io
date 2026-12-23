@@ -45,6 +45,7 @@ class Pages(unittest.TestCase):
                 if re.match(r"(https?:|mailto:|data:|javascript:)", link) and not link.startswith(SITE):
                     continue
                 path, _, part = link.replace(SITE, "", 1).partition("#")
+                path = path.split("?")[0]
                 target = posixpath.normpath(posixpath.join("/" + posixpath.dirname(page), path or posixpath.basename(page))).lstrip("/")
                 if path.endswith("/") or not target:
                     target = posixpath.join(target, "index.html")

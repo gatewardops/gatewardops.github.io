@@ -29,7 +29,8 @@ PREVIEWS = {
                   "tapes": [("scan.pdf", "PDF-Tools"), ("0x80070005", "Windows-Fehler"), ("10.0.0.0/22", "Subnetze")]},
 }
 
-INK, TAPE = "#14181b", "#ffd21f"
+INK = "#14181b"                         # the logo on the preview pictures, like the header by day
+GROUND, LIGHT = "#1b2125", "#eef2f3"    # the icons, like the header by night; the same as assets/favicon.svg
 GATE = ('<path fill="%s" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/>'
         '<path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="%s" stroke-width="1.8"/>' % (INK, INK))
 
@@ -77,11 +78,9 @@ def fonts():
 
 
 def icon_html(size, style):
-    if style == "round":
-        inner = f'<rect width="48" height="48" rx="8" fill="{TAPE}"/>{GATE}'
-    else:
-        scale = 0.82 if style == "full" else 0.62
-        inner = f'<rect width="48" height="48" fill="{TAPE}"/><g transform="translate(24 25.5) scale({scale}) translate(-24 -25.5)">{GATE}</g>'
+    corners, scale = {"round": (8, 1.2), "full": (0, 1.05), "mask": (0, 0.85)}[style]
+    inner = (f'<rect width="48" height="48" rx="{corners}" fill="{GROUND}"/><g transform="translate(24 24) scale({scale}) translate(-24 -25.5)">'
+             f'{GATE.replace(INK, LIGHT)}</g>')
     return (f'<html><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
             f'viewBox="0 0 48 48" style="display:block">{inner}</svg></body></html>')
 

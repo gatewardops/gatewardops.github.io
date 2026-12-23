@@ -294,7 +294,7 @@ window.addEventListener("load", function () {
   var root = document.documentElement, DE = /^de/i.test(root.lang || ""), head = document.head;
   function add(tag, attrs) { var el = document.createElement(tag); for (var k in attrs) el.setAttribute(k, attrs[k]); head.appendChild(el); }
   if (!document.querySelector('link[rel="manifest"]')) add("link", { rel: "manifest", href: DE ? "/de/manifest.webmanifest" : "/manifest.webmanifest" });
-  if (!document.querySelector('link[rel="apple-touch-icon"]')) add("link", { rel: "apple-touch-icon", href: "/assets/apple-touch-icon.png" });
+  if (!document.querySelector('link[rel="apple-touch-icon"]')) add("link", { rel: "apple-touch-icon", href: "/assets/apple-touch-icon.png?v=2" });
   add("meta", { name: "apple-mobile-web-app-title", content: "GatewardOps" });
   add("meta", { name: "mobile-web-app-capable", content: "yes" });
   if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
