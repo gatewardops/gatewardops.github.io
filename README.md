@@ -15,7 +15,11 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 | `downloads/` | Scripts offered for download (the SHA-256 of each is shown on the home page) and printable cheat sheets. |
 | `data/news.json` | Daily headlines, written automatically. Don't edit it by hand. |
 | `scripts/fetch_news.py` | Picks the day's three most talked-about stories from public RSS/Atom feeds and Hacker News. Python standard library only. |
-| `.github/workflows/news.yml` | Runs the script every day at 05:15 UTC and commits the result. |
+| `.github/workflows/news.yml` | Runs the script every night and commits the result. |
+| `scripts/build_i18n.py`, `i18n/de/` | Builds the German pages in `de/` from the English ones. Don't edit those by hand, except `de/index.html`. |
+| `scripts/csp.py` | Writes the Content Security Policy into every page. |
+| `scripts/previews.py`, `scripts/images/render.py` | Link previews: the tags in every page, and the pictures in `assets/og/`. |
+| `tests/` | Automatic tests, run on every push. |
 | `CNAME` | Custom domain for GitHub Pages. |
 | `.nojekyll` | Serves the files as they are, without a Jekyll build. |
 
@@ -67,7 +71,7 @@ Besides the tools there is a page for employers (`skills.html`) that links each 
 - **JSON formatter** (`tools/json.html`): its own strict parser gives the exact line and column of errors with a plain-language reason; a lenient mode repairs comments, trailing commas, single and smart quotes, unquoted keys and Python literals. Numbers are kept exactly as written (no rounding of 64-bit IDs). Formatted, minified and tree views, sorted keys, duplicate-key warnings.
 - **Text compare** (`tools/diff.html`): Myers line diff (prefix/suffix trimmed, capped for huge inputs), changed lines paired by similarity and diffed again word by word, side-by-side or one-column view, folded unchanged stretches, ignore-whitespace and ignore-case options.
 
-Everything runs client-side. No cookies, no analytics, and no data is sent to a server.
+Files and texts never leave the browser. Only the lookups contact other services, because they have to: DNS lookup, domain check, speed test and IP address. `privacy.html` lists them. No cookies, no analytics.
 
 ## Security
 
@@ -86,14 +90,27 @@ The site is hardened without a server; the full write-up is in `guides/hardening
 
 ## Daily news
 
-Every morning `scripts/fetch_news.py` reads eight RSS/Atom feeds and keeps the three most talked-about stories of the last 36 hours, ranked by Hacker News points and comments (free Algolia API, no key) and by how many outlets covered the same story. Each story is saved with a short summary from its feed.
+Every night `scripts/fetch_news.py` reads eight RSS/Atom feeds and keeps the three most talked-about stories of the last 36 hours, ranked by Hacker News points and comments (free Algolia API, no key) and by how many outlets covered the same story. Each story is saved with a short summary from its feed.
 
-The workflow can also be started by hand: **Actions → Daily news → Run workflow**. To change the sources, edit `FEEDS` in `scripts/fetch_news.py`.
+GitHub often starts scheduled runs hours late. So the workflow has six starts through the evening and the night: the first one after 02:00 UTC fetches the news, the others stop right away (`--once-a-day`). It can also be started by hand: **Actions → Daily news → Run workflow**. To change the sources, edit `FEEDS` in `scripts/fetch_news.py`.
 
 ```bash
 python scripts/fetch_news.py   # run locally; writes data/news.json
 ```
 
+## Tests
+
+```bash
+python -m unittest discover tests -p test_site.py    # files: links, German pages, policies, previews, sitemap
+python -m unittest discover tests -p test_tools.py   # the tools in a browser, English and German; needs Playwright
+```
+
+`.github/workflows/tests.yml` runs both on every push and pull request.
+
 ## Hosting
 
 GitHub Pages, deploying from `main` / root, with HTTPS enforced. The guide [Custom domain on GitHub Pages](https://gatewardops.com/guides/custom-domain-github-pages.html) explains the setup.
+
+## Licence
+
+[MIT](LICENSE). Some parts belong to others: the Barlow fonts (SIL Open Font License, `assets/fonts/OFL.txt`), the BIP-39 word list in the password generator (MIT), and the headlines in `data/news.json`, which belong to their publishers. Libraries loaded from cdnjs and jsDelivr keep their own licences.
