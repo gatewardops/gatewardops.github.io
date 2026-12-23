@@ -94,10 +94,11 @@ for it in root.iter(ATOM + "entry"):              # Atom
     <li><strong>Diskussion auf Hacker News.</strong> Für jeden aktuellen Artikel fragt das Skript die kostenlose <a href="https://hn.algolia.com/api">Hacker-News-Such-API</a>, ob genau dieser Link eingereicht wurde, und übernimmt Punkte und Kommentaranzahl. Ein Schlüssel ist nicht nötig.</li>
     <li><strong>Verbreitung.</strong> Berichten mehrere Medien über dasselbe Ereignis, war es eine große Nachricht. Schlagzeilen gelten als dieselbe Meldung, wenn sie eine CVE-Nummer oder die meisten Schlüsselwörter teilen.</li>
   </ul>
-  <p>Jede Meldung bekommt eine Punktzahl: Die Aktivität auf Hacker News zählt am meisten (logarithmisch, damit ein einzelner viraler Beitrag nicht alles übertönt), jedes weitere Medium bringt einen festen Betrag, und ein kleiner Bonus für aktuelle Meldungen entscheidet an ruhigen Tagen bei Gleichstand. Die Einstellungen am Anfang des Skripts:</p>
+  <p>Jede Meldung bekommt eine Punktzahl: Die Aktivität auf Hacker News zählt am meisten (logarithmisch, damit ein einzelner viraler Beitrag nicht alles übertönt), jedes weitere Medium bringt einen festen Betrag, und ein kleiner Bonus für aktuelle Meldungen entscheidet an ruhigen Tagen bei Gleichstand.</p>
+  <p>Die drei Meldungen stammen immer von drei verschiedenen Anbietern: Wer schon in der Liste steht, wird übersprungen. Haben weniger als drei Anbieter etwas Neues, sucht das Skript weiter in der Vergangenheit. Die Einstellungen am Anfang des Skripts:</p>
   <pre><code>PICK = 3              # stories shown on the page
 WINDOW_HOURS = 36     # "today": the last day and a half
-FALLBACK_HOURS = 96   # widen the window on quiet days
+FALLBACK_HOURS = 96   # when fewer than three providers have something new
 PER_SOURCE = 25       # newest items considered from each feed
 SUMMARY_CHARS = 240   # length of the short summary</code></pre>
   <p>Titel werden von HTML befreit und auf 200 Zeichen begrenzt, und Links, die nicht mit <code>http://</code> oder <code>https://</code> beginnen, werden verworfen. Zu jeder Meldung wird außerdem eine kurze Zusammenfassung gespeichert: die ersten ein, zwei Sätze der Beschreibung aus dem Feed. Die Startseite zeigt sie nicht, damit sie kurz bleibt.</p>
@@ -106,9 +107,9 @@ SUMMARY_CHARS = 240   # length of the short summary</code></pre>
   <p>Feeds fallen aus, ändern ihre Adresse oder liefern ungültiges XML. Jeder Feed wird in einem eigenen <code>try</code>-Block abgerufen, ein Fehler gibt also nur eine Warnung aus und die anderen laufen weiter. Das Log eines Laufs sieht so aus (Beispiel):</p>
   <pre><code>OK   BleepingComputer: 15 entries
 WARN SANS ISC: HTTP Error 403: Forbidden
-PICK   73.9   410 pts  300 comments 1 outlets  VMware now requires logins for support articles
+PICK   73.9   410 pts  300 comments 1 outlets  The Register: VMware now requires logins for support articles
 Wrote 3 stories to data/news.json</code></pre>
-  <p>Schlagen alle Feeds fehl, etwa weil der Runner kein Netz hat, beendet sich das Skript mit einem Fehler und lässt die bisherige <code>news.json</code> unverändert. Die Website zeigt dann die Schlagzeilen vom Vortag statt einer leeren Liste, und der nächste Start versucht es erneut.</p>
+  <p>Sind weniger als drei Feeds lesbar, etwa weil der Runner kein Netz hat, beendet sich das Skript mit einem Fehler und lässt die bisherige <code>news.json</code> unverändert. Die Website zeigt dann die Schlagzeilen vom Vortag statt einer leeren Liste, und der nächste Start versucht es erneut.</p>
   <p>Ist die Hacker-News-API nicht erreichbar, werden die Meldungen nur nach Verbreitung sortiert. Zwei weitere Grenzen schützen vor einem fehlerhaften Server: ein Timeout von 20 Sekunden pro Anfrage und eine Obergrenze von 5 MB für die gelesene Antwort.</p>
 
   <h2 id="action">5. Zeitplanung mit GitHub Actions</h2>

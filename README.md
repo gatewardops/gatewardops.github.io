@@ -14,7 +14,7 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 | `guides/` | Step-by-step guides as standalone HTML pages. |
 | `downloads/` | Scripts offered for download (the SHA-256 of each is shown on the home page) and printable cheat sheets, each on one page and with a ready-made PDF. |
 | `data/news.json` | Daily headlines, written automatically. Don't edit it by hand. |
-| `scripts/fetch_news.py` | Picks the day's three most talked-about stories from public RSS/Atom feeds and Hacker News. Python standard library only. |
+| `scripts/fetch_news.py` | Picks the day's three most talked-about stories, each from a different provider, from public RSS/Atom feeds and Hacker News. Python standard library only. |
 | `.github/workflows/news.yml` | Runs the script every night and commits the result. |
 | `scripts/build_i18n.py`, `i18n/de/` | Builds the German pages in `de/` from the English ones. Don't edit those by hand, except `de/index.html`. |
 | `scripts/csp.py` | Writes the Content Security Policy into every page. |
@@ -90,7 +90,7 @@ The site is hardened without a server; the full write-up is in `guides/hardening
 
 ## Daily news
 
-Every night `scripts/fetch_news.py` reads eight RSS/Atom feeds and keeps the three most talked-about stories of the last 36 hours, ranked by Hacker News points and comments (free Algolia API, no key) and by how many outlets covered the same story. Each story is saved with a short summary from its feed.
+Every night `scripts/fetch_news.py` reads eight RSS/Atom feeds and keeps the three most talked-about stories of the last 36 hours, ranked by Hacker News points and comments (free Algolia API, no key) and by how many outlets covered the same story. Each provider appears only once. Each story is saved with a short summary from its feed.
 
 GitHub often starts scheduled runs hours late. So the workflow has six starts through the evening and the night: the first one after 02:00 UTC fetches the news, the others stop right away (`--once-a-day`). It can also be started by hand: **Actions → Daily news → Run workflow**. To change the sources, edit `FEEDS` in `scripts/fetch_news.py`.
 

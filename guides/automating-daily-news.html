@@ -90,10 +90,11 @@ for it in root.iter(ATOM + "entry"):              # Atom
     <li><strong>Hacker News discussion.</strong> For every recent article the script asks the free <a href="https://hn.algolia.com/api">Hacker News search API</a> whether that exact link was submitted, and takes its points and comment count. No key is needed.</li>
     <li><strong>Coverage.</strong> When several outlets report the same event, it was big news. Headlines are grouped as the same story when they share a CVE number or most of their key words.</li>
   </ul>
-  <p>Each story gets a score: Hacker News activity counts most (on a log scale, so one viral post doesn't drown everything), each extra outlet adds a fixed amount, and a small bonus for recent stories breaks ties on quiet days. The settings at the top of the script:</p>
+  <p>Each story gets a score: Hacker News activity counts most (on a log scale, so one viral post doesn't drown everything), each extra outlet adds a fixed amount, and a small bonus for recent stories breaks ties on quiet days.</p>
+  <p>The three stories always come from three different providers: a provider that is already on the list is skipped. If fewer than three have something new, the script looks further back in time. The settings at the top of the script:</p>
   <pre><code>PICK = 3              # stories shown on the page
 WINDOW_HOURS = 36     # "today": the last day and a half
-FALLBACK_HOURS = 96   # widen the window on quiet days
+FALLBACK_HOURS = 96   # when fewer than three providers have something new
 PER_SOURCE = 25       # newest items considered from each feed
 SUMMARY_CHARS = 240   # length of the short summary</code></pre>
   <p>Titles are cleaned of HTML and capped at 200 characters, and links that don't start with <code>http://</code> or <code>https://</code> are dropped. Each story is also saved with a short summary, the first sentence or two of the feed's own description. The home page doesn't show it, to stay short.</p>
@@ -102,9 +103,9 @@ SUMMARY_CHARS = 240   # length of the short summary</code></pre>
   <p>Feeds go down, change address or return invalid XML. Each feed is fetched inside its own <code>try</code> block, so one failure prints a warning and the others still run. A run's log looks like this (example):</p>
   <pre><code>OK   BleepingComputer: 15 entries
 WARN SANS ISC: HTTP Error 403: Forbidden
-PICK   73.9   410 pts  300 comments 1 outlets  VMware now requires logins for support articles
+PICK   73.9   410 pts  300 comments 1 outlets  The Register: VMware now requires logins for support articles
 Wrote 3 stories to data/news.json</code></pre>
-  <p>If every feed fails, for example because the runner has no network, the script exits with an error and leaves the previous <code>news.json</code> untouched. The site then shows yesterday's headlines instead of an empty list, and the next start tries again.</p>
+  <p>If fewer than three feeds can be read, for example because the runner has no network, the script exits with an error and leaves the previous <code>news.json</code> untouched. The site then shows yesterday's headlines instead of an empty list, and the next start tries again.</p>
   <p>If the Hacker News API can't be reached, the stories are ranked by coverage alone. Two more limits protect against a misbehaving server: a 20-second timeout per request, and a 5 MB cap on how much of a response is read.</p>
 
   <h2 id="action">5. Scheduling with GitHub Actions</h2>

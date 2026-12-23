@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pick the day's three most talked-about IT and security stories.
+"""Pick the day's three most talked-about IT and security stories, each from a different provider.
 
 Reads public RSS/Atom feeds, then ranks the stories of the last day and a half
 by two public popularity signals:
@@ -44,9 +44,9 @@ FEEDS = [
     ("CISA Advisories", "https://www.cisa.gov/cybersecurity-advisories/all.xml"),
 ]
 
-PICK = 3                # stories shown on the page
+PICK = 3                # stories shown on the page, each from a different provider
 WINDOW_HOURS = 36       # "today": stories published in the last day and a half
-FALLBACK_HOURS = 96     # widen the window on quiet days
+FALLBACK_HOURS = 96     # wider window when fewer than three providers have something new
 PER_SOURCE = 25         # newest items considered from each feed
 SUMMARY_CHARS = 240     # length of the short summary
 DAY_STARTS = 2          # hour (UTC) from which a run counts for the new day
@@ -194,6 +194,8 @@ def rank(items: list[dict], now: datetime) -> list[dict]:
     ranked = []
     for c in clusters:
         for it in c:
+            if "hn_points" in it:  # already asked for a shorter window
+                continue
             it["hn_points"], it["hn_comments"] = hacker_news(it["link"])
         points = sum(i["hn_points"] for i in c)
         comments = sum(i["hn_comments"] for i in c)
@@ -202,10 +204,49 @@ def rank(items: list[dict], now: datetime) -> list[dict]:
         # Hacker News activity counts most; each extra outlet covering the story adds weight;
         # a small recency bonus breaks ties between quiet stories.
         score = math.log1p(points + 2 * comments) * 10 + (outlets - 1) * 12 + max(0.0, 6 - age_h / 6)
-        lead = max(c, key=lambda i: (i["hn_points"] + i["hn_comments"], min(len(i["summary"]), SUMMARY_CHARS), i["published"]))
-        ranked.append({"score": score, "points": points, "comments": comments, "outlets": outlets, "lead": lead, "all": c})
+        best = sorted(c, key=lambda i: (i["hn_points"] + i["hn_comments"], min(len(i["summary"]), SUMMARY_CHARS), i["published"]), reverse=True)
+        ranked.append({"score": score, "points": points, "comments": comments, "outlets": outlets, "all": best})
     ranked.sort(key=lambda x: x["score"], reverse=True)
     return ranked
+
+
+def choose(ranked: list[dict]) -> list[dict]:
+    """The highest-ranked stories, each from a different provider.
+
+    A story that several providers reported can be shown with any of their articles, the best one
+    if possible. A story is skipped only when none of its providers can be made free.
+    """
+    shown = {}  # provider -> (story, its article)
+
+    def place(story, tried):
+        for article in story["all"]:
+            if article["source"] not in shown:
+                shown[article["source"]] = (story, article)
+                return True
+        for article in story["all"]:  # all taken: can one of those stories move to another provider?
+            provider = article["source"]
+            if provider not in tried:
+                tried.add(provider)
+                if place(shown[provider][0], tried):
+                    shown[provider] = (story, article)
+                    return True
+        return False
+
+    for story in ranked:
+        if len(shown) < PICK:
+            place(story, set())
+    return sorted(({**story, "lead": article} for story, article in shown.values()), key=lambda c: c["score"], reverse=True)
+
+
+def select(items: list[dict], now: datetime) -> list[dict]:
+    """Three stories from three providers: from the last day and a half if possible, otherwise from further back."""
+    for hours in (WINDOW_HOURS, FALLBACK_HOURS, None):
+        window = [e for e in items if hours is None or e["published"] >= now - timedelta(hours=hours)]
+        if len({e["source"] for e in window}) >= PICK:
+            chosen = choose(rank(window, now))
+            if len(chosen) == PICK:
+                return chosen
+    return []
 
 
 def done_today(now: datetime) -> bool:
@@ -245,15 +286,13 @@ def main() -> int:
             seen.add(e["link"])
             items.append(e)
 
-    window = [e for e in items if e["published"] >= now - timedelta(hours=WINDOW_HOURS)]
-    if len(window) < PICK:
-        window = [e for e in items if e["published"] >= now - timedelta(hours=FALLBACK_HOURS)]
-    if not window:
-        print("ERROR: no recent stories; keeping the previous news.json", file=sys.stderr)
+    chosen = select(items, now)
+    if not chosen:
+        print(f"ERROR: fewer than {PICK} providers have stories; keeping the previous news.json", file=sys.stderr)
         return 1
 
     picked = []
-    for c in rank(window, now)[:PICK]:
+    for c in chosen:
         lead = c["lead"]
         others = [i["source"] for i in c["all"] if i["source"] != lead["source"]]
         picked.append({
@@ -266,7 +305,7 @@ def main() -> int:
             "hn_comments": c["comments"],
             "also": sorted(set(others)),
         })
-        print(f"PICK {c['score']:6.1f}  {c['points']:4} pts {c['comments']:4} comments {c['outlets']} outlets  {lead['title']}")
+        print(f"PICK {c['score']:6.1f}  {c['points']:4} pts {c['comments']:4} comments {c['outlets']} outlets  {lead['source']}: {lead['title']}")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": picked}, indent=2, ensure_ascii=False) + "\n"

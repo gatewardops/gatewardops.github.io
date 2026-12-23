@@ -25,11 +25,11 @@
   "dbc5b7d09b": "Nachrichtenseiten veröffentlichen nicht, wie oft ein Artikel gelesen wird, daher nutzt das Skript stattdessen zwei öffentliche Signale:",
   "3248ca48e6": "Diskussion auf Hacker News.</strong> Für jeden aktuellen Artikel fragt das Skript die kostenlose <a href=\"https://hn.algolia.com/api\">Hacker-News-Such-API</a>, ob genau dieser Link eingereicht wurde, und übernimmt Punkte und Kommentaranzahl. Ein Schlüssel ist nicht nötig.",
   "896b452563": "Verbreitung.</strong> Berichten mehrere Medien über dasselbe Ereignis, war es eine große Nachricht. Schlagzeilen gelten als dieselbe Meldung, wenn sie eine CVE-Nummer oder die meisten Schlüsselwörter teilen.",
-  "cfdfc95446": "Jede Meldung bekommt eine Punktzahl: Die Aktivität auf Hacker News zählt am meisten (logarithmisch, damit ein einzelner viraler Beitrag nicht alles übertönt), jedes weitere Medium bringt einen festen Betrag, und ein kleiner Bonus für aktuelle Meldungen entscheidet an ruhigen Tagen bei Gleichstand. Die Einstellungen am Anfang des Skripts:",
+  "4c3ae4f819": "Jede Meldung bekommt eine Punktzahl: Die Aktivität auf Hacker News zählt am meisten (logarithmisch, damit ein einzelner viraler Beitrag nicht alles übertönt), jedes weitere Medium bringt einen festen Betrag, und ein kleiner Bonus für aktuelle Meldungen entscheidet an ruhigen Tagen bei Gleichstand.",
   "3cceee91dc": "Titel werden von HTML befreit und auf 200 Zeichen begrenzt, und Links, die nicht mit <code>http://</code> oder <code>https://</code> beginnen, werden verworfen. Zu jeder Meldung wird außerdem eine kurze Zusammenfassung gespeichert: die ersten ein, zwei Sätze der Beschreibung aus dem Feed. Die Startseite zeigt sie nicht, damit sie kurz bleibt.",
   "7b4d9c72ad": "4. Mit kaputten Feeds umgehen",
   "5d8b308c06": "Feeds fallen aus, ändern ihre Adresse oder liefern ungültiges XML. Jeder Feed wird in einem eigenen <code>try</code>-Block abgerufen, ein Fehler gibt also nur eine Warnung aus und die anderen laufen weiter. Das Log eines Laufs sieht so aus (Beispiel):",
-  "857d7bbd22": "Schlagen alle Feeds fehl, etwa weil der Runner kein Netz hat, beendet sich das Skript mit einem Fehler und lässt die bisherige <code>news.json</code> unverändert. Die Website zeigt dann die Schlagzeilen vom Vortag statt einer leeren Liste, und der nächste Start versucht es erneut.",
+  "3db1cd8f88": "Sind weniger als drei Feeds lesbar, etwa weil der Runner kein Netz hat, beendet sich das Skript mit einem Fehler und lässt die bisherige <code>news.json</code> unverändert. Die Website zeigt dann die Schlagzeilen vom Vortag statt einer leeren Liste, und der nächste Start versucht es erneut.",
   "d26b030c3c": "Ist die Hacker-News-API nicht erreichbar, werden die Meldungen nur nach Verbreitung sortiert. Zwei weitere Grenzen schützen vor einem fehlerhaften Server: ein Timeout von 20 Sekunden pro Anfrage und eine Obergrenze von 5 MB für die gelesene Antwort.",
   "d15eb32f5f": "5. Zeitplanung mit GitHub Actions",
   "f3b4fe3ece": "Der Workflow in <code>.github/workflows/news.yml</code> läuft nach Zeitplan und lässt sich auch von Hand im Actions-Tab starten:",
@@ -54,6 +54,7 @@
   "bbcb1e5bfb": "Unter <strong>Settings → Actions → General → Workflow permissions</strong> Lese- und Schreibzugriff erlauben oder den <code>permissions</code>-Block in der Workflow-Datei behalten.",
   "073deade57": "Lokal ausführen",
   "dac4b279a3": "Benötigt wird Python 3.9 oder neuer; das Skript schreibt <code>data/news.json</code>. Die Website über einen lokalen Webserver öffnen (<code>python -m http.server</code>), weil Browser <code>fetch()</code> für direkt von der Festplatte geöffnete Dateien blockieren.",
-  "b87b17a190": "Eine krumme Minute.</strong> Die meisten Verzögerungen gibt es zur vollen Stunde, weil dann viele Workflows gleichzeitig starten."
+  "b87b17a190": "Eine krumme Minute.</strong> Die meisten Verzögerungen gibt es zur vollen Stunde, weil dann viele Workflows gleichzeitig starten.",
+  "0dcbab4205": "Die drei Meldungen stammen immer von drei verschiedenen Anbietern: Wer schon in der Liste steht, wird übersprungen. Haben weniger als drei Anbieter etwas Neues, sucht das Skript weiter in der Vergangenheit. Die Einstellungen am Anfang des Skripts:"
  }
 }

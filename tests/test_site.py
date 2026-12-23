@@ -9,7 +9,7 @@ import posixpath
 import re
 import struct
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from common import FORWARD, PAGES, ROOT, read
 import build_i18n
@@ -135,10 +135,40 @@ class News(unittest.TestCase):
     def test_file(self):
         data = json.loads(read("data/news.json"))
         self.assertIsNotNone(fetch_news.parse_date(data["updated"]))
-        self.assertTrue(1 <= len(data["items"]) <= 3)
+        self.assertEqual(len({item["source"] for item in data["items"]}), 3, "three stories from three providers")
+        self.assertEqual(len(data["items"]), 3)
         for item in data["items"]:
             self.assertRegex(item["link"], r"^https?://")
             self.assertTrue(item["title"] and item["source"])
+
+    def test_three_providers(self):
+        """Always three different providers, whatever the feeds contain."""
+        now = datetime(2026, 12, 24, 2, 37, tzinfo=timezone.utc)
+        popular = {}
+
+        def story(source, title, hours, points=0):
+            link = "https://news.example/" + title.replace(" ", "-")
+            popular[link] = (points, 0)
+            return {"title": title, "summary": "", "link": link, "source": source, "published": now - timedelta(hours=hours)}
+
+        def pick(*items):
+            return [(c["lead"]["source"], c["lead"]["title"]) for c in fetch_news.select([dict(i) for i in items], now)]
+        real, fetch_news.hacker_news = fetch_news.hacker_news, lambda link: popular[link]
+        try:
+            a1, a2, a3 = (story("A", t, 5, p) for t, p in (("alpha router outage", 900), ("bravo database leak", 800), ("charlie kernel update", 700)))
+            b1, c1 = story("B", "delta browser release", 5, 20), story("C", "echo printer trouble", 5, 10)
+            self.assertEqual(pick(a1, a2, a3, b1, c1), [("A", a1["title"]), ("B", b1["title"]), ("C", c1["title"])], "one provider has the top three")
+            same = story("B", "bravo database leak grows", 6, 1)
+            self.assertEqual(pick(a1, a2, same, c1), [("B", same["title"]), ("A", a1["title"]), ("C", c1["title"])], "a story from two providers leaves room for the other one")
+            old = story("C", "foxtrot backup advice", 60)
+            self.assertEqual({s for s, _ in pick(a1, a2, a3, b1, old)}, {"A", "B", "C"}, "quiet day: up to four days back")
+            older = story("C", "golf phishing report", 700)
+            self.assertEqual({s for s, _ in pick(a1, a2, a3, b1, older)}, {"A", "B", "C"}, "very quiet: as far back as the feeds go")
+            shared = [story(s, "hotel cloud breach details", 5) for s in ("A", "B", "C")]
+            self.assertEqual({s for s, _ in pick(*shared, story("A", "india laptop recall", 50), story("B", "juliet search bug", 50))}, {"A", "B", "C"}, "all report only one event")
+            self.assertEqual(pick(a1, a2, a3, b1), [], "two providers are not enough, so the old news stay")
+        finally:
+            fetch_news.hacker_news = real
 
     def test_once_a_day(self):
         at = lambda text: datetime.strptime(text, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
