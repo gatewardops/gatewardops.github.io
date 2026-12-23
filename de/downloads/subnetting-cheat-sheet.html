@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 <style>
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  @media (max-width: 560px) { .actions .btn { flex: 1 1 auto; padding: 11px 14px; } }
   .sheet-title { display: none; }
   .box { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; break-inside: avoid; }
   .box p { margin: 0 0 8px; color: var(--text-dim); font-size: 15.5px; }
@@ -106,7 +107,8 @@
     <h1>Subnetting-Spickzettel</h1>
     <p class="lead">Jedes IPv4-Präfix von /32 bis /0 mit Maske, Wildcard und Hostanzahl, dazu Sonderbereiche und eine schnelle Methode, Subnetze von Hand zu berechnen. Passt im Querformat auf eine A4-Seite.</p>
     <div class="actions">
-      <button class="btn" type="button" onclick="window.print()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Drucken oder als PDF speichern</button>
+      <a class="btn" href="/de/downloads/subnetting-cheat-sheet.pdf" download="Subnetting-Spickzettel.pdf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>PDF herunterladen</a>
+      <button class="btn btn-ghost" type="button" onclick="window.print()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Drucken</button>
     </div>
   </div>
 </div>

@@ -6,6 +6,7 @@
  "assets/og-de.png": "24f94b566320de80",
  "assets/og.png": "0ba8278dcf5b4cf0",
  "assets/og/de/downloads/linux-command-reference.png": "2f6677798afb1b76",
+ "assets/og/de/downloads/powershell-command-reference.png": "93789b2c75a4c943",
  "assets/og/de/downloads/subnetting-cheat-sheet.png": "092b98ed52a16039",
  "assets/og/de/guides/automating-daily-news.png": "c1f09a4f2eb47e67",
  "assets/og/de/guides/custom-domain-github-pages.png": "d1a11bf375f03d3c",
@@ -41,6 +42,7 @@
  "assets/og/de/tools/timestamp.png": "190007cf6442172f",
  "assets/og/de/tools/winerror.png": "e09510e80addcde9",
  "assets/og/downloads/linux-command-reference.png": "82d8e0b1e9fbc8e3",
+ "assets/og/downloads/powershell-command-reference.png": "36ac57bdd8ff799a",
  "assets/og/downloads/subnetting-cheat-sheet.png": "5720ca2b6c8a8e59",
  "assets/og/guides/automating-daily-news.png": "f2bfd94d828e1322",
  "assets/og/guides/custom-domain-github-pages.png": "a59a047a1e38a16a",
@@ -74,5 +76,11 @@
  "assets/og/tools/speed.png": "750d59ba1c99df16",
  "assets/og/tools/subnet.png": "91c26626eec7fbfc",
  "assets/og/tools/timestamp.png": "ae87636ab5d4a47d",
- "assets/og/tools/winerror.png": "8e5f0c1f00d7d095"
+ "assets/og/tools/winerror.png": "8e5f0c1f00d7d095",
+ "de/downloads/linux-command-reference.pdf": "8c53d074344b2afe",
+ "de/downloads/powershell-command-reference.pdf": "34cd4a2efca71664",
+ "de/downloads/subnetting-cheat-sheet.pdf": "cc66ce2f4a280f0c",
+ "downloads/linux-command-reference.pdf": "4764ec39a09437f0",
+ "downloads/powershell-command-reference.pdf": "d5911faa099361b0",
+ "downloads/subnetting-cheat-sheet.pdf": "0ba35d620f78889f"
 }

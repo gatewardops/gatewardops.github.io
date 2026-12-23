@@ -5,7 +5,6 @@
   "19d84aea17": "Download · Netzwerk",
   "f2a18be768": "Subnetting-Spickzettel",
   "991d43d9c5": "Jedes IPv4-Präfix von /32 bis /0 mit Maske, Wildcard und Hostanzahl, dazu Sonderbereiche und eine schnelle Methode, Subnetze von Hand zu berechnen. Passt im Querformat auf eine A4-Seite.",
-  "3ed9f1949d": "Drucken oder als PDF speichern",
   "fd72baaeb8": "Subnetting-Spickzettel</b><span>IPv4 · Präfix, Maske, Hosts",
   "964e073273": "Präfixlängen",
   "90eceb016c": "Präfix",
@@ -45,6 +44,14 @@
   "66725e6953": "Ein /31 hat weder Netz- noch Broadcast-Adresse (RFC 3021), auf Punkt-zu-Punkt-Verbindungen sind also beide Adressen nutzbar.",
   "7e731b4f19": "Jeder Schritt zu einer kürzeren Präfixlänge verdoppelt die Größe: Ein /23 sind zwei /24, ein /22 sind vier.",
   "39b087eed9": "Schnell eine Antwort nötig? Dafür gibt es den <a href=\"../tools/subnet.html\">Subnetzrechner</a>.",
-  "a7ea052411": "gatewardops.com · darf frei geteilt werden"
- }
+  "a7ea052411": "gatewardops.com · darf frei geteilt werden",
+  "98e5ef062b": "PDF herunterladen",
+  "5b221e9c2a": "Drucken"
+ },
+ "pairs": [
+  [
+   "href=\"subnetting-cheat-sheet.pdf\" download",
+   "href=\"/de/downloads/subnetting-cheat-sheet.pdf\" download=\"Subnetting-Spickzettel.pdf\""
+  ]
+ ]
 }

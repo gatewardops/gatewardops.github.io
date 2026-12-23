@@ -6,8 +6,6 @@
   "1290c32d11": "Alltägliche Linux-Befehle für Dateien, Suche, Rechte, Prozesse, Dienste, Netzwerk, Pakete und Archive auf einem druckbaren Blatt.",
   "3f08d29bed": "Download · Linux",
   "4e6f17de68": "Linux-Befehlsreferenz",
-  "c077f590f1": "Die Befehle, die man täglich braucht: Dateien, Suche, Rechte, Prozesse, Dienste, Netzwerk, Pakete und Archive. Passt auf zwei A4-Seiten.",
-  "3ed9f1949d": "Drucken oder als PDF speichern",
   "536bb27079": "Linux-Befehlsreferenz</b><span>Alltagsbefehle",
   "154f56c1a9": "Dateien und Ordner",
   "512b58c298": "Alle Dateien mit Größe und Rechten auflisten",
@@ -89,6 +87,15 @@
   "db61880b82": "Befehlsverlauf durchsuchen",
   "e9b35bf22a": "Den laufenden Befehl abbrechen",
   "4563085bf0": "Den letzten Befehl wiederholen, z. B. sudo !!",
-  "a7ea052411": "gatewardops.com · darf frei geteilt werden"
- }
+  "a7ea052411": "gatewardops.com · darf frei geteilt werden",
+  "98e5ef062b": "PDF herunterladen",
+  "5b221e9c2a": "Drucken",
+  "44d1ef5e1b": "Die Befehle, die man täglich braucht: Dateien, Suche, Rechte, Prozesse, Dienste, Netzwerk, Pakete und Archive. Eine A4-Seite zum Herunterladen oder Drucken."
+ },
+ "pairs": [
+  [
+   "href=\"linux-command-reference.pdf\" download",
+   "href=\"/de/downloads/linux-command-reference.pdf\" download=\"Linux-Befehlsreferenz.pdf\""
+  ]
+ ]
 }

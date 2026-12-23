@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerShell command reference — GatewardOps</title>
+<meta name="description" content="Everyday PowerShell commands for files, searching, processes, services, logs, networking, programs and scripts on one printable sheet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/downloads/powershell-command-reference.html">
+<meta property="og:title" content="PowerShell command reference">
+<meta property="og:description" content="Everyday PowerShell commands for files, searching, processes, services, logs, networking, programs and scripts on one printable sheet.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/downloads/powershell-command-reference.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: PowerShell command reference">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6eaec">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  @media (max-width: 560px) { .actions .btn { flex: 1 1 auto; padding: 11px 14px; } }
+  .sheet-title { display: none; }
+  .box { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; break-inside: avoid; }
+  .box p { margin: 0 0 8px; color: var(--text-dim); font-size: 15.5px; }
+  .box p:last-child { margin-bottom: 0; }
+  th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  td code { font-family: var(--font-mono); font-size: 13px; }
+  .print-foot { display: none; }
+  @media (max-width: 560px) { .box { padding: 14px; } th, td { padding: 5px 6px; } }
+  /* ===== Print: black on white, one sheet ===== */
+  @page { size: A4; margin: 11mm 12mm; }
+  @media print {
+    :root { --text: #111; --text-dim: #444; --line: #bbb; --line-soft: #ddd; --bg-raised: #fff; --accent: #5b21b6; }
+    body { background: #fff; color: #111; font-size: 10pt; line-height: 1.35; }
+    header.site, .page-head, footer, .actions, .skip { display: none !important; }
+    main { padding: 0; }
+    .wrap { max-width: none; padding: 0; }
+    .sheet-title { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #111; padding-bottom: 4px; margin-bottom: 8px; }
+    .sheet-title b { font-size: 15pt; letter-spacing: -.01em; }
+    .sheet-title span { font-family: var(--font-mono); font-size: 8pt; color: #444; }
+    .box { border: 1px solid #bbb; border-radius: 4px; padding: 6px 8px; }
+    .box p { font-size: 8.5pt; margin-bottom: 4px; color: #333; }
+    h2 { font-size: 10.5pt; margin-bottom: 4px; }
+    table { font-size: 8.5pt; }
+    th, td { padding: 1.6pt 4pt; }
+    th { font-size: 8pt; color: #333; }
+    td code { font-size: 8pt; }
+    a { color: #111; text-decoration: none; }
+    .print-foot { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 7.5pt; color: #555; text-align: right; }
+  }
+  .cols { display: block; columns: 2 380px; column-gap: 16px; }
+  .cols .box { margin: 0 0 16px; display: inline-block; width: 100%; }
+  .cols td:first-child { white-space: nowrap; padding-right: 14px; }
+  .cols td code { color: var(--accent); }
+  .cols .long code { display: block; width: 0; min-width: 100%; white-space: normal; } .cols .long span { display: inline-block; } /* breaks here instead of widening the column */
+  @media screen and (max-width: 560px) { /* the command above its explanation, so commands stay in one piece */
+    .cols tr { display: block; padding: 6px 0; border-bottom: 1px solid var(--line-soft); } .cols tr:last-child { border: 0; padding-bottom: 0; }
+    .cols td, .cols td:first-child { display: block; padding: 0; border: 0; } .cols td:last-child { color: var(--text-dim); }
+    .cols td code { font-size: 14px; } .cols .long code { width: auto; }
+  }
+  @media print { /* tight enough for one page, also on the shorter US Letter paper */
+    .cols { columns: 2; column-gap: 8px; padding-right: 1px; } .cols .box { margin: 0 0 5px; padding: 4px 8px 2px; }
+    .cols h2 { font-size: 10pt; margin-bottom: 1px; } .cols table { font-size: 8pt; line-height: 1.2; }
+    .cols td, .cols td:first-child { padding: .9pt 6pt .9pt 0; } .cols td:last-child { padding-right: 0; } .cols tr:last-child td { border: 0; }
+    .cols td code { color: #111; font-size: 7.4pt; font-weight: 500; }
+    .sheet-title { margin-bottom: 6px; padding-bottom: 2px; } .print-foot { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="GatewardOps home"><svg viewBox="7 11 34 29" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/><path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>gatewardops</a>
+    <nav aria-label="Main"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#news">News</a></nav>
+    <div class="head-tools">
+      <button type="button" class="search-open" aria-label="Search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button type="button" class="theme-switch" aria-label="Switch to night"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button>
+      <a class="lang-switch" href="/de/downloads/powershell-command-reference.html" hreflang="de" lang="de" title="Deutsche Version">DE</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Download · Windows</p>
+    <h1>PowerShell command reference</h1>
+    <p class="lead">The commands you reach for every day in the PowerShell that comes with Windows: files, searching, processes, services, networking and scripts. One A4 page to download or print.</p>
+    <div class="actions">
+      <a class="btn" href="powershell-command-reference.pdf" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download PDF</a>
+      <button class="btn btn-ghost" type="button" onclick="window.print()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Print</button>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="sheet-title"><b>PowerShell command reference</b><span>everyday commands</span></div>
+  <div class="cols">
+    <section class="box" aria-labelledby="l0">
+      <h2 id="l0">Finding help</h2>
+      <table>
+        <tbody>
+          <tr><td><code>Get-Command *service*</code></td><td>Find commands by name</td></tr>
+          <tr><td><code>Get-Help Get-Service -Online</code></td><td>Open the help in the browser</td></tr>
+          <tr><td><code>Get-Service | Get-Member</code></td><td>What a result contains and can do</td></tr>
+          <tr><td><code>Get-Alias ls</code></td><td>Which command ls stands for</td></tr>
+          <tr><td><code>$PSVersionTable</code></td><td>PowerShell version</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l1">
+      <h2 id="l1">Files and folders</h2>
+      <table>
+        <tbody>
+          <tr><td><code>Get-ChildItem -Force</code></td><td>All files, hidden ones too (ls)</td></tr>
+          <tr><td><code>Set-Location C:\Temp</code></td><td>Go to a folder (cd)</td></tr>
+          <tr><td><code>mkdir a\b\c</code></td><td>Create nested folders</td></tr>
+          <tr><td><code>Copy-Item src dst -Recurse</code></td><td>Copy a folder</td></tr>
+          <tr><td><code>Move-Item old new</code></td><td>Move or rename</td></tr>
+          <tr><td><code>Remove-Item folder -Recurse</code></td><td>Delete a folder (no undo)</td></tr>
+          <tr><td><code>Test-Path file</code></td><td>Check whether a file exists</td></tr>
+          <tr><td><code>Compress-Archive folder a.zip</code></td><td>Create a zip file</td></tr>
+          <tr><td><code>Expand-Archive a.zip folder</code></td><td>Extract a zip file</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l2">
+      <h2 id="l2">Reading and searching</h2>
+      <table>
+        <tbody>
+          <tr><td><code>Get-Content file -Head 20</code></td><td>First 20 lines</td></tr>
+          <tr><td><code>Get-Content file -Tail 9 -Wait</code></td><td>Follow a log as it grows</td></tr>
+          <tr><td><code>Select-String 'text' *.log</code></td><td>Find text in files</td></tr>
+          <tr><td><code>Get-ChildItem *.log -Recurse</code></td><td>Find files by name</td></tr>
+          <tr><td><code>Get-FileHash file</code></td><td>SHA-256 checksum</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l3">
+      <h2 id="l3">Working with results</h2>
+      <table>
+        <tbody>
+          <tr><td><code>Get-Process | Out-GridView</code></td><td>Show as a table in a window</td></tr>
+          <tr><td><code>| Where-Object CPU -gt 100</code></td><td>Keep only what matches</td></tr>
+          <tr><td><code>| Sort-Object CPU -Descending</code></td><td>Sort, largest first</td></tr>
+          <tr><td><code>| Select-Object -First 5</code></td><td>Only the first five</td></tr>
+          <tr><td><code>| Select-Object Name, Id</code></td><td>Only these columns</td></tr>
+          <tr><td><code>| Format-List *</code></td><td>Show every detail</td></tr>
+          <tr><td><code>| Measure-Object</code></td><td>Count the results</td></tr>
+          <tr><td><code>| ForEach-Object { $_.Name }</code></td><td>Do something with each result</td></tr>
+          <tr><td><code>| Export-Csv list.csv -NoType</code></td><td>Save as a CSV file</td></tr>
+          <tr><td><code>| Set-Clipboard</code></td><td>Copy to the clipboard</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l4">
+      <h2 id="l4">Processes</h2>
+      <table>
+        <tbody>
+          <tr><td><code>Get-Process</code></td><td>All running processes</td></tr>
+          <tr><td><code>Stop-Process -Name notepad</code></td><td>End a program without saving</td></tr>
+          <tr><td><code>Stop-Process -Id 1234</code></td><td>End one process</td></tr>
+          <tr><td class="long"><code>Start-Process powershell <span>-Verb RunAs</span></code></td><td>Open PowerShell as administrator</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l5">
+      <h2 id="l5">Services and logs</h2>
+      <table>
+        <tbody>
+          <tr><td><code>Get-Service</code></td><td>All services and their state</td></tr>
+          <tr><td><code>Restart-Service Spooler</code></td><td>Restart a service (admin)</td></tr>
+          <tr><td class="long"><code>Set-Service Spooler <span>-StartupType Automatic</span></code></td><td>Start a service with Windows (admin)</td></tr>
+          <tr><td class="long"><code>Get-WinEvent System <span>-MaxEvents 20</span></code></td><td>Latest entries in the system log</td></tr>
+          <tr><td class="long"><code>Get-WinEvent <span>@{LogName='System'; Level=2}</span></code></td><td>Errors in the system log</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l6">
+      <h2 id="l6">System and disks</h2>
+      <table>
+        <tbody>
+          <tr><td><code>Get-ComputerInfo Os*</code></td><td>Windows version, last start and more</td></tr>
+          <tr><td><code>Get-Volume</code></td><td>Free space per drive</td></tr>
+          <tr><td><code>Get-PhysicalDisk</code></td><td>Disks and their health</td></tr>
+          <tr><td><code>Get-HotFix</code></td><td>Installed Windows updates</td></tr>
+          <tr><td><code>sfc /scannow</code></td><td>Check and repair Windows files (admin)</td></tr>
+          <tr><td><code>Restart-Computer</code></td><td>Restart the computer at once</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l7">
+      <h2 id="l7">Networking</h2>
+      <table>
+        <tbody>
+          <tr><td><code>Get-NetIPConfiguration</code></td><td>IP addresses, gateway, DNS servers</td></tr>
+          <tr><td><code>Get-NetAdapter</code></td><td>Network adapters and their speed</td></tr>
+          <tr><td><code>Test-Connection host</code></td><td>Send four pings</td></tr>
+          <tr><td class="long"><code>Test-NetConnection host <span>-Port 443</span></code></td><td>Check whether a port is open</td></tr>
+          <tr><td><code>Resolve-DnsName example.com</code></td><td>DNS lookup</td></tr>
+          <tr><td><code>Clear-DnsClientCache</code></td><td>Empty the DNS cache</td></tr>
+          <tr><td class="long"><code>Get-NetTCPConnection <span>-State Listen</span></code></td><td>Listening ports, with process ID</td></tr>
+          <tr><td class="long"><code>Invoke-WebRequest url <span>-OutFile file</span></code></td><td>Download a file</td></tr>
+          <tr><td><code>Enter-PSSession host</code></td><td>Log in to a remote Windows PC</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l8">
+      <h2 id="l8">Programs (winget)</h2>
+      <table>
+        <tbody>
+          <tr><td><code>winget search name</code></td><td>Find a program</td></tr>
+          <tr><td><code>winget install name</code></td><td>Install it</td></tr>
+          <tr><td><code>winget upgrade --all</code></td><td>Update everything</td></tr>
+          <tr><td><code>winget list</code></td><td>Installed programs</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l9">
+      <h2 id="l9">Users and permissions</h2>
+      <table>
+        <tbody>
+          <tr><td><code>whoami /all</code></td><td>Current user, groups and rights</td></tr>
+          <tr><td><code>Get-LocalUser</code></td><td>Local user accounts</td></tr>
+          <tr><td><code>New-LocalUser name</code></td><td>Create a local user (admin)</td></tr>
+          <tr><td class="long"><code>Get-LocalGroupMember <span>-SID S-1-5-32-544</span></code></td><td>Who is an administrator</td></tr>
+          <tr><td><code>Get-Acl file | Format-List</code></td><td>Permissions of a file or folder</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l10">
+      <h2 id="l10">Scripts</h2>
+      <table>
+        <tbody>
+          <tr><td><code>.\script.ps1</code></td><td>Run a script</td></tr>
+          <tr><td><code>Get-ExecutionPolicy -List</code></td><td>Which scripts may run</td></tr>
+          <tr><td class="long"><code>Set-ExecutionPolicy <span>RemoteSigned CurrentUser</span></code></td><td>Allow your own scripts</td></tr>
+          <tr><td><code>Unblock-File script.ps1</code></td><td>Allow a downloaded script you trust</td></tr>
+          <tr><td><code>cmd -WhatIf</code></td><td>Only show what would happen</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="box" aria-labelledby="l11">
+      <h2 id="l11">Shell shortcuts</h2>
+      <table>
+        <tbody>
+          <tr><td><code>$x = cmd</code></td><td>Keep a result in a variable</td></tr>
+          <tr><td><code>a | b</code></td><td>Pass the results of a to b</td></tr>
+          <tr><td><code>cmd &gt; file</code></td><td>Write output to a file (&gt;&gt; appends)</td></tr>
+          <tr><td><code>Tab</code></td><td>Complete commands, options and paths</td></tr>
+          <tr><td><code>Ctrl+R</code></td><td>Search command history</td></tr>
+          <tr><td><code>Ctrl+C</code></td><td>Stop the running command</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <p class="print-foot">gatewardops.com · free to share</p>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Static site on GitHub Pages. No cookies, no analytics.</span>
+    <nav aria-label="Footer"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#downloads">Downloads</a><a href="/privacy.html">Privacy</a><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

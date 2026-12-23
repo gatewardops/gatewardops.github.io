@@ -1,11 +1,11 @@
 name: Preview images
 
-# Draws the link-preview pictures and the app icons with scripts/images/render.py. Runs when the
-# design or the names of the pages (PAGES in assets/site.js) may have changed, and draws only what did.
+# Draws the link-preview pictures, the app icons and the PDFs of the printable sheets with
+# scripts/images/render.py. Runs when one of them may have changed, and draws only what did.
 on:
   push:
     branches: [main]
-    paths: ["scripts/images/**", "assets/site.js", "assets/fonts/**", ".github/workflows/images.yml"]
+    paths: ["scripts/images/**", "assets/site.js", "assets/fonts/**", "downloads/*.html", "i18n/de/downloads/**", ".github/workflows/images.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Build the German pages (the "German pages" workflow commits them)
+        run: python scripts/build_i18n.py
       - name: Is there anything to draw?
         id: look
         run: python scripts/images/render.py --check || echo "draw=yes" >> "$GITHUB_OUTPUT"
@@ -40,7 +42,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A assets/og assets/*.png scripts/images/rendered.json
+          git add -A assets/og assets/*.png 'downloads/*.pdf' 'de/downloads/*.pdf' scripts/images/rendered.json
+          git checkout -- de sitemap.xml
           if git diff --cached --quiet; then
             echo "No changes."
           else

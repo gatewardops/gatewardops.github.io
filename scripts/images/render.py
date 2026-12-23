@@ -1,10 +1,12 @@
-"""Draws the link-preview pictures and the app icons.
+"""Draws the link-preview pictures, the app icons and the PDFs of the printable sheets.
 
   assets/og.png, assets/og-de.png     the two home pages (texts in PREVIEWS below)
   assets/og/...                       every other page: name, short text and group from PAGES in assets/site.js
   assets/icon-*.png, apple-touch-icon.png
+  downloads/*.pdf, de/downloads/*.pdf the sheets as they print; each has to fit on one page
 
-rendered.json remembers from which content each picture was drawn, so only changed ones are drawn again.
+rendered.json remembers from which content each file was made, so only changed ones are made again.
+After a change to the print styles in assets/site.css, delete the PDFs and run this.
 The workflow .github/workflows/images.yml runs this on GitHub and commits the pictures.
 By hand: pip install playwright pillow, python -m playwright install chromium, then python scripts/images/render.py.
 `--check` only lists pictures that need drawing and needs nothing installed.
@@ -108,9 +110,28 @@ def jobs():
             lang=lang, gate=GATE, fonts=font, extra=PAGE_CSS, line=html.escape(name), sub=html.escape(text), tapes=f"<b>{html.escape(group)}</b>", size=132)}
     for name, (size, style) in ICONS.items():
         out["assets/" + name] = {"kind": "icon", "size": (size, size), "html": icon_html(size, style), "clear": style == "round"}
+    for page in sorted([*ROOT.glob("downloads/*.html"), *ROOT.glob("de/downloads/*.html")]):
+        text, path = page.read_text(encoding="utf-8"), page.relative_to(ROOT).as_posix()
+        out[path[:-5] + ".pdf"] = {"kind": "sheet", "page": path, "html": "".join(re.findall(r"<title>.*?</title>|<style>.*?</style>|<main.*?</main>", text, re.S))}
     for job in out.values():
         job["hash"] = hashlib.sha256((job["html"] + (FIT if job["kind"] == "page" else "")).encode()).hexdigest()[:16]
     return out
+
+
+async def print_sheet(browser, name, page_path):
+    """The page as a PDF. Every file comes from this folder, nothing from the network."""
+    async def local(route):
+        file = ROOT / route.request.url.split("/", 3)[3].split("?")[0]
+        await (route.fulfill(path=file) if file.is_file() else route.abort())
+    context = await browser.new_context(java_script_enabled=False)
+    await context.route("**/*", local)
+    page = await context.new_page()
+    await page.goto("https://gatewardops.com/" + page_path, wait_until="load")
+    pdf = await page.pdf(prefer_css_page_size=True, print_background=True, tagged=True)
+    await context.close()
+    if len(re.findall(rb"/Type\s*/Page\b", pdf)) != 1:
+        raise SystemExit(f"{name}: the sheet doesn't fit on one page.")
+    (ROOT / name).write_bytes(pdf)
 
 
 async def draw(todo):
@@ -122,6 +143,10 @@ async def draw(todo):
             page = await browser.new_page()
             while queue:
                 name, job = queue.pop()
+                if job["kind"] == "sheet":
+                    await print_sheet(browser, name, job["page"])
+                    print("printed " + name)
+                    continue
                 await page.set_viewport_size({"width": job["size"][0], "height": job["size"][1]})
                 await page.set_content(job["html"], wait_until="load")
                 await page.evaluate("document.fonts.ready")
@@ -142,6 +167,8 @@ def smaller(todo):
     except ImportError:
         return
     for name, job in todo.items():
+        if job["kind"] == "sheet":
+            continue
         picture = Image.open(ROOT / name)
         if job["kind"] == "page":
             picture = picture.convert("RGB").quantize(64, dither=Image.Dither.NONE)
@@ -164,7 +191,7 @@ def main():
         f.unlink()
         print("removed " + f.relative_to(ROOT).as_posix())
     LIST.write_bytes((json.dumps({n: j["hash"] for n, j in sorted(everything.items())}, indent=1) + "\n").encode())
-    print(f"{len(todo)} of {len(everything)} pictures drawn")
+    print(f"{len(todo)} of {len(everything)} files drawn")
     return 0
 
 

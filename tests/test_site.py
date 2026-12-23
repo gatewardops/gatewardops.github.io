@@ -117,6 +117,15 @@ class Previews(unittest.TestCase):
                     head = f.read(24)
                 self.assertEqual(struct.unpack(">II", head[16:24]), (1200, 630))
 
+    def test_sheets(self):
+        """Every printable sheet has a PDF of one page in both languages, without details about who made it."""
+        for page in PUBLIC:
+            if "downloads/" in page:
+                with self.subTest(page=page), open(os.path.join(ROOT, page[:-5] + ".pdf"), "rb") as f:
+                    pdf = f.read()
+                    self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", pdf)), 1)
+                    self.assertNotIn(b"/Author", pdf)
+
     def test_pictures(self):
         known = json.loads(read("scripts/images/rendered.json"))
         self.assertEqual({n: j["hash"] for n, j in render.jobs().items()}, known, "run python scripts/images/render.py")

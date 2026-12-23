@@ -12,13 +12,13 @@ Source for [gatewardops.com](https://gatewardops.com): practical IT tools that r
 | `assets/home.js` | The home page: the big field, the contact address and the news. |
 | `assets/fonts/` | Barlow and Barlow Condensed (SIL Open Font License), served from the site so nothing is loaded from Google. |
 | `guides/` | Step-by-step guides as standalone HTML pages. |
-| `downloads/` | Scripts offered for download (the SHA-256 of each is shown on the home page) and printable cheat sheets. |
+| `downloads/` | Scripts offered for download (the SHA-256 of each is shown on the home page) and printable cheat sheets, each on one page and with a ready-made PDF. |
 | `data/news.json` | Daily headlines, written automatically. Don't edit it by hand. |
 | `scripts/fetch_news.py` | Picks the day's three most talked-about stories from public RSS/Atom feeds and Hacker News. Python standard library only. |
 | `.github/workflows/news.yml` | Runs the script every night and commits the result. |
 | `scripts/build_i18n.py`, `i18n/de/` | Builds the German pages in `de/` from the English ones. Don't edit those by hand, except `de/index.html`. |
 | `scripts/csp.py` | Writes the Content Security Policy into every page. |
-| `scripts/previews.py`, `scripts/images/render.py` | Link previews: the tags in every page, and the pictures in `assets/og/`. |
+| `scripts/previews.py`, `scripts/images/render.py` | Link previews: the tags in every page, and the pictures in `assets/og/`. `render.py` also makes the PDFs in `downloads/`. |
 | `tests/` | Automatic tests, run on every push. |
 | `CNAME` | Custom domain for GitHub Pages. |
 | `.nojekyll` | Serves the files as they are, without a Jekyll build. |

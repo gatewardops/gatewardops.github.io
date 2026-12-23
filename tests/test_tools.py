@@ -4,6 +4,7 @@ Needs Playwright: pip install playwright, python -m playwright install chromium.
 Nothing outside this computer is contacted, so lookups (DNS, speed, IP) are only opened, not run.
 """
 import base64
+import re
 import unittest
 
 from playwright.sync_api import sync_playwright
@@ -143,6 +144,23 @@ class Tools(Browser):
                 page.locator("main textarea").first.fill(text)
                 page.wait_for_function("w => document.querySelector('main').innerText.includes(w)", arg=words, timeout=5000)
             self.assertIn("12345678901234567890", page.inner_text("main"))
+
+
+class Sheets(Browser):
+    def test_one_page(self):
+        """Printed from the browser, every sheet fits on one page: on A4 and US Letter, also with a wide font for the commands."""
+        margin = {"top": "11mm", "bottom": "11mm", "left": "12mm", "right": "12mm"}
+        for path in PAGES:
+            if "downloads/" not in path:
+                continue
+            page = self.open(path)
+            wide = "landscape" in page.content()
+            for font in (":root {}", ':root { --font-mono: "Courier New", "DejaVu Sans Mono", monospace !important; }'):
+                page.add_style_tag(content=font)
+                for paper in ("A4", "Letter"):
+                    with self.subTest(path=path, paper=paper, font=font):
+                        pdf = page.pdf(format=paper, landscape=wide, margin=margin)
+                        self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", pdf)), 1)
 
 
 class Home(Browser):

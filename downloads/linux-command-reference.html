@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 <style>
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  @media (max-width: 560px) { .actions .btn { flex: 1 1 auto; padding: 11px 14px; } }
   .sheet-title { display: none; }
   .box { background: var(--bg-raised); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; break-inside: avoid; }
   .box p { margin: 0 0 8px; color: var(--text-dim); font-size: 15.5px; }
@@ -58,8 +59,19 @@
   .cols .box { margin: 0 0 16px; display: inline-block; width: 100%; }
   .cols td:first-child { white-space: nowrap; padding-right: 14px; }
   .cols td code { color: var(--accent); }
-  @media (max-width: 560px) { .cols td:first-child { white-space: normal; overflow-wrap: anywhere; } }
-  @media print { .cols { columns: 2; column-gap: 8px; } .cols .box { margin: 0 0 7px; } .cols td code { color: #111; font-weight: 500; } }
+  .cols .long code { display: block; width: 0; min-width: 100%; white-space: normal; } .cols .long span { display: inline-block; } /* breaks here instead of widening the column */
+  @media screen and (max-width: 560px) { /* the command above its explanation, so commands stay in one piece */
+    .cols tr { display: block; padding: 6px 0; border-bottom: 1px solid var(--line-soft); } .cols tr:last-child { border: 0; padding-bottom: 0; }
+    .cols td, .cols td:first-child { display: block; padding: 0; border: 0; } .cols td:last-child { color: var(--text-dim); }
+    .cols td code { font-size: 14px; } .cols .long code { width: auto; }
+  }
+  @media print { /* tight enough for one page, also on the shorter US Letter paper */
+    .cols { columns: 2; column-gap: 8px; padding-right: 1px; } .cols .box { margin: 0 0 5px; padding: 4px 8px 2px; }
+    .cols h2 { font-size: 10pt; margin-bottom: 1px; } .cols table { font-size: 8pt; line-height: 1.2; }
+    .cols td, .cols td:first-child { padding: .9pt 6pt .9pt 0; } .cols td:last-child { padding-right: 0; } .cols tr:last-child td { border: 0; }
+    .cols td code { color: #111; font-size: 7.4pt; font-weight: 500; }
+    .sheet-title { margin-bottom: 6px; padding-bottom: 2px; } .print-foot { margin: 0; }
+  }
 </style>
 </head>
 <body>
@@ -81,9 +93,10 @@
   <div class="wrap">
     <p class="eyebrow">Download · Linux</p>
     <h1>Linux command reference</h1>
-    <p class="lead">The commands you reach for every day: files, searching, permissions, processes, services, networking, packages and archives. Prints on two A4 pages.</p>
+    <p class="lead">The commands you reach for every day: files, searching, permissions, processes, services, networking, packages and archives. One A4 page to download or print.</p>
     <div class="actions">
-      <button class="btn" type="button" onclick="window.print()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Print or save as PDF</button>
+      <a class="btn" href="linux-command-reference.pdf" download><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download PDF</a>
+      <button class="btn btn-ghost" type="button" onclick="window.print()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>Print</button>
     </div>
   </div>
 </div>
@@ -175,7 +188,7 @@
         <tbody>
           <tr><td><code>systemctl status nginx</code></td><td>State and recent log lines of a service</td></tr>
           <tr><td><code>sudo systemctl restart nginx</code></td><td>Restart a service (also start, stop)</td></tr>
-          <tr><td><code>sudo systemctl enable --now nginx</code></td><td>Start now and at every boot</td></tr>
+          <tr><td class="long"><code>sudo systemctl enable <span>--now nginx</span></code></td><td>Start now and at every boot</td></tr>
           <tr><td><code>journalctl -u nginx -f</code></td><td>Follow the log of one service</td></tr>
           <tr><td><code>journalctl -b -p err</code></td><td>Errors since the last boot</td></tr>
         </tbody>
@@ -201,7 +214,7 @@
       <h2 id="l8">Packages</h2>
       <table>
         <tbody>
-          <tr><td><code>sudo apt update &amp;&amp; sudo apt upgrade</code></td><td>Debian / Ubuntu: update everything</td></tr>
+          <tr><td class="long"><code>sudo apt update &amp;&amp; <span>sudo apt upgrade</span></code></td><td>Debian / Ubuntu: update everything</td></tr>
           <tr><td><code>sudo apt install pkg</code></td><td>Debian / Ubuntu: install a package</td></tr>
           <tr><td><code>sudo dnf upgrade</code></td><td>Fedora / RHEL: update everything</td></tr>
           <tr><td><code>sudo dnf install pkg</code></td><td>Fedora / RHEL: install a package</td></tr>

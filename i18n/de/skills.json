@@ -17,7 +17,7 @@
   "7e7a893a1d": "Linux-Befehlszeile, Rechte, geplante Aufgaben</span><span class=\"see\"><a href=\"downloads/linux-command-reference.html\">Linux-Befehlsreferenz</a><a href=\"tools/chmod.html\">chmod-Rechner</a><a href=\"tools/cron.html\">Cron-Erklärer",
   "a15fde5173": "Automatisierung",
   "a8e6919b62": "Python und GitHub Actions: eine News-Seite, die sich jeden Morgen selbst aktualisiert</span><span class=\"see\"><a href=\"guides/automating-daily-news.html\">So ist sie gebaut",
-  "b847f976d1": "PowerShell für den Support-Alltag</span><span class=\"see\"><a href=\"https://github.com/gatewardops/gatewardops.github.io/blob/main/downloads/network-diagnostics.ps1\">Quelltext des Skripts",
+  "9f0b1c9acd": "PowerShell für den Support-Alltag</span><span class=\"see\"><a href=\"https://github.com/gatewardops/gatewardops.github.io/blob/main/downloads/network-diagnostics.ps1\">Quelltext des Skripts</a><a href=\"downloads/powershell-command-reference.html\">PowerShell-Befehlsreferenz",
   "48d1798046": "HTML, CSS und JavaScript ohne Framework, auf Smartphone und Computer</span><span class=\"see\"><a href=\"https://github.com/gatewardops/gatewardops.github.io\">Quellcode auf GitHub",
   "114a75468b": "Hosting, Domain und DNS einrichten</span><span class=\"see\"><a href=\"guides/custom-domain-github-pages.html\">Anleitung zur eigenen Domain",
   "baf534c9a1": "Tempo, Barrierefreiheit und Tests, mit gemessenen Ergebnissen</span><span class=\"see\"><a href=\"projects/website.html#quality\">gatewardops.com aufbauen",
