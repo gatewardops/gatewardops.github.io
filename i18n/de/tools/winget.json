@@ -1,0 +1,20 @@
+{
+ "seg": {
+  "501fadd4ed": "Programme für Windows installieren — GatewardOps",
+  "1cbb05a6b7": "Programme für einen neuen Windows-PC ankreuzen und einen einzigen winget-Befehl kopieren, der alle direkt vom Hersteller installiert.",
+  "6eef813696": "Programme für Windows installieren",
+  "ab14d0a7db": "Programme",
+  "d1503bad78": "Für zu Hause",
+  "8775e7de7d": "Fürs Büro",
+  "949a29cd83": "Für die IT",
+  "719ea396ad": "Leeren",
+  "07b3961e0b": "Alle Lizenzen annehmen",
+  "8901895fb1": "Befehl",
+  "61b76567ea": "Öffnen Sie das Startmenü, tippen Sie <code>cmd</code>, drücken Sie die Eingabetaste, fügen Sie den Befehl ein und drücken Sie sie noch einmal. Bei manchen Programmen fragt Windows nach Ihrer Erlaubnis. Hat ein Programm eigene Bedingungen, zeigt winget sie und fragt nach, außer Sie kreuzen „Alle Lizenzen annehmen“ an.",
+  "22149947ab": "winget ist Microsofts eigenes Installationsprogramm und gehört zu Windows 10 und 11. Es lädt jedes Programm beim Hersteller und prüft, ob die Datei unverändert ist.",
+  "792c8d3f07": "„winget“ wird nicht gefunden? Installieren oder aktualisieren Sie den <strong>App-Installer</strong> aus dem Microsoft Store.",
+  "499e38cc43": "Später aktualisiert <code>winget upgrade --all</code> alles auf einmal.",
+  "30c7262cd3": "Etwas fehlt? <code>winget search name</code> findet Tausende weitere.",
+  "7aeab7e4be": "Einige Programme sind nur für private Nutzung kostenlos, zum Beispiel TeamViewer und TreeSize Free. Ihre Auswahl wird nirgendwohin gesendet."
+ }
+}

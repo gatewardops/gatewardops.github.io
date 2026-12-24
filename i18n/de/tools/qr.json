@@ -1,8 +1,5 @@
 {
  "seg": {
-  "90e46c19f2": "QR-Code-Generator — GatewardOps",
-  "562a7e06f4": "QR-Codes für Links, WLAN-Zugänge, Kontaktkarten, E-Mails, Telefonnummern und SMS erstellen. Download als PNG oder SVG. Erstellt im Browser; nichts wird hochgeladen.",
-  "cd101fc234": "QR-Code-Generator",
   "69cd53ba45": "Inhalt des QR-Codes",
   "795b02cc83": "Link oder Text",
   "780ff71c8f": "WLAN",
@@ -48,7 +45,18 @@
   "8b1a6c52f7": "WLAN-Codes nutzen das verbreitete <code>WIFI:</code>-Format, das die Kameras von iPhone und Android verstehen. Kontakt-Codes nutzen vCard 3.0.",
   "04048661d3": "Dunkle Module auf hellem Hintergrund mit gutem Kontrast verwenden und den weißen Rand um den Code lassen: Viele Scanner brauchen ihn. SVG bleibt in jeder Druckgröße scharf.",
   "7f36e61b8a": "QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED.",
-  "42108d5666": "Internationales Format, z. B. +49 30 1234567."
+  "42108d5666": "Internationales Format, z. B. +49 30 1234567.",
+  "7e09f4f8d6": "QR-Codes erstellen und lesen — GatewardOps",
+  "73c091c489": "QR-Codes erstellen und lesen",
+  "62ebc2fbdc": "QR-Codes für Links, WLAN, Kontakte, E-Mails und Telefonnummern erstellen oder einen Code aus einem Bild oder mit der Kamera lesen, bevor Sie ihn öffnen. Nichts wird hochgeladen.",
+  "c0bdc3a9a1": "Code lesen",
+  "5d7414ef1b": "Bild oder Kamera",
+  "676cb3712f": "Bild mit QR-Code ablegen oder einfügen",
+  "dccdf47613": "Bild auswählen",
+  "d0dc98235c": "Kamera verwenden",
+  "1dde321ed5": "Kamerabild",
+  "5df86e8a45": "Kamera ausschalten",
+  "284b601046": "Lesen:</strong> Sie sehen, was in einem Code steckt, bevor Sie ihn öffnen. Das Bild bleibt auf Ihrem Gerät. Dafür wird die quelloffene Bibliothek jsQR von cdnjs geladen; sie erhält nichts davon."
  },
  "pairs": [
   [

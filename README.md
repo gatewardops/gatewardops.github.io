@@ -33,8 +33,9 @@ The field on the home page recognises what is typed, pasted or dropped and offer
 
 - Windows error codes (`0x80070005`, `-2147024891`, `1603`, `CRITICAL_PROCESS_DIED`) with their meaning
 - IPv4 networks with the number of hosts and the range, IPv6 addresses, domains, web and email addresses
+- whole links, also several in a pasted text: they go to the link check first
 - file permissions (`755`, `rwxr-xr-x`), cron schedules, Unix timestamps, checksums, JSON and JWTs
-- pasted email headers, certificates and parts of a log
+- pasted email headers, certificates, DMARC reports and parts of a log
 - files of any kind; PDFs, photos, Word documents, certificates, saved emails and logs get the actions that fit them
 - anything else searches the tools, guides and downloads
 
@@ -57,6 +58,8 @@ Besides the tools there is a page for employers (`skills.html`) that links each 
 - **Sign a PDF** (`tools/sign.html`): draw a signature, place it with an optional date and save, also on turned pages. Uses pdf-lib and PDF.js.
 - **PDF tools** (`tools/pdf.html`): merge, split, compress and organize PDFs in the browser, using pdf-lib and PDF.js from cdnjs.
 - **DNS lookup** (`tools/dns.html`): DNS records, email-setup check and reverse lookups via DNS over HTTPS (Cloudflare or Google).
+- **Link check** (`tools/link.html`): takes a link, or every link in a pasted email, apart without opening it. Marks the part of the address that counts, warns about imitated names, look-alike letters (its own Punycode decoder), hidden targets, short links and risky files, follows known redirect services such as Outlook Safe Links in the text of the address, and removes tracking parameters.
+- **DMARC report reader** (`tools/dmarc.html`): adds up aggregate reports (XML, GZ, ZIP or a saved email, read by its own ZIP and MIME code) into one table by sender, with the failures first. Names of the servers are looked up via DNS over HTTPS only on click.
 - **Domain security check** (`tools/domain-check.html`): grades a domain's SPF (including the 10-lookup limit), DKIM, DMARC, CAA, DNSSEC, HTTPS and MTA-STS via DNS over HTTPS, and shows the record that fixes each gap.
 - **chmod calculator** (`tools/chmod.html`): Linux permissions between checkboxes, octal and symbolic modes, with special bits and a umask helper.
 - **Password generator** (`tools/password.html`): random passwords and passphrases (BIP-39 word list, MIT licence) using `crypto.getRandomValues`, with a strength estimate.
@@ -64,8 +67,9 @@ Besides the tools there is a page for employers (`skills.html`) that links each 
 - **Shutdown timer** (`tools/shutdown.html`): builds the command to shut down, restart, sleep, hibernate or sign out on Windows, macOS or Linux after a countdown or at a set time, plus the command to cancel it.
 - **Windows error code lookup** (`tools/winerror.html`): about 230 curated Win32, HRESULT, NTSTATUS and blue screen stop codes with plain-language meaning and first steps (data in `assets/winerror-en.json` and `assets/winerror-de.json`); unknown codes are decoded into severity, facility and code.
 - **IPv6 subnet calculator** (`tools/ipv6.html`): network, range, size, address type, reverse DNS zone, EUI-64 detection and subnet splitting, with RFC 5952 address formatting.
+- **Install builder for Windows** (`tools/winget.html`): tick programs and copy one `winget` command that installs them all. Every ID was looked up in the winget catalogue.
 - **Cron explainer** (`tools/cron.html`): plain-English description of a crontab schedule (Vixie/cronie rules, including the day-of-month OR day-of-week rule), field breakdown and next run times in any time zone.
-- **QR code generator** (`tools/qr.html`): links, Wi-Fi, vCard contacts, email, phone and SMS, with PNG and SVG download. The QR encoder (all 40 versions, L/M/Q/H, Reed-Solomon, mask selection) is written from scratch for this site and tested by decoding with OpenCV.
+- **QR code generator and reader** (`tools/qr.html`): links, Wi-Fi, vCard contacts, email, phone and SMS, with PNG and SVG download. Reads codes from a picture or the camera (the browser's own detector, otherwise jsQR from cdnjs) and shows the content without opening it. The QR encoder (all 40 versions, L/M/Q/H, Reed-Solomon, mask selection) is written from scratch for this site and tested by decoding with OpenCV.
 - **Internet speed test** (`tools/speed.html`): download, upload, ping, jitter and ping under load against Cloudflare's speed test servers (`speed.cloudflare.com`), several parallel streams with a warm-up period that is not counted, and a plain-language verdict on what the connection is good for. English and German texts are both in the page script.
 - **What's my IP** (`tools/myip.html`): public IPv4 and IPv6 via Cloudflare's trace endpoint over forced IPv4/IPv6, reverse DNS over DoH, optional provider and location lookup (ipwho.is, only on click), browser and device details, and a copyable summary for IT support.
 - **Image compressor** (`tools/image.html`): resize and re-encode to JPG, WebP or PNG in the browser; reports and removes EXIF data such as GPS, keeps orientation, strips metadata losslessly when re-encoding would not help, and downloads several images as a ZIP.
@@ -75,7 +79,7 @@ Besides the tools there is a page for employers (`skills.html`) that links each 
 - **JSON formatter** (`tools/json.html`): its own strict parser gives the exact line and column of errors with a plain-language reason; a lenient mode repairs comments, trailing commas, single and smart quotes, unquoted keys and Python literals. Numbers are kept exactly as written (no rounding of 64-bit IDs). Formatted, minified and tree views, sorted keys, duplicate-key warnings.
 - **Text compare** (`tools/diff.html`): Myers line diff (prefix/suffix trimmed, capped for huge inputs), changed lines paired by similarity and diffed again word by word, side-by-side or one-column view, folded unchanged stretches, ignore-whitespace and ignore-case options.
 
-Files and texts never leave the browser. Only the lookups contact other services, because they have to: DNS lookup, domain check, speed test and IP address. `privacy.html` lists them. No cookies, no analytics.
+Files and texts never leave the browser. Only the lookups contact other services, because they have to: DNS lookup, domain check, speed test, IP address and, on click, the server names in DMARC reports. `privacy.html` lists them. No cookies, no analytics.
 
 ## Security
 

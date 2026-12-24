@@ -4,9 +4,13 @@ Needs Playwright: pip install playwright, python -m playwright install chromium.
 Nothing outside this computer is contacted, so lookups (DNS, speed, IP) are only opened, not run.
 """
 import base64
+import gzip
+import io
 import json
 import re
 import unittest
+import zipfile
+from email.message import EmailMessage
 from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
@@ -249,6 +253,101 @@ class Tools(Browser):
                     self.assertEqual(build(what, source, target), "", (what, source, target))
 
 
+    def test_winget(self):
+        ids = []
+        for lang, page in self.both("tools/winget.html"):
+            with self.subTest(lang=lang):
+                self.assertTrue(page.is_disabled("#wg-copy"))
+                for preset, least in (("home", 5), ("work", 8), ("it", 8)):
+                    page.click("[data-set=%s]" % preset)
+                    self.assertGreaterEqual(page.locator("#wg-groups :checked").count(), least, preset + ": a name in the preset is misspelled")
+                page.click("[data-set='']")
+                self.assertTrue(page.is_disabled("#wg-copy"))
+                page.check("[value='7zip.7zip']")
+                page.check("[value='VideoLAN.VLC']")
+                self.assertEqual(page.inner_text("#wg-cmd"), "winget install -e -s winget VideoLAN.VLC 7zip.7zip")
+                page.check("#wg-ok")
+                self.assertTrue(page.inner_text("#wg-cmd").endswith("--accept-package-agreements --accept-source-agreements"))
+                ids.append(page.locator("#wg-groups input").evaluate_all("all => all.map(i => i.value)"))
+                self.assertEqual(len(set(ids[-1])), len(ids[-1]), "an ID is there twice")
+                self.assertFalse([i for i in ids[-1] if not re.fullmatch(r"[\w+-]+(\.[\w+-]+)+", i)])
+
+    def test_link_check(self):
+        """Address, verdict, and the part of the address that counts."""
+        cases = [
+            ("https://www.paypal.com/signin", "ok", "paypal.com"),
+            ("https://www.paypal.com.account-check.test/login", "bad", "account-check.test"),
+            ("https://xn--pypal-4ve.example/", "bad", "p\u0430ypal.example"),
+            ("https://rnicrosoft.example/", "bad", "rnicrosoft.example"),
+            ("https://google.com@evil.example/", "bad", "evil.example"),
+            ("https://dhl-paket.example/track", "bad", "dhl-paket.example"),
+            ("https://pineapple.example/", "ok", "pineapple.example"),
+            ("https://www.bbc.co.uk/news", "ok", "bbc.co.uk"),
+            ("https://someone.github.io/", "warn", "someone.github.io"),
+            ("http://203.0.113.9/", "warn", "203.0.113.9"),
+            ("https://bit.ly/abc", "warn", "bit.ly"),
+            ("https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fpaypal-login.example%2F&data=1", "bad", "paypal-login.example"),
+            ("hxxps://shop[.]example/x", "ok", "shop.example"),
+            ("javascript:alert(1)", "bad", ""),
+        ]
+        for lang, page in self.both("tools/link.html"):
+            for link, level, domain in cases:
+                with self.subTest(lang=lang, link=link):
+                    page.fill("#lk-in", link)
+                    got = page.evaluate("() => { const e = document.querySelector('.lk'); return [e.className.slice(3), (e.querySelector('.lk-host b') || {}).textContent || '']; }")
+                    self.assertEqual(got, [level, domain])
+            with self.subTest(lang=lang, link="tracking and pasted email"):
+                page.fill("#lk-in", "https://shop.example/a?id=7&utm_source=x&gclid=1&b=%20c#top")
+                self.assertEqual(page.inner_text(".lk-clean code"), "https://shop.example/a?id=7&b=%20c#top")
+                page.evaluate("""() => { const d = new DataTransfer(); d.setData('text/html', '<a href="https://account-check.test/x">www.paypal.com</a> <a href="https://shop.example/">here</a>'); d.setData('text/plain', 'www.paypal.com here');
+                    document.querySelector('#lk-in').dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true})); }""")
+                self.assertEqual(page.locator(".lk").evaluate_all("all => all.map(e => e.className)"), ["lk bad", "lk ok"])
+                self.assertEqual(page.locator("#lk-out a").count(), 0, "checked links must never be clickable")
+
+    def test_qr_read(self):
+        """The reader with a detector that stands in for the browser's own (jsQR comes from cdnjs, which these tests don't contact)."""
+        for lang, page in self.both("tools/qr.html"):
+            with self.subTest(lang=lang):
+                page.add_init_script("window.BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code']; } async detect() { return [{rawValue: window.code}]; } };")
+                page.goto(page.url + "#read")
+                page.reload()
+                self.assertTrue(page.is_visible("#qr-drop"))
+                self.assertFalse(page.is_visible("#qr-make"))
+                picture = {"name": "a.png", "mimeType": "image/png", "buffer": base64.b64decode(page.evaluate("document.querySelector('#qr-canvas').toDataURL().split(',')[1]"))}
+                for code, rows in (("WIFI:T:WPA;S:Cafe\\;Bar;P:pa\\:ss;;", ["Cafe;Bar", "pa:ss", "WPA"]), ("BCD\n002\n1\nSCT\n\nExample e.V.\nDE00123456781234567890\nEUR12.5", ["Example e.V.", "DE00 1234 5678 1234 5678 90"]), ("mailto:a@example.com?subject=Hello%20you", ["a@example.com", "Hello you"])):
+                    page.evaluate("code => { window.code = code; document.querySelector('#qr-found').textContent = ''; }", code)
+                    page.set_input_files("#qr-file", picture)
+                    page.wait_for_selector("#qr-found .val")
+                    self.assertEqual(page.locator("#qr-found .val").all_inner_texts()[:len(rows)], rows)
+                page.evaluate("() => { window.code = 'https://paypal-login.example/'; document.querySelector('#qr-found').textContent = ''; }")
+                page.set_input_files("#qr-file", picture)
+                page.click("#qr-found .btn")
+                page.wait_for_selector(".lk.bad")
+                self.assertTrue(page.url.endswith("/tools/link.html"), "the link must not appear in the address")
+
+    def test_dmarc(self):
+        def record(ip, count, passed): return "<record><row><source_ip>%s</source_ip><count>%d</count><policy_evaluated><disposition>none</disposition><dkim>%s</dkim><spf>fail</spf></policy_evaluated></row><identifiers><header_from>example.com</header_from></identifiers><auth_results/></record>" % (ip, count, "pass" if passed else "fail")
+        def report(number, records): return ("<feedback><report_metadata><org_name>mail%d.example</org_name><report_id>%d</report_id><date_range><begin>1766534400</begin><end>1766620799</end></date_range></report_metadata><policy_published><domain>example.com</domain><p>none</p></policy_published>%s</feedback>" % (number, number, records)).encode()
+        first, second, third = report(1, record("192.0.2.1", 90, True)), report(2, record("192.0.2.1", 5, True) + record("203.0.113.5", 3, False)), report(3, record("192.0.2.2", 2, True))
+        packed = io.BytesIO()
+        with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("second.xml", second)
+            z.writestr("first.xml", first)
+        mail = EmailMessage()
+        mail["Subject"] = "Report"
+        mail.set_content("See attachment")
+        mail.add_attachment(gzip.compress(third), maintype="application", subtype="gzip", filename="third.xml.gz")
+        for lang, page in self.both("tools/dmarc.html"):
+            with self.subTest(lang=lang):
+                page.set_input_files("#dm-file", {"name": "wrong.xml", "mimeType": "text/xml", "buffer": b"<html/>"})
+                page.wait_for_selector("#dm-say.error")
+                self.assertFalse(page.is_visible("#dm-res"))
+                page.set_input_files("#dm-file", [{"name": n, "mimeType": "application/octet-stream", "buffer": b} for n, b in (("first.xml.gz", gzip.compress(first)), ("two.zip", packed.getvalue()), ("mail.eml", mail.as_bytes()))])
+                page.wait_for_function("() => document.querySelectorAll('#dm-rows tr').length === 3")
+                self.assertEqual(re.findall(r"\d+", page.inner_text("#dm-share") + " " + page.inner_text("#dm-count")), ["97", "97", "100"])
+                self.assertEqual(page.locator("#dm-rows td:first-child code").all_inner_texts(), ["203.0.113.5", "192.0.2.1", "192.0.2.2"], "failures first, then by number")
+
+
 class Sheets(Browser):
     def test_one_page(self):
         """Printed from the browser, every sheet fits on one page: on A4 and US Letter, also with a wide font for the commands."""
@@ -276,6 +375,11 @@ class Home(Browser):
                 with self.subTest(lang=lang, text=text):
                     field.fill(text)
                     page.locator(f"main a[href*='{tool}#']").first.wait_for(timeout=5000)
+            with self.subTest(lang=lang, text="a whole link"):
+                field.fill("https://www.paypal.com.account-check.test/login?token=secret")
+                page.locator("#sf-res .btn").first.click()
+                page.wait_for_selector(".lk.bad")
+                self.assertTrue(page.url.endswith("/tools/link.html"), "the link must not appear in the address")
 
     def test_news(self):
         """Summaries: one line on computers, at most two on phones, plain text only, and no gap when one is missing."""

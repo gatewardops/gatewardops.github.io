@@ -13,14 +13,14 @@
     net: "Subnetz", ip: "IPv4-Adresse", ip6: "IPv6", openCalc: "Rechner öffnen", hosts: function (n) { return n + (n === "1" ? " nutzbarer Host" : " nutzbare Hosts"); }, to: " bis ",
     priv: ["Private Adresse", "Nur im eigenen Netz erreichbar."], pub: ["Öffentliche Adresse", "Im Internet erreichbar."], loop: ["Loopback-Adresse", "Dieser Rechner selbst."], ll: ["Link-Local-Adresse", "Meist ein Zeichen, dass kein DHCP-Server geantwortet hat."],
     v6: ["IPv6-Adresse", "Präfix, Bereich und Typ ansehen."],
-    dom: "Domain", domQ: "Was möchten Sie prüfen?", dns: "DNS-Einträge", sec: "Sicherheit",
+    link: "Link", linkMany: ["Text mit Links", "Wohin führen sie wirklich?"], dmarc: ["DMARC-Bericht", "Wer sendet in Ihrem Namen?"], dom: "Domain", domQ: "Was möchten Sie prüfen?", dns: "DNS-Einträge", sec: "Sicherheit",
     ts: "Unix-Zeit", tsOpen: "Umrechnen", mode: "chmod", modeOpen: "Rechner öffnen", who: ["Besitzer", "Gruppe", "Andere"],
     cron: ["Cron-Zeitplan", "In Klartext und mit den nächsten Terminen."], cronOpen: "Erklären", cronTag: "Cron",
     jwt: "JWT", jwtT: "Anmelde-Token", jwtUntil: "Gültig bis ", jwtOld: "Abgelaufen am ", jwtOpen: "Token lesen",
     json: "JSON", jsonOk: ["Gültiges JSON", ""], jsonBad: ["JSON mit einem Fehler", "Das Tool zeigt die genaue Stelle."], jsonOpen: "Formatieren",
     hash: "Prüfsumme", hashD: "Mit einer Datei vergleichen.", hashOpen: "Hash-Generator öffnen",
     ask: "Was möchten Sie tun?", files: function (n) { return n + " Dateien"; },
-    a: { compress: "Verkleinern", split: "Teilen", merge: "Zusammenfügen", word: "In Word umwandeln", jpg: "In JPG umwandeln", shrink: "Verkleinern", toPdf: "In PDF umwandeln", format: "Formatieren", compare: "Mit einem anderen Text vergleichen", sum: "Prüfsumme berechnen", sign: "Unterschreiben", redact: "Schwärzen", lock: "Verschlüsseln", unlock: "Mit Passwort öffnen", cert: "Zertifikat lesen", head: "Header prüfen", log: "Fehler zeigen" },
+    a: { compress: "Verkleinern", split: "Teilen", merge: "Zusammenfügen", word: "In Word umwandeln", jpg: "In JPG umwandeln", shrink: "Verkleinern", toPdf: "In PDF umwandeln", format: "Formatieren", compare: "Mit einem anderen Text vergleichen", sum: "Prüfsumme berechnen", sign: "Unterschreiben", redact: "Schwärzen", lock: "Verschlüsseln", unlock: "Mit Passwort öffnen", cert: "Zertifikat lesen", head: "Header prüfen", link: "Link prüfen", links: "Links prüfen", qr: "QR-Code lesen", dmarc: "DMARC-Bericht lesen", log: "Fehler zeigen" },
     mail: ["E-Mail-Header", "Wer hat die E-Mail wirklich gesendet?"], crt: ["Zertifikat", "Für wen, von wem und wie lange?"], crtTag: "Zertifikat", logs: ["Log-Einträge", ""], lines: function (n) { return n + " Zeilen"; },
     none: "Nichts gefunden. Versuchen Sie ein anderes Wort.", count: function (n) { return n === 1 ? "1 Treffer" : n + " Treffer"; }, drop: "Datei hier loslassen",
     upd: "Aktualisiert ", noNews: "Die News konnten gerade nicht geladen werden."
@@ -29,14 +29,14 @@
     net: "Subnet", ip: "IPv4 address", ip6: "IPv6", openCalc: "Open calculator", hosts: function (n) { return n + (n === "1" ? " usable host" : " usable hosts"); }, to: " to ",
     priv: ["Private address", "Only reachable inside your own network."], pub: ["Public address", "Reachable on the internet."], loop: ["Loopback address", "This computer itself."], ll: ["Link-local address", "Usually a sign that no DHCP server answered."],
     v6: ["IPv6 address", "See its prefix, range and type."],
-    dom: "Domain", domQ: "What do you want to check?", dns: "DNS records", sec: "Security",
+    link: "Link", linkMany: ["Text with links", "Where do they really lead?"], dmarc: ["DMARC report", "Who sends in your name?"], dom: "Domain", domQ: "What do you want to check?", dns: "DNS records", sec: "Security",
     ts: "Unix time", tsOpen: "Convert", mode: "chmod", modeOpen: "Open calculator", who: ["Owner", "group", "others"],
     cron: ["Cron schedule", "In plain English, with the next run times."], cronOpen: "Explain it", cronTag: "Cron",
     jwt: "JWT", jwtT: "Sign-in token", jwtUntil: "Valid until ", jwtOld: "Expired on ", jwtOpen: "Read the token",
     json: "JSON", jsonOk: ["Valid JSON", ""], jsonBad: ["JSON with an error", "The tool shows the exact spot."], jsonOpen: "Format it",
     hash: "Checksum", hashD: "Compare it with a file.", hashOpen: "Open hash generator",
     ask: "What do you want to do?", files: function (n) { return n + " files"; },
-    a: { compress: "Compress", split: "Split", merge: "Merge", word: "Convert to Word", jpg: "Convert to JPG", shrink: "Compress", toPdf: "Convert to PDF", format: "Format it", compare: "Compare with another text", sum: "Get its checksum", sign: "Sign", redact: "Black out", lock: "Encrypt", unlock: "Open with password", cert: "Read the certificate", head: "Check the header", log: "Show the errors" },
+    a: { compress: "Compress", split: "Split", merge: "Merge", word: "Convert to Word", jpg: "Convert to JPG", shrink: "Compress", toPdf: "Convert to PDF", format: "Format it", compare: "Compare with another text", sum: "Get its checksum", sign: "Sign", redact: "Black out", lock: "Encrypt", unlock: "Open with password", cert: "Read the certificate", head: "Check the header", link: "Check the link", links: "Check the links", qr: "Read the QR code", dmarc: "Read the DMARC report", log: "Show the errors" },
     mail: ["Email header", "Who really sent it?"], crt: ["Certificate", "For whom, from whom and until when?"], crtTag: "Certificate", logs: ["Log entries", ""], lines: function (n) { return n + " lines"; },
     none: "Nothing found. Try another word.", count: function (n) { return n === 1 ? "1 match" : n + " matches"; }, drop: "Let go to add the file",
     upd: "Updated ", noNews: "The news could not be loaded right now."
@@ -98,6 +98,7 @@
   function rights(d) { return (d & 4 ? "r" : "-") + (d & 2 ? "w" : "-") + (d & 1 ? "x" : "-"); }
   var FILE = /\.(pdf|heic|heif|jpe?g|png|webp|gif|docx?|txt|md|csv|json|log|eml|pem|crt|cer|csr|p7b)$/i, KIND = { pdf: "pdf", heic: "heic", heif: "heic", jpg: "jpg", jpeg: "jpg", png: "png", webp: "webp", gif: "jpg", doc: "docx", docx: "docx", json: "json", eml: "header", log: "log", pem: "x509", crt: "x509", cer: "x509", csr: "x509", p7b: "x509" };
 
+  function checkLink(q) { return { label: T.a.link, run: function () { gwHand.send({ path: BASE + "link.html", sel: "#lk-in", text: q }); } }; }
   function recognise(q) {
     var m, v, rows = [];
     // Sign-in token: goes to the decoder without appearing in the address
@@ -143,8 +144,11 @@
     // Domains, web addresses and email addresses
     if (!FILE.test(q) && (m = /^(?:https?:\/\/|[^\s@\/]+@)?((?:[\p{L}\d](?:[\p{L}\d-]*[\p{L}\d])?\.)+[\p{L}]{2,}|(?:[a-z\d-]+\.)+xn--[a-z\d-]+)(?::\d+)?(?:[\/?#]\S*)?$/iu.exec(q))) {
       var host = m[1].toLowerCase();
-      return [row(host, T.dom, T.domQ, "", [{ label: T.dns, href: link("dns", "q", host) }, { label: T.sec, href: link("domain-check", "d", host.replace(/^www\./, "")) }])];
+      // A whole link: the link check comes first. It may contain private parts, so it doesn't go into the address.
+      var whole = /^https?:|^[^@]*\//i.test(q), acts = [{ label: T.dns, href: link("dns", "q", host) }, { label: T.sec, href: link("domain-check", "d", host.replace(/^www\./, "")) }];
+      return [row(host, whole ? T.link : T.dom, T.domQ, "", whole ? [checkLink(q)].concat(acts) : acts)];
     }
+    if (/^(?:hxxps?|https?|ftp):\/\/\S+$|^(?:javascript|data):\S/i.test(q)) return [row(q.slice(0, 24) + (q.length > 24 ? "…" : ""), T.link, T.domQ, "", [checkLink(q)])];
     return rows;
   }
 
@@ -153,10 +157,12 @@
     var l = t.replace(/\r\n?/g, "\n").trim().split("\n"), name = l[0].slice(0, 16) + (l[0].length > 16 ? "…" : "");
     function go(tag, words, label, page, sel) { return row(name, tag, words[0] + ".", words[1], [{ label: T.a[label], run: function () { gwHand.send({ path: BASE + page + ".html", sel: sel, text: t }); } }]); }
     if (/-----BEGIN [A-Z0-9 ]*(?:CERTIFICATE|PKCS7|PRIVATE KEY)/.test(t)) return go(T.crtTag, T.crt, "cert", "certificate", "#ce-in");
+    if (/<(?:\w+:)?feedback[\s>]/.test(t)) return row(name, "XML", T.dmarc[0] + ".", T.dmarc[1], [{ label: T.a.dmarc, run: function () { gwHand.send({ path: BASE + "dmarc.html", sel: "#dm-file", files: [new File([t], "report.xml", { type: "text/xml" })] }); } }]);
     if (l.length < 3) return null;
     var known = l.filter(function (x) { return /^(?:received|from|to|subject|date|message-id|return-path|delivered-to|mime-version|authentication-results|dkim-signature|received-spf|arc-[a-z-]+|x-[\w-]+):/i.test(x); }).length;
     if (known >= 3 && /^[\w-]+:|^From /.test(l[0])) return go(T.lines(l.length), T.mail, "head", "mail-header", "#mh-in");
     if (l.filter(function (x) { return /\d\d:\d\d:\d\d/.test(x.slice(0, 120)); }).length >= l.length / 2) return go(T.lines(l.length), T.logs, "log", "logs", "#lg-text");
+    if (/https?:\/\/\S/i.test(t) && !/^\s*[\[{<]/.test(t)) return go(T.lines(l.length), T.linkMany, "links", "link", "#lk-in");
     return null;
   }
   function toolRow(it) {
@@ -187,12 +193,13 @@
       ? [to("compress", "pdf", "#compress-input", "compress"), to("split", "pdf", "#split-input", "split"), to("merge", "pdf", "#merge-input", "merge"), to("word", "pdf", "#from-file", "convert", 'input[name="conv-dir"][value="from"]'), to("sign", "sign", "#sg-file"), to("redact", "redact", "#rd-file")]
       : [to("merge", "pdf", "#merge-input", "merge")];
     else if (all(/\.hei[cf]$/i, /^image\/hei[cf]$/)) act = [to("jpg", "heic", "#hc-file")];
-    else if (all(/\.(jpe?g|png|webp|gif|bmp|avif)$/i, /^image\/(jpeg|png|webp|gif|bmp|avif)$/)) act = [to("shrink", "image", "#im-files"), toPdf].concat(one && all(/\.(jpe?g|png|webp)$/i, /^image\/(jpeg|png|webp)$/) ? [to("redact", "redact", "#rd-file")] : []);
+    else if (all(/\.(jpe?g|png|webp|gif|bmp|avif)$/i, /^image\/(jpeg|png|webp|gif|bmp|avif)$/)) act = [to("shrink", "image", "#im-files"), toPdf].concat(one && all(/\.(jpe?g|png|webp)$/i, /^image\/(jpeg|png|webp)$/) ? [to("redact", "redact", "#rd-file"), to("qr", "qr", "#qr-file", "read")] : []);
     else if (one && all(/\.json$/i)) act = [to("format", "json", "#js-file"), to("sum", "hash", "#hash-file")];
     else if (all(/\.(pem|crt|cer|der|csr|req|p7b|p7c)$/i)) act = [to("cert", "certificate", "#ce-file"), to("sum", "hash", "#hash-file")];
     else if (one && all(/\.eml$/i, /^message\/rfc822$/)) act = [to("head", "mail-header", "#mh-file"), to("sum", "hash", "#hash-file")];
+    else if (all(/![^!]+!.*\.(xml|gz|zip)$/i)) act = [to("dmarc", "dmarc", "#dm-file"), to("sum", "hash", "#hash-file")]; // sender!domain!from!to.zip, the usual name of DMARC reports
     else if (one && all(/\.log(\.gz|\.\d+)?$/i)) act = [to("log", "logs", "#lg-file"), to("compare", "diff", "#df-fa"), to("sum", "hash", "#hash-file")];
-    else if (all(/\.(docx|jpe?g|png|webp|gif|txt|md|markdown|csv|tsv|log|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i)) act = one && all(/\.(txt|md|csv|log|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i) ? [toPdf, to("compare", "diff", "#df-fa"), to("sum", "hash", "#hash-file")] : [toPdf];
+    else if (all(/\.(docx|jpe?g|png|webp|gif|txt|md|markdown|csv|tsv|log|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i)) act = one && all(/\.(txt|md|csv|log|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i) ? [toPdf, to("compare", "diff", "#df-fa"), to("sum", "hash", "#hash-file")].concat(all(/\.xml$/i) ? [to("dmarc", "dmarc", "#dm-file")] : []) : [toPdf];
     else if (one && all(/\.gwlock$/i)) act = [to("unlock", "encrypt", "#en-file")];
     else act = one ? [to("lock", "encrypt", "#en-file"), to("sum", "hash", "#hash-file")] : [to("sum", "hash", "#hash-file")];
     var total = files.reduce(function (s, f) { return s + f.size; }, 0);

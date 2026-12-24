@@ -36,6 +36,9 @@
   <url><loc>https://gatewardops.com/tools/encrypt.html</loc></url>
   <url><loc>https://gatewardops.com/tools/robocopy.html</loc></url>
   <url><loc>https://gatewardops.com/tools/encode.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/winget.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/link.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/dmarc.html</loc></url>
   <url><loc>https://gatewardops.com/guides/hardening-a-static-site.html</loc></url>
   <url><loc>https://gatewardops.com/guides/custom-domain-github-pages.html</loc></url>
   <url><loc>https://gatewardops.com/guides/automating-daily-news.html</loc></url>
@@ -96,4 +99,7 @@
   <url><loc>https://gatewardops.com/de/downloads/git-command-reference.html</loc></url>
   <url><loc>https://gatewardops.com/de/downloads/ports-and-protocols.html</loc></url>
   <url><loc>https://gatewardops.com/de/downloads/windows-shortcuts.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/link.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/winget.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/dmarc.html</loc></url>
 </urlset>

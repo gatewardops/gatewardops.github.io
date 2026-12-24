@@ -38,9 +38,11 @@ EXTRA = {
     "tools/pdf.html": {"script-src": [CDNJS, JSDELIVR], "connect-src": [CDNJS, JSDELIVR], "worker-src": ["blob:"]},
     # the same two PDF libraries as above
     "tools/sign.html": {"script-src": [CDNJS], "connect-src": [CDNJS], "worker-src": ["blob:"]},
+    "tools/qr.html": {"script-src": [CDNJS]},
     "tools/redact.html": {"script-src": [CDNJS], "connect-src": [CDNJS], "worker-src": ["blob:"]},
     # heic2any (libheif compiled to JavaScript) builds functions at runtime and decodes in a blob: worker
     "tools/heic.html": {"script-src": [CDNJS, "'unsafe-eval'"], "worker-src": ["blob:"]},
+    "tools/dmarc.html": {"connect-src": ["https://cloudflare-dns.com"]},
     "tools/dns.html": {"connect-src": ["https://cloudflare-dns.com", "https://dns.google"]},
     # DNS over HTTPS, plus a no-cors request to https://<the checked domain>/ to see whether its
     # certificate works. The domain can be anything, so any HTTPS host is allowed for connect-src.

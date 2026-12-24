@@ -23,6 +23,7 @@
   "a0e89a71b1": "Ein Zeichen allein beweist nichts. Ab zwei gilt: wie Phishing behandeln.",
   "599390b592": "3. Adresse und Link richtig lesen",
   "adc2fd2a94": "Der Name des Absenders ist frei wählbar. Es zählt die Adresse dahinter. Bei Links: Zeigen Sie mit der Maus darauf, ohne zu klicken, und lesen Sie die Adresse unten im Fenster. Auf dem Handy halten Sie den Link gedrückt.",
+  "8bf7d2c548": "Unsicher, was ein Link bedeutet? Kopieren Sie ihn in <a href=\"../tools/link.html\">Link prüfen</a>. Das Tool zerlegt die Adresse und öffnet sie nie. Bei QR-Codes zeigt der <a href=\"../tools/qr.html#read\">QR-Code-Leser</a>, was darin steckt.",
   "e66b8fa5fa": "Suchen Sie dann den ersten einzelnen Schrägstrich und lesen Sie von dort rückwärts. Die letzten beiden Teile sind der wahre Besitzer:",
   "d70f93df5e": "Adresse",
   "e5d9eef8b3": "Gehört zu",

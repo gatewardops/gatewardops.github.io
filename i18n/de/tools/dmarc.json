@@ -1,0 +1,23 @@
+{
+ "seg": {
+  "50a61da22f": "DMARC-Berichte lesen — GatewardOps",
+  "2ac9d447c2": "DMARC-Berichte, die Mailanbieter als XML, ZIP oder GZ schicken, als eine klare Tabelle: Wer sendet im Namen Ihrer Domain, und was besteht?",
+  "e067710c20": "DMARC-Berichte lesen",
+  "98042e9aae": "Ihre Berichte",
+  "06aa9b1ec4": "DMARC-Berichte hier ablegen",
+  "728ef26c35": "XML, ZIP, GZ oder die gespeicherte E-Mail, beliebig viele",
+  "5910acf039": "Dateien auswählen",
+  "409f340b0d": "Beispiel zeigen",
+  "5faa59d4bc": "Ergebnis",
+  "2c647e361a": "Wer gesendet hat",
+  "4735583939": "E-Mails",
+  "d17cef055e": "Namen zu diesen Adressen abfragen",
+  "f2663f4670": "Dafür werden die Adressen aus der Tabelle bei Cloudflare abgefragt.",
+  "b0b2c08972": "Anbieter wie Google und Microsoft schicken diese Berichte an die Adresse in Ihrem DMARC-Eintrag (<code>rua=</code>), meist einmal am Tag.",
+  "0a7b320316": "Eine E-Mail besteht, wenn SPF <strong>oder</strong> DKIM für Ihre eigene Domain stimmt. Eines von beiden reicht.",
+  "4b7e0b4031": "Sie kennen einen Absender, der durchfällt?</strong> Nehmen Sie ihn in SPF auf oder schalten Sie dort DKIM ein. <strong>Sie kennen ihn nicht?</strong> Dann nutzt vielleicht jemand Ihre Adresse, oder eine E-Mail wurde weitergeleitet.",
+  "284edaa20f": "Die Berichte enthalten nur Zahlen und Serveradressen, keine E-Mail-Texte.",
+  "d85310903c": "Mehrere Berichte werden zusammengezählt, derselbe Bericht nur einmal. Die Dateien bleiben auf Ihrem Gerät.",
+  "d4d6ef9f78": "Noch kein DMARC? Siehe <a href=\"../guides/emails-in-spam.html\">E-Mails landen im Spam</a>, oder prüfen Sie Ihre Domain mit dem <a href=\"domain-check.html\">Domain-Check</a>."
+ }
+}

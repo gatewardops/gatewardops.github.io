@@ -36,7 +36,7 @@
   "0630768bce": "Machen Sie das für jeden Dienst auf Ihrer Liste. Manche DNS-Seiten hängen die Domain selbst an den Host an. Geben Sie dort den vollen Namen ein, steht sie doppelt da und DKIM funktioniert nicht.",
   "0792c6b8ad": "5. DMARC anlegen, erst vorsichtig",
   "427923081f": "Sammeln Sie zuerst nur Berichte. Blockiert wird noch nichts:",
-  "03173d7e09": "Schauen Sie sich nach zwei bis vier Wochen die Berichte an. Wenn alle eigenen Absender bestehen, machen Sie es strenger:",
+  "ab5b2dff63": "Öffnen Sie die Berichte nach zwei bis vier Wochen mit <a href=\"../tools/dmarc.html\">DMARC-Berichte lesen</a>. Wenn alle eigenen Absender bestehen, machen Sie es strenger:",
   "cef301bda7": "p=quarantine</code>: E-Mails, die durchfallen, kommen in den Spam.",
   "7031dcb8f8": "p=reject</code>: E-Mails, die durchfallen, werden abgelehnt. Niemand kann Ihre Adresse mehr missbrauchen.",
   "8c973248d8": "DMARC besteht, wenn SPF oder DKIM <strong>für dieselbe Domain besteht, die der Leser als Absender sieht</strong>. Ein Newsletter-Dienst, der nur mit seiner eigenen Domain signiert, fällt durch, obwohl sein SPF und DKIM stimmen. Deshalb ist Schritt 4 für jeden Dienst wichtig.",

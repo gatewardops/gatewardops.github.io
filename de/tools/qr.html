@@ -2,20 +2,20 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-UVuImKQISzK2mL8EIBvwgLeDXakexZT48a2QOXzX4H8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-bWUwZUrZDrc0cUPGca2W4dOozZKCK7/rHg6F3Pz2iSs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QR-Code-Generator — GatewardOps</title>
-<meta name="description" content="QR-Codes für Links, WLAN-Zugänge, Kontaktkarten, E-Mails, Telefonnummern und SMS erstellen. Download als PNG oder SVG. Erstellt im Browser; nichts wird hochgeladen.">
+<title>QR-Codes erstellen und lesen — GatewardOps</title>
+<meta name="description" content="QR-Codes für Links, WLAN, Kontakte, E-Mails und Telefonnummern erstellen oder einen Code aus einem Bild oder mit der Kamera lesen, bevor Sie ihn öffnen. Nichts wird hochgeladen.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GatewardOps">
 <meta property="og:url" content="https://gatewardops.com/de/tools/qr.html">
 <meta property="og:locale" content="de_DE">
-<meta property="og:title" content="QR-Code-Generator">
-<meta property="og:description" content="QR-Codes für Links, WLAN-Zugänge, Kontaktkarten, E-Mails, Telefonnummern und SMS erstellen. Download als PNG oder SVG. Erstellt im Browser; nichts wird hochgeladen.">
+<meta property="og:title" content="QR-Codes erstellen und lesen">
+<meta property="og:description" content="QR-Codes für Links, WLAN, Kontakte, E-Mails und Telefonnummern erstellen oder einen Code aus einem Bild oder mit der Kamera lesen, bevor Sie ihn öffnen. Nichts wird hochgeladen.">
 <meta property="og:image" content="https://gatewardops.com/assets/og/de/tools/qr.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="gatewardops.com: QR-Code-Generator">
+<meta property="og:image:alt" content="gatewardops.com: QR-Codes erstellen und lesen">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
@@ -53,6 +53,23 @@
     .preview > .canvas-wrap { grid-row: auto; justify-self: center; margin-bottom: 12px; }
     .dl { justify-content: center; }
   }
+  /* Reading a code */
+  #read { scroll-margin-top: 100vh; } /* the address #read opens the tab, the page stays at the top */
+  #qr-drop { min-height: 220px; margin: 0; }
+  #qr-drop .t { font-weight: 600; font-size: 19px; text-align: center; }
+  .qr-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+  .qr-pick { position: relative; cursor: pointer; margin: 0; }
+  .qr-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+  .qr-pick:focus-within { outline: 3px solid var(--edge); outline-offset: 2px; }
+  .qr-live { display: grid; justify-items: center; gap: 12px; }
+  .qr-live[hidden] { display: none; }
+  .qr-live video { width: 100%; max-height: 52vh; border-radius: 4px; background: #000; object-fit: contain; }
+  #qr-say { margin: 12px 0 0; }
+  #qr-say:empty { min-height: 0; margin: 0; }
+  #qr-found .panel { margin-top: 26px; padding-top: 18px; border-top: 2px solid var(--rule); }
+  #qr-found h2 { margin: 0; font: 600 23px/1.2 var(--font-head); }
+  #qr-found .val { white-space: pre-wrap; }
+  #qr-found .dl { margin-top: 14px; }
   @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } #qr-canvas { width: 240px; height: 240px; } }
 </style>
 <link rel="alternate" hreflang="en" href="https://gatewardops.com/tools/qr.html">
@@ -76,7 +93,7 @@
 <main id="main">
 <div class="page-head">
   <div class="wrap">
-    <h1>QR-Code-Generator</h1>
+    <h1>QR-Codes erstellen und lesen</h1>
   </div>
 </div>
 <div class="wrap">
@@ -87,9 +104,24 @@
     <button type="button" role="tab" id="tab-email" aria-selected="false" aria-controls="qr-panel" data-kind="email" tabindex="-1">E-Mail</button>
     <button type="button" role="tab" id="tab-tel" aria-selected="false" aria-controls="qr-panel" data-kind="tel" tabindex="-1">Telefon</button>
     <button type="button" role="tab" id="tab-sms" aria-selected="false" aria-controls="qr-panel" data-kind="sms" tabindex="-1">SMS</button>
+    <button type="button" role="tab" id="tab-read" aria-selected="false" aria-controls="read" data-kind="read" tabindex="-1">Code lesen</button>
   </div>
 
-  <div class="qr-layout">
+  <div id="read" role="tabpanel" aria-labelledby="tab-read" hidden>
+    <section class="panel box" aria-labelledby="qr-read-h">
+      <h2 id="qr-read-h" class="sr-only">Bild oder Kamera</h2>
+      <div class="drop" id="qr-drop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/></svg>
+        <p class="t">Bild mit QR-Code ablegen oder einfügen</p>
+        <div class="qr-go"><label class="btn qr-pick">Bild auswählen<input type="file" id="qr-file" accept="image/*"></label><button type="button" class="btn btn-ghost" id="qr-cam">Kamera verwenden</button></div>
+      </div>
+      <div class="qr-live" id="qr-live" hidden><video id="qr-video" playsinline muted aria-label="Kamerabild"></video><button type="button" class="btn btn-ghost" id="qr-stop">Kamera ausschalten</button></div>
+      <p class="status" id="qr-say" role="status"></p>
+    </section>
+    <div id="qr-found"></div>
+  </div>
+
+  <div class="qr-layout" id="qr-make">
     <section class="panel box" id="qr-panel" role="tabpanel" aria-labelledby="tab-text">
       <h2 class="sr-only">Inhalt</h2>
       <div class="kind" data-kind="text">
@@ -160,6 +192,7 @@
     <h2>So funktioniert es</h2>
     <ul>
       <li>Der Code entsteht auf dem eigenen Gerät durch einen eigens für diese Website geschriebenen QR-Encoder nach dem QR-Standard (ISO/IEC 18004): Er wählt die kleinste Größe, ergänzt Reed-Solomon-Fehlerkorrektur und nimmt das Maskenmuster, das sich am zuverlässigsten scannen lässt. Es werden keine Daten gesendet, und nichts landet in der Adresszeile.</li>
+      <li><strong>Lesen:</strong> Sie sehen, was in einem Code steckt, bevor Sie ihn öffnen. Das Bild bleibt auf Ihrem Gerät. Dafür wird die quelloffene Bibliothek jsQR von cdnjs geladen; sie erhält nichts davon.</li>
       <li>Dank Fehlerkorrektur lässt sich ein Code auch dann noch scannen, wenn er teilweise verschmutzt, zerkratzt oder verdeckt ist. Höhere Stufen machen den Code dichter; ist Platz frei, wird automatisch eine höhere Stufe verwendet.</li>
       <li>WLAN-Codes nutzen das verbreitete <code>WIFI:</code>-Format, das die Kameras von iPhone und Android verstehen. Kontakt-Codes nutzen vCard 3.0.</li>
       <li>Dunkle Module auf hellem Hintergrund mit gutem Kontrast verwenden und den weißen Rand um den Code lassen: Viele Scanner brauchen ihn. SVG bleibt in jeder Druckgröße scharf.</li>
@@ -514,14 +547,142 @@
     save(new Blob([svg(current, v("o-fg"), v("o-bg"))], { type: "image/svg+xml" }), fileName("svg"));
   });
 
+  // ===== Reading a code from a picture or the camera. It is shown as text and never opened. =====
+  var reader = (function () {
+    var DE = /^de/i.test(document.documentElement.lang || ""), T = DE ? {
+      look: "Suche nach einem Code …", none: "In diesem Bild wurde kein QR-Code gefunden. Schneiden Sie es enger zu oder fotografieren Sie den Code gerade von vorn.", bad: "Dieses Bild lässt sich nicht öffnen. iPhone-Fotos wandelt „HEIC zu JPG“ um.", libs: "Der Leser konnte nicht geladen werden. Prüfen Sie die Internetverbindung.", aim: "Halten Sie den Code vor die Kamera.", noCam: "Auf diesem Gerät wurde keine Kamera gefunden.", denied: "Der Browser darf die Kamera nicht verwenden. Erlauben Sie es über das Symbol neben der Adresse.", busy: "Die Kamera lässt sich nicht starten. Vielleicht verwendet sie gerade ein anderes Programm.", found: function (n) { return n === 1 ? "1 Code gefunden" : n + " Codes gefunden"; }, copy: "Kopieren", copied: "Kopiert", check: "Diesen Link prüfen", all: "Ganzen Inhalt kopieren", yes: "ja",
+      k: { link: "Link", wifi: "WLAN-Zugang", contact: "Kontakt", mail: "E-Mail", tel: "Telefonnummer", sms: "SMS", geo: "Ort", event: "Termin", pay: "Überweisung (GiroCode)", otp: "Schlüssel für eine Authenticator-App", app: "Link zu einer App", text: "Text" },
+      f: { address: "Adresse", ssid: "Netzwerk", pass: "Passwort", sec: "Sicherheit", open: "keine, offenes Netz", hidden: "Verstecktes Netzwerk", name: "Name", org: "Firma", phone: "Telefon", mail: "E-Mail", web: "Website", place: "Anschrift", note: "Notiz", to: "An", subject: "Betreff", body: "Nachricht", number: "Nummer", where: "Koordinaten", start: "Beginn", end: "Ende", spot: "Ort", payee: "Empfänger", amount: "Betrag", ref: "Verwendungszweck", account: "Konto", issuer: "Anbieter", text: "Inhalt" },
+      n: { pay: "Vergleichen Sie Empfänger und IBAN mit der Rechnung, bevor Sie bezahlen.", otp: "Wer diesen Code hat, kann Ihre Anmeldecodes erzeugen. Geben Sie ihn nicht weiter.", app: "Dieser Code öffnet ein Programm auf Ihrem Gerät." }
+    } : {
+      look: "Looking for a code…", none: "No QR code found in this picture. Crop it closer, or take the photo straight from the front.", bad: "This picture can't be opened. For iPhone photos, use \"HEIC to JPG\".", libs: "The reader could not be loaded. Check your internet connection.", aim: "Hold the code in front of the camera.", noCam: "No camera was found on this device.", denied: "The browser is not allowed to use the camera. Allow it with the icon next to the address.", busy: "The camera can't be started. Another program may be using it.", found: function (n) { return n === 1 ? "1 code found" : n + " codes found"; }, copy: "Copy", copied: "Copied", check: "Check this link", all: "Copy the whole content", yes: "yes",
+      k: { link: "Link", wifi: "Wi-Fi access", contact: "Contact", mail: "Email", tel: "Phone number", sms: "Text message", geo: "Place", event: "Event", pay: "Bank transfer (SEPA)", otp: "Key for an authenticator app", app: "Link to an app", text: "Text" },
+      f: { address: "Address", ssid: "Network", pass: "Password", sec: "Security", open: "none, open network", hidden: "Hidden network", name: "Name", org: "Company", phone: "Phone", mail: "Email", web: "Website", place: "Address", note: "Note", to: "To", subject: "Subject", body: "Message", number: "Number", where: "Coordinates", start: "Start", end: "End", spot: "Place", payee: "Recipient", amount: "Amount", ref: "Reference", account: "Account", issuer: "Provider", text: "Content" },
+      n: { pay: "Compare the recipient and IBAN with the invoice before you pay.", otp: "Anyone with this code can create your sign-in codes. Don't share it.", app: "This code opens a program on your device." }
+    };
+    var LIB = "https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js", SRI = "sha512-km2iymd3n1jAWdN6++f1GnldlL9NWguUZjno1ipEzYzbY4pXjNh4LQ0/LuK8mCmi58kpGy6AmLS3xMhPdyGMFA==";
+    var lib = null, stream = null, timer = 0, turn = 0, say = $("qr-say"), video = $("qr-video");
+    function load() {
+      return lib || (lib = new Promise(function (ok, no) {
+        var s = document.createElement("script"); s.src = LIB; s.integrity = SRI; s.crossOrigin = "anonymous"; s.referrerPolicy = "no-referrer";
+        s.onload = ok; s.onerror = function () { s.remove(); lib = null; no(new Error("libs")); }; document.head.appendChild(s);
+      }));
+    }
+    // Some browsers (Android, Mac) bring their own, better detector. It is asked first; jsQR does the rest.
+    var own = window.BarcodeDetector ? BarcodeDetector.getSupportedFormats().then(function (l) { return l.indexOf("qr_code") >= 0 ? new BarcodeDetector({ formats: ["qr_code"] }) : null; }).catch(function () { return null; }) : Promise.resolve(null);
+    function ask(src) { return own.then(function (d) { return d ? d.detect(src) : []; }).then(function (l) { return l.map(function (x) { return x.rawValue; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }); }).catch(function () { return []; }); }
+    function tell(text, error) { say.textContent = text; say.className = "status" + (error ? " error" : ""); }
+
+    // ----- What is in it? -----
+    function parts(s) { // KEY:value;KEY:value; with \ in front of ; , : and \ itself
+      var out = {}, m, re = /([A-Z][A-Z\d-]*):((?:\\[\s\S]|[^;\\])*);?/gi;
+      while ((m = re.exec(s))) { var k = m[1].toUpperCase(), x = m[2].replace(/\\([\s\S])/g, "$1"); out[k] = out[k] ? out[k] + ", " + x : x; } return out;
+    }
+    function plus(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+    function query(s) { var o = {}; s.split("&").forEach(function (p) { var i = p.indexOf("="); if (i > 0) o[p.slice(0, i).toLowerCase()] = plus(p.slice(i + 1)); }); return o; }
+    function day(s) { var m = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/.exec(s || ""); if (!m) return s; var d = m[7] ? new Date(Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5])) : new Date(m[1], m[2] - 1, m[3], m[4] || 0, m[5] || 0); return d.toLocaleString(DE ? "de-DE" : "en-GB", m[4] ? { dateStyle: "long", timeStyle: "short" } : { dateStyle: "long" }); }
+    function card(s) { // vCard and iCalendar lines
+      var rows = []; s.replace(/\r?\n[ \t]/g, "").split(/\r?\n/).forEach(function (l) { var m = /^(?:[\w-]+\.)?([\w-]+)((?:;[^:]*)?):(.*)$/.exec(l); if (!m) return; var x = m[3];
+        if (/QUOTED-PRINTABLE/i.test(m[2])) x = plus(x.replace(/%/g, "%25").replace(/=([\dA-F]{2})/gi, "%$1")); rows.push([m[1].toUpperCase(), x.replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1"), x]); }); return rows;
+    }
+    function read(t) {
+      var m, f = T.f, o, rows = [], add = function (k, x) { if (x) rows.push([k, x]); }, s = t.trim();
+      if (/^WIFI:/i.test(s)) { o = parts(s.slice(5)); add(f.ssid, o.S); add(f.pass, /^nopass$/i.test(o.T || "") ? "" : o.P); add(f.sec, !o.T || /^nopass$/i.test(o.T) ? f.open : o.T); if (/^true$/i.test(o.H || "")) add(f.hidden, T.yes); return ["wifi", rows]; }
+      if (/^BEGIN:VCARD/i.test(s)) { var c = card(s), fn = c.some(function (x) { return x[0] === "FN"; }); c.forEach(function (x) { var k = { FN: f.name, N: fn ? "" : f.name, ORG: f.org, TITLE: f.note, TEL: f.phone, EMAIL: f.mail, URL: f.web, NOTE: f.note, ADR: f.place }[x[0]]; if (k) add(k, /^(N|ADR|ORG)$/.test(x[0]) ? x[1].split(";").filter(Boolean).join(", ") : x[1].replace(/^tel:/i, "")); }); return ["contact", rows]; }
+      if (/^MECARD:/i.test(s)) { o = parts(s.slice(7)); add(f.name, o.N); add(f.org, o.ORG); add(f.phone, o.TEL); add(f.mail, o.EMAIL); add(f.web, o.URL); add(f.place, o.ADR); add(f.note, o.NOTE); return ["contact", rows]; }
+      if (/^BEGIN:(VEVENT|VCALENDAR)/i.test(s)) { card(s).forEach(function (x) { var k = { SUMMARY: f.name, DTSTART: f.start, DTEND: f.end, LOCATION: f.spot, DESCRIPTION: f.note, URL: f.web }[x[0]]; if (k) add(k, /^DT/.test(x[0]) ? day(x[1]) : x[1]); }); return ["event", rows]; }
+      if (/^mailto:/i.test(s)) { m = s.slice(7).split("?"); o = query(m.slice(1).join("?")); add(f.to, plus(m[0]) || o.to); add(f.subject, o.subject); add(f.body, o.body); return ["mail", rows]; }
+      if (/^MATMSG:/i.test(s)) { o = parts(s.slice(7)); add(f.to, o.TO); add(f.subject, o.SUB); add(f.body, o.BODY); return ["mail", rows]; }
+      if (/^tel:/i.test(s)) { add(f.number, plus(s.slice(4))); return ["tel", rows]; }
+      if ((m = /^(?:SMSTO|MMSTO|sms|mms):([^:?]*)(?::([\s\S]*)|\?(.*))?$/i.exec(s))) { add(f.number, plus(m[1])); add(f.body, m[2] || (m[3] && query(m[3]).body)); return ["sms", rows]; }
+      if ((m = /^geo:(-?[\d.]+),(-?[\d.]+)/i.exec(s))) { add(f.where, m[1] + ", " + m[2]); return ["geo", rows]; }
+      if (/^BCD\r?\n/.test(s)) { m = s.split(/\r?\n/); add(f.payee, m[5]); add("IBAN", (m[6] || "").replace(/\s/g, "").replace(/(.{4})(?=.)/g, "$1 ")); add("BIC", m[4]); if (m[7]) add(f.amount, Number(m[7].replace(/^[A-Z]{3}/, "")).toLocaleString(DE ? "de-DE" : "en-GB", { style: "currency", currency: m[7].slice(0, 3) })); add(f.ref, m[9] || m[10]); return ["pay", rows]; }
+      if ((m = /^otpauth:\/\/\w+\/([^?]*)\??(.*)$/i.exec(s))) { o = query(m[2]); add(f.issuer, o.issuer); add(f.account, plus(m[1])); return ["otp", rows]; }
+      if (/^https?:\/\/\S+$/i.test(s) || /^(?:[\p{L}\d-]+\.)+\p{L}{2,}(?:\/\S*)?$/iu.test(s)) { add(f.address, s); return ["link", rows]; }
+      if (/^[a-z][a-z\d+.-]*:\S+$/i.test(s)) { add(f.address, s); return ["app", rows]; }
+      add(f.text, t); return ["text", rows];
+    }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function copier(cls, label, text) { var x = el("button", cls, label); x.type = "button"; x.addEventListener("click", function () { navigator.clipboard.writeText(text).then(function () { x.textContent = T.copied; setTimeout(function () { x.textContent = label; }, 1500); }, function () {}); }); return x; }
+    function show(list) {
+      var out = $("qr-found"); out.textContent = "";
+      list.forEach(function (t) {
+        var r = read(t), sec = el("section", "panel"), dl = el("dl", "out"), go = el("div", "dl"); sec.appendChild(el("h2", null, T.k[r[0]]));
+        r[1].forEach(function (x) { var d = el("div"), dd = el("dd"); d.appendChild(el("dt", null, x[0])); dd.appendChild(el("span", "val", x[1])); dd.appendChild(copier("icon-btn", T.copy, x[1])); d.appendChild(dd); dl.appendChild(d); }); sec.appendChild(dl);
+        if (T.n[r[0]]) sec.appendChild(el("p", "note", T.n[r[0]]));
+        if (r[0] === "link") { var k = el("button", "btn", T.check); k.type = "button"; k.addEventListener("click", function () { gwHand.send({ path: (DE ? "/de" : "") + "/tools/link.html", sel: "#lk-in", text: t.trim() }); }); go.appendChild(k); }
+        if (!/^(link|text|app)$/.test(r[0])) go.appendChild(copier("btn btn-ghost", T.all, t)); if (go.firstChild) sec.appendChild(go); out.appendChild(sec);
+      });
+      tell(T.found(list.length));
+    }
+
+    // ----- Finding it -----
+    function content(r) { if (r.data) return r.data; return r.binaryData && r.binaryData.length ? new TextDecoder("windows-1252").decode(new Uint8Array(r.binaryData)) : ""; }
+    function scan(cv, inverted) { var c = cv.getContext("2d", { willReadFrequently: true }), d = c.getImageData(0, 0, cv.width, cv.height), r = jsQR(d.data, d.width, d.height, { inversionAttempts: inverted ? "attemptBoth" : "dontInvert" }); return r && content(r) ? r : null; }
+    function part(img, w, h, x, y, pw, ph, size) { // one part of the picture on a new canvas, with a white border: some codes are cropped too tightly
+      var k = Math.min(size / Math.max(pw, ph), 4), cw = Math.max(1, Math.round(pw * k)), ch = Math.max(1, Math.round(ph * k)), pad = Math.round(Math.max(cw, ch) * .06), cv = document.createElement("canvas"), c;
+      cv.width = cw + 2 * pad; cv.height = ch + 2 * pad; c = cv.getContext("2d", { willReadFrequently: true }); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(img, x, y, pw, ph, pad, pad, cw, ch); return cv;
+    }
+    function breathe() { return new Promise(function (ok) { setTimeout(ok, 0); }); }
+    async function find(img, w, h) {
+      // whole picture in three sizes, light codes on dark, then closer looks at overlapping parts; at most about six seconds
+      var tries = [[0, 0, 1, 1, 800], [0, 0, 1, 1, 420], [0, 0, 1, 1, 1500], [0, 0, 1, 1, 800, true]], list = [], i, j, cv, r, t, big = Math.max(w, h) > 1200, end = Date.now() + 6000;
+      if (big) [0, .3, .6].forEach(function (y) { [0, .3, .6].forEach(function (x) { tries.push([x, y, .4, .4, 900]); }); });
+      for (i = 0; i < tries.length && (!list.length || (big && i > 4 && i < 13)) && Date.now() < end; i++) {
+        await breathe(); t = tries[i]; cv = part(img, w, h, t[0] * w, t[1] * h, t[2] * w, t[3] * h, t[4]);
+        for (j = 0; j < 6 && (r = scan(cv, t[5])); j++) { // cover the code and look for another one
+          if (list.indexOf(content(r)) < 0) list.push(content(r));
+          var c = cv.getContext("2d"), l = r.location; c.fillStyle = t[5] ? "#000" : "#fff"; c.beginPath(); c.moveTo(l.topLeftCorner.x, l.topLeftCorner.y); c.lineTo(l.topRightCorner.x, l.topRightCorner.y); c.lineTo(l.bottomRightCorner.x, l.bottomRightCorner.y); c.lineTo(l.bottomLeftCorner.x, l.bottomLeftCorner.y); c.closePath(); c.fill();
+        }
+      }
+      return list;
+    }
+    function picture(file) {
+      stop(); var id = ++turn, url = URL.createObjectURL(file), img = new Image(); $("qr-found").textContent = ""; tell(T.look);
+      var ready = new Promise(function (ok, no) { img.onload = ok; img.onerror = function () { no(new Error("bad")); }; img.src = url; });
+      ready.then(function () { return ask(img); }).then(function (l) { return l.length ? l : load().then(function () { return find(img, img.naturalWidth || 1000, img.naturalHeight || 1000); }); }).then(function (list) { if (id !== turn) return; if (list.length) show(list); else tell(T.none, true); }).catch(function (e) { if (id === turn) tell(e.message === "libs" ? T.libs : T.bad, true); }).then(function () { URL.revokeObjectURL(url); });
+    }
+    function stop() { turn++; clearTimeout(timer); if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; video.srcObject = null; } $("qr-live").hidden = true; $("qr-drop").hidden = false; }
+    function camera() {
+      stop(); var id = ++turn; $("qr-found").textContent = ""; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { tell(T.noCam, true); return; } tell("");
+      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } }).then(function (s) {
+        if (id !== turn) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        stream = s; video.srcObject = s; $("qr-drop").hidden = true; $("qr-live").hidden = false; $("qr-stop").focus(); tell(T.aim);
+        return Promise.all([video.play(), load()]).then(function () {
+          (function look() {
+            if (id !== turn) return;
+            ask(video).then(function (l) {
+              if (id !== turn) return; var w = video.videoWidth, h = video.videoHeight, r = !l.length && w && scan(part(video, w, h, 0, 0, w, h, 800), false);
+              if (r) l = [content(r)]; if (l.length) { stop(); show(l); return; } timer = setTimeout(look, 120);
+            });
+          })();
+        });
+      }).catch(function (e) { if (id !== turn) return; stop(); tell(e.message === "libs" ? T.libs : /NotAllowed|Security/.test(e.name) ? T.denied : /NotFound|Overconstrained/.test(e.name) ? T.noCam : T.busy, true); });
+    }
+    function given(files) { var f = [].slice.call(files || []).filter(function (x) { return /^image\//.test(x.type) || /\.(hei[cf]|jpe?g|png|webp|gif|bmp|svg|avif)$/i.test(x.name); })[0]; if (!f) return false; if (kind !== "read") select($("tab-read")); picture(f); return true; }
+    $("qr-file").addEventListener("change", function () { given(this.files); this.value = ""; });
+    $("qr-cam").addEventListener("click", camera); $("qr-stop").addEventListener("click", function () { stop(); tell(""); $("qr-cam").focus(); });
+    document.addEventListener("paste", function (e) { if (e.clipboardData && given(e.clipboardData.files)) e.preventDefault(); });
+    var deep = 0, has = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types, "Files") >= 0; };
+    document.addEventListener("dragenter", function (e) { if (has(e)) { if (!deep++ && kind !== "read") select($("tab-read")); $("qr-drop").classList.add("over"); } });
+    document.addEventListener("dragleave", function (e) { if (has(e) && --deep <= 0) { deep = 0; $("qr-drop").classList.remove("over"); } });
+    document.addEventListener("dragover", function (e) { if (has(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+    document.addEventListener("drop", function (e) { if (!has(e)) return; e.preventDefault(); deep = 0; $("qr-drop").classList.remove("over"); if (!given(e.dataTransfer.files)) tell(T.bad, true); });
+    window.addEventListener("pagehide", stop);
+    return { stop: stop };
+  })();
+
   // ----- tabs -----
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
   function select(tab, focus) {
     tabs.forEach(function (t) { var on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
     kind = tab.dataset.kind;
+    $("read").hidden = kind !== "read"; $("qr-make").hidden = kind === "read";
+    if (focus) tab.focus();
+    if (kind === "read") return;
+    reader.stop();
     $("qr-panel").setAttribute("aria-labelledby", tab.id);
     document.querySelectorAll(".kind").forEach(function (k) { k.hidden = k.dataset.kind !== kind; });
-    if (focus) tab.focus();
     update();
   }
   tabs.forEach(function (t, i) {
@@ -537,6 +698,7 @@
     if (el.type === "color") el.addEventListener("input", update);
   });
   update();
+  if (location.hash === "#read") select($("tab-read"));
 })();
 </script>
 <script src="/assets/site.js" defer></script>
