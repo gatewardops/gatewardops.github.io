@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-ncnjhO5azrIj/I6LSrAZheNZIrRQnDqNgzDGLob20wc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black out private data — GatewardOps</title>
+<meta name="description" content="Cover names, numbers and faces in a PDF, photo or screenshot before you send it. What is underneath is really removed, and the file never leaves your device.">
+<link rel="canonical" href="https://gatewardops.com/tools/redact.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/tools/redact.html">
+<meta property="og:title" content="Black out private data">
+<meta property="og:description" content="Cover names, numbers and faces in a PDF, photo or screenshot before you send it. What is underneath is really removed, and the file never leaves your device.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/tools/redact.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Black out private data">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6eaec">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .rd-drop { min-height: 230px; margin: 0; }
+  .rd-drop .t { font-weight: 600; font-size: 19px; }
+  .rd-drop .s { color: var(--text-dim); }
+  .rd-pick { position: relative; overflow: hidden; }
+  .rd-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .rd-pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rd-work { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 28px; align-items: start; }
+  .rd-doc { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+  .rd-side h3 { margin: 0 0 8px; font: 600 23px/1.1 var(--font-head); }
+  .rd-last h3, .rd-find { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .rd-side .hint { margin: 0 0 12px; }
+  .rd-side .go { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rd-side .go .btn { flex: 1 1 auto; }
+  .rd-side .rd-find { margin-top: 18px; }
+  .rd-find .field-row { flex-wrap: nowrap; }
+  .rd-find .field-row input[type="text"] { flex: 1 1 0; }
+  .rd-find .field-row .btn { flex: none; height: auto; padding: 8px 14px; }
+  .rd-side .status { margin: 8px 0 0; }
+  .rd-side .status:empty { min-height: 0; margin: 0; }
+  .rd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+  .rd-bar b { margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rd-bar span { color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .rd-page { position: relative; margin: 0 auto; border: 1px solid var(--edge); background: #fff; cursor: crosshair; touch-action: pinch-zoom; user-select: none; -webkit-user-select: none; }
+  .rd-page > canvas { display: block; width: 100%; height: auto; }
+  .rd-it { position: absolute; background: rgba(0,0,0,.8); outline: 1.5px solid #ffd21f; }
+  .rd-it:focus { cursor: move; touch-action: none; }
+  .rd-it:focus-visible { outline: 3px solid #ffd21f; box-shadow: 0 0 0 5px #14181b; }
+  .rd-it button, .rd-it i { display: none; position: absolute; border: 2px solid #fff; background: #14181b; color: #fff; }
+  .rd-it:is(:hover, :focus, :focus-within) { z-index: 2; }
+  .rd-it:is(:hover, :focus, :focus-within) :is(button, i) { display: block; }
+  .rd-it button { top: -30px; right: -14px; width: 30px; height: 30px; padding: 0; border-radius: 50%; font: 600 15px/1 var(--font-sans); cursor: pointer; }
+  .rd-it.up button { top: auto; bottom: -30px; right: auto; left: -14px; }
+  .rd-it i { right: -14px; bottom: -14px; width: 20px; height: 20px; border-radius: 4px; cursor: nwse-resize; touch-action: none; }
+  .rd-touch { display: none; }
+  @media (pointer: coarse) { .rd-touch { display: inline; } }
+  @media (max-width: 860px) { .rd-work { grid-template-columns: minmax(0, 1fr); gap: 18px; } .rd-doc { grid-column: 1; grid-row: auto; } .rd-last h3 { margin-top: 0; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="GatewardOps home"><svg viewBox="7 11 34 29" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/><path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>gatewardops</a>
+    <nav aria-label="Main"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#news">News</a></nav>
+    <div class="head-tools">
+      <button type="button" class="search-open" aria-label="Search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button type="button" class="theme-switch" aria-label="Switch to night"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button>
+      <a class="lang-switch" href="/de/tools/redact.html" hreflang="de" lang="de" title="Deutsche Version">DE</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <h1>Black out private data</h1>
+  </div>
+</div>
+<div class="wrap">
+  <section class="panel box" aria-labelledby="rd-h">
+    <h2 id="rd-h" class="sr-only">File</h2>
+    <div class="drop rd-drop" id="rd-drop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 12h7"/><path d="M9 16h7" stroke-width="3.2"/></svg>
+      <p class="t">Drop a PDF or picture here</p>
+      <p class="s">or paste a screenshot with Ctrl+V</p>
+      <label class="btn rd-pick">Choose file<input type="file" id="rd-file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp"></label>
+    </div>
+    <p class="status" id="rd-status" role="status"></p>
+
+    <div class="rd-work" id="rd-work" hidden>
+      <div class="rd-side">
+        <h3>1. Black out</h3>
+        <p class="hint">Drag over everything that should disappear. Click a box to change it. <span class="rd-touch">One finger draws, two fingers move the page.</span></p>
+        <div class="go">
+          <button type="button" class="btn btn-ghost" id="rd-add">Add a box</button>
+          <button type="button" class="btn btn-ghost" id="rd-undo" disabled>Undo</button>
+        </div>
+        <form class="rd-find" id="rd-find">
+          <label for="rd-word">Black out a word everywhere</label>
+          <div class="field-row"><input type="text" id="rd-word" autocomplete="off" spellcheck="false"><button type="submit" class="btn btn-ghost">Find</button></div>
+        </form>
+        <p class="status" id="rd-found" role="status"></p>
+      </div>
+      <div class="rd-doc">
+        <div class="rd-bar">
+          <b id="rd-name"></b>
+          <button type="button" class="icon-btn" id="rd-prev" aria-label="Previous page">‹</button><span id="rd-no"></span><button type="button" class="icon-btn" id="rd-next" aria-label="Next page">›</button>
+          <button type="button" class="icon-btn" id="rd-other">Other file</button>
+        </div>
+        <div class="rd-page" id="rd-page"><canvas id="rd-view" role="img" aria-label="The page or picture"></canvas></div>
+      </div>
+      <div class="rd-side rd-last">
+        <h3>2. Save</h3>
+        <div class="go"><button type="button" class="btn" id="rd-save" disabled>Save the copy</button></div>
+        <p class="status" id="rd-done" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="about">
+    <h2>How it works</h2>
+    <ul>
+      <li>The file stays in this browser tab. Your original is not changed, you save a copy.</li>
+      <li>Black bars drawn in Word or a PDF program often only cover the text, and it can still be copied out. Here every page of the saved PDF is a new picture. No text, comments, form fields or properties are left in it.</li>
+      <li>That's also why you can't search or select text in the copy.</li>
+      <li>Photos lose their hidden details, such as place and time.</li>
+      <li>The word search can't read scans or text inside pictures. Look through every page yourself before you send it.</li>
+      <li>There is no blur on purpose: blurred or pixelated text can sometimes be made readable again.</li>
+      <li>For PDFs, the open-source libraries pdf-lib and PDF.js are loaded from cdnjs. They receive nothing from your file.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Static site on GitHub Pages. No cookies, no analytics.</span>
+    <nav aria-label="Footer"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#downloads">Downloads</a><a href="/privacy.html">Privacy</a><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></nav>
+  </div>
+</footer>
+
+<script>
+/* ===== Black out: the page is drawn, the boxes are painted into the picture, and only that picture is saved.
+   Nothing of the original file is copied into a PDF, because copied pages can carry hidden leftovers of other pages. ===== */
+(function () {
+  "use strict";
+  var DE = /^de/i.test(document.documentElement.lang || "");
+  function $(id) { return document.getElementById(id); }
+  var T = DE ? {
+    load: "Datei wird geöffnet …", libs: "Die PDF-Bibliotheken konnten nicht geladen werden. Bitte Verbindung und Inhaltsblocker prüfen und erneut versuchen.", bad: "Diese Datei lässt sich nicht lesen. PDF, JPG, PNG und WebP funktionieren.", lock: "Diese PDF ist mit einem Passwort geschützt. Entfernen Sie es zuerst.", of: " von ",
+    box: "Balken", item: ". Pfeiltasten verschieben, mit Umschalt ändern sie die Größe, Entf entfernt.", del: "Balken entfernen", seek: "Wird gesucht …", page: "Seite ", none: "Nicht gefunden. Text in Bildern kann die Suche nicht lesen.", scan: "Diese PDF enthält keinen lesbaren Text, nur Bilder. Bitte von Hand schwärzen.",
+    hits: function (n, p) { return (n === 1 ? "1 Stelle" : n + " Stellen") + " auf " + (p === 1 ? "1 Seite" : p + " Seiten") + " geschwärzt. Bitte prüfen, ob jeder Balken alles abdeckt."; },
+    saved: function (n) { return "Gespeichert als " + n + ". Öffnen Sie die Kopie und prüfen Sie sie, bevor Sie sie senden."; }, fail: "Die Kopie konnte nicht gespeichert werden.", suffix: "-geschwaerzt", shot: "Screenshot.png"
+  } : {
+    load: "Opening the file…", libs: "The PDF libraries could not be loaded. Check your connection or content blocker, then try again.", bad: "This file can't be read. PDF, JPG, PNG and WebP work.", lock: "This PDF is protected with a password. Remove it first.", of: " of ",
+    box: "Box", item: ". Arrow keys move it, with Shift they change its size, Delete removes it.", del: "Remove box", seek: "Searching…", page: "Page ", none: "Not found. The search can't read text inside pictures.", scan: "This PDF has no readable text, only pictures. Please black it out by hand.",
+    hits: function (n, p) { return (n === 1 ? "1 place" : n + " places") + " on " + (p === 1 ? "1 page" : p + " pages") + " blacked out. Check that every box covers everything."; },
+    saved: function (n) { return "Saved as " + n + ". Open the copy and check it before you send it."; }, fail: "The copy could not be saved.", suffix: "-redacted", shot: "screenshot.png"
+  };
+  function status(id, s, bad) { $(id).textContent = s || ""; $(id).className = "status" + (bad ? " error" : ""); }
+  var MAX = 16700000; // largest canvas that every browser can handle, in pixels
+
+  var ready = null;
+  function script(src, sri) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.integrity = sri; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = function () { s.remove(); no(new Error("libs")); }; document.head.appendChild(s); }); }
+  function libs() {
+    return ready || (ready = Promise.all([
+      script("https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js", "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"),
+      script("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e")
+    ]).then(function () { pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; }, function (e) { ready = null; throw e; }));
+  }
+
+  /* ----- The file: a PDF (doc) or a picture (pic). Boxes are kept as parts of the page, 0 to 1. ----- */
+  var doc = null, pic = null, no = 1, count = 1, boxes = [], step = 0, fname = "", kind = "", task = null, busy = 0, ratio = 1;
+  function picture(f) { return new Promise(function (ok, no) { var u = URL.createObjectURL(f), i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { URL.revokeObjectURL(u); no(new Error("bad")); }; i.src = u; }); }
+  async function open(f) {
+    if (!f) return; status("rd-status", T.load); var d = null, p = null, isPdf = /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name);
+    if (isPdf) { try { await libs(); } catch (e) { return status("rd-status", T.libs, true); } }
+    try { if (isPdf) d = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false }).promise; else { p = await picture(f); if (!p.naturalWidth) throw new Error("bad"); } }
+    catch (e) { return status("rd-status", e && e.name === "PasswordException" ? T.lock : T.bad, true); }
+    if (doc) doc.destroy(); if (pic) URL.revokeObjectURL(pic.src);
+    doc = d; pic = p; no = 1; count = d ? d.numPages : 1; boxes = []; step = 0; fname = f.name || T.shot; kind = f.type;
+    ["rd-status", "rd-found", "rd-done"].forEach(function (x) { status(x); }); $("rd-word").value = ""; $("rd-find").hidden = !d;
+    $("rd-prev").hidden = $("rd-next").hidden = $("rd-no").hidden = count < 2;
+    $("rd-drop").hidden = true; $("rd-work").hidden = false; $("rd-name").textContent = $("rd-name").title = fname; await show();
+  }
+  // Draws page n into a new canvas that is about "width" pixels wide
+  async function draw(n, width, keep) {
+    var c = document.createElement("canvas"), w, h, g;
+    if (pic) { w = pic.naturalWidth; h = pic.naturalHeight; var s = Math.min(1, width / w, Math.sqrt(MAX / (w * h))); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s)); c.getContext("2d").drawImage(pic, 0, 0, c.width, c.height); return c; }
+    var p = await doc.getPage(n), v = p.getViewport({ scale: 1 }); v = p.getViewport({ scale: Math.min(width / v.width, Math.sqrt(MAX / (v.width * v.height))) });
+    c.width = Math.round(v.width); c.height = Math.round(v.height); g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    var t = p.render({ canvasContext: g, viewport: v }); if (keep) task = t; await t.promise; return c;
+  }
+  async function shape(n) { if (pic) return { w: pic.naturalWidth, h: pic.naturalHeight }; var v = (await doc.getPage(n)).getViewport({ scale: 1 }); return { w: v.width, h: v.height }; }
+  async function show() {
+    var mine = ++busy, s = await shape(no), box = $("rd-page"), room = box.parentNode.clientWidth - 2, d = Math.min(3, window.devicePixelRatio || 1); if (mine !== busy) return; if (task) task.cancel();
+    var w = Math.min(room, 900, Math.max(280, (window.innerHeight - 150) * s.w / s.h * 1.25)); if (pic) w = Math.min(w, Math.max(280, s.w)); var c;
+    try { c = await draw(no, w * d, true); } catch (e) { return; } if (mine !== busy) return;
+    var o = $("rd-view"); o.width = c.width; o.height = c.height; o.getContext("2d").drawImage(c, 0, 0); box.style.width = w + 2 + "px"; ratio = s.w / s.h;
+    $("rd-no").textContent = no + T.of + count; $("rd-prev").disabled = no === 1; $("rd-next").disabled = no === count; layer();
+  }
+
+  /* ----- Boxes ----- */
+  function layer() {
+    var box = $("rd-page"); box.querySelectorAll(".rd-it").forEach(function (e) { e.remove(); });
+    boxes.forEach(function (it) { if (it.page === no) box.appendChild(build(it)); }); tell();
+  }
+  function tell() { $("rd-save").disabled = $("rd-undo").disabled = !boxes.length; status("rd-done"); }
+  function put(it) {
+    it.w = Math.max(.004, Math.min(it.w, 1)); it.h = Math.max(.004, Math.min(it.h, 1)); it.x = Math.max(0, Math.min(it.x, 1 - it.w)); it.y = Math.max(0, Math.min(it.y, 1 - it.h));
+    var s = it.el.style; s.left = it.x * 100 + "%"; s.top = it.y * 100 + "%"; s.width = it.w * 100 + "%"; s.height = it.h * 100 + "%"; it.el.classList.toggle("up", it.y * $("rd-page").clientHeight < 34);
+  }
+  function where(e) { var r = $("rd-view").getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) }; }
+  function build(it) {
+    var e = document.createElement("div"), x = document.createElement("button"), h = document.createElement("i"); e.className = "rd-it"; e.tabIndex = 0; e.setAttribute("role", "group"); e.setAttribute("aria-label", T.box + T.item);
+    x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", T.del); e.appendChild(x); e.appendChild(h); it.el = e; put(it);
+    function gone() { boxes.splice(boxes.indexOf(it), 1); layer(); $("rd-add").focus({ preventScroll: true }); }
+    x.addEventListener("click", gone);
+    e.addEventListener("pointerdown", function (a) {
+      // Only a selected box moves. Otherwise a careless swipe could uncover what is under it, so it draws a new box instead.
+      if (a.target !== x && a.target !== h && document.activeElement !== e) return;
+      a.stopPropagation(); if (a.button || a.target === x) return; a.preventDefault(); e.focus({ preventScroll: true }); e.setPointerCapture(a.pointerId);
+      var size = a.target === h, p = where(a), s = { x: it.x, y: it.y, w: it.w, h: it.h };
+      function move(m) { var q = where(m); if (size) { it.w = Math.min(s.w + q.x - p.x, 1 - it.x); it.h = Math.min(s.h + q.y - p.y, 1 - it.y); } else { it.x = s.x + q.x - p.x; it.y = s.y + q.y - p.y; } put(it); tell(); }
+      function up() { ["pointermove", "pointerup", "pointercancel"].forEach(function (n, i) { e.removeEventListener(n, i ? up : move); }); }
+      e.addEventListener("pointermove", move); e.addEventListener("pointerup", up); e.addEventListener("pointercancel", up);
+    });
+    e.addEventListener("keydown", function (k) {
+      if (k.target !== e) return; var m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k.key], n = .005;
+      if (m && k.shiftKey) { it.w = Math.min(it.w + m[0] * n, 1 - it.x); it.h = Math.min(it.h + m[1] * n * ratio, 1 - it.y); } else if (m) { it.x += m[0] * n; it.y += m[1] * n * ratio; } else if (k.key === "Delete" || k.key === "Backspace") { k.preventDefault(); return gone(); } else return;
+      k.preventDefault(); put(it); tell();
+    });
+    return e;
+  }
+  var page = $("rd-page");
+  page.addEventListener("pointerdown", function (a) {
+    if (a.button || !a.isPrimary) return; a.preventDefault(); var hit = a.target.closest(".rd-it"); if (document.activeElement && page.contains(document.activeElement)) document.activeElement.blur();
+    var p = where(a), it = { page: no, x: p.x, y: p.y, w: 0, h: 0, step: ++step }, el = null; page.setPointerCapture(a.pointerId);
+    function move(m) {
+      if (m.pointerId !== a.pointerId) return; var q = where(m), r = $("rd-view").getBoundingClientRect(); if (!el && Math.abs(q.x - p.x) * r.width < 5 && Math.abs(q.y - p.y) * r.height < 5) return;
+      it.x = Math.min(p.x, q.x); it.y = Math.min(p.y, q.y); it.w = Math.abs(q.x - p.x); it.h = Math.abs(q.y - p.y); if (!el) { boxes.push(it); el = build(it); page.appendChild(el); } put(it); tell();
+    }
+    function off() { ["pointermove", "pointerup", "pointercancel"].forEach(function (n, i) { page.removeEventListener(n, [move, up, stop][i]); }); }
+    function up() { off(); if (!el && hit) hit.focus({ preventScroll: true }); }
+    function stop() { off(); if (el) { boxes.splice(boxes.indexOf(it), 1); layer(); } } // a second finger came: the page is being moved
+    page.addEventListener("pointermove", move); page.addEventListener("pointerup", up); page.addEventListener("pointercancel", stop);
+  });
+  $("rd-add").addEventListener("click", function () {
+    var b = page.getBoundingClientRect(), top = Math.max(b.top, 70), end = Math.min(b.bottom, window.innerHeight), mid = end > top + 40 ? ((top + end) / 2 - b.top) / b.height : .5;
+    var it = { page: no, x: .375, y: mid - .02, w: .25, h: Math.min(.5, .04 * Math.max(1, ratio)), step: ++step }; boxes.push(it); layer(); it.el.focus({ preventScroll: true }); if (end <= top + 40) it.el.scrollIntoView({ block: "center" });
+  });
+  $("rd-undo").addEventListener("click", function () { var last = Math.max.apply(null, boxes.map(function (b) { return b.step; })), hit = boxes.filter(function (b) { return b.step === last; }); boxes = boxes.filter(function (b) { return b.step !== last; }); status("rd-found"); if (hit.length && hit[0].page !== no && !hit.some(function (b) { return b.page === no; })) { no = hit[0].page; show(); } else layer(); });
+
+  /* ----- Word search in the text of a PDF. The box is a little larger than the word, because the exact width of single letters isn't known. ----- */
+  var pen = document.createElement("canvas").getContext("2d");
+  function part(item, style, from, to, v) {
+    var size = Math.hypot(item.transform[2], item.transform[3]) || item.height || 10, ang = Math.atan2(item.transform[1], item.transform[0]), a = 0, b = item.width;
+    if (item.dir !== "rtl" && !(style && style.vertical) && to - from < item.str.length) {
+      pen.font = "100px " + (style && style.fontFamily || "sans-serif"); var all = pen.measureText(item.str).width || 1, pad = Math.max(size * .3, item.width * .012);
+      a = from ? Math.max(0, pen.measureText(item.str.slice(0, from)).width / all * item.width - pad) : 0; b = to < item.str.length ? Math.min(item.width, pen.measureText(item.str.slice(0, to)).width / all * item.width + pad) : item.width;
+    }
+    a -= size * .12; b += size * .12; var up = size * 1.02, down = -size * .32, cos = Math.cos(ang), sin = Math.sin(ang), xs = [], ys = [];
+    if (style && style.vertical) { a = -size; b = size; up = size; down = -(item.height || size * item.str.length) - size; }
+    [[a, down], [b, down], [a, up], [b, up]].forEach(function (q) { var s = v.convertToViewportPoint(item.transform[4] + q[0] * cos - q[1] * sin, item.transform[5] + q[0] * sin + q[1] * cos); xs.push(s[0] / v.width); ys.push(s[1] / v.height); });
+    var x = Math.max(0, Math.min.apply(null, xs)), y = Math.max(0, Math.min.apply(null, ys)); return { x: x, y: y, w: Math.min(1, Math.max.apply(null, xs)) - x, h: Math.min(1, Math.max.apply(null, ys)) - y };
+  }
+  $("rd-find").addEventListener("submit", async function (e) {
+    e.preventDefault(); var word = $("rd-word").value.trim(), mine = doc; if (!word || !mine) return;
+    var re = new RegExp(word.split(/\s+/).map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("\\s*"), "giu"), hits = 0, letters = 0, on = {}, found = [], my = ++step;
+    for (var n = 1; n <= count; n++) {
+      status("rd-found", T.seek + (count > 5 ? " " + n + T.of + count : "")); var p = await mine.getPage(n), v = p.getViewport({ scale: 1 }), t = await p.getTextContent(), all = "", map = [], m; if (doc !== mine) return;
+      t.items.forEach(function (it) { if (it.str === undefined) return; map.push({ at: all.length, it: it }); all += it.str + (it.hasEOL ? "\n" : ""); }); letters += all.trim().length; re.lastIndex = 0;
+      while ((m = re.exec(all))) {
+        if (!m[0]) { re.lastIndex++; continue; } hits++; on[n] = 1; var s = m.index, z = s + m[0].length;
+        map.forEach(function (q) { var a = Math.max(s, q.at), b = Math.min(z, q.at + q.it.str.length); if (a < b && q.it.str.slice(a - q.at, b - q.at).trim()) { var r = part(q.it, t.styles[q.it.fontName], a - q.at, b - q.at, v); r.page = n; r.step = my; if (r.w > 0 && r.h > 0) found.push(r); } });
+      }
+      // Filled form fields and typed comments are not part of the page text, but they are visible
+      (await p.getAnnotations()).forEach(function (q) {
+        var s = q.subtype === "Widget" ? [].concat(q.fieldValue || "").join(" ") : q.subtype === "FreeText" && q.contentsObj ? q.contentsObj.str : ""; letters += s.length; re.lastIndex = 0; if (!s || !q.rect || !re.test(s)) return;
+        var a = v.convertToViewportPoint(q.rect[0], q.rect[1]), b = v.convertToViewportPoint(q.rect[2], q.rect[3]); hits++; on[n] = 1; found.push({ page: n, step: my, x: Math.min(a[0], b[0]) / v.width, y: Math.min(a[1], b[1]) / v.height, w: Math.abs(a[0] - b[0]) / v.width, h: Math.abs(a[1] - b[1]) / v.height });
+      }); if (doc !== mine) return;
+    }
+    if (!hits) return status("rd-found", letters ? T.none : T.scan, true);
+    boxes = boxes.concat(found); status("rd-found", T.hits(hits, Object.keys(on).length)); if (!on[no]) { no = +Object.keys(on)[0]; show(); } else layer();
+  });
+
+  /* ----- Saving ----- */
+  function black(c, n) { var g = c.getContext("2d"); g.fillStyle = "#000"; boxes.forEach(function (b) { if (b.page !== n) return; var x = Math.floor(b.x * c.width), y = Math.floor(b.y * c.height); g.fillRect(x, y, Math.ceil((b.x + b.w) * c.width) - x, Math.ceil((b.y + b.h) * c.height) - y); }); return c; }
+  function blob(c, type, q) { return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok(b); else no(new Error("blob")); }, type, q); }); }
+  $("rd-save").addEventListener("click", async function () {
+    var b = this, base = fname.replace(/\.[^.]*$/, ""), name, file; b.disabled = true;
+    try {
+      if (pic) { var type = /jpe?g|webp/.test(kind) ? kind : "image/png"; file = await blob(black(await draw(1, 1e9), 1), type, .92); name = base + T.suffix + { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp" }[file.type]; }
+      else {
+        var out = await PDFLib.PDFDocument.create(), dpi = count > 40 ? 150 : 200;
+        for (var n = 1; n <= count; n++) {
+          status("rd-done", T.page + n + T.of + count + " …"); var s = await shape(n), c = black(await draw(n, s.w / 72 * dpi), n), jpg = await out.embedJpg(await (await blob(c, "image/jpeg", .86)).arrayBuffer());
+          out.addPage([s.w, s.h]).drawImage(jpg, { x: 0, y: 0, width: s.w, height: s.h }); await jpg.embed(); c.width = c.height = 0;
+        }
+        file = new Blob([await out.save()], { type: "application/pdf" }); name = base + T.suffix + ".pdf";
+      }
+      var url = URL.createObjectURL(file), a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); status("rd-done", T.saved(name));
+    } catch (e) { status("rd-done", T.fail, true); }
+    b.disabled = !boxes.length;
+  });
+
+  $("rd-prev").addEventListener("click", function () { if (no > 1) { no--; show(); } });
+  $("rd-next").addEventListener("click", function () { if (no < count) { no++; show(); } });
+  $("rd-other").addEventListener("click", function () { $("rd-work").hidden = true; $("rd-drop").hidden = false; boxes = []; $("rd-file").focus(); });
+  var lastW = 0, wait; window.addEventListener("resize", function () { if ($("rd-work").hidden || window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(wait); wait = setTimeout(show, 150); });
+  $("rd-file").addEventListener("change", function () { open(this.files[0]); this.value = ""; });
+  document.addEventListener("paste", function (e) { var f = e.clipboardData && e.clipboardData.files[0]; if (f && !boxes.length) { e.preventDefault(); open(f); } });
+  var drop = $("rd-drop"), deep = 0;
+  function has(e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
+  document.addEventListener("dragenter", function (e) { if (has(e)) { deep++; drop.classList.add("over"); } });
+  document.addEventListener("dragleave", function (e) { if (has(e) && --deep <= 0) { deep = 0; drop.classList.remove("over"); } });
+  document.addEventListener("dragover", function (e) { if (has(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+  document.addEventListener("drop", function (e) { if (has(e)) { e.preventDefault(); deep = 0; drop.classList.remove("over"); if (!boxes.length) open(e.dataTransfer.files[0]); } });
+})();
+</script>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+ "seg": {
+  "18062bf784": "Robocopy-Baukasten — GatewardOps",
+  "a569d6a718": "Einen Robocopy-Befehl zusammenklicken: Ordner in Windows kopieren, spiegeln oder verschieben, mit sicherem Probelauf und jedem Schalter erklärt.",
+  "e68eb36cf8": "Robocopy-Baukasten",
+  "6bf5da9c08": "Optionen",
+  "c468949ccf": "Von Ordner",
+  "bc50376ec3": "Nach Ordner",
+  "779b1d581e": "Was tun",
+  "caa8da05b1": "Kopieren<small>Neue und geänderte Dateien. Löscht nichts.",
+  "8db2770375": "Spiegeln<small>Macht das Ziel identisch und löscht dort alles andere.",
+  "ff70360295": "Verschieben<small>Kopiert und löscht dann die Dateien an der Quelle.",
+  "669b789ceb": "Viele kleine Dateien: 16 gleichzeitig",
+  "2218d4f8ea": "Wackliges Netz: abgebrochene Dateien fortsetzen",
+  "2edb9d1e25": "Nie eine neuere Datei überschreiben",
+  "3507a1187d": "Auch Rechte und Besitzer (als Administrator)",
+  "d78bda5371": "Dateien auslassen (optional)",
+  "b45877def1": "Ordner auslassen (optional)",
+  "9dea407d8c": "Protokolldatei (optional)",
+  "45e5f3f72e": "Befehle",
+  "67169d7e92": "1. Probelauf, ändert nichts",
+  "bf521dd453": "2. Ausführen",
+  "3e44c92042": "Schalter",
+  "ca032b5844": "Was er macht",
+  "d180c9cd7b": "Robocopy gehört zu Windows. Öffnen Sie das Startmenü, tippen Sie <code>cmd</code>, drücken Sie die Eingabetaste und fügen Sie den Befehl ein.",
+  "5e157f3c0b": "Beginnen Sie mit dem Probelauf. Er listet auf, was kopiert oder gelöscht würde.",
+  "1c9e76c087": "Sie können den Befehl jederzeit wiederholen. Unveränderte Dateien werden übersprungen, das geht schnell.",
+  "2d3cadc379": "Rückgabewerte 0 bis 7 heißen, dass es geklappt hat: 1 bedeutet, dass Dateien kopiert wurden, 0, dass es nichts zu tun gab. Ab 8 ist etwas schiefgegangen. Viele Zeitplaner zeigen 1 fälschlich als Fehler an.",
+  "d4c38f5f67": "Spiegeln ist kein vollständiges Backup: Eine versehentlich gelöschte Datei wird beim nächsten Mal auch am Ziel gelöscht.",
+  "8632e139b8": "Der Befehl entsteht auf Ihrem Gerät. Nichts wird gesendet."
+ }
+}

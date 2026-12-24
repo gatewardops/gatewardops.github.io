@@ -20,7 +20,7 @@
     json: "JSON", jsonOk: ["Gültiges JSON", ""], jsonBad: ["JSON mit einem Fehler", "Das Tool zeigt die genaue Stelle."], jsonOpen: "Formatieren",
     hash: "Prüfsumme", hashD: "Mit einer Datei vergleichen.", hashOpen: "Hash-Generator öffnen",
     ask: "Was möchten Sie tun?", files: function (n) { return n + " Dateien"; },
-    a: { compress: "Verkleinern", split: "Teilen", merge: "Zusammenfügen", word: "In Word umwandeln", jpg: "In JPG umwandeln", shrink: "Verkleinern", toPdf: "In PDF umwandeln", format: "Formatieren", compare: "Mit einem anderen Text vergleichen", sum: "Prüfsumme berechnen", sign: "Unterschreiben", cert: "Zertifikat lesen", head: "Header prüfen", log: "Fehler zeigen" },
+    a: { compress: "Verkleinern", split: "Teilen", merge: "Zusammenfügen", word: "In Word umwandeln", jpg: "In JPG umwandeln", shrink: "Verkleinern", toPdf: "In PDF umwandeln", format: "Formatieren", compare: "Mit einem anderen Text vergleichen", sum: "Prüfsumme berechnen", sign: "Unterschreiben", redact: "Schwärzen", lock: "Verschlüsseln", unlock: "Mit Passwort öffnen", cert: "Zertifikat lesen", head: "Header prüfen", log: "Fehler zeigen" },
     mail: ["E-Mail-Header", "Wer hat die E-Mail wirklich gesendet?"], crt: ["Zertifikat", "Für wen, von wem und wie lange?"], crtTag: "Zertifikat", logs: ["Log-Einträge", ""], lines: function (n) { return n + " Zeilen"; },
     none: "Nichts gefunden. Versuchen Sie ein anderes Wort.", count: function (n) { return n === 1 ? "1 Treffer" : n + " Treffer"; }, drop: "Datei hier loslassen",
     upd: "Aktualisiert ", noNews: "Die News konnten gerade nicht geladen werden."
@@ -36,7 +36,7 @@
     json: "JSON", jsonOk: ["Valid JSON", ""], jsonBad: ["JSON with an error", "The tool shows the exact spot."], jsonOpen: "Format it",
     hash: "Checksum", hashD: "Compare it with a file.", hashOpen: "Open hash generator",
     ask: "What do you want to do?", files: function (n) { return n + " files"; },
-    a: { compress: "Compress", split: "Split", merge: "Merge", word: "Convert to Word", jpg: "Convert to JPG", shrink: "Compress", toPdf: "Convert to PDF", format: "Format it", compare: "Compare with another text", sum: "Get its checksum", sign: "Sign", cert: "Read the certificate", head: "Check the header", log: "Show the errors" },
+    a: { compress: "Compress", split: "Split", merge: "Merge", word: "Convert to Word", jpg: "Convert to JPG", shrink: "Compress", toPdf: "Convert to PDF", format: "Format it", compare: "Compare with another text", sum: "Get its checksum", sign: "Sign", redact: "Black out", lock: "Encrypt", unlock: "Open with password", cert: "Read the certificate", head: "Check the header", log: "Show the errors" },
     mail: ["Email header", "Who really sent it?"], crt: ["Certificate", "For whom, from whom and until when?"], crtTag: "Certificate", logs: ["Log entries", ""], lines: function (n) { return n + " lines"; },
     none: "Nothing found. Try another word.", count: function (n) { return n === 1 ? "1 match" : n + " matches"; }, drop: "Let go to add the file",
     upd: "Updated ", noNews: "The news could not be loaded right now."
@@ -184,16 +184,17 @@
     var one = files.length === 1, act;
     var toPdf = to("toPdf", "pdf", "#to-files", "convert", 'input[name="conv-dir"][value="to"]');
     if (all(/\.pdf$/i, /^application\/pdf$/)) act = one
-      ? [to("compress", "pdf", "#compress-input", "compress"), to("split", "pdf", "#split-input", "split"), to("merge", "pdf", "#merge-input", "merge"), to("word", "pdf", "#from-file", "convert", 'input[name="conv-dir"][value="from"]'), to("sign", "sign", "#sg-file")]
+      ? [to("compress", "pdf", "#compress-input", "compress"), to("split", "pdf", "#split-input", "split"), to("merge", "pdf", "#merge-input", "merge"), to("word", "pdf", "#from-file", "convert", 'input[name="conv-dir"][value="from"]'), to("sign", "sign", "#sg-file"), to("redact", "redact", "#rd-file")]
       : [to("merge", "pdf", "#merge-input", "merge")];
     else if (all(/\.hei[cf]$/i, /^image\/hei[cf]$/)) act = [to("jpg", "heic", "#hc-file")];
-    else if (all(/\.(jpe?g|png|webp|gif|bmp|avif)$/i, /^image\/(jpeg|png|webp|gif|bmp|avif)$/)) act = [to("shrink", "image", "#im-files"), toPdf];
+    else if (all(/\.(jpe?g|png|webp|gif|bmp|avif)$/i, /^image\/(jpeg|png|webp|gif|bmp|avif)$/)) act = [to("shrink", "image", "#im-files"), toPdf].concat(one && all(/\.(jpe?g|png|webp)$/i, /^image\/(jpeg|png|webp)$/) ? [to("redact", "redact", "#rd-file")] : []);
     else if (one && all(/\.json$/i)) act = [to("format", "json", "#js-file"), to("sum", "hash", "#hash-file")];
     else if (all(/\.(pem|crt|cer|der|csr|req|p7b|p7c)$/i)) act = [to("cert", "certificate", "#ce-file"), to("sum", "hash", "#hash-file")];
     else if (one && all(/\.eml$/i, /^message\/rfc822$/)) act = [to("head", "mail-header", "#mh-file"), to("sum", "hash", "#hash-file")];
     else if (one && all(/\.log(\.gz|\.\d+)?$/i)) act = [to("log", "logs", "#lg-file"), to("compare", "diff", "#df-fa"), to("sum", "hash", "#hash-file")];
     else if (all(/\.(docx|jpe?g|png|webp|gif|txt|md|markdown|csv|tsv|log|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i)) act = one && all(/\.(txt|md|csv|log|xml|ya?ml|ini|conf|cfg|sh|ps1|py|sql)$/i) ? [toPdf, to("compare", "diff", "#df-fa"), to("sum", "hash", "#hash-file")] : [toPdf];
-    else act = [to("sum", "hash", "#hash-file")];
+    else if (one && all(/\.gwlock$/i)) act = [to("unlock", "encrypt", "#en-file")];
+    else act = one ? [to("lock", "encrypt", "#en-file"), to("sum", "hash", "#hash-file")] : [to("sum", "hash", "#hash-file")];
     var total = files.reduce(function (s, f) { return s + f.size; }, 0);
     field.value = "";
     show([row(one ? files[0].name : T.files(files.length), size(total), T.ask, "", act)], T.ask);

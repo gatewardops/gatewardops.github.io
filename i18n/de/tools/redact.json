@@ -1,0 +1,30 @@
+{
+ "seg": {
+  "6c0e365eec": "Private Daten schwärzen — GatewardOps",
+  "3f88ac04f8": "Namen, Nummern und Gesichter in PDF, Foto oder Screenshot schwärzen, bevor Sie die Datei senden. Was darunter liegt, wird wirklich entfernt, und die Datei verlässt Ihr Gerät nicht.",
+  "441d0341a8": "Private Daten schwärzen",
+  "2c3cafa4db": "Datei",
+  "f5151ab1be": "PDF oder Bild hier ablegen",
+  "caa120a682": "oder einen Screenshot mit Strg+V einfügen",
+  "eb7eb7a819": "Datei auswählen",
+  "28e741b3f8": "1. Schwärzen",
+  "784027db46": "Ziehen Sie über alles, was verschwinden soll. Zum Ändern einen Balken anklicken. <span class=\"rd-touch\">Ein Finger zeichnet, zwei Finger bewegen die Seite.",
+  "42c7e6d8b3": "Balken einfügen",
+  "39fc721248": "Rückgängig",
+  "4666e66b19": "Ein Wort überall schwärzen",
+  "df251b06ee": "Suchen",
+  "81f547195b": "Vorherige Seite",
+  "4bfc194b68": "Nächste Seite",
+  "9b96f362ff": "Andere Datei",
+  "347720ace8": "Die Seite oder das Bild",
+  "2c13eb8ae3": "2. Speichern",
+  "00e7a28c93": "Kopie speichern",
+  "2b7550e851": "Die Datei bleibt in diesem Browser-Tab. Ihr Original wird nicht verändert, Sie speichern eine Kopie.",
+  "ece5b1c5ad": "Schwarze Balken aus Word oder einem PDF-Programm decken den Text oft nur ab, und er lässt sich trotzdem herauskopieren. Hier ist jede Seite der gespeicherten PDF ein neues Bild. Text, Kommentare, Formularfelder und Eigenschaften sind nicht mehr enthalten.",
+  "362e5cfa5d": "Deshalb lässt sich in der Kopie auch kein Text suchen oder markieren.",
+  "adf5a45337": "Fotos verlieren ihre versteckten Angaben, etwa Ort und Zeit.",
+  "2639935ccb": "Die Wortsuche kann keine Scans und keinen Text in Bildern lesen. Sehen Sie vor dem Senden jede Seite selbst durch.",
+  "112e0e7df0": "Weichzeichnen gibt es absichtlich nicht: Verschwommener oder verpixelter Text lässt sich manchmal wieder lesbar machen.",
+  "743f2c0d58": "Für PDFs werden die Open-Source-Bibliotheken pdf-lib und PDF.js von cdnjs geladen. Aus Ihrer Datei geht nichts dorthin."
+ }
+}

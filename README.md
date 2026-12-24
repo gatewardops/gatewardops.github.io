@@ -50,6 +50,10 @@ Besides the tools there is a page for employers (`skills.html`) that links each 
 - **Email header check** (`tools/mail-header.html`): SPF, DKIM and DMARC results, sender mismatches, and the route with the delay at each server.
 - **Certificate reader** (`tools/certificate.html`): X.509 certificates, chains, P7B files and requests (PEM or DER) through its own small ASN.1 parser. Shows validity, names, issuer, key and fingerprints, and warns about weak keys or private keys. It does not verify signatures or trust.
 - **Log file viewer** (`tools/logs.html`): finds level and time in common formats (ISO, syslog, web server, Windows CBS, CMTrace, JSON lines), groups repeated problems, filters by level, text and time. Reads .gz too.
+- **Black out private data** (`tools/redact.html`): covers parts of a PDF or picture, by hand or by searching for a word (text, form fields). The boxes are painted into the pixels and every PDF page is saved as a new picture in a new file, so no text, comments or metadata are left. Uses pdf-lib and PDF.js.
+- **File encryption** (`tools/encrypt.html`): locks any file with a password (AES-256-GCM, PBKDF2-SHA-256 with 600,000 rounds, in pieces of 4 MiB) and opens it again. The file format is described at the top of the page's script.
+- **Base64 and URL encoder** (`tools/encode.html`): text to Base64, Base64url, URL, HTML or hex code and back, in both directions while typing.
+- **Robocopy builder** (`tools/robocopy.html`): puts a robocopy command together, with a trial run first, warnings before anything is deleted, and checks for folders inside each other.
 - **Sign a PDF** (`tools/sign.html`): draw a signature, place it with an optional date and save, also on turned pages. Uses pdf-lib and PDF.js.
 - **PDF tools** (`tools/pdf.html`): merge, split, compress and organize PDFs in the browser, using pdf-lib and PDF.js from cdnjs.
 - **DNS lookup** (`tools/dns.html`): DNS records, email-setup check and reverse lookups via DNS over HTTPS (Cloudflare or Google).

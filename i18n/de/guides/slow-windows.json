@@ -43,6 +43,7 @@
   "e5f191005f": "Diese Zeile in PowerShell zeigt Art und Zustand Ihrer Laufwerke:",
   "14d2427f09": "Alles andere als „Healthy“ heißt: <strong>Kopieren Sie zuerst Ihre Dateien auf ein anderes Laufwerk</strong> und tauschen Sie dann das Laufwerk.",
   "2e76518729": "Stürzt Windows selbst ab oder zeigt Fehler, lassen Sie es seine eigenen Dateien reparieren. In einem Terminal, das Sie als Administrator geöffnet haben, nacheinander:",
+  "a58d1b6b81": "Jemand anderes soll helfen? Das <a href=\"/downloads/pc-report.ps1\" download>PC-Bericht-Skript</a> schreibt Hardware, Zustand der Laufwerke, Updates und die letzten Fehler in eine Textdatei. Es ändert nichts an Ihrem Computer.",
   "9730f0a78d": "Sie sehen einen Fehlercode? <a href=\"../tools/winerror.html\">Windows-Fehlercodes nachschlagen</a> erklärt ihn und zeigt die ersten Schritte.",
   "19c1be0e27": "7. Was Sie sich sparen können",
   "1f82acd698": "Registry-Reiniger und Tuning-Programme.</strong> Sie bringen nichts Spürbares und machen manchmal etwas kaputt.",

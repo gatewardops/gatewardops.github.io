@@ -2,6 +2,7 @@
 
 Needs only the standard library.
 """
+import hashlib
 import html
 import json
 import os
@@ -102,6 +103,18 @@ class Lists(unittest.TestCase):
         for path in core:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, path.strip("/") + ("/index.html" if path.endswith("/") else "")) if path != "/" else os.path.join(ROOT, "index.html")), path)
         self.assertEqual(sorted(pages), sorted(p for p in PUBLIC if not p.startswith("de/") and p != "index.html"))
+
+
+class Downloads(unittest.TestCase):
+    def test_checksums(self):
+        """The home pages show the checksum of every script as it is now."""
+        for name in sorted(n for n in os.listdir(os.path.join(ROOT, "downloads")) if n.endswith(".ps1")):
+            with open(os.path.join(ROOT, "downloads", name), "rb") as f:
+                data = f.read()
+            for page in ("index.html", "de/index.html"):
+                with self.subTest(script=name, page=page):
+                    self.assertIn(hashlib.sha256(data).hexdigest(), read(page), "run helpers/home.py after changing a script")
+            self.assertTrue(data.isascii(), name + ": Windows PowerShell 5.1 misreads other characters")
 
 
 class Previews(unittest.TestCase):

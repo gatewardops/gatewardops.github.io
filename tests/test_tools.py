@@ -7,6 +7,7 @@ import base64
 import json
 import re
 import unittest
+from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
 
@@ -145,6 +146,107 @@ class Tools(Browser):
                 page.locator("main textarea").first.fill(text)
                 page.wait_for_function("w => document.querySelector('main').innerText.includes(w)", arg=words, timeout=5000)
             self.assertIn("12345678901234567890", page.inner_text("main"))
+
+    def test_redact_picture(self):
+        """What is under a box is gone from the saved picture."""
+        make = "() => { const c = document.createElement('canvas'); c.width = 600; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 400); g.fillStyle = '#f00'; g.fillRect(150, 100, 150, 100); return c.toDataURL('image/png').split(',')[1]; }"
+        look = "async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let red = 0, black = 0; for (let k = 0; k < d.length; k += 4) { if (d[k] > 200 && d[k + 1] < 50) red++; if (d[k] + d[k + 1] + d[k + 2] === 0) black++; } return [c.width, c.height, red, black]; }"
+        for lang, page in self.both("tools/redact.html"):
+            with self.subTest(lang=lang):
+                page.set_input_files("#rd-file", {"name": "shot.png", "mimeType": "image/png", "buffer": base64.b64decode(page.evaluate(make))})
+                page.wait_for_selector("#rd-work:not([hidden])")
+                page.wait_for_function("() => document.querySelector('#rd-view').width > 300 && document.querySelector('#rd-page').style.width")
+                self.assertTrue(page.is_disabled("#rd-save"), "nothing to save yet")
+                box = page.locator("#rd-view").bounding_box()
+                x, y, w, h = box["x"], box["y"], box["width"], box["height"]
+                page.mouse.move(x + w * .2, y + h * .2)
+                page.mouse.down()
+                page.mouse.move(x + w * .55, y + h * .55, steps=4)
+                page.mouse.up()
+                with page.expect_download() as download:
+                    page.click("#rd-save")
+                with open(download.value.path(), "rb") as f:
+                    width, height, red, black = page.evaluate(look, base64.b64encode(f.read()).decode())
+                self.assertEqual((width, height, red), (600, 400, 0))
+                self.assertGreater(black, 150 * 100)
+
+                def drag(x0, y0, x1, y1):
+                    page.mouse.move(x + w * x0, y + h * y0)
+                    page.mouse.down()
+                    page.mouse.move(x + w * x1, y + h * y1, steps=4)
+                    page.mouse.up()
+                    return page.locator(".rd-it").evaluate_all("all => all.map(b => b.style.left + ' ' + b.style.top)")
+                first = drag(.9, .9, .9, .9)
+                both = drag(.4, .4, .8, .8)
+                self.assertEqual((len(first), len(both), both[:1]), (1, 2, first), "a careless swipe must not uncover anything")
+                page.mouse.click(x + w * .25, y + h * .25)
+                moved = drag(.25, .25, .35, .25)
+                self.assertEqual(len(moved), 2)
+                self.assertNotEqual(moved[0], first[0], "a selected box can be moved")
+                page.click("#rd-undo")
+                page.click("#rd-undo")
+                self.assertEqual(page.locator(".rd-it").count(), 0)
+
+    def test_encrypt(self):
+        """Locked and opened again, and nothing comes out with a wrong password or a changed file."""
+        text = "Grüße aus dem Test".encode()
+        for lang, page in self.both("tools/encrypt.html"):
+            def run(name, data, password):
+                if page.is_visible("#en-other"):
+                    page.click("#en-other")
+                page.set_input_files("#en-file", {"name": name, "mimeType": "", "buffer": data})
+                page.fill("#en-pw", password)
+                page.wait_for_selector("#en-go:enabled")
+                page.click("#en-go")
+
+            def saved(*what):
+                with page.expect_download() as download:
+                    run(*what)
+                with open(download.value.path(), "rb") as f:
+                    return download.value.suggested_filename, f.read()
+            with self.subTest(lang=lang):
+                name, locked = saved("note.txt", text, "correct horse battery")
+                self.assertEqual((name, locked[:8]), ("note.txt.gwlock", b"GWLOCK01"))
+                self.assertFalse(text in locked or b"note.txt" in locked)
+                self.assertEqual(saved(name, locked, "correct horse battery"), ("note.txt", text))
+                changed = locked[:-1] + bytes([locked[-1] ^ 1])
+                for data, password in ((locked, "wrong horse battery"), (changed, "correct horse battery"), (locked[:40], "correct horse battery")):
+                    run(name, data, password)
+                    page.wait_for_selector("#en-status.error")
+
+    def test_encode(self):
+        text = 'Grüße & "Küsse" <b>100%</b> 😀'
+        codes = {"b64": base64.b64encode(text.encode()).decode(), "b64url": base64.urlsafe_b64encode(text.encode()).decode().rstrip("="), "url": quote(text, safe="-_.~"),
+                 "html": "Grüße &amp; &quot;Küsse&quot; &lt;b&gt;100%&lt;/b&gt; 😀", "hex": text.encode().hex(" ").upper()}
+        for lang, page in self.both("tools/encode.html"):
+            for kind, code in codes.items():
+                with self.subTest(lang=lang, kind=kind):
+                    page.select_option("#ec-kind", kind)
+                    page.fill("#ec-text", text)
+                    self.assertEqual(page.input_value("#ec-code"), code)
+                    page.fill("#ec-code", "")
+                    page.fill("#ec-code", code)
+                    self.assertEqual(page.input_value("#ec-text"), text)
+            for kind, wrong in (("b64", "abc$"), ("b64", "iVBORw0KGgo="), ("url", "a%2"), ("hex", "4")):
+                page.select_option("#ec-kind", kind)
+                page.fill("#ec-code", wrong)
+                self.assertEqual((page.input_value("#ec-text"), page.locator("#ec-status.error").count()), ("", 1), wrong)
+
+    def test_robocopy(self):
+        for lang, page in self.both("tools/robocopy.html"):
+            def build(what, source, target):
+                page.check(f"[name=do][value={what}]")
+                page.fill("#rb-from", source)
+                page.fill("#rb-to", target)
+                return page.inner_text("#rb-run") if page.is_visible("#rb-out") else ""
+            with self.subTest(lang=lang):
+                self.assertEqual(build("copy", "C:\\My files\\", "\\\\nas\\backup"), 'robocopy "C:\\My files" \\\\nas\\backup /E /DCOPY:DAT /XJ /R:2 /W:5 /NP')
+                self.assertTrue(page.inner_text("#rb-try").endswith(" /L"), "the trial run changes nothing")
+                self.assertFalse(page.is_visible("#rb-warn"))
+                self.assertIn(" /MIR ", build("mirror", "C:\\Data", "E:\\Data"))
+                self.assertIn("E:\\Data", page.inner_text("#rb-warn"))
+                for what, source, target in (("copy", "C:\\Data", "c:/data/"), ("copy", "C:\\Data", "C:\\Data\\Backup"), ("mirror", "C:\\Data\\x", "C:\\Data"), ("mirror", "C:\\Data", "E:\\"), ("copy", "Data", "E:\\x"), ("copy", "", "")):
+                    self.assertEqual(build(what, source, target), "", (what, source, target))
 
 
 class Sheets(Browser):

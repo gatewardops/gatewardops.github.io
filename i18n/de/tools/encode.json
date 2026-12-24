@@ -1,0 +1,18 @@
+{
+ "seg": {
+  "f8990ca040": "Base64- und URL-Kodierer — GatewardOps",
+  "5eea98ea25": "Text in Base64-, URL-, HTML- oder Hex-Code umwandeln und zurück, live beim Tippen. Umlaute und Emojis klappen, nichts wird gesendet.",
+  "d60ffe8dae": "Base64- und URL-Kodierer",
+  "e4e3a8158a": "Kodieren und dekodieren",
+  "f23f71d518": "Base64 für Adressen und Tokens (Base64url)",
+  "09bdfa7bc9": "Text eingeben oder einfügen",
+  "58ac2f7d78": "Kodiert",
+  "2e567ec342": "Oder Code einfügen, um ihn zu lesen",
+  "eab69aac42": "Tippen Sie auf einer Seite, die andere folgt.",
+  "c40f7df21b": "Kodieren ist nicht Verschlüsseln.</strong> Jeder kann es zurückverwandeln. Zum Schützen einer Datei gibt es <a href=\"encrypt.html\">Datei verschlüsseln</a>.",
+  "14bc192263": "Base64 verpackt beliebige Daten in einfache Zeichen, etwa für E-Mails und Einstellungsdateien. Es wird rund ein Drittel länger.",
+  "a421aefb65": "URL-Code ist für Werte in Webadressen: Aus einem Leerzeichen wird %20, aus einem Und-Zeichen %26.",
+  "0c1df0fa0b": "Text wird als UTF-8 gelesen und geschrieben. Enthält der Code etwas anderes als Text, erscheint ein Hinweis.",
+  "07990055c2": "Sie haben ein Anmelde-Token? Der <a href=\"jwt.html\">JWT-Decoder</a> zeigt, was darin steht."
+ }
+}

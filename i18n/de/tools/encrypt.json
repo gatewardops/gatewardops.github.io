@@ -1,0 +1,19 @@
+{
+ "seg": {
+  "5a43a143e5": "Datei verschlüsseln — GatewardOps",
+  "43f4590906": "Jede Datei im Browser mit einem Passwort sichern und hier wieder öffnen. AES-256-Verschlüsselung, ohne Hochladen und ohne Anmeldung.",
+  "d6f523546e": "Datei verschlüsseln",
+  "2c3cafa4db": "Datei",
+  "5b8427061e": "Datei hier ablegen",
+  "2f177963d9": "Eine beliebige Datei zum Sichern, eine .gwlock-Datei zum Öffnen",
+  "eb7eb7a819": "Datei auswählen",
+  "9b96f362ff": "Andere Datei",
+  "85e2ff766f": "Ein starkes erzeugen",
+  "5d7c425bb4": "Datei und Passwort bleiben auf Ihrem Gerät. Nur Sie und alle, denen Sie das Passwort sagen, können die Datei öffnen.",
+  "4ee86ccc14": "Ist das Passwort weg, ist die Datei weg.</strong> Niemand kann sie wiederherstellen. Behalten Sie das Original.",
+  "37e2684a0a": "Geben Sie das Passwort auf einem anderen Weg weiter als die Datei, zum Beispiel am Telefon.",
+  "1185fd74ba": "Zum Öffnen einer .gwlock-Datei braucht die andere Person diese Seite. Einmal geöffnet, funktioniert sie auch ohne Internet.",
+  "8d009e536c": "Verschlüsselt wird mit AES-256-GCM. Der Schlüssel entsteht aus dem Passwort über PBKDF2 mit 600.000 Runden SHA-256, das bremst das Ausprobieren. Eine veränderte Datei wird erkannt und abgelehnt.",
+  "b50ef51c45": "Der Name der Datei bleibt von außen lesbar, ebenso die Größe. Mehrere Dateien? Packen Sie sie zuerst in eine Zip-Datei."
+ }
+}

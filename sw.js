@@ -3,7 +3,7 @@
    - The code libraries some tools load from cdnjs: saved on first use, then served from the cache.
    - Everything else (speed test, DNS and IP lookups) goes straight to the network and is never stored. */
 "use strict";
-var VERSION = "gw-2026-12-24c";
+var VERSION = "gw-2026-12-24d";
 var CORE = ["/", "/de/", "/assets/site.css", "/assets/site.js", "/assets/home.js", "/assets/favicon.svg", "/assets/winerror-en.json", "/assets/winerror-de.json",
   "/assets/fonts/barlow-400.woff2", "/assets/fonts/barlow-500.woff2", "/assets/fonts/barlow-600.woff2", "/assets/fonts/barlow-condensed-500.woff2", "/assets/fonts/barlow-condensed-600.woff2",
   "/manifest.webmanifest", "/de/manifest.webmanifest",
@@ -14,7 +14,10 @@ var PAGES = ["tools/pdf.html", "tools/sign.html", "tools/mail-header.html", "too
   "tools/timestamp.html", "tools/shutdown.html", "tools/speed.html", "tools/myip.html", "tools/dns.html", "tools/domain-check.html", "tools/winerror.html",
   "guides/custom-domain-github-pages.html", "guides/automating-daily-news.html", "guides/hardening-a-static-site.html", "downloads/subnetting-cheat-sheet.html",
   "downloads/linux-command-reference.html", "downloads/powershell-command-reference.html", "projects/website.html", "projects/pdf-compressor.html", "projects/domain-check.html",
-  "guides/no-internet.html", "guides/phishing-email.html", "guides/emails-in-spam.html", "guides/slow-windows.html"];
+  "guides/no-internet.html", "guides/phishing-email.html", "guides/emails-in-spam.html", "guides/slow-windows.html",
+  "tools/redact.html",
+  "tools/encrypt.html", "tools/robocopy.html", "tools/encode.html",
+  "downloads/ports-and-protocols.html", "downloads/windows-shortcuts.html", "downloads/git-command-reference.html"];
 var LIB_HOSTS = ["cdnjs.cloudflare.com"];
 
 function save(cache, url) {
