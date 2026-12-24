@@ -4,6 +4,7 @@ Needs Playwright: pip install playwright, python -m playwright install chromium.
 Nothing outside this computer is contacted, so lookups (DNS, speed, IP) are only opened, not run.
 """
 import base64
+import json
 import re
 import unittest
 
@@ -173,6 +174,24 @@ class Home(Browser):
                 with self.subTest(lang=lang, text=text):
                     field.fill(text)
                     page.locator(f"main a[href*='{tool}#']").first.wait_for(timeout=5000)
+
+    def test_news(self):
+        """Summaries: one line on computers, at most two on phones, plain text only, and no gap when one is missing."""
+        long = "<b>Some</b> <img src=x onerror=alert(1)> words about an event, " * 5
+        items = [{"title": "Title " * n, "summary": text, "link": "https://news.example/", "source": "Provider " + str(n)} for n, text in ((3, long), (30, "Short."), (5, ""))]
+        body = json.dumps({"updated": "2026-12-24T03:00:00Z", "items": items})
+        for lang, page in self.both("index.html"):
+            page.route("**/data/news.json", lambda route: route.fulfill(content_type="application/json", body=body))
+            for width, lines in ((1280, 1), (800, 1), (390, 2), (340, 2)):
+                with self.subTest(lang=lang, width=width):
+                    page.set_viewport_size({"width": width, "height": 800})
+                    page.reload()
+                    page.locator("#news-list a").nth(2).wait_for(timeout=5000)
+                    texts = page.locator("#news-list p")
+                    self.assertEqual([texts.count(), texts.first.inner_text().strip(), page.locator("#news-list img").count()], [2, long.strip(), 0])
+                    heights = texts.evaluate_all("all => all.map(p => Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)))")
+                    self.assertEqual(heights, [lines, 1])
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width)
 
     def test_day_and_night(self):
         for lang, page in self.both("index.html"):

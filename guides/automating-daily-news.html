@@ -97,7 +97,7 @@ WINDOW_HOURS = 36     # "today": the last day and a half
 FALLBACK_HOURS = 96   # when fewer than three providers have something new
 PER_SOURCE = 25       # newest items considered from each feed
 SUMMARY_CHARS = 240   # length of the short summary</code></pre>
-  <p>Titles are cleaned of HTML and capped at 200 characters, and links that don't start with <code>http://</code> or <code>https://</code> are dropped. Each story is also saved with a short summary, the first sentence or two of the feed's own description. The home page doesn't show it, to stay short.</p>
+  <p>Titles are cleaned of HTML and capped at 200 characters, and links that don't start with <code>http://</code> or <code>https://</code> are dropped. Each story is also saved with a short summary, the first sentence or two of the feed's own description. The home page shows it under the headline: one line on computers, up to two on phones.</p>
 
   <h2 id="failures">4. Handling broken feeds</h2>
   <p>Feeds go down, change address or return invalid XML. Each feed is fetched inside its own <code>try</code> block, so one failure prints a warning and the others still run. A run's log looks like this (example):</p>
@@ -138,11 +138,11 @@ fi</code></pre>
   <h2 id="page">6. Showing the headlines safely</h2>
   <p>The home page loads the file with <code>fetch("data/news.json", { cache: "no-cache" })</code> and builds the list in the browser. Headlines come from other websites, so the page treats them as untrusted:</p>
   <ul>
-    <li>Titles are inserted with <code>textContent</code>, never <code>innerHTML</code>, so a title containing HTML or a script is shown as plain text.</li>
+    <li>Titles and summaries are inserted with <code>textContent</code>, never <code>innerHTML</code>, so HTML or a script in them is shown as plain text.</li>
     <li>Each link is parsed with <code>new URL()</code> and only <code>http:</code> and <code>https:</code> are accepted. That blocks <code>javascript:</code> links.</li>
     <li>Links open with <code>rel="noopener noreferrer"</code>, so the other site can't control this tab or see where the visitor came from.</li>
   </ul>
-  <div class="callout"><p>Every story links to the original article and names its source. Only the headline is shown, never the article text.</p></div>
+  <div class="callout"><p>Every story links to the original article and names its source. Only the headline and the feed's own short summary are shown, never the article text.</p></div>
 
   <h2 id="trouble">7. Troubleshooting</h2>
   <h3>The headlines stopped updating</h3>

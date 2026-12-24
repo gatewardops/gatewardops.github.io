@@ -101,7 +101,7 @@ WINDOW_HOURS = 36     # "today": the last day and a half
 FALLBACK_HOURS = 96   # when fewer than three providers have something new
 PER_SOURCE = 25       # newest items considered from each feed
 SUMMARY_CHARS = 240   # length of the short summary</code></pre>
-  <p>Titel werden von HTML befreit und auf 200 Zeichen begrenzt, und Links, die nicht mit <code>http://</code> oder <code>https://</code> beginnen, werden verworfen. Zu jeder Meldung wird außerdem eine kurze Zusammenfassung gespeichert: die ersten ein, zwei Sätze der Beschreibung aus dem Feed. Die Startseite zeigt sie nicht, damit sie kurz bleibt.</p>
+  <p>Titel werden von HTML befreit und auf 200 Zeichen begrenzt, und Links, die nicht mit <code>http://</code> oder <code>https://</code> beginnen, werden verworfen. Zu jeder Meldung wird außerdem eine kurze Zusammenfassung gespeichert: die ersten ein, zwei Sätze der Beschreibung aus dem Feed. Die Startseite zeigt sie unter der Schlagzeile: am Computer in einer Zeile, auf dem Handy in höchstens zwei.</p>
 
   <h2 id="failures">4. Mit kaputten Feeds umgehen</h2>
   <p>Feeds fallen aus, ändern ihre Adresse oder liefern ungültiges XML. Jeder Feed wird in einem eigenen <code>try</code>-Block abgerufen, ein Fehler gibt also nur eine Warnung aus und die anderen laufen weiter. Das Log eines Laufs sieht so aus (Beispiel):</p>
@@ -142,11 +142,11 @@ fi</code></pre>
   <h2 id="page">6. Die Schlagzeilen sicher anzeigen</h2>
   <p>Die Startseite lädt die Datei mit <code>fetch("data/news.json", { cache: "no-cache" })</code> und baut die Liste im Browser. Die Schlagzeilen stammen von anderen Websites, daher behandelt die Seite sie als nicht vertrauenswürdig:</p>
   <ul>
-    <li>Titel werden mit <code>textContent</code> eingefügt, nie mit <code>innerHTML</code> – ein Titel mit HTML oder Skript erscheint also als reiner Text.</li>
+    <li>Titel und Zusammenfassungen werden mit <code>textContent</code> eingefügt, nie mit <code>innerHTML</code> – HTML oder Skripte darin erscheinen also als reiner Text.</li>
     <li>Jeder Link wird mit <code>new URL()</code> geprüft, und nur <code>http:</code> und <code>https:</code> werden akzeptiert. Das blockiert <code>javascript:</code>-Links.</li>
     <li>Links öffnen sich mit <code>rel="noopener noreferrer"</code>, damit die andere Website diesen Tab nicht steuern und nicht sehen kann, woher der Besucher kam.</li>
   </ul>
-  <div class="callout"><p>Jede Meldung verlinkt den Originalartikel und nennt die Quelle. Gezeigt wird nur die Schlagzeile, nie der Artikeltext.</p></div>
+  <div class="callout"><p>Jede Meldung verlinkt den Originalartikel und nennt die Quelle. Gezeigt werden nur die Schlagzeile und die kurze Zusammenfassung aus dem Feed, nie der Artikeltext.</p></div>
 
   <h2 id="trouble">7. Fehlersuche</h2>
   <h3>Die Schlagzeilen aktualisieren sich nicht mehr</h3>

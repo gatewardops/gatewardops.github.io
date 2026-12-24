@@ -90,7 +90,7 @@ The site is hardened without a server; the full write-up is in `guides/hardening
 
 ## Daily news
 
-Every night `scripts/fetch_news.py` reads eight RSS/Atom feeds and keeps the three most talked-about stories of the last 36 hours, ranked by Hacker News points and comments (free Algolia API, no key) and by how many outlets covered the same story. Each provider appears only once. Each story is saved with a short summary from its feed.
+Every night `scripts/fetch_news.py` reads eight RSS/Atom feeds and keeps the three most talked-about stories of the last 36 hours, ranked by Hacker News points and comments (free Algolia API, no key) and by how many outlets covered the same story. Each provider appears only once. Each story is saved with a short summary from its feed, which the home page shows under the headline.
 
 GitHub often starts scheduled runs hours late. So the workflow has six starts through the evening and the night: the first one after 02:00 UTC fetches the news, the others stop right away (`--once-a-day`). It can also be started by hand: **Actions → Daily news → Run workflow**. To change the sources, edit `FEEDS` in `scripts/fetch_news.py`.
 
@@ -113,4 +113,4 @@ GitHub Pages, deploying from `main` / root, with HTTPS enforced. The guide [Cust
 
 ## Licence
 
-[MIT](LICENSE). Some parts belong to others: the Barlow fonts (SIL Open Font License, `assets/fonts/OFL.txt`), the BIP-39 word list in the password generator (MIT), and the headlines in `data/news.json`, which belong to their publishers. Libraries loaded from cdnjs and jsDelivr keep their own licences.
+[MIT](LICENSE). Some parts belong to others: the Barlow fonts (SIL Open Font License, `assets/fonts/OFL.txt`), the BIP-39 word list in the password generator (MIT), and the headlines and summaries in `data/news.json`, which belong to their publishers. Libraries loaded from cdnjs and jsDelivr keep their own licences.

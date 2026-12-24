@@ -242,8 +242,10 @@
     list.textContent = "";
     items.forEach(function (it) {
       var li = el("li"), a = el("a", null, it.title); a.href = safeUrl(it.link); a.target = "_blank"; a.rel = "noopener noreferrer";
-      if (DE) a.lang = "en";
-      li.appendChild(a); li.appendChild(el("span", null, it.source || "")); list.appendChild(li);
+      li.appendChild(a);
+      if (it.summary) li.appendChild(el("p", null, it.summary));
+      if (DE) [].forEach.call(li.children, function (x) { x.lang = "en"; });
+      li.appendChild(el("span", null, it.source || "")); list.appendChild(li);
     });
     var d = new Date(data.updated);
     if (data.updated && !isNaN(d)) upd.textContent = T.upd + d.toLocaleDateString(DE ? "de-DE" : "en-GB", { day: "numeric", month: "long" });
