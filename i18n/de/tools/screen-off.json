@@ -1,0 +1,33 @@
+{
+ "seg": {
+  "c75e897b8b": "Teil des Bildschirms ausschalten — GatewardOps",
+  "e55fbf15f8": "Den Teil des Bildschirms zeichnen, der schwarz sein soll. Er bleibt über allen Programmen, und bei OLED sind diese Pixel wirklich aus.",
+  "143f7a7b75": "Teil des Bildschirms ausschalten",
+  "53004ef1f2": "Ihr Bildschirm",
+  "8ae1c34bd3": "Links",
+  "954daa8b00": "Rechts",
+  "cae0435c41": "Oben",
+  "cce7f2f2f0": "Unten",
+  "6c1d4e5327": "Taskleiste",
+  "dffa33ca21": "Ränder",
+  "719ea396ad": "Leeren",
+  "5817f93db0": "Zeichnen Sie den Teil, der schwarz sein soll",
+  "5f815a5587": "Genau wie gezeichnet, in Windows",
+  "1a8a1e37ad": "Startmenü öffnen, <code>powershell</code> tippen, Eingabetaste drücken, einfügen und noch einmal die Eingabetaste drücken.",
+  "8901895fb1": "Befehl",
+  "5cc847f94f": "Bildschirm",
+  "54d3dfc094": "Hauptbildschirm",
+  "a5cc00edc3": "Bildschirm 2",
+  "6ffed50c76": "Bildschirm 3",
+  "d02ad3302c": "Direkt hier, auf jedem Computer",
+  "894fb2aa2d": "Ein schwarzes Fenster, das vorn bleibt. Schieben Sie es an seinen Platz und ziehen Sie an einer Ecke, um es zu vergrößern.",
+  "22bceb06bc": "Schwarzes Fenster",
+  "93c8445de1": "Ganzer Bildschirm",
+  "cc7fd44cd7": "OLED-Bildschirme:</strong> Schwarze Pixel leuchten gar nicht, sie sind also wirklich aus. Das spart Strom, und sie nutzen sich nicht ab. Verschieben Sie den Bereich ab und zu, damit der Bildschirm gleichmäßig altert.",
+  "d54ec7f279": "LCD-Bildschirme</strong> (die meisten Büromonitore und viele Laptops): Das Licht hinter dem Bild bleibt an. Der Bereich wird dunkel, aber es wird nichts ausgeschaltet und kein Strom gespart.",
+  "37ea42e192": "Der Windows-Befehl</strong> zeigt nur schwarze Bereiche an, auch über der Taskleiste. Er installiert nichts und ändert keine Einstellungen. Auf dem Bildschirm können Sie einen Bereich verschieben, am Rand größer oder kleiner ziehen und mit einem Rechtsklick entfernen. Wenn Sie das PowerShell-Fenster schließen, verschwinden alle.",
+  "0685bfa1bb": "Morgen noch einmal? In PowerShell holt die Pfeiltaste nach oben den letzten Befehl zurück.",
+  "84b35e9c08": "Das schwarze Fenster</strong> braucht Chrome, Edge oder Safari, und diese Seite muss offen bleiben. Der Browser begrenzt die Größe: mindestens etwa 280 × 160 Pixel, höchstens 80 % des Bildschirms. Für schmale Streifen nehmen Sie den Windows-Befehl.",
+  "517222e7ee": "Manche Spiele im Vollbild liegen über dem schwarzen Bereich. Stellen Sie sie auf „randloses Fenster“. Ihre Zeichnung wird nirgendwohin gesendet."
+ }
+}
