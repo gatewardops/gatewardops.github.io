@@ -1,16 +1,6 @@
 {
-  "updated": "2026-12-23T23:18:03Z",
+  "updated": "2026-12-24T06:37:59Z",
   "items": [
-    {
-      "title": "UK tax collector gambled on delaying 6-year-old patch – and lost 8.5M customer records",
-      "summary": "Why? Warning: You'll groan. Department was mid-migration so it thought it should JUST WAIT FOR THE NEW SYSTEM",
-      "link": "https://www.theregister.com/public-sector/2026/12/22/uk-tax-collector-gambled-on-delaying-6-year-old-patch-and-lost-85m-customer-records/5317960",
-      "source": "The Register",
-      "published": "2026-12-22T12:32:00Z",
-      "hn_points": 9,
-      "hn_comments": 8,
-      "also": []
-    },
     {
       "title": "ServiceNow warns of AI Platform zero-day exploited in attacks",
       "summary": "ServiceNow warned customers to patch a critical-severity zero-day vulnerability in its AI Platform that threat actors have been exploiting in the wild.",
@@ -34,6 +24,16 @@
       "also": [
         "BleepingComputer"
       ]
+    },
+    {
+      "title": "Naughty-or-nice ACID compliance: How nobody on the Xmas list gets double-checked twice",
+      "summary": "The next in our series of festive database solutions for Christmas present delivery",
+      "link": "https://www.theregister.com/databases/2026/12/23/naughty-or-nice-acid-compliance-how-nobody-on-the-xmas-list-gets-double-checked-twice/5317666",
+      "source": "The Register",
+      "published": "2026-12-23T10:35:00Z",
+      "hn_points": 1,
+      "hn_comments": 0,
+      "also": []
     }
   ]
 }
