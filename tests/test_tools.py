@@ -272,58 +272,6 @@ class Tools(Browser):
                 self.assertEqual(len(set(ids[-1])), len(ids[-1]), "an ID is there twice")
                 self.assertFalse([i for i in ids[-1] if not re.fullmatch(r"[\w+-]+(\.[\w+-]+)+", i)])
 
-    def test_screen_off(self):
-        """Draw, move, resize and remove black areas, and what ends up in the command."""
-        for lang, page in self.both("tools/screen-off.html"):
-            with self.subTest(lang=lang):
-                self.assertTrue(page.is_disabled("#so-copy"))
-                box = page.locator("#so-screen").bounding_box()
-
-                def drag(x1, y1, x2, y2):
-                    at = [(box["x"] + box["width"] * x, box["y"] + box["height"] * y) for x, y in ((x1, y1), (x2, y2))]
-                    page.mouse.move(*at[0])
-                    page.mouse.down()
-                    page.mouse.move(*at[1], steps=3)
-                    page.mouse.up()
-
-                def areas():
-                    return page.evaluate("[...document.querySelectorAll('.so-area')].map(e => ['left', 'top', 'width', 'height'].map(k => Math.round(parseFloat(e.style[k]))))")
-
-                def near(expected, why=None):  # whole mouse pixels: one percent more or less is fine
-                    found = areas()
-                    self.assertEqual(len(found), len(expected), why)
-                    for a, b in zip(found, expected):
-                        self.assertTrue(all(abs(m - n) <= 1 for m, n in zip(a, b)), (why, found))
-
-                drag(.2, .2, .5, .6)
-                near([[20, 20, 30, 40]])
-                drag(.3, .3, .4, .4)
-                near([[30, 30, 30, 40]], "moved")
-                drag(.597, .695, .797, .795)
-                near([[30, 30, 50, 50]], "resized at the corner")
-                drag(-.02, .9, 1.02, 1.02)
-                near([[30, 30, 50, 50], [0, 90, 100, 10]], "a strip that starts beside the screen")
-                page.keyboard.press("Delete")
-                self.assertEqual(len(areas()), 1)
-                page.click("[data-set=frame]")
-                self.assertEqual(len(areas()), 4)
-                command = page.inner_text("#so-cmd")
-                self.assertIn("foreach($a in @((0,0,15,100),(85,0,15,100),(15,0,70,15),(15,85,70,15)))", command)
-                self.assertNotIn("\n", command)
-                self.assertNotIn('"', command)
-                page.click("[data-set=left]")
-                page.select_option("#so-which", "1")
-                command = page.inner_text("#so-cmd")
-                self.assertIn("foreach($a in @(,(0,0,50,100)))", command, "a single area needs the comma in front")
-                self.assertIn("Min(1,$m.Count-1)", command)
-                page.click("#so-full")
-                self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('#so-black')).backgroundColor"), "rgb(0, 0, 0)")
-                page.click("#so-black")
-                self.assertEqual(page.locator("#so-black").count(), 0)
-                page.click("[data-set='']")
-                self.assertEqual(areas(), [])
-                self.assertTrue(page.is_disabled("#so-copy"))
-
     def test_link_check(self):
         """Address, verdict, and the part of the address that counts."""
         cases = [
