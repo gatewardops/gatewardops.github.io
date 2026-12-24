@@ -35,6 +35,10 @@
   <url><loc>https://gatewardops.com/guides/hardening-a-static-site.html</loc></url>
   <url><loc>https://gatewardops.com/guides/custom-domain-github-pages.html</loc></url>
   <url><loc>https://gatewardops.com/guides/automating-daily-news.html</loc></url>
+  <url><loc>https://gatewardops.com/guides/no-internet.html</loc></url>
+  <url><loc>https://gatewardops.com/guides/phishing-email.html</loc></url>
+  <url><loc>https://gatewardops.com/guides/emails-in-spam.html</loc></url>
+  <url><loc>https://gatewardops.com/guides/slow-windows.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/subnetting-cheat-sheet.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/linux-command-reference.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/powershell-command-reference.html</loc></url>
@@ -74,4 +78,8 @@
   <url><loc>https://gatewardops.com/de/tools/mail-header.html</loc></url>
   <url><loc>https://gatewardops.com/de/tools/sign.html</loc></url>
   <url><loc>https://gatewardops.com/de/downloads/powershell-command-reference.html</loc></url>
+  <url><loc>https://gatewardops.com/de/guides/emails-in-spam.html</loc></url>
+  <url><loc>https://gatewardops.com/de/guides/no-internet.html</loc></url>
+  <url><loc>https://gatewardops.com/de/guides/phishing-email.html</loc></url>
+  <url><loc>https://gatewardops.com/de/guides/slow-windows.html</loc></url>
 </urlset>

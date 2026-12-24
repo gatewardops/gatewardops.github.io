@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows is slow or the disk is full — GatewardOps</title>
+<meta name="description" content="Find out what slows Windows down and free up disk space safely: what to check in which order, what you can delete, and which tips to ignore.">
+<link rel="canonical" href="https://gatewardops.com/guides/slow-windows.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/guides/slow-windows.html">
+<meta property="og:title" content="Windows is slow or the disk is full">
+<meta property="og:description" content="Find out what slows Windows down and free up disk space safely: what to check in which order, what you can delete, and which tips to ignore.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/guides/slow-windows.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Windows is slow or the disk is full">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6eaec">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="GatewardOps home"><svg viewBox="7 11 34 29" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/><path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>gatewardops</a>
+    <nav aria-label="Main"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#news">News</a></nav>
+    <div class="head-tools">
+      <button type="button" class="search-open" aria-label="Search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button type="button" class="theme-switch" aria-label="Switch to night"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button>
+      <a class="lang-switch" href="/de/guides/slow-windows.html" hreflang="de" lang="de" title="Deutsche Version">DE</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Guide · Windows</p>
+    <h1>Windows is slow or the disk is full</h1>
+    <p class="lead">Everything you need is already in Windows 10 and 11. No cleaning program, no reinstalling.</p>
+  </div>
+</div>
+<article class="wrap">
+  <nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#restart">Restart, don't shut down</a></li>
+      <li><a href="#busy">See what is busy</a></li>
+      <li><a href="#space">Free up space</a></li>
+      <li><a href="#start">Stop programs that start by themselves</a></li>
+      <li><a href="#care">Updates and a virus scan</a></li>
+      <li><a href="#health">Check disk and Windows</a></li>
+      <li><a href="#skip">What you can skip</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="restart">1. Restart, don't shut down</h2>
+  <p>Choose <strong>Restart</strong> in the Start menu. With "Shut down", Windows usually saves part of itself and loads it again the next day, together with its problems. Restart begins fresh and also finishes waiting updates.</p>
+
+  <h2 id="busy">2. See what is busy</h2>
+  <p>Press <strong>Ctrl+Shift+Esc</strong> to open the Task Manager. Under <strong>Processes</strong>, click a column heading so that the largest value is on top, and watch for a minute.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">What is near 100%</th><th scope="col">What it means</th></tr></thead>
+    <tbody>
+      <tr><td>CPU</td><td>One program is working hard. If it isn't doing anything useful, close it. Updates and virus scans end by themselves.</td></tr>
+      <tr><td>Memory</td><td>Too much is open. Close programs and browser tabs. If it's always over 85%, more memory helps most.</td></tr>
+      <tr><td>Disk</td><td>Normal for a few minutes after starting. If it stays, look at steps 3 and 6. If <strong>Performance</strong> says "HDD", a change to an SSD makes the biggest difference of all.</td></tr>
+      <tr><td>Nothing</td><td>The computer isn't the brake. If only websites are slow, run the <a href="../tools/speed.html">speed test</a>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="space">3. Free up space</h2>
+  <p>Windows needs room to work and to update. Keep at least 20 GB free, better 15% of the disk.</p>
+  <ol>
+    <li>Open <strong>Settings → System → Storage → Temporary files</strong>, look through the list and click <strong>Remove files</strong>.</li>
+    <li>Go to <strong>Settings → Apps → Installed apps</strong> (Windows 10: Apps &amp; features), sort by size and uninstall what you no longer need.</li>
+    <li>Move videos and photos to an external drive. Look for the 20 largest files with this line in PowerShell:</li>
+  </ol>
+  <pre><code>Get-ChildItem $HOME -Recurse -File -ea 0 | Sort-Object Length -Descending |
+  Select-Object -First 20 @{n='GB';e={[math]::Round($_.Length/1GB,2)}}, FullName</code></pre>
+  <div class="callout"><p><strong>Look out for "Downloads" in the list of temporary files.</strong> If you tick it, everything in your Downloads folder is deleted. "Previous Windows installation" is safe to remove if the last big update runs well.</p></div>
+  <p>You never use hibernation? This command in a terminal that you opened as administrator frees several gigabytes. <code>powercfg /h on</code> brings it back:</p>
+  <pre><code>powercfg /h off</code></pre>
+
+  <h2 id="start">4. Stop programs that start by themselves</h2>
+  <p>Open <strong>Settings → Apps → Startup</strong> and turn off what you don't need right after starting: chat programs, game launchers, updaters. They still work when you open them. Leave your security software on.</p>
+
+  <h2 id="care">5. Updates and a virus scan</h2>
+  <ul>
+    <li><strong>Settings → Windows Update:</strong> install everything and restart.</li>
+    <li><strong>Windows Security → Virus &amp; threat protection → Scan options → Full scan.</strong> It can take an hour or more.</li>
+    <li>Two antivirus programs at once slow each other down. Keep one. The one in Windows is enough for most people.</li>
+  </ul>
+
+  <h2 id="health">6. Check disk and Windows</h2>
+  <p>This line in PowerShell shows the type and health of your disks:</p>
+  <pre><code>Get-PhysicalDisk | Format-Table FriendlyName, MediaType, HealthStatus</code></pre>
+  <p>Anything other than "Healthy" means: <strong>copy your files to another drive first</strong>, then replace the disk.</p>
+  <p>If Windows itself crashes or shows errors, let it repair its own files. In a terminal that you opened as administrator, one after the other:</p>
+  <pre><code>DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow</code></pre>
+  <p>You see an error code? The <a href="../tools/winerror.html">Windows error code lookup</a> explains it and shows the first steps.</p>
+
+  <h2 id="skip">7. What you can skip</h2>
+  <ul>
+    <li><strong>Registry cleaners and tuning programs.</strong> They gain nothing you can feel and sometimes break something.</li>
+    <li><strong>Programs that update drivers.</strong> Windows Update and the maker's website are enough.</li>
+    <li><strong>Defragmenting an SSD.</strong> Windows already looks after it on its own.</li>
+    <li><strong>Deleting files in the Windows folder by hand.</strong> Use the list in step 3.</li>
+  </ul>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Static site on GitHub Pages. No cookies, no analytics.</span>
+    <nav aria-label="Footer"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#downloads">Downloads</a><a href="/privacy.html">Privacy</a><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></nav>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
