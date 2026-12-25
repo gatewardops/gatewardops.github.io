@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'unsafe-eval' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-Nf27D8/dfhTveXSw+vgyT90z8fXT+3dcTpl5uBfxvx0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com 'unsafe-eval' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-fVtFP2NH+UgpC+Fud/NBb6rNZInVt5atnPdz+eLBLaA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HEIC to JPG converter — GatewardOps</title>
 <meta name="description" content="Convert iPhone photos (HEIC/HEIF) to JPG or PNG in your browser. Several at once, with a ZIP download. Photos are never uploaded.">
@@ -191,7 +191,8 @@
   function settings() { return { type: "image/" + fmt, q: +$("hc-q").value / 100, max: +$("hc-size").value }; }
 
   // Returns a promise of { blob, w, h, shrunk }
-  function convert(file, st, setStatus) {
+  function convert(it, st, setStatus) {
+    var file = it.decoded || it.file; // a photo decoded before only has to be saved again
     function draw(src) {
       var w = src.width, h = src.height, scale = 1, forced = false;
       if (st.max && Math.max(w, h) > st.max) scale = st.max / Math.max(w, h);
@@ -218,7 +219,9 @@
       }).then(function () {
         return window.heic2any({ blob: file, toType: "image/png" });
       }).then(function (out) {
-        return bitmapFrom(Array.isArray(out) ? out[0] : out);
+        var png = Array.isArray(out) ? out[0] : out;
+        if (items.length <= 10) it.decoded = png; // more would need too much memory
+        return bitmapFrom(png);
       }).then(draw);
     });
   }
@@ -232,33 +235,41 @@
       li.querySelector(".hc-name").textContent = f.name;
       var meta = li.querySelector(".hc-meta"); meta.textContent = kb(f.size) + " · " + T.wait;
       list.appendChild(li);
-      var it = { file: f, li: li, out: null, name: f.name.replace(/\.[^.]+$/, "") };
+      var it = { file: f, li: li, out: null, name: f.name.replace(/\.[^.]+$/, ""), turn: 0 };
       items.push(it);
-      var st = settings();
-      queue = queue.then(function () {
-        if (items.indexOf(it) < 0) return; // cleared meanwhile
-        meta.textContent = kb(f.size) + " · " + T.working;
-        return convert(f, st, function (s) { meta.textContent = kb(f.size) + " · " + s; }).then(function (r) {
-          it.out = r.blob; it.ext = st.type === "image/png" ? ".png" : ".jpg";
-          var url = URL.createObjectURL(r.blob);
-          var img = document.createElement("img"); img.className = "hc-thumb"; img.alt = ""; img.src = url;
-          li.firstChild.replaceWith(img);
-          li.querySelector(".hc-name").textContent = it.name + it.ext;
-          meta.innerHTML = "";
-          meta.appendChild(document.createTextNode(kb(f.size) + " → "));
-          var b = document.createElement("span"); b.className = "ok"; b.textContent = kb(r.blob.size); meta.appendChild(b);
-          meta.appendChild(document.createTextNode(" · " + r.w.toLocaleString(LOC) + " × " + r.h.toLocaleString(LOC) + " px" + (r.shrunk ? " · " + sub(T.shrunk, { w: r.w, h: r.h }) : "")));
-          var a = document.createElement("a"); a.className = "btn btn-ghost hc-dl"; a.href = url; a.download = it.name + it.ext; a.textContent = T.download;
-          li.lastChild.appendChild(a);
-        }, function (e) {
-          meta.className = "hc-meta bad";
-          meta.textContent = e && e.message === "lib" ? T.libFail : e && e.message === "notImage" ? T.notImage : T.failed;
-          li.firstChild.innerHTML = "✗";
-        }).then(summary);
-      });
+      add(it);
     });
     summary();
   }
+  // Puts a photo at the end of the queue; also used again when the format, quality or size changes
+  function add(it) {
+    var f = it.file, li = it.li, meta = li.querySelector(".hc-meta"), turn = ++it.turn;
+    queue = queue.then(function () {
+      if (items.indexOf(it) < 0 || turn !== it.turn) return; // cleared or changed again meanwhile
+      var st = settings();
+      meta.textContent = kb(f.size) + " · " + T.working;
+      return convert(it, st, function (s) { meta.textContent = kb(f.size) + " · " + s; }).then(function (r) {
+        if (turn !== it.turn) return;
+        var old = li.querySelector("a"); if (old) { URL.revokeObjectURL(old.href); old.remove(); }
+        it.out = r.blob; it.ext = st.type === "image/png" ? ".png" : ".jpg";
+        var url = URL.createObjectURL(r.blob);
+        var img = document.createElement("img"); img.className = "hc-thumb"; img.alt = ""; img.src = url;
+        li.firstChild.replaceWith(img);
+        li.querySelector(".hc-name").textContent = it.name + it.ext;
+        meta.innerHTML = "";
+        meta.appendChild(document.createTextNode(kb(f.size) + " → "));
+        var b = document.createElement("span"); b.className = "ok"; b.textContent = kb(r.blob.size); meta.appendChild(b);
+        meta.appendChild(document.createTextNode(" · " + r.w.toLocaleString(LOC) + " × " + r.h.toLocaleString(LOC) + " px" + (r.shrunk ? " · " + sub(T.shrunk, { w: r.w, h: r.h }) : "")));
+        var a = document.createElement("a"); a.className = "btn btn-ghost hc-dl"; a.href = url; a.download = it.name + it.ext; a.textContent = T.download;
+        li.lastChild.appendChild(a);
+      }, function (e) {
+        it.bad = true; meta.className = "hc-meta bad";
+        meta.textContent = e && e.message === "lib" ? T.libFail : e && e.message === "notImage" ? T.notImage : T.failed;
+        li.firstChild.innerHTML = "✗";
+      }).then(summary);
+    });
+  }
+  function redo() { items.forEach(function (it) { if (!it.bad) add(it); }); }
   function summary() {
     var done = items.filter(function (i) { return i.out; }), total = done.reduce(function (s, i) { return s + i.out.size; }, 0);
     $("hc-foot").hidden = !items.length;
@@ -319,12 +330,15 @@
   document.addEventListener("paste", function (e) { var f = e.clipboardData && e.clipboardData.files; if (f && f.length) addFiles(f); });
   [].forEach.call(document.querySelectorAll(".hc-seg button"), function (b) {
     b.addEventListener("click", function () {
+      if (fmt === b.getAttribute("data-fmt")) return;
       fmt = b.getAttribute("data-fmt");
       [].forEach.call(document.querySelectorAll(".hc-seg button"), function (x) { x.setAttribute("aria-checked", x === b); });
-      $("hc-q-wrap").hidden = fmt !== "jpeg";
+      $("hc-q-wrap").hidden = fmt !== "jpeg"; redo();
     });
   });
   $("hc-q").addEventListener("input", function () { $("hc-q-out").textContent = this.value; });
+  $("hc-q").addEventListener("change", redo);
+  $("hc-size").addEventListener("change", redo);
   // Start loading the decoder early when the browser can't read HEIC itself, so the first photo converts faster.
   if (!IOS && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent)) {
     input.addEventListener("click", function () { loadLib().catch(function () {}); }, { once: true });

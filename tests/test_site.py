@@ -52,7 +52,7 @@ class Pages(unittest.TestCase):
                     target = posixpath.join(target, "index.html")
                 with self.subTest(page=page, link=link):
                     self.assertTrue(os.path.isfile(os.path.join(ROOT, target)), "the target doesn't exist")
-                    if part and "=" not in part and target in ids and target.split("/")[-1] != "pdf.html":  # there the part opens a tab
+                    if part and "=" not in part and target in ids and target.split("/")[-1] not in ("pdf.html", "report.html", "password.html"):  # there the part opens a tab or picks a choice
                         self.assertIn(part, ids[target], "no such place on the page")
 
     def test_head(self):

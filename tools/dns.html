@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-ElU6/q7T6owD5wt3OgvRHSFmbQ/BfPY0ek5bxDV5I1c='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflare-dns.com https://dns.google; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-xR83aN/iIdU2mM7V0mTeEtqH0lo2CmJMBEcJjRbvcdk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflare-dns.com https://dns.google; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DNS lookup — GatewardOps</title>
 <meta name="description" content="Look up DNS records (A, AAAA, MX, TXT, NS, CAA and more), check a domain's email setup, or do a reverse lookup, in your browser via DNS over HTTPS.">
@@ -226,7 +226,9 @@
     out.appendChild(sec);
   }
 
+  var turn = 0; // an answer to an earlier search must not land in the results of the next one
   async function lookup(preset) {
+    var mine = ++turn;
     var input = nameIn.value.trim(), jobs;
     var rev = reverseName(input);
     if (rev) jobs = [{ name: rev, type: "PTR" }];
@@ -245,9 +247,11 @@
     out.innerHTML = ""; setStatus("Looking up…");
     try {
       var results = await Promise.all(jobs.map(function (j) { return query(j.name, j.type).then(function (d) { return { j: j, d: d }; }); }));
+      if (mine !== turn) return;
       results.forEach(function (r) { render(r.j.name, r.j.type, r.d); });
       setStatus("Answered by " + RESOLVERS[resSel.value].label + " at " + new Date().toLocaleTimeString() + ".");
     } catch (e) {
+      if (mine !== turn) return;
       setStatus(e && e.message && !/fetch|network/i.test(e.message) ? e.message : "The lookup failed. Check your connection, or whether a content blocker or company network blocks DNS over HTTPS.", true);
     }
   }

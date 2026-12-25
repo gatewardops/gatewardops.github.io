@@ -39,6 +39,10 @@
   <url><loc>https://gatewardops.com/tools/winget.html</loc></url>
   <url><loc>https://gatewardops.com/tools/link.html</loc></url>
   <url><loc>https://gatewardops.com/tools/dmarc.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/report.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/replies.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/admin.html</loc></url>
+  <url><loc>https://gatewardops.com/tools/status.html</loc></url>
   <url><loc>https://gatewardops.com/guides/hardening-a-static-site.html</loc></url>
   <url><loc>https://gatewardops.com/guides/custom-domain-github-pages.html</loc></url>
   <url><loc>https://gatewardops.com/guides/automating-daily-news.html</loc></url>
@@ -46,12 +50,19 @@
   <url><loc>https://gatewardops.com/guides/phishing-email.html</loc></url>
   <url><loc>https://gatewardops.com/guides/emails-in-spam.html</loc></url>
   <url><loc>https://gatewardops.com/guides/slow-windows.html</loc></url>
+  <url><loc>https://gatewardops.com/guides/printer.html</loc></url>
+  <url><loc>https://gatewardops.com/guides/hacked-account.html</loc></url>
+  <url><loc>https://gatewardops.com/guides/new-phone.html</loc></url>
+  <url><loc>https://gatewardops.com/guides/fake-support.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/subnetting-cheat-sheet.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/linux-command-reference.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/powershell-command-reference.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/ports-and-protocols.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/windows-shortcuts.html</loc></url>
   <url><loc>https://gatewardops.com/downloads/git-command-reference.html</loc></url>
+  <url><loc>https://gatewardops.com/downloads/new-employee-checklist.html</loc></url>
+  <url><loc>https://gatewardops.com/downloads/employee-leaving-checklist.html</loc></url>
+  <url><loc>https://gatewardops.com/downloads/new-pc-checklist.html</loc></url>
   <url><loc>https://gatewardops.com/de/downloads/linux-command-reference.html</loc></url>
   <url><loc>https://gatewardops.com/de/downloads/subnetting-cheat-sheet.html</loc></url>
   <url><loc>https://gatewardops.com/de/guides/automating-daily-news.html</loc></url>
@@ -102,4 +113,15 @@
   <url><loc>https://gatewardops.com/de/tools/link.html</loc></url>
   <url><loc>https://gatewardops.com/de/tools/winget.html</loc></url>
   <url><loc>https://gatewardops.com/de/tools/dmarc.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/admin.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/replies.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/report.html</loc></url>
+  <url><loc>https://gatewardops.com/de/tools/status.html</loc></url>
+  <url><loc>https://gatewardops.com/de/guides/fake-support.html</loc></url>
+  <url><loc>https://gatewardops.com/de/guides/hacked-account.html</loc></url>
+  <url><loc>https://gatewardops.com/de/guides/new-phone.html</loc></url>
+  <url><loc>https://gatewardops.com/de/guides/printer.html</loc></url>
+  <url><loc>https://gatewardops.com/de/downloads/employee-leaving-checklist.html</loc></url>
+  <url><loc>https://gatewardops.com/de/downloads/new-employee-checklist.html</loc></url>
+  <url><loc>https://gatewardops.com/de/downloads/new-pc-checklist.html</loc></url>
 </urlset>

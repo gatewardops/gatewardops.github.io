@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-ublh/CexPR3ezxJY+Hxm/CDb1BTmO9WMaZhsxcT4qVc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflare-dns.com https://dns.google; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-VAOGEF9PsqChKCFRBf7lN/BvQ0jqBAT5Tnc2Cw8/R0U='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cloudflare-dns.com https://dns.google; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DNS-Abfrage — GatewardOps</title>
 <meta name="description" content="DNS-Einträge abfragen (A, AAAA, MX, TXT, NS, CAA und mehr), die E-Mail-Einrichtung einer Domain prüfen oder eine Rückwärtsauflösung machen – im Browser per DNS over HTTPS.">
@@ -230,7 +230,9 @@
     out.appendChild(sec);
   }
 
+  var turn = 0; // an answer to an earlier search must not land in the results of the next one
   async function lookup(preset) {
+    var mine = ++turn;
     var input = nameIn.value.trim(), jobs;
     var rev = reverseName(input);
     if (rev) jobs = [{ name: rev, type: "PTR" }];
@@ -249,9 +251,11 @@
     out.innerHTML = ""; setStatus("Wird abgefragt …");
     try {
       var results = await Promise.all(jobs.map(function (j) { return query(j.name, j.type).then(function (d) { return { j: j, d: d }; }); }));
+      if (mine !== turn) return;
       results.forEach(function (r) { render(r.j.name, r.j.type, r.d); });
       setStatus("Antwort von " + RESOLVERS[resSel.value].label + " um " + new Date().toLocaleTimeString("de-DE") + ".");
     } catch (e) {
+      if (mine !== turn) return;
       setStatus(e && e.message && !/fetch|network/i.test(e.message) ? e.message : "Die Abfrage ist fehlgeschlagen. Bitte die Verbindung prüfen und ob ein Inhaltsblocker oder ein Firmennetz DNS over HTTPS sperrt.", true);
     }
   }

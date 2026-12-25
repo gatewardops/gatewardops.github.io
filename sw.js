@@ -3,8 +3,8 @@
    - The code libraries some tools load from cdnjs: saved on first use, then served from the cache.
    - Everything else (speed test, DNS and IP lookups) goes straight to the network and is never stored. */
 "use strict";
-var VERSION = "gw-2026-12-24g";
-var CORE = ["/", "/de/", "/assets/site.css", "/assets/site.js", "/assets/home.js", "/assets/favicon.svg", "/assets/winerror-en.json", "/assets/winerror-de.json",
+var VERSION = "gw-2026-12-26a";
+var CORE = ["/", "/de/", "/assets/site.css", "/assets/site.js", "/assets/home.js", "/assets/favicon.svg", "/assets/winerror-en.json", "/assets/winerror-de.json", "/assets/events-en.json", "/assets/events-de.json",
   "/assets/fonts/barlow-400.woff2", "/assets/fonts/barlow-500.woff2", "/assets/fonts/barlow-600.woff2", "/assets/fonts/barlow-condensed-500.woff2", "/assets/fonts/barlow-condensed-600.woff2",
   "/manifest.webmanifest", "/de/manifest.webmanifest",
   "/assets/icon-192.png", "/assets/icon-512.png", "/404.html"];
@@ -18,7 +18,8 @@ var PAGES = ["tools/pdf.html", "tools/sign.html", "tools/mail-header.html", "too
   "tools/redact.html",
   "tools/encrypt.html", "tools/robocopy.html", "tools/encode.html",
   "downloads/ports-and-protocols.html", "downloads/windows-shortcuts.html", "downloads/git-command-reference.html",
-  "tools/winget.html", "tools/link.html", "tools/dmarc.html"];
+  "tools/winget.html", "tools/link.html", "tools/dmarc.html",
+  "tools/report.html", "tools/replies.html", "tools/admin.html", "tools/status.html", "guides/printer.html", "guides/hacked-account.html", "guides/new-phone.html", "guides/fake-support.html", "downloads/new-employee-checklist.html", "downloads/employee-leaving-checklist.html", "downloads/new-pc-checklist.html"];
 var LIB_HOSTS = ["cdnjs.cloudflare.com"];
 
 function save(cache, url) {

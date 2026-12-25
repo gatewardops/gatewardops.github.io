@@ -125,6 +125,10 @@
   [
    "btn.textContent = \"Copied\";",
    "btn.textContent = \"Kopiert\";"
+  ],
+  [
+   "\"Save your work first: programs are closed without asking. \"",
+   "\"Vorher alles speichern: Programme werden ohne Nachfrage geschlossen. \""
   ]
  ]
 }

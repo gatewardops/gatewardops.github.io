@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The printer doesn't print — GatewardOps</title>
+<meta name="description" content="Printer offline, stuck print jobs or blank pages: find out in a few minutes where the fault is, and fix it step by step on Windows, Mac and phone.">
+<link rel="canonical" href="https://gatewardops.com/guides/printer.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/guides/printer.html">
+<meta property="og:title" content="The printer doesn't print">
+<meta property="og:description" content="Printer offline, stuck print jobs or blank pages: find out in a few minutes where the fault is, and fix it step by step on Windows, Mac and phone.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/guides/printer.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: The printer doesn't print">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6eaec">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="GatewardOps home"><svg viewBox="7 11 34 29" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/><path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>gatewardops</a>
+    <nav aria-label="Main"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#news">News</a></nav>
+    <div class="head-tools">
+      <button type="button" class="search-open" aria-label="Search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button type="button" class="theme-switch" aria-label="Switch to night"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button>
+      <a class="lang-switch" href="/de/guides/printer.html" hreflang="de" lang="de" title="Deutsche Version">DE</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">Guide · Devices</p>
+    <h1>The printer doesn't print</h1>
+    <p class="lead">Most printer problems are a stuck print job, the wrong printer or a lost connection. Go through the steps in this order.</p>
+  </div>
+</div>
+<article class="wrap">
+  <nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#look">Look at the printer</a></li>
+      <li><a href="#where">Find out where the fault is</a></li>
+      <li><a href="#queue">Clear stuck print jobs</a></li>
+      <li><a href="#offline">The printer is "offline"</a></li>
+      <li><a href="#driver">Set the printer up again</a></li>
+      <li><a href="#bad">It prints, but badly</a></li>
+      <li><a href="#help">Ask for help</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="look">1. Look at the printer</h2>
+  <ul>
+    <li>Is it on, and does its display show a message? Paper, toner and an open flap stop everything.</li>
+    <li>Turn it off, wait ten seconds and turn it on again.</li>
+    <li>Check the name of the printer in the print window. "Microsoft Print to PDF" only writes a file, and an entry with "Copy 1" is often an old one.</li>
+  </ul>
+
+  <h2 id="where">2. Find out where the fault is</h2>
+  <p>Print a status or test page from the printer's own menu, without the computer. Then print any page from a second device.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">What works</th><th scope="col">Where the fault is</th></tr></thead>
+    <tbody>
+      <tr><td>Not even the page from its own menu</td><td>The printer itself: paper, toner, print head. Go to step 6.</td></tr>
+      <tr><td>The test page, but no device can print</td><td>The connection between printer and network. Go to step 4.</td></tr>
+      <tr><td>Other devices print, only yours doesn't</td><td>Your computer: print queue or driver. Go to step 3.</td></tr>
+      <tr><td>Everything prints, except one file</td><td>The file. Save it as a PDF and print the PDF.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="queue">3. Clear stuck print jobs</h2>
+  <p>One broken job blocks all the others. Open <strong>Settings → Bluetooth &amp; devices → Printers &amp; scanners</strong>, choose the printer, then <strong>Open print queue</strong>, and cancel everything in the list.</p>
+  <p>A job won't go away? These three lines empty the queue. Run them in PowerShell as administrator. They delete all waiting jobs on this PC:</p>
+  <pre><code>Stop-Service Spooler -Force
+Remove-Item "$env:SystemRoot\System32\spool\PRINTERS\*"
+Start-Service Spooler</code></pre>
+
+  <h2 id="offline">4. The printer is "offline"</h2>
+  <ul>
+    <li><strong>USB:</strong> try another cable and a port directly on the computer, not on a hub.</li>
+    <li><strong>Wi-Fi:</strong> printer and computer have to be in the same network. A guest network keeps them apart, and so does a VPN on the computer.</li>
+    <li><strong>New router or new Wi-Fi password?</strong> Then connect the printer to the Wi-Fi again in its own menu.</li>
+    <li><strong>It used to work and stops again and again?</strong> The printer probably gets a new address each time. In the router, set that it always gets the same IP address, then add the printer again.</li>
+  </ul>
+  <p>Test the connection: print the network page of the printer, find its IP address there and enter it in PowerShell. "True" means that the computer reaches it:</p>
+  <pre><code>Test-Connection 192.168.1.50 -Count 2 -Quiet</code></pre>
+
+  <h2 id="driver">5. Set the printer up again</h2>
+  <ol>
+    <li>Remove the printer under <strong>Settings → Bluetooth &amp; devices → Printers &amp; scanners</strong>.</li>
+    <li>Restart the computer and choose <strong>Add device</strong>. Windows usually brings its own driver.</li>
+    <li>Not found, or functions missing? Download the driver from the maker's website, not from a driver portal.</li>
+  </ol>
+  <p><strong>On a Mac:</strong> in <strong>System Settings → Printers &amp; Scanners</strong>, hold Ctrl, click the list of printers and choose <strong>Reset printing system</strong>. This removes all printers, then you add yours again.</p>
+  <p><strong>On a phone:</strong> it has to be in the same Wi-Fi as the printer. Mobile data and guest networks don't work.</p>
+
+  <h2 id="bad">6. It prints, but badly</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">What you see</th><th scope="col">What helps</th></tr></thead>
+    <tbody>
+      <tr><td>Stripes or missing colours (inkjet)</td><td>Clean the print head once or twice from the printer's menu. It uses a lot of ink, so don't repeat it more often. Print a colour page every two weeks so that nothing dries out.</td></tr>
+      <tr><td>Pale in places (laser)</td><td>Take the toner out and rock it gently from side to side. That helps for a few pages, then replace it.</td></tr>
+      <tr><td>The print smears</td><td>Set the right kind of paper. With a laser printer, the fuser unit may be worn out.</td></tr>
+      <tr><td>Pages full of strange characters</td><td>The driver is wrong. Clear the queue (step 3), then set the printer up again (step 5).</td></tr>
+      <tr><td>Blank pages</td><td>New cartridge? Remove all protective strips. Otherwise clean the print head or check the toner.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 id="help">7. Ask for help</h2>
+  <p>In a company, a printer shared by another PC or server often fails with an error code such as 0x0000011b or 0x00000709. That is a job for IT: both computers need the current updates.</p>
+  <div class="callout"><p>The <a href="../tools/report.html#print">problem report</a> asks the right questions about the printer and writes a message for IT support that you only have to send.</p></div>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Static site on GitHub Pages. No cookies, no analytics.</span>
+    <nav aria-label="Footer"><a href="/#tools">Tools</a><a href="/#guides">Guides</a><a href="/#projects">Projects</a><a href="/#downloads">Downloads</a><a href="/privacy.html">Privacy</a><a href="https://github.com/gatewardops/gatewardops.github.io">Source on GitHub</a></nav>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

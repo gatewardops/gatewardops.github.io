@@ -1,0 +1,15 @@
+{
+ "seg": {
+  "eebe518b5e": "Störung? Statusseiten auf einen Blick — GatewardOps",
+  "98f6693df0": "Auf einen Blick sehen, ob Microsoft 365, Google, Zoom, Slack, GitHub und andere Dienste eine Störung melden, direkt von ihren offiziellen Statusseiten.",
+  "5c509ec1dc": "Gibt es eine Störung?",
+  "5cbd584046": "Dienste",
+  "2ce5dd0d6f": "Jetzt prüfen",
+  "6bb5aa8e98": "Fragt die offiziellen Statusseiten, erst nach Ihrem Klick.",
+  "d6a7d41f38": "Ihr Browser fragt jede Statusseite direkt. Sie sieht Ihre IP-Adresse, wie jede Website, und sonst nichts.",
+  "94a30df75b": "„Seite öffnen“ heißt: Dieser Dienst lässt seinen Status nicht von anderen Websites lesen. Der Link führt zur offiziellen Seite.",
+  "1240e887d2": "Statusseiten sind oft langsam. Am Anfang einer Störung steht dort manchmal noch, dass alles funktioniert.",
+  "ecbac7322c": "Dort funktioniert alles, nur bei Ihnen nicht? Dann prüfen Sie Ihre eigene Verbindung: <a href=\"../guides/no-internet.html\">Kein Internet? Die Ursache finden</a>.",
+  "730def601f": "Störungen im Microsoft 365 Ihrer Firma stehen ausführlicher im Admin Center unter „Dienststatus“."
+ }
+}

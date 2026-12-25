@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-qQVV1VUQven96/OzNKDM6rT6MYo6impR79gzJ6fEG5M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-pwRJ8ld4RrwsMWgqMwleAh+kKmyIYWhH5xOjiokiJaI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Timestamp converter — GatewardOps</title>
 <meta name="description" content="Convert Unix timestamps (seconds, milliseconds, microseconds, nanoseconds), ISO 8601 dates and Windows FILETIME / Active Directory values between time zones.">
@@ -306,6 +306,8 @@
       }
       return { ns: ns, note: "Read as " + UNITS[u][0] + (unit === "auto" ? " (detected from " + digits + (digits === 1 ? " digit)." : " digits).") : ".") };
     }
+    var dots = /^(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(:\d{2})?)?$/.exec(s); // 29.02.2024 14:30: day first, never month first
+    if (dots) s = dots[3] + "-" + dots[2].padStart(2, "0") + "-" + dots[1].padStart(2, "0") + (dots[4] ? " " + dots[4].padStart(2, "0") + ":" + dots[5] + (dots[6] || "") : "");
     var m = ISO.exec(s);
     if (m) {
       var p = { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]), h: Number(m[4] || 0), mi: Number(m[5] || 0), s: Number(m[6] || 0) };

@@ -577,8 +577,8 @@
    "\"Seite \" + (i + 1) + \" von \" + pages.length + \" wird gelesen …\""
   ],
   [
-   "\"This PDF has (almost) no text: it's probably scanned, so its pages are pictures of text. Choose JPG or PNG instead, or use a program with text recognition (OCR).\"",
-   "\"Diese PDF enthält (fast) keinen Text: Sie ist vermutlich gescannt, die Seiten sind also Bilder von Text. Stattdessen JPG oder PNG wählen oder ein Programm mit Texterkennung (OCR) verwenden.\""
+   "\"This PDF has no text: it's probably scanned, so its pages are pictures of text. Choose JPG or PNG instead, or use a program with text recognition (OCR).\"",
+   "\"Diese PDF enthält keinen Text: Sie ist vermutlich gescannt, die Seiten sind also Bilder von Text. Stattdessen JPG oder PNG wählen oder ein Programm mit Texterkennung (OCR) verwenden.\""
   ],
   [
    "\"Check the result: headings and paragraphs are worked out from the layout, so some may need tidying.\"",
@@ -631,6 +631,10 @@
   [
    "<li>Compress only gives you a new file when it is actually smaller.</li>",
    "<li>Beim Komprimieren gibt es nur dann eine neue Datei, wenn sie tatsächlich kleiner ist.</li>"
+  ],
+  [
+   "\" There is hardly any text in it. Pages that are pictures stay empty.\"",
+   "\" Sie enthält kaum Text. Seiten, die nur aus Bildern bestehen, bleiben leer.\""
   ]
  ],
  "seg": {}

@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-cdGOBBmBnAu3hB3ntctszWzWvh5S1MUOrRG2TX5HulQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-j/yDSMOLFdpzp+sle9yias/mEHmjka/Ry8S3DO8JPHY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Windows error code lookup — GatewardOps</title>
-<meta name="description" content="Look up Windows error codes, HRESULTs, NTSTATUS codes and blue screen stop codes. Plain-language meaning and first steps to fix, for about 230 common codes.">
+<title>Windows error codes and event IDs — GatewardOps</title>
+<meta name="description" content="Look up Windows error codes, blue screen stop codes and event IDs such as 4625 or 41. Plain-language meaning and first steps to fix, for about 390 codes and events.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GatewardOps">
 <meta property="og:url" content="https://gatewardops.com/tools/winerror.html">
-<meta property="og:title" content="Windows error code lookup">
-<meta property="og:description" content="Look up Windows error codes, HRESULTs, NTSTATUS codes and blue screen stop codes. Plain-language meaning and first steps to fix, for about 230 common codes.">
+<meta property="og:title" content="Windows error codes and event IDs">
+<meta property="og:description" content="Look up Windows error codes, blue screen stop codes and event IDs such as 4625 or 41. Plain-language meaning and first steps to fix, for about 390 codes and events.">
 <meta property="og:image" content="https://gatewardops.com/assets/og/tools/winerror.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="gatewardops.com: Windows error code lookup">
+<meta property="og:image:alt" content="gatewardops.com: Windows error codes and event IDs">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
@@ -49,6 +49,9 @@
   .res td:first-child { color: var(--text-dim); white-space: nowrap; }
   .res td code { color: var(--code-text); }
   .miss { border-style: dashed; }
+  .res .chip { margin-left: 10px; vertical-align: 2px; }
+  .res .cmd { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--code-bg); }
+  .res .cmd code { flex: 1; min-width: 0; color: var(--code-text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
   .list { list-style: none; margin: 18px 0 0; padding: 0; }
   .list li { border-bottom: 1px solid var(--line-soft); }
   .list button { display: grid; grid-template-columns: 140px 1fr; gap: 4px 14px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); padding: 10px 4px; cursor: pointer; font: inherit; }
@@ -76,27 +79,27 @@
 <main id="main">
 <div class="page-head">
   <div class="wrap">
-    <h1>Windows error code lookup</h1>
+    <h1>Windows error and event lookup</h1>
   </div>
 </div>
 <div class="wrap">
   <section class="panel" aria-labelledby="we-h">
     <h2 id="we-h" class="sr-only">Look up a code</h2>
-    <p class="hint">Hex or decimal codes, negative numbers from logs, stop code names, or words like "access denied".</p>
+    <p class="hint">Error codes, stop codes, event IDs from the Event Viewer, or words like "access denied".</p>
     <form id="we-form" novalidate>
       <div class="row">
         <div class="field grow">
-          <label for="we-q" class="sr-only">Error code, name or words</label>
+          <label for="we-q" class="sr-only">Error code, event ID, name or words</label>
           <input id="we-q" class="main" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x80070005" aria-describedby="we-status">
         </div>
         <button class="btn" type="submit">Look up</button>
       </div>
       <div class="presets">Examples:
         <button type="button" data-example="0x80070005">0x80070005</button>
-        <button type="button" data-example="0xC000006A">0xC000006A</button>
         <button type="button" data-example="CRITICAL_PROCESS_DIED">CRITICAL_PROCESS_DIED</button>
-        <button type="button" data-example="0x800F081F">0x800F081F</button>
         <button type="button" data-example="1603">1603</button>
+        <button type="button" data-example="Event 41">Event 41</button>
+        <button type="button" data-example="Event 4625">Event 4625</button>
       </div>
     </form>
     <p class="status" id="we-status" role="status"></p>
@@ -109,7 +112,9 @@
       <li>The list covers about 230 codes that come up in everyday support: Windows Update and servicing, installers, sign-in and account errors, services, network shares, certificates and TLS, activation, app crashes and blue screens. Each entry is written for this site in plain language, based on Microsoft's error definitions. For anything critical, confirm with Windows' own message (see below).</li>
       <li>Codes that aren't in the list are still decoded: the tool shows what kind of code it is, the part of Windows it comes from (the facility), and the Win32 error inside it, if any.</li>
       <li>Many HRESULTs wrap a Win32 error: <code>0x80070005</code> is Win32 error 5, "access denied". The tool unpacks those automatically.</li>
-      <li>The sub-status of a failed sign-in in Security event 4625, such as <code>0xC000006A</code>, is an NTSTATUS code and can be looked up here.</li>
+      <li>The event list has 158 events from the Windows logs: starts and crashes, services, drives, network, sign-ins, accounts, updates and remote desktop. The IDs and logs were compared with Windows 11.</li>
+      <li>The same event ID can belong to several sources. Compare the source on the card with the one in your Event Viewer.</li>
+      <li>The sub status of a failed sign-in in event 4625, such as <code>0xC000006A</code>, can be looked up here too.</li>
       <li>On any Windows computer, <code>certutil -error 0x80070005</code> prints Windows' own message for a code, and <code>net helpmsg 5</code> does the same for a Win32 error number.</li>
       <li>The lookup runs in your browser; nothing you enter is sent anywhere. The address bar updates with every lookup, so you can share a result.</li>
     </ul>
@@ -134,10 +139,12 @@
   // Text the script writes. German uses the formal "Sie".
   var EN = {
     loading: "Loading the code list…", loadFail: "The code list couldn't be loaded. Check your connection and try again.",
-    empty: "Enter an error code, a name or a few words.",
+    empty: "Enter an error code, an event ID or a few words.",
     found1: "1 match.", foundN: "{0} matches.", none: "No match in the curated list. The code is decoded below.",
     noText: "Nothing in the list matches \"{0}\". Try fewer words, or the code itself.",
-    textN: "{0} codes match \"{1}\". Select one for details.", textMore: "Showing the first {0}.",
+    textN: "{0} entries match \"{1}\". Select one for details.", textMore: "Showing the first {0}.",
+    ke: "Event", find: "Find it on the PC, in PowerShell:", findX: "Find it on the PC, in PowerShell as administrator:", none0: "\"No events were found\" means that it hasn't happened, or that the log is older than that.", copy: "Copy", copied: "Copied", src: "Source", log: "Log", lv: ["Normal", "Look closer", "Act"],
+    unkE: "Event {0} isn't in the list. The command shows the text that Windows has for it.",
     kw: "Win32 error", kh: "HRESULT", kn: "NTSTATUS", kb: "Stop code (blue screen)",
     hex: "Hex", dec: "Decimal", signed: "Signed", asHr: "As HRESULT",
     steps: "First steps", noSteps: "Nothing to fix.",
@@ -162,10 +169,12 @@
   };
   var DE_T = {
     loading: "Codeliste wird geladen …", loadFail: "Die Codeliste konnte nicht geladen werden. Bitte die Verbindung prüfen und erneut versuchen.",
-    empty: "Bitte einen Fehlercode, einen Namen oder einige Wörter eingeben.",
+    empty: "Bitte einen Fehlercode, eine Ereignis-ID oder einige Wörter eingeben.",
     found1: "1 Treffer.", foundN: "{0} Treffer.", none: "Kein Treffer in der kuratierten Liste. Der Code ist unten aufgeschlüsselt.",
     noText: "Nichts in der Liste passt zu „{0}“. Versuchen Sie weniger Wörter oder den Code selbst.",
-    textN: "{0} Codes passen zu „{1}“. Wählen Sie einen für Details.", textMore: "Angezeigt werden die ersten {0}.",
+    textN: "{0} Einträge passen zu „{1}“. Wählen Sie einen für Details.", textMore: "Angezeigt werden die ersten {0}.",
+    ke: "Ereignis", find: "Auf dem PC finden, in PowerShell:", findX: "Auf dem PC finden, in PowerShell als Administrator:", none0: "„Es wurden keine Ereignisse gefunden“ heißt, dass es nicht vorgekommen ist oder das Protokoll nicht so weit zurückreicht.", copy: "Kopieren", copied: "Kopiert", src: "Quelle", log: "Protokoll", lv: ["Normal", "Genauer ansehen", "Handeln"],
+    unkE: "Das Ereignis {0} ist nicht in der Liste. Der Befehl zeigt den Text, den Windows dazu hat.",
     kw: "Win32-Fehler", kh: "HRESULT", kn: "NTSTATUS", kb: "Stoppcode (Bluescreen)",
     hex: "Hex", dec: "Dezimal", signed: "Mit Vorzeichen", asHr: "Als HRESULT",
     steps: "Erste Schritte", noSteps: "Nichts zu beheben.",
@@ -201,7 +210,7 @@
   var D = null;
   function load() {
     if (D) return Promise.resolve(D);
-    return fetch("/assets/winerror-" + (DE ? "de" : "en") + ".json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (j) { D = j; return j; });
+    return Promise.all(["winerror", "events"].map(function (n) { return fetch("/assets/" + n + "-" + (DE ? "de" : "en") + ".json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }); })).then(function (j) { D = j[0]; D.e = j[1]; return D; });
   }
 
   function setStatus(text, err) { status.textContent = text; status.className = "status" + (err ? " error" : ""); }
@@ -212,7 +221,9 @@
   // Turn input into { kind: "num", value, hex } or { kind: "text", words } or { kind: "bad" }.
   function parse(raw) {
     var s = raw.trim().replace(/^["'`]+|["'`]+$/g, "");
-    var m = s.match(/0x[0-9a-f]{1,8}\b/i);
+    var m = s.match(/^(?:event|ereignis|id|event\s*log)?[\s-]*(?:ids?|kennung)?\s*[:#]?\s*(\d{1,5})$/i);
+    if (m && /^[a-z]/i.test(s)) return { kind: "event", id: String(+m[1]) };
+    m = s.match(/0x[0-9a-f]{1,8}\b/i);
     if (m) return { kind: "num", value: parseInt(m[0].slice(2), 16) >>> 0, hex: true };
     if (/^-?\d+$/.test(s)) {
       var n = Number(s);
@@ -281,7 +292,7 @@
     return box;
   }
   // Show 'commands' as code.
-  var CMD = /[\\\/]|\s-|^(sfc|net|netstat|nslookup|ping|tracert|chkdsk|diskpart|dism|setspn|slmgr|w32tm|winmgmt|msiexec|nltest|verifier|certutil|netsh|sc|attributes|test-|!analyze|winver)\b/i;
+  var CMD = /[\\\/]|\s-|\.msc$|^(vssadmin|mdsched|restart-|get-|sfc|net|netstat|nslookup|ping|tracert|chkdsk|diskpart|dism|setspn|slmgr|w32tm|winmgmt|msiexec|nltest|verifier|certutil|netsh|sc|attributes|test-|!analyze|winver)\b/i;
   function withCode(node, text) {
     var re = /(^|[\s(])'([^'\n]+?)'(?=[\s,.;:)!?]|$)/g, last = 0, m;
     while ((m = re.exec(text))) {
@@ -294,6 +305,23 @@
     if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
     return node;
   }
+
+  /* Events from the Windows logs: [log, source, level, title, meaning, steps] */
+  function eventCard(id, e) {
+    var box = el("div", "res" + (e ? "" : " miss")), sec = e && e[0] === "Security", q = function (x) { return "'" + x + "'"; };
+    box.appendChild(el("span", "kind", t("ke") + " " + id));
+    if (e) box.appendChild(el("span", "chip " + ["ok", "warn", "bad"][e[2]], L.lv[e[2]]));
+    box.appendChild(el("h3", "plain", e ? e[3] : t("unknown")));
+    if (e) { var c = el("p", "codes"); c.appendChild(el("span", null, t("log") + ": " + e[0])); c.appendChild(el("span", null, t("src") + ": " + e[1])); box.appendChild(c); }
+    box.appendChild(el("p", "meaning", e ? e[4] : t("unkE", id)));
+    if (e && e[5].length) { box.appendChild(el("h4", null, t("steps"))); var ol = el("ol"); e[5].forEach(function (s) { ol.appendChild(withCode(el("li"), s)); }); box.appendChild(ol); }
+    var cmd = "Get-WinEvent -FilterHashtable @{LogName=" + (e ? q(e[0]) + "; ProviderName=" + q(e[1]) : "'System','Application'") + "; Id=" + id + "} -MaxEvents 10 | Format-List TimeCreated, Message";
+    var det = el("details"), line = el("div", "cmd"), b = el("button", "icon-btn", t("copy")); b.type = "button";
+    det.appendChild(el("summary", null, t(sec ? "findX" : "find").replace(/:$/, ""))); line.appendChild(el("code", null, cmd)); line.appendChild(b); det.appendChild(line); det.appendChild(el("p", "note", t("none0"))); if (!e) det.open = true; box.appendChild(det);
+    b.addEventListener("click", function () { navigator.clipboard.writeText(cmd).then(function () { b.textContent = t("copied"); setTimeout(function () { b.textContent = t("copy"); }, 1500); }, function () { getSelection().selectAllChildren(line.firstChild); }); });
+    return box;
+  }
+  function eventCards(id) { return (D.e[id] || []).map(function (e) { return eventCard(id, e); }); }
 
   function lookupNumber(p, only) {
     var v = p.value, cards = [], hx = hex8(v);
@@ -312,6 +340,7 @@
     if (v < 0x10000) {
       var order = p.hex ? ["b", "w"] : ["w", "b"];
       order.forEach(function (k) { if (want(k) && D[k][keyOf(k, v)]) cards.push(card(k, v, D[k][keyOf(k, v)])); });
+      if (!p.hex && want("e")) cards = cards.concat(eventCards(String(v)));
       if (!cards.length && !only) {
         var m = card(p.hex ? "b" : "w", v, null, { unknownText: t("unkSmall", p.hex ? "0x" + v.toString(16).toUpperCase() : String(v)) });
         cards.push(m);
@@ -333,9 +362,10 @@
         list.push({ k: k, v: v, e: D[k][key] });
       });
     });
+    Object.keys(D.e).forEach(function (id) { D.e[id].forEach(function (e) { list.push({ k: "e", v: id, e: [e[3], e[4] + " " + e[1]], short: e[4] }); }); });
     return list;
   }
-  function label(k, v) { return k === "w" ? String(v) : k === "b" ? "0x" + hex8(v) : "0x" + hex8(v); }
+  function label(k, v) { return k === "e" ? t("ke") + " " + v : k === "w" ? String(v) : k === "b" ? "0x" + hex8(v) : "0x" + hex8(v); }
 
   function showList(items, raw) {
     var max = 30;
@@ -344,8 +374,8 @@
     items.slice(0, max).forEach(function (it) {
       var li = el("li"), b = el("button"); b.type = "button";
       b.appendChild(el("span", "c", label(it.k, it.v)));
-      b.appendChild(el("span", "n", it.e[0] + " · " + t(kindKey(it.k))));
-      b.appendChild(el("span", "m", it.e[1]));
+      b.appendChild(el("span", "n", it.e[0] + (it.k === "e" ? "" : " · " + t(kindKey(it.k)))));
+      b.appendChild(el("span", "m", it.short || it.e[1]));
       b.addEventListener("click", function () { qIn.value = label(it.k, it.v); run(it.k); qIn.focus(); });
       li.appendChild(b); ul.appendChild(li);
     });
@@ -361,10 +391,12 @@
     history.replaceState(null, "", "#" + new URLSearchParams(only ? { q: raw.trim(), k: only } : { q: raw.trim() }).toString());
     setStatus(t("loading"));
     load().then(function () {
-      if (p.kind === "num") {
-        var cards = lookupNumber(p, only);
+      if (p.kind === "num" || p.kind === "event") {
+        var cards = p.kind === "event" ? eventCards(p.id) : lookupNumber(p, only);
+        if (!cards.length) cards = [eventCard(p.id || String(p.value))];
         var found = cards.filter(function (c) { return !c.classList.contains("miss"); }).length;
-        setStatus(found ? (found === 1 ? t("found1") : t("foundN", found)) : t("none"));
+        setStatus(found ? (found === 1 ? t("found1") : t("foundN", found)) : p.kind === "event" ? "" : t("none"));
+        if (!found && p.kind === "num" && !p.hex && p.value > 0 && p.value < 65536) cards.push(eventCard(String(p.value)));
         cards.forEach(function (c) { out.appendChild(c); });
         return;
       }
@@ -381,6 +413,9 @@
         return p.words.every(function (w) { return hay.indexOf(w) >= 0 || hay.replace(/_/g, " ").indexOf(w.replace(/_/g, " ")) >= 0; });
       });
       if (!items.length) { setStatus(t("noText", p.raw), true); return; }
+      // Matches in the name come before matches in the explanation
+      var inName = function (it) { var n = it.e[0].toLowerCase().replace(/_/g, " "); return p.words.every(function (w) { return n.indexOf(w.replace(/_/g, " ")) >= 0; }) ? 0 : 1; };
+      items.sort(function (a, b) { return inName(a) - inName(b); });
       if (items.length === 1) { qIn.value = label(items[0].k, items[0].v); return run(items[0].k); }
       showList(items, p.raw);
     }, function () { setStatus(t("loadFail"), true); });
@@ -388,8 +423,12 @@
 
   form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
   document.querySelectorAll("[data-example]").forEach(function (b) { b.addEventListener("click", function () { qIn.value = b.getAttribute("data-example"); run(); }); });
-  var hp = new URLSearchParams(location.hash.slice(1));
-  if (hp.get("q")) { qIn.value = hp.get("q"); run(/^[whnb]$/.test(hp.get("k") || "") ? hp.get("k") : undefined); }
+  function fromHash() {
+    var hp = new URLSearchParams(location.hash.slice(1));
+    if (hp.get("q")) { qIn.value = hp.get("q"); run(/^[whnbe]$/.test(hp.get("k") || "") ? hp.get("k") : undefined); }
+  }
+  addEventListener("hashchange", fromHash);
+  fromHash();
 })();
 </script>
 <script src="/assets/site.js" defer></script>

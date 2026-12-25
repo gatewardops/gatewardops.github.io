@@ -9,7 +9,7 @@
   if (!form) return;
 
   var T = DE ? {
-    win: "Windows-Fehler", winOpen: "Erste Schritte zeigen", winNone: "Diese Nummer ist nicht in der Liste.", winNoneMore: "Das Tool zerlegt sie trotzdem in ihre Bestandteile.", winName: "Dieser Name ist nicht in der Liste.", winTool: "Tool öffnen",
+    win: "Windows-Fehler", ev: "Windows-Ereignis", evMore: function (n) { return "Und " + (n === 1 ? "ein weiteres Ereignis" : n + " weitere Ereignisse") + " mit dieser Nummer."; }, evNone: "Dieses Ereignis ist nicht in der Liste.", evNoneMore: "Das Tool zeigt den Befehl, der es findet.", winOpen: "Erste Schritte zeigen", winNone: "Diese Nummer ist nicht in der Liste.", winNoneMore: "Das Tool zerlegt sie trotzdem in ihre Bestandteile.", winName: "Dieser Name ist nicht in der Liste.", winTool: "Tool öffnen",
     net: "Subnetz", ip: "IPv4-Adresse", ip6: "IPv6", openCalc: "Rechner öffnen", hosts: function (n) { return n + (n === "1" ? " nutzbarer Host" : " nutzbare Hosts"); }, to: " bis ",
     priv: ["Private Adresse", "Nur im eigenen Netz erreichbar."], pub: ["Öffentliche Adresse", "Im Internet erreichbar."], loop: ["Loopback-Adresse", "Dieser Rechner selbst."], ll: ["Link-Local-Adresse", "Meist ein Zeichen, dass kein DHCP-Server geantwortet hat."],
     v6: ["IPv6-Adresse", "Präfix, Bereich und Typ ansehen."],
@@ -25,7 +25,7 @@
     none: "Nichts gefunden. Versuchen Sie ein anderes Wort.", count: function (n) { return n === 1 ? "1 Treffer" : n + " Treffer"; }, drop: "Datei hier loslassen",
     upd: "Aktualisiert ", noNews: "Die News konnten gerade nicht geladen werden."
   } : {
-    win: "Windows error", winOpen: "Show first fixes", winNone: "This number isn't in the list.", winNoneMore: "The tool still takes it apart for you.", winName: "This name isn't in the list.", winTool: "Open the tool",
+    win: "Windows error", ev: "Windows event", evMore: function (n) { return "And " + (n === 1 ? "one more event" : n + " more events") + " with this number."; }, evNone: "This event isn't in the list.", evNoneMore: "The tool shows the command that finds it.", winOpen: "Show first fixes", winNone: "This number isn't in the list.", winNoneMore: "The tool still takes it apart for you.", winName: "This name isn't in the list.", winTool: "Open the tool",
     net: "Subnet", ip: "IPv4 address", ip6: "IPv6", openCalc: "Open calculator", hosts: function (n) { return n + (n === "1" ? " usable host" : " usable hosts"); }, to: " to ",
     priv: ["Private address", "Only reachable inside your own network."], pub: ["Public address", "Reachable on the internet."], loop: ["Loopback address", "This computer itself."], ll: ["Link-local address", "Usually a sign that no DHCP server answered."],
     v6: ["IPv6 address", "See its prefix, range and type."],
@@ -86,6 +86,18 @@
       r.querySelector(".btn").textContent = T.winTool; }, function () { r.say(T.win + ".", ""); });
     return r;
   }
+  // Events from the Event Viewer. For a plain number the row only appears if the ID is in the list, and an unknown error code then disappears
+  var events = null;
+  function loadEvents() { return events || (events = fetch("/assets/events-" + (DE ? "de" : "en") + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(function (e) { events = null; throw e; })); }
+  function eventRow(id, error) {
+    var r = row(id, T.ev, "…", "", [{ label: T.winOpen, href: BASE + "winerror.html#q=" + id + "&k=e" }]); r.hidden = !!error;
+    Promise.all([loadEvents(), loadCodes()]).then(function (all) {
+      var e = all[0][id];
+      if (e) { r.say(e[0][3] + ".", e.length > 1 ? T.evMore(e.length - 1) : e[0][4]); r.hidden = false; if (error && !lookup(all[1], +id, false)) error.hidden = true; }
+      else if (!error) { r.say(T.evNone, T.evNoneMore); r.querySelector(".btn").textContent = T.winTool; }
+    }, function () { r.say(T.ev + ".", ""); });
+    return r;
+  }
   function byNumber(v, isHex) { return function (D) { return lookup(D, v, isHex); }; }
   var ALIAS = { E_ACCESSDENIED: 5, E_HANDLE: 6, E_OUTOFMEMORY: 14, E_INVALIDARG: 87 }; // other names for the same Win32 errors
   function byName(q) { return function (D) { if (ALIAS[q]) return D.w[ALIAS[q]]; for (var g in D) for (var k in D[g]) if (D[g][k][0].toUpperCase() === q) return D[g][k]; return null; }; }
@@ -135,7 +147,8 @@
     if (m) return [winRow("0x" + m[1].slice(2).toUpperCase(), byNumber(parseInt(m[1], 16) >>> 0, true))];
     if (/^[8cd][0-9a-f]{7}$/i.test(q)) return [winRow("0x" + q.toUpperCase(), byNumber(parseInt(q, 16) >>> 0, true))];
     if (/^-\d{6,10}$/.test(q) && +q >= -2147483648) return [winRow(q, byNumber(+q >>> 0, true))];
-    if ((m = /^(?:(?:windows|error|code|fehler|fehlercode)\s*[:#]?\s*)*(\d{1,5})$/i.exec(q))) { var w = winRow(m[1], byNumber(+m[1], false), !!rows.length); if (m[1].length === 4) rows.unshift(w); else rows.push(w); return rows; }
+    if ((m = /^(?:(?:windows|error|code|fehler|fehlercode)\s*[:#]?\s*)*(\d{1,5})$/i.exec(q))) { var w = winRow(m[1], byNumber(+m[1], false), !!rows.length), ev = eventRow(String(+m[1]), w); if (m[1].length === 4) rows.unshift(w, ev); else rows.push(w, ev); return rows; }
+    if ((m = /^(?:event|ereignis|id)?[\s-]*(?:ids?|kennung)?\s*[:#]?\s*(\d{1,5})$/i.exec(q))) return [eventRow(String(+m[1]))];
     if (rows.length) return rows;
     if (/^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/.test(q)) return [winRow(q, byName(q))];
     if (/^\d{10}$|^\d{13}$/.test(q)) return [row(q, T.ts, when(q.length === 13 ? +q : +q * 1000, true), "", [{ label: T.tsOpen, href: link("timestamp", "t", q) }])];

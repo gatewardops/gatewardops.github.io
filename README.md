@@ -31,7 +31,7 @@ Inspired by a tidy workbench: plain surfaces, strong lines, and yellow label tap
 
 The field on the home page recognises what is typed, pasted or dropped and offers the matching tool:
 
-- Windows error codes (`0x80070005`, `-2147024891`, `1603`, `CRITICAL_PROCESS_DIED`) with their meaning
+- Windows error codes (`0x80070005`, `-2147024891`, `1603`, `CRITICAL_PROCESS_DIED`) and event IDs (`4625`, `event 41`) with their meaning
 - IPv4 networks with the number of hosts and the range, IPv6 addresses, domains, web and email addresses
 - whole links, also several in a pasted text: they go to the link check first
 - file permissions (`755`, `rwxr-xr-x`), cron schedules, Unix timestamps, checksums, JSON and JWTs
@@ -45,6 +45,10 @@ All of this happens in the browser. Values go to the tool in the part of the add
 
 Besides the tools there is a page for employers (`skills.html`) that links each skill to its proof, and a plain-language privacy page (`privacy.html`).
 
+- **Problem report** (`tools/report.html`): asks the right questions about ten kinds of problems and writes a message for IT support to copy or send. `#print`, `#mail`, `#net` and so on preselect a kind.
+- **Reply templates** (`tools/replies.html`): 18 emails for IT support in English and German with blanks to fill in; empty blanks are marked.
+- **Admin commands** (`tools/admin.html`): builds PowerShell commands for accounts, groups and mailboxes in Active Directory, Microsoft 365 or on one PC. Every value is quoted, and no command contains a password.
+- **Is it down?** (`tools/status.html`): asks the official status pages of 22 services, only on click, and links to eight more.
 - **IPv4 subnet calculator** (`tools/subnet.html`): network, broadcast, host range, masks and address type for IPv4.
 - **Hash generator** (`tools/hash.html`): SHA-1/256/384/512 for text or files, via the Web Crypto API.
 - **JWT decoder** (`tools/jwt.html`): header, payload and time claims. Decodes only; it does not verify signatures.
@@ -62,10 +66,10 @@ Besides the tools there is a page for employers (`skills.html`) that links each 
 - **DMARC report reader** (`tools/dmarc.html`): adds up aggregate reports (XML, GZ, ZIP or a saved email, read by its own ZIP and MIME code) into one table by sender, with the failures first. Names of the servers are looked up via DNS over HTTPS only on click.
 - **Domain security check** (`tools/domain-check.html`): grades a domain's SPF (including the 10-lookup limit), DKIM, DMARC, CAA, DNSSEC, HTTPS and MTA-STS via DNS over HTTPS, and shows the record that fixes each gap.
 - **chmod calculator** (`tools/chmod.html`): Linux permissions between checkboxes, octal and symbolic modes, with special bits and a umask helper.
-- **Password generator** (`tools/password.html`): random passwords and passphrases (BIP-39 word list, MIT licence) using `crypto.getRandomValues`, with a strength estimate.
+- **Passwords** (`tools/password.html`): a leak check against Have I Been Pwned (only the first 5 characters of the SHA-1 hash leave the device, and the comparison happens in the browser), and random passwords and passphrases (BIP-39 word list, MIT licence) using `crypto.getRandomValues`, with a strength estimate.
 - **Timestamp converter** (`tools/timestamp.html`): Unix seconds/ms/µs/ns, ISO 8601 and Windows FILETIME (Active Directory) across time zones, including DST gaps and overlaps.
 - **Shutdown timer** (`tools/shutdown.html`): builds the command to shut down, restart, sleep, hibernate or sign out on Windows, macOS or Linux after a countdown or at a set time, plus the command to cancel it.
-- **Windows error code lookup** (`tools/winerror.html`): about 230 curated Win32, HRESULT, NTSTATUS and blue screen stop codes with plain-language meaning and first steps (data in `assets/winerror-en.json` and `assets/winerror-de.json`); unknown codes are decoded into severity, facility and code.
+- **Windows error and event lookup** (`tools/winerror.html`): 158 events from the Windows logs with a command that finds them on the PC (data in `assets/events-en.json` and `assets/events-de.json`), and about 230 curated Win32, HRESULT, NTSTATUS and blue screen stop codes with plain-language meaning and first steps (data in `assets/winerror-en.json` and `assets/winerror-de.json`); unknown codes are decoded into severity, facility and code.
 - **IPv6 subnet calculator** (`tools/ipv6.html`): network, range, size, address type, reverse DNS zone, EUI-64 detection and subnet splitting, with RFC 5952 address formatting.
 - **Install builder for Windows** (`tools/winget.html`): tick programs and copy one `winget` command that installs them all. Every ID was looked up in the winget catalogue.
 - **Cron explainer** (`tools/cron.html`): plain-English description of a crontab schedule (Vixie/cronie rules, including the day-of-month OR day-of-week rule), field breakdown and next run times in any time zone.
@@ -79,7 +83,7 @@ Besides the tools there is a page for employers (`skills.html`) that links each 
 - **JSON formatter** (`tools/json.html`): its own strict parser gives the exact line and column of errors with a plain-language reason; a lenient mode repairs comments, trailing commas, single and smart quotes, unquoted keys and Python literals. Numbers are kept exactly as written (no rounding of 64-bit IDs). Formatted, minified and tree views, sorted keys, duplicate-key warnings.
 - **Text compare** (`tools/diff.html`): Myers line diff (prefix/suffix trimmed, capped for huge inputs), changed lines paired by similarity and diffed again word by word, side-by-side or one-column view, folded unchanged stretches, ignore-whitespace and ignore-case options.
 
-Files and texts never leave the browser. Only the lookups contact other services, because they have to: DNS lookup, domain check, speed test, IP address and, on click, the server names in DMARC reports. `privacy.html` lists them. No cookies, no analytics.
+Files and texts never leave the browser. Only the lookups contact other services, because they have to: DNS lookup, domain check, speed test, IP address and, on click, the status pages, the leak check for passwords and the server names in DMARC reports. `privacy.html` lists them. No cookies, no analytics.
 
 ## Security
 
@@ -88,7 +92,7 @@ The site is hardened without a server; the full write-up is in `guides/hardening
 - **Content Security Policy** in a `<meta>` tag on every page (GitHub Pages can't send custom headers). Inline scripts and event handlers are allowed only by their SHA-256 hash; each page may only contact the servers it needs. `scripts/csp.py` computes the hashes and rewrites the policy (`--check` lists stale pages); `scripts/build_i18n.py` applies it to the German pages after translation. Page-specific exceptions are listed in `EXTRA` in that script.
 - **Subresource Integrity** on every CDN library, including those loaded on first use.
 - **`/.well-known/security.txt`** (RFC 9116) with the contact address; served because of `.nojekyll`.
-- No cookies, no analytics; `localStorage` only holds the language and the choice between day and night.
+- No cookies, no analytics; `localStorage` only holds the language, the choice between day and night and, if the visitor ticks the box, the name in the reply templates.
 
 ## Search, install and offline use
 

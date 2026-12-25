@@ -1,0 +1,19 @@
+{
+ "seg": {
+  "6e1ebab05d": "PowerShell-Befehle für Benutzerkonten — GatewardOps",
+  "f1e2ea0ec4": "Konto entsperren, Passwort zurücksetzen, Gruppen und Postfächer verwalten: Namen eingeben und den fertigen PowerShell-Befehl für Active Directory, Microsoft 365 oder einen einzelnen PC kopieren.",
+  "cc599f5bca": "Admin-Befehle",
+  "7bb0ddf922": "Aufgabe",
+  "24d3c0439e": "Wo ist das Konto?",
+  "05eb81851a": "Dieser PC",
+  "8d4f6ef55f": "Was möchten Sie tun?",
+  "d1cb751ad1": "1. Einmal verbinden",
+  "e6dd573b8f": "Der Befehl entsteht auf Ihrem Gerät. Namen und Adressen, die Sie eingeben, werden nirgendwohin gesendet.",
+  "14d1c7fb86": "Kein Befehl enthält ein Passwort. PowerShell fragt beim Ausführen danach und zeigt es nicht an.",
+  "4e98eba9d5": "Namen stehen in Anführungszeichen. Leerzeichen, Apostrophe und Sonderzeichen können den Befehl deshalb nicht beschädigen.",
+  "4e82460602": "Active Directory braucht das Modul ActiveDirectory: Es ist auf jedem Domänencontroller vorhanden, in Windows 11 gehört es zu den RSAT-Tools (<strong>Einstellungen → System → Optionale Features</strong>).",
+  "f5dbd70fa2": "Microsoft 365 braucht einmalig ein Modul: <code>Install-Module Microsoft.Graph</code> für Konten, <code>Install-Module ExchangeOnlineManagement</code> für Postfächer.",
+  "d665342b74": "Ändern Sie nur Konten, für die Sie zuständig sind, und prüfen Sie vor dem Zurücksetzen eines Passworts, wer fragt. Ein Anruf „vom Chef“ ist ein bekannter Trick.",
+  "48731d1c05": "Weitere Befehle auf einer Seite: <a href=\"../downloads/powershell-command-reference.html\">PowerShell-Befehlsreferenz</a>."
+ }
+}

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-EgmNuciboIA06o3+Hl3LXpSfu3EMGGYidwankPquZxg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-pXh8UAf7eGB80P5ex2TEOjprsMl4ZID/USU//caaPjI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bildkompressor und Bildgröße ändern — GatewardOps</title>
 <meta name="description" content="Fotos im Browser verkleinern, skalieren und in JPG, WebP oder PNG umwandeln. Entfernt versteckte GPS-Standortdaten. Nichts wird hochgeladen.">
@@ -337,7 +337,7 @@
   function size(n) { return n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB" : (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + " MB"; }
   function render() {
     var list = $("list"); list.textContent = "";
-    urls.forEach(URL.revokeObjectURL); urls = [];
+    var old = urls; urls = []; setTimeout(function () { old.forEach(URL.revokeObjectURL); }, 4000); // later, as a thumbnail may still be loading
     var before = 0, after = 0, ok = 0;
     results.forEach(function (r) {
       var li = document.createElement("li"), th = document.createElement("div"), meta = document.createElement("div");

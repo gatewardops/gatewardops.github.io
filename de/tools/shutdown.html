@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-S86oGn4yJDM9Qt8rQ5Sux1ZTkv4XQh07D3DDP7eLkaQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-kGS6nX/M62iMbDT86BfrWk/vrezxJOkILuE4FjGbjIo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shutdown-Timer — GatewardOps</title>
 <meta name="description" content="Herunterfahren, Neustart, Energiesparmodus oder Ruhezustand unter Windows, macOS oder Linux planen. Countdown oder Uhrzeit wählen und den Befehl zum Ausführen und zum Abbrechen erhalten.">
@@ -316,7 +316,8 @@
       }
       where = "Terminal";
     }
-    if (err) $("err").textContent = err;
+    if ((act === "shutdown" || act === "restart") && (sec || os !== "win")) warn = ("Vorher alles speichern: Programme werden ohne Nachfrage geschlossen. " + warn).trim();
+    if (err) { $("err").textContent = err; $("summary").textContent = ""; cmd = "–"; cancel = cancelText = warn = ""; howto = []; }
 
     $("cmd").textContent = cmd;
     $("where").textContent = where;
@@ -331,7 +332,7 @@
   function copy(btn, getText) {
     btn.addEventListener("click", function () {
       var text = getText();
-      if (!text || !navigator.clipboard) return;
+      if (!text || text === "–" || !navigator.clipboard) return;
       navigator.clipboard.writeText(text).then(function () {
         var old = btn.textContent; btn.textContent = "Kopiert";
         setTimeout(function () { btn.textContent = old; }, 1400);

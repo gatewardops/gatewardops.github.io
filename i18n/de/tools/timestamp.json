@@ -138,7 +138,7 @@
   ],
   [
    "error: \"Not recognised. Enter a number, a date such as 2026-03-29 14:30 or 2026-03-29T14:30:00Z, or ",
-   "error: \"Nicht erkannt. Bitte eine Zahl, ein Datum wie 2026-03-29 14:30 oder 2026-03-29T14:30:00Z oder "
+   "error: \"Nicht erkannt. Bitte eine Zahl, ein Datum wie 29.03.2026 14:30 oder 2026-03-29T14:30:00Z oder "
   ],
   [
    "\"That is outside the range browsers can show (about 270,000 years either side of 1970). Check the unit.\"",

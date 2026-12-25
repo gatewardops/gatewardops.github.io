@@ -43,6 +43,19 @@ EXTRA = {
     # heic2any (libheif compiled to JavaScript) builds functions at runtime and decodes in a blob: worker
     "tools/heic.html": {"script-src": [CDNJS, "'unsafe-eval'"], "worker-src": ["blob:"]},
     "tools/dmarc.html": {"connect-src": ["https://cloudflare-dns.com"]},
+    # leak check: the first 5 characters of the password's SHA-1 hash, only after a click
+    "tools/password.html": {"connect-src": ["https://api.pwnedpasswords.com"]},
+    # the official status pages, only after a click
+    "tools/status.html": {"connect-src": [
+        "https://www.google.com", "https://www.zoomstatus.com", "https://slack-status.com",
+        "https://status.dropbox.com", "https://status.box.com", "https://www.notion-status.com",
+        "https://status.teamviewer.com", "https://status.anydesk.com", "https://status.1password.com",
+        "https://status.duo.com", "https://www.githubstatus.com", "https://status.atlassian.com",
+        "https://status.figma.com", "https://discordstatus.com", "https://status.openai.com",
+        "https://status.claude.com", "https://status.cloud.google.com", "https://www.cloudflarestatus.com",
+        "https://status.digitalocean.com", "https://www.netlifystatus.com", "https://www.vercel-status.com",
+        "https://status.squarespace.com",
+    ]},
     "tools/dns.html": {"connect-src": ["https://cloudflare-dns.com", "https://dns.google"]},
     # DNS over HTTPS, plus a no-cors request to https://<the checked domain>/ to see whether its
     # certificate works. The domain can be anything, so any HTTPS host is allowed for connect-src.

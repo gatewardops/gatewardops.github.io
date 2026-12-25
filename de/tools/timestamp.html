@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-5JW7piKnquafk3GyJfmhsQnFs47mD6auooz0Lj91eIY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-wFG7ijEl7u0Sv4xpjJNQbkncfKPQGyrV214/Ai0NCKU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zeitstempel-Umrechner — GatewardOps</title>
 <meta name="description" content="Unix-Zeitstempel (Sekunden, Millisekunden, Mikrosekunden, Nanosekunden), ISO-8601-Daten und Windows-FILETIME- bzw. Active-Directory-Werte zwischen Zeitzonen umrechnen.">
@@ -310,6 +310,8 @@
       }
       return { ns: ns, note: "Gelesen als " + UNITS[u][0] + (unit === "auto" ? " (erkannt an " + digits + (digits === 1 ? " Ziffer)." : " Ziffern).") : ".") };
     }
+    var dots = /^(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})(?:,?\s+(\d{1,2}):(\d{2})(:\d{2})?)?$/.exec(s); // 29.02.2024 14:30: day first, never month first
+    if (dots) s = dots[3] + "-" + dots[2].padStart(2, "0") + "-" + dots[1].padStart(2, "0") + (dots[4] ? " " + dots[4].padStart(2, "0") + ":" + dots[5] + (dots[6] || "") : "");
     var m = ISO.exec(s);
     if (m) {
       var p = { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]), h: Number(m[4] || 0), mi: Number(m[5] || 0), s: Number(m[6] || 0) };
@@ -331,7 +333,7 @@
     }
     var parsed = Date.parse(s);
     if (!isNaN(parsed)) return { ns: BigInt(parsed) * NS_PER_MS, note: "Vom Datumsparser des Browsers gelesen. Für genaue Ergebnisse ISO 8601 verwenden, etwa 2026-03-29T01:30:00Z." };
-    return { error: "Nicht erkannt. Bitte eine Zahl, ein Datum wie 2026-03-29 14:30 oder 2026-03-29T14:30:00Z oder „now“ eingeben." };
+    return { error: "Nicht erkannt. Bitte eine Zahl, ein Datum wie 29.03.2026 14:30 oder 2026-03-29T14:30:00Z oder „now“ eingeben." };
   }
 
   function convert() {

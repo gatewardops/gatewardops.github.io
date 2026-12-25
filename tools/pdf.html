@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-tyXfjYesENsnuzDtn4Yai4r8nZvZk+LIKhvy6qsnvRc=' 'sha256-Ee7xV+oAqhzwThBbyONik3QPk2aDe6d50INNQnLCGng=' 'sha256-8Rey1R1cz/kMa/mkH5VfFmdY9AzFUQeifJgnO5wIzXM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-tyXfjYesENsnuzDtn4Yai4r8nZvZk+LIKhvy6qsnvRc=' 'sha256-CWTTmiB4023XEWYYizbuYFC2ojmcX8gptjefTfMjctc=' 'sha256-8Rey1R1cz/kMa/mkH5VfFmdY9AzFUQeifJgnO5wIzXM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF tools — GatewardOps</title>
 <meta name="description" content="Merge, split, compress, organize and convert PDF files in your browser: Word, pictures and text to PDF, and PDF to Word, text or images. Files are never uploaded.">
@@ -2263,8 +2263,8 @@ document.addEventListener("DOMContentLoaded", function () {
         pl.lines.forEach((l) => (chars += l.text.length));
         got.push(pl);
       }
-      if (chars < 10 * pages.length) {
-        setStatus(fromStatus, "This PDF has (almost) no text: it's probably scanned, so its pages are pictures of text. Choose JPG or PNG instead, or use a program with text recognition (OCR).", true);
+      if (!chars) {
+        setStatus(fromStatus, "This PDF has no text: it's probably scanned, so its pages are pictures of text. Choose JPG or PNG instead, or use a program with text recognition (OCR).", true);
         return;
       }
       // Body text size: the size most of the text uses.
@@ -2280,7 +2280,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const blob = docxFrom(paged, { body, w: got[0].w, h: got[0].h, left: isFinite(left) ? left : 72, title: fromName });
         addResult(fromResults, blob, fromName + ".docx", "Check the result: headings and paragraphs are worked out from the layout, so some may need tidying.");
       }
-      setStatus(fromStatus, "Done. " + pages.length + " page" + (pages.length > 1 ? "s" : "") + " converted.");
+      setStatus(fromStatus, "Done. " + pages.length + " page" + (pages.length > 1 ? "s" : "") + " converted." + (chars < 10 * pages.length ? " There is hardly any text in it. Pages that are pictures stay empty." : ""));
     } catch (e) {
       setStatus(fromStatus, "The conversion failed" + (e && e.message ? ": " + e.message : "") + ".", true);
     } finally { busy(fromRun, false); }

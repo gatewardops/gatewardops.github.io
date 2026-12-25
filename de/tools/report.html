@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-3r3+Qf3V47C+dFTqga7k6RzDiKNRDUJSm3QfEinItaA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem an den IT-Support melden — GatewardOps</title>
+<meta name="description" content="Auswählen, was nicht geht, ein paar kurze Fragen beantworten und einen klaren Text für den IT-Support erhalten, mit den Angaben zum Gerät. Diese Website sendet nichts.">
+<link rel="canonical" href="https://gatewardops.com/de/tools/report.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/de/tools/report.html">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Problem an den IT-Support melden">
+<meta property="og:description" content="Auswählen, was nicht geht, ein paar kurze Fragen beantworten und einen klaren Text für den IT-Support erhalten, mit den Angaben zum Gerät. Diese Website sendet nichts.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/de/tools/report.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: Problem an den IT-Support melden">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6eaec">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  .rp { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 20px; align-items: start; }
+  .rp .panel.box, .rp .panel.box + .panel.box { margin: 0; }
+  .rp h2 { font-size: 23px; }
+  .rp fieldset { margin: 0 0 16px; padding: 0; border: 0; min-width: 0; }
+  .rp legend { padding: 0; margin: 0 0 8px; font: 600 23px/1.1 var(--font-head); }
+  .rp-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rp-kinds label { position: relative; margin: 0; cursor: pointer; }
+  .rp-kinds input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .rp-kinds span { display: block; padding: 7px 12px; border: 1px solid var(--field); border-radius: var(--radius-sm); background: var(--bg-input); font-size: 16px; line-height: 1.3; }
+  .rp-kinds label:hover span { border-color: var(--text); }
+  .rp-kinds input:checked + span { border-color: var(--tape); background: var(--tape); color: var(--on-tape); font-weight: 600; }
+  .rp-kinds input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .rp-two > * { min-width: 0; }
+  .rp textarea { min-height: 76px; font: 400 17px/1.4 var(--font-sans); }
+  .rp .choices { margin: 0; gap: 6px; }
+  .rp-now { margin: 0 0 16px; padding: 10px 14px; border: 2px solid var(--error); border-radius: var(--radius); }
+  .rp-now b { color: var(--error); }
+  .rp-help { margin: 0 0 16px; padding: 10px 14px; border-left: 4px solid var(--tape); background: var(--bg-raised-2); font-size: 16px; }
+  .rp-out { position: sticky; top: 76px; }
+  .rp-sub { margin: 0 0 10px; padding: 0 0 10px; border-bottom: 1px solid var(--line); font-weight: 600; overflow-wrap: anywhere; }
+  #rp-text { margin: 0 0 14px; max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 16px/1.5 var(--font-sans); }
+  .rp-act { display: flex; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 900px) { .rp { grid-template-columns: minmax(0, 1fr); } .rp-out { position: static; } #rp-text { max-height: none; } }
+  @media (max-width: 480px) { .rp-two { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/tools/report.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/tools/report.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/tools/report.html">
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/" aria-label="GatewardOps Startseite"><svg viewBox="7 11 34 29" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/><path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>gatewardops</a>
+    <nav aria-label="Hauptmenü"><a href="/de/#tools">Tools</a><a href="/de/#guides">Anleitungen</a><a href="/de/#projects">Projekte</a><a href="/de/#news">News</a></nav>
+    <div class="head-tools">
+      <button type="button" class="search-open" aria-label="Suchen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button type="button" class="theme-switch" aria-label="Dunkles Design"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg></button>
+      <a class="lang-switch" href="/tools/report.html" hreflang="en" lang="en" title="English version">EN</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="page-head">
+  <div class="wrap">
+    <h1>Problem melden</h1>
+  </div>
+</div>
+<div class="wrap">
+  <div class="rp">
+    <section class="panel box" aria-labelledby="rp-h1">
+      <h2 id="rp-h1" class="sr-only">Fragen</h2>
+      <form id="rp" autocomplete="off">
+        <fieldset><legend>Worum geht es?</legend><div class="rp-kinds" id="rp-kinds"></div></fieldset>
+        <p class="rp-now" id="rp-now" role="status" hidden></p>
+        <div class="field"><label for="rp-what">Was passiert? Ein, zwei Sätze</label><textarea id="rp-what" rows="2"></textarea></div>
+        <div class="rp-two" id="rp-extra"></div>
+        <div class="rp-two">
+          <div class="field"><label for="rp-since">Seit wann?</label><select id="rp-since"></select></div>
+          <div class="field"><label for="rp-often">Wie oft?</label><select id="rp-often"></select></div>
+          <div class="field"><label for="rp-who">Wer ist betroffen?</label><select id="rp-who"></select></div>
+          <div class="field"><label for="rp-stop">Können Sie noch arbeiten?</label><select id="rp-stop"></select></div>
+        </div>
+        <div class="field"><label for="rp-err">Fehlermeldung im Wortlaut (falls vorhanden)</label><textarea id="rp-err" rows="2" spellcheck="false"></textarea></div>
+        <fieldset><legend>Schon probiert?</legend><div class="choices" id="rp-tried"></div></fieldset>
+        <p class="rp-help" id="rp-help" hidden></p>
+        <div class="rp-two">
+          <div class="field"><label for="rp-name">Ihr Name</label><input type="text" id="rp-name" autocomplete="name"></div>
+          <div class="field"><label for="rp-tel">Telefon und beste Zeit</label><input type="text" id="rp-tel"></div>
+        </div>
+        <div class="choices"><label><input type="checkbox" id="rp-dev" checked><span>Angaben zu diesem Gerät hinzufügen<small>Ausschalten, wenn das Problem auf einem anderen Gerät auftritt.</small></span></label></div>
+      </form>
+    </section>
+
+    <section class="panel box rp-out" aria-labelledby="rp-h2">
+      <h2 id="rp-h2">Ihre Meldung</h2>
+      <p class="rp-sub" id="rp-sub"></p>
+      <div id="rp-text" tabindex="0" role="group" aria-labelledby="rp-h2"></div>
+      <div class="rp-act">
+        <button type="button" class="btn" id="rp-copy">Kopieren</button>
+        <button type="button" class="btn btn-ghost" id="rp-mail">Im E-Mail-Programm öffnen</button>
+      </div>
+      <p class="status" id="rp-say" role="status"></p>
+    </section>
+  </div>
+
+  <div class="about">
+    <h2>So funktioniert es</h2>
+    <ul>
+      <li>Der Text entsteht auf Ihrem Gerät. Diese Website sendet ihn nicht: Sie kopieren ihn in eine E-Mail, einen Chat oder ein Ticket.</li>
+      <li>Fragen, die Sie leer lassen, erscheinen nicht in der Meldung.</li>
+      <li>Schreiben Sie nie ein Passwort in eine Meldung. Der IT-Support braucht es nicht.</li>
+      <li>Ein Screenshot des Fehlers hilft sehr: <kbd>Windows</kbd> + <kbd>Umschalt</kbd> + <kbd>S</kbd>, am Mac <kbd>Cmd</kbd> + <kbd>Umschalt</kbd> + <kbd>4</kbd>. Private Stellen vorher mit <a href="/de/tools/redact.html">Private Daten schwärzen</a> abdecken.</li>
+      <li>Sie arbeiten im IT-Support? Schicken Sie Ihren Kunden diese Seite und nutzen Sie für die Antwort die <a href="/de/tools/replies.html">Antwortvorlagen</a>.</li>
+    </ul>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Statische Website auf GitHub Pages. Keine Cookies, kein Tracking.</span>
+    <nav aria-label="Fußzeile"><a href="/de/#tools">Tools</a><a href="/de/#guides">Anleitungen</a><a href="/de/#projects">Projekte</a><a href="/de/#downloads">Downloads</a><a href="/de/privacy.html">Datenschutz</a><a href="https://github.com/gatewardops/gatewardops.github.io">Quellcode auf GitHub</a></nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var DE = /^de/i.test(document.documentElement.lang || "");
+  function $(id) { return document.getElementById(id); }
+  function L(en, de) { return DE ? de : en; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var YN = L(["Yes", "No", "Not tested"], ["Ja", "Nein", "Nicht getestet"]);
+  var RESTART = L("Restarted the device", "Gerät neu gestartet"), UPD = L("Installed updates", "Updates installiert");
+  // name, questions [label, hint or list of answers], what people can try, help on this site [path, name], the question that goes into the subject
+  var KINDS = {
+    net: [L("Internet or Wi-Fi", "Internet oder WLAN"), [[L("Wi-Fi or cable?", "WLAN oder Kabel?"), L(["Wi-Fi", "Cable", "Mobile data"], ["WLAN", "Kabel", "Mobile Daten"])], [L("Do other devices work?", "Gehen andere Geräte?"), YN]],
+      [L("Restarted the router", "Router neu gestartet"), RESTART, L("Turned the VPN off", "VPN ausgeschaltet"), L("Tried another website", "Andere Website probiert")], ["../guides/no-internet.html", L("No internet? Find the cause", "Kein Internet? Die Ursache finden")], -1],
+    mail: [L("Email", "E-Mail"), [[L("Which program?", "Welches Programm?"), L("Outlook, phone, browser", "Outlook, Handy, Browser")], [L("What doesn't work?", "Was geht nicht?"), L(["Sending", "Receiving", "Sending and receiving", "Signing in", "Attachments", "Search or calendar"], ["Senden", "Empfangen", "Senden und empfangen", "Anmelden", "Anhänge", "Suche oder Kalender"])]],
+      [L("Restarted the email program", "E-Mail-Programm neu gestartet"), L("Looked in the spam folder", "Im Spam-Ordner nachgesehen"), L("Tried it in the browser", "Im Browser probiert"), RESTART], ["../guides/phishing-email.html", L("Is this email phishing?", "Ist diese E-Mail Phishing?")], 1],
+    print: [L("Printer", "Drucker"), [[L("Which printer?", "Welcher Drucker?"), L("Name, model or room", "Name, Modell oder Raum")], [L("Can others print on it?", "Können andere damit drucken?"), YN], [L("What does its display show?", "Was steht auf seinem Display?"), ""]],
+      [L("Turned the printer off and on", "Drucker aus- und eingeschaltet"), L("Checked paper and toner", "Papier und Toner geprüft"), L("Printed another file", "Eine andere Datei gedruckt"), RESTART], ["../guides/printer.html", L("The printer doesn't print", "Der Drucker druckt nicht")], -1],
+    login: [L("Login or password", "Anmeldung oder Passwort"), [[L("Where do you sign in?", "Wo melden Sie sich an?"), L("Windows, email, a website", "Windows, E-Mail, eine Website")], [L("What goes wrong?", "Was klappt nicht?"), L(["Password is rejected", "Account is locked", "The code doesn't arrive", "New phone, no codes", "Password forgotten"], ["Passwort wird abgelehnt", "Konto ist gesperrt", "Der Code kommt nicht an", "Neues Handy, keine Codes", "Passwort vergessen"])]],
+      [L("Checked Caps Lock and keyboard language", "Feststelltaste und Tastatursprache geprüft"), L("Waited 15 minutes and tried again", "15 Minuten gewartet und erneut probiert"), L("Used \"Forgot password\"", "„Passwort vergessen“ benutzt"), L("Tried another device", "Anderes Gerät probiert")], ["../guides/new-phone.html", L("New phone: move your login codes first", "Neues Handy: zuerst die Anmeldecodes umziehen")], 1],
+    slow: [L("Computer is slow or crashes", "Computer langsam oder stürzt ab"), [[L("What does it do?", "Was macht er?"), L(["Slow", "Freezes", "Blue screen", "Restarts by itself", "Doesn't start", "Loud or hot"], ["Langsam", "Friert ein", "Bluescreen", "Startet von selbst neu", "Startet nicht", "Laut oder heiß"])], [L("Changed anything recently?", "Kürzlich etwas geändert?"), L("New program, device, update", "Neues Programm, Gerät, Update")]],
+      [RESTART, L("Closed all other programs", "Alle anderen Programme geschlossen"), UPD, L("Unplugged extra devices", "Zusatzgeräte abgesteckt")], ["../guides/slow-windows.html", L("Windows is slow or the disk is full", "Windows ist langsam oder die Festplatte voll")], 0],
+    app: [L("A program", "Ein Programm"), [[L("Which program?", "Welches Programm?"), L("Name and version", "Name und Version")], [L("What did you do just before?", "Was haben Sie direkt davor getan?"), ""]],
+      [L("Restarted the program", "Programm neu gestartet"), RESTART, L("Tried another file", "Andere Datei probiert"), UPD], null, 0],
+    call: [L("Sound, camera or meeting", "Ton, Kamera oder Besprechung"), [[L("Which program?", "Welches Programm?"), "Teams, Zoom"], [L("What doesn't work?", "Was geht nicht?"), L(["Others can't hear me", "I can't hear others", "Camera", "Sharing the screen", "Joining the meeting"], ["Andere hören mich nicht", "Ich höre andere nicht", "Kamera", "Bildschirm teilen", "Beitreten zur Besprechung"])]],
+      [L("Chose the right device in the program", "Richtiges Gerät im Programm gewählt"), L("Unplugged and reconnected the headset", "Headset ab- und wieder angesteckt"), L("Tried it in the browser", "Im Browser probiert"), RESTART], ["device-test.html", L("Webcam, mic and keyboard test", "Webcam-, Mikrofon- und Tastaturtest")], 1],
+    phone: [L("Phone or tablet", "Handy oder Tablet"), [[L("Which device?", "Welches Gerät?"), "iPhone 15, Galaxy S24"], [L("Which app?", "Welche App?"), ""]],
+      [RESTART, UPD, L("Tried Wi-Fi and mobile data", "WLAN und mobile Daten probiert"), L("Removed and reinstalled the app", "App gelöscht und neu installiert")], null, 0],
+    sec: [L("Suspicious or hacked", "Verdächtig oder gehackt"), [[L("What happened?", "Was ist passiert?"), L(["I clicked a link", "I entered a password", "I opened an attachment", "Someone had access to my computer", "Emails I didn't write", "I lost a device", "I'm not sure"], ["Ich habe einen Link angeklickt", "Ich habe ein Passwort eingegeben", "Ich habe einen Anhang geöffnet", "Jemand hatte Zugriff auf meinen Computer", "E-Mails, die ich nicht geschrieben habe", "Ich habe ein Gerät verloren", "Ich bin nicht sicher"])], [L("When exactly?", "Wann genau?"), L("Today, 10:15", "Heute, 10:15 Uhr")]],
+      [L("Disconnected the device from the internet", "Gerät vom Internet getrennt"), L("Changed the password on another device", "Passwort an einem anderen Gerät geändert"), L("Told the bank", "Die Bank informiert"), L("Kept the email or a screenshot", "E-Mail oder Screenshot aufgehoben")], ["../guides/hacked-account.html", L("My account was hacked", "Mein Konto wurde gehackt")], 0],
+    other: [L("Something else", "Etwas anderes"), [], [RESTART, UPD], null]
+  };
+  var LISTS = {
+    since: L(["Just now", "Today", "Yesterday", "Several days", "Weeks or longer", "It never worked"], ["Gerade eben", "Heute", "Gestern", "Mehrere Tage", "Wochen oder länger", "Es ging noch nie"]),
+    often: L(["Every time", "Now and then", "It happened once"], ["Jedes Mal", "Ab und zu", "Bisher einmal"]),
+    who: L(["Only me", "Several people", "Everyone"], ["Nur ich", "Mehrere", "Alle"]),
+    stop: L(["No, not at all", "Yes, but with difficulty", "Yes, it can wait"], ["Nein, gar nicht", "Ja, aber nur mühsam", "Ja, es kann warten"])
+  };
+  var T = L({ choose: "Please choose", urgent: ["Call your IT support now.", "Don't wait for an answer by email. Keep this text for later."], help: "This may already solve it: ", code: "What does this code mean? ", problem: "PROBLEM", details: "DETAILS", tried: "ALREADY TRIED", err: "ERROR MESSAGE", dev: "DEVICE", contact: "CONTACT", time: "Written on", empty: "Choose what it is about, or describe what happens. The report appears here.", copied: "Copied. Paste it into your email or ticket.", blocked: "The browser blocked copying. The text is selected, press Ctrl+C.", long: "The text is too long for the email program, so it was copied. Paste it into the email with Ctrl+V.", paste: "(Press Ctrl+V to paste the report here.)", stuck: "can't work", sys: "System", br: "Browser", scr: "Screen", lang: "Language", tz: "Time zone", or: " or " },
+    { choose: "Bitte wählen", urgent: ["Rufen Sie jetzt Ihren IT-Support an.", "Warten Sie nicht auf eine Antwort per E-Mail. Heben Sie diesen Text für später auf."], help: "Vielleicht hilft das schon: ", code: "Was bedeutet dieser Code? ", problem: "PROBLEM", details: "EINZELHEITEN", tried: "SCHON PROBIERT", err: "FEHLERMELDUNG", dev: "GERÄT", contact: "KONTAKT", time: "Geschrieben am", empty: "Wählen Sie, worum es geht, oder beschreiben Sie, was passiert. Die Meldung erscheint hier.", copied: "Kopiert. Fügen Sie den Text in Ihre E-Mail oder Ihr Ticket ein.", blocked: "Der Browser hat das Kopieren blockiert. Der Text ist markiert, drücken Sie Strg+C.", long: "Der Text ist zu lang für das E-Mail-Programm und wurde deshalb kopiert. Fügen Sie ihn mit Strg+V in die E-Mail ein.", paste: "(Mit Strg+V die Meldung hier einfügen.)", stuck: "Arbeit nicht möglich", sys: "System", br: "Browser", scr: "Bildschirm", lang: "Sprache", tz: "Zeitzone", or: " oder " });
+
+  var kind = "", device = [], subject = "", text = "";
+  function options(sel, list) { sel.appendChild(new Option(T.choose, "")); list.forEach(function (x) { sel.appendChild(new Option(x, x)); }); }
+  Object.keys(KINDS).forEach(function (k) {
+    var l = el("label"), i = el("input"); i.type = "radio"; i.name = "kind"; i.value = k; l.appendChild(i); l.appendChild(el("span", null, KINDS[k][0])); $("rp-kinds").appendChild(l);
+  });
+  Object.keys(LISTS).forEach(function (k) { options($("rp-" + k), LISTS[k]); });
+
+  function choose(k) {
+    kind = k; var K = KINDS[k], ex = $("rp-extra"), tr = $("rp-tried"), was = {};
+    tr.querySelectorAll("input:checked").forEach(function (i) { was[i.value] = 1; });
+    ex.textContent = ""; tr.textContent = "";
+    K[1].forEach(function (q, n) {
+      var f = el("div", "field"), l = el("label", null, q[0]), c; l.htmlFor = "rp-x" + n;
+      if (Array.isArray(q[1])) { c = el("select"); options(c, q[1]); } else { c = el("input"); c.type = "text"; c.placeholder = q[1]; }
+      c.id = "rp-x" + n; c.dataset.q = q[0]; f.appendChild(l); f.appendChild(c); ex.appendChild(f);
+    });
+    K[2].forEach(function (x) { var l = el("label"), i = el("input"); i.type = "checkbox"; i.value = x; i.checked = !!was[x]; l.appendChild(i); l.appendChild(el("span", null, x)); tr.appendChild(l); });
+    var now = $("rp-now"); now.hidden = k !== "sec"; now.textContent = ""; if (k === "sec") { now.appendChild(el("b", null, T.urgent[0])); now.appendChild(document.createTextNode(" " + T.urgent[1])); }
+  }
+  function help() {
+    var p = $("rp-help"), code = /\b0x[0-9a-f]{4,8}\b/i.exec($("rp-err").value + " " + $("rp-what").value), h = kind && KINDS[kind][3];
+    p.textContent = ""; p.hidden = !code && !h;
+    if (h) { p.appendChild(document.createTextNode(T.help)); var a = el("a", null, h[1]); a.href = h[0]; a.target = "_blank"; p.appendChild(a); }
+    if (code) { if (h) p.appendChild(el("br")); p.appendChild(document.createTextNode(T.code)); var b = el("a", null, code[0]); b.href = "winerror.html#q=" + code[0]; b.target = "_blank"; p.appendChild(b); }
+  }
+  function val(id) { return $(id).value.trim(); }
+  function build() {
+    var what = val("rp-what"), K = KINDS[kind], parts = [], d = [], err = val("rp-err"), done = [].map.call(document.querySelectorAll("#rp-tried input:checked"), function (i) { return "- " + i.value; });
+    document.querySelectorAll("#rp-extra [data-q]").forEach(function (c) { if (c.value.trim()) d.push([c.dataset.q, c.value.trim()]); });
+    ["since", "often", "who", "stop"].forEach(function (k) { if (val("rp-" + k)) d.push([document.querySelector('label[for="rp-' + k + '"]').textContent, val("rp-" + k)]); });
+    var line = function (x) { return x[0].replace(/[:?]$/, function (c) { return c === "?" ? "?" : ""; }) + (/\?$/.test(x[0]) ? " " : ": ") + x[1]; };
+    var ready = !!(kind || what || err);
+    $("rp-copy").disabled = $("rp-mail").disabled = !ready; help();
+    if (!ready) { subject = text = ""; $("rp-sub").hidden = true; $("rp-text").textContent = T.empty; return; }
+    var top = $("rp-x" + (K ? K[4] : -1)), first = what || (top ? top.value.trim() : "");
+    first = first.split(/\n|[.!?](?:\s|$)/)[0]; if (first.length > 60) first = first.slice(0, 60).replace(/\s+\S*$/, "") + " …";
+    subject = [K && kind !== "other" ? K[0] : "", first].filter(Boolean).join(": ") + ($("rp-stop").selectedIndex === 1 ? " (" + T.stuck + ")" : "") || KINDS.other[0];
+    parts.push(T.problem + "\n" + [K && kind !== "other" ? K[0] : "", what].filter(Boolean).join("\n"));
+    if (parts[0] === T.problem + "\n") parts.pop();
+    if (d.length) parts.push(T.details + "\n" + d.map(line).join("\n"));
+    if (err) parts.push(T.err + "\n" + err);
+    if (done.length) parts.push(T.tried + "\n" + done.join("\n"));
+    if ($("rp-dev").checked && device.length) parts.push(T.dev + "\n" + device.map(line).join("\n"));
+    var me = [val("rp-name"), val("rp-tel")].filter(Boolean); if (me.length) parts.push(T.contact + "\n" + me.join("\n"));
+    text = parts.join("\n\n"); $("rp-sub").hidden = false; $("rp-sub").textContent = subject; $("rp-text").textContent = text;
+  }
+
+  /* What the browser tells every website about the device */
+  function readDevice() {
+    var u = navigator.userAgent, m, os = "", br = "";
+    if ((m = /Windows NT ([\d.]+)/.exec(u))) os = m[1] === "10.0" ? "Windows 10" + T.or + "11" : { "6.3": "Windows 8.1", "6.1": "Windows 7" }[m[1]] || "Windows";
+    else if ((m = /(iPhone|iPad|iPod).*? OS (\d+)[_.]?(\d+)?/.exec(u))) os = m[1] + ", iOS " + m[2] + (m[3] ? "." + m[3] : "");
+    else if (/Macintosh/.test(u)) os = navigator.maxTouchPoints > 1 ? "iPad" : "macOS";
+    else if ((m = /Android ([\d.]+)/.exec(u))) os = "Android " + m[1];
+    else if (/CrOS/.test(u)) os = "ChromeOS"; else if (/Linux/.test(u)) os = "Linux";
+    [["Edge", /Edg(?:A|iOS)?\/(\d+)/], ["Opera", /OPR\/(\d+)/], ["Samsung Internet", /SamsungBrowser\/(\d+)/], ["Firefox", /(?:Firefox|FxiOS)\/(\d+)/], ["Chrome", /(?:Chrome|CriOS)\/(\d+)/], ["Safari", /Version\/([\d.]+).*Safari/]].some(function (b) { m = b[1].exec(u); if (m) br = b[0] + " " + m[1]; return !!m; });
+    device = [[T.sys, os], [T.br, br], [T.scr, screen.width + " × " + screen.height + (devicePixelRatio !== 1 ? " (" + Math.round(devicePixelRatio * 100) + " %)" : "")], [T.lang, navigator.language], [T.tz, Intl.DateTimeFormat().resolvedOptions().timeZone], [T.time, new Date().toLocaleString(DE ? "de-DE" : "en-GB", { dateStyle: "long", timeStyle: "short" })]].filter(function (x) { return x[1]; });
+    var d = navigator.userAgentData;
+    if (d && d.getHighEntropyValues && /Windows|Android/.test(d.platform)) d.getHighEntropyValues(["platformVersion", "model"]).then(function (v) {
+      var n = parseInt(v.platformVersion, 10); if (!n) return;
+      device[0][1] = d.platform === "Windows" ? "Windows " + (n >= 13 ? "11" : "10") : (v.model ? v.model + ", " : "") + "Android " + n; build();
+    }).catch(function () {});
+  }
+
+  function copy(done) { return navigator.clipboard.writeText(text).then(function () { $("rp-say").textContent = done; }, function () { getSelection().selectAllChildren($("rp-text")); $("rp-say").textContent = T.blocked; }); }
+  $("rp").addEventListener("input", function (e) { $("rp-say").textContent = ""; if (e.target.name === "kind") choose(e.target.value); build(); });
+  $("rp").addEventListener("submit", function (e) { e.preventDefault(); });
+  $("rp-copy").addEventListener("click", function () { copy(T.copied); });
+  $("rp-mail").addEventListener("click", function () {
+    // Windows cuts off email links after about 2,000 characters
+    var link = function (body) { return "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body.replace(/\n/g, "\r\n")); }, whole = link(text);
+    if (whole.length <= 1950) { location.href = whole; return; }
+    copy(T.long).then(function () { location.href = link(T.paste); });
+  });
+  readDevice();
+  var at = /^#(\w+)$/.exec(location.hash), r = at && KINDS[at[1]] ? document.querySelector('[name="kind"][value="' + at[1] + '"]') : null;
+  if (r) { r.checked = true; choose(at[1]); } else { choose("other"); kind = ""; }
+  build();
+})();
+</script>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

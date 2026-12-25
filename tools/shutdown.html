@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-4M1xsEnQmSYYIYHZXIGLwKVKR8hHcQMLPNGzcyW0piw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE=' 'sha256-yFF+VPrpwALj52N7lkV7mdkE/wikBu7CzSM0RsbKSbE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shutdown timer — GatewardOps</title>
 <meta name="description" content="Schedule a shutdown, restart, sleep or hibernate on Windows, macOS or Linux. Pick a countdown or a time and get the command to run and to cancel it.">
@@ -312,7 +312,8 @@
       }
       where = "Terminal";
     }
-    if (err) $("err").textContent = err;
+    if ((act === "shutdown" || act === "restart") && (sec || os !== "win")) warn = ("Save your work first: programs are closed without asking. " + warn).trim();
+    if (err) { $("err").textContent = err; $("summary").textContent = ""; cmd = "–"; cancel = cancelText = warn = ""; howto = []; }
 
     $("cmd").textContent = cmd;
     $("where").textContent = where;
@@ -327,7 +328,7 @@
   function copy(btn, getText) {
     btn.addEventListener("click", function () {
       var text = getText();
-      if (!text || !navigator.clipboard) return;
+      if (!text || text === "–" || !navigator.clipboard) return;
       navigator.clipboard.writeText(text).then(function () {
         var old = btn.textContent; btn.textContent = "Copied";
         setTimeout(function () { btn.textContent = old; }, 1400);
