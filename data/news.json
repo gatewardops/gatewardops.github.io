@@ -1,37 +1,36 @@
 {
-  "updated": "2026-12-24T06:37:59Z",
+  "updated": "2026-12-25T06:52:21Z",
   "items": [
     {
-      "title": "ServiceNow warns of AI Platform zero-day exploited in attacks",
-      "summary": "ServiceNow warned customers to patch a critical-severity zero-day vulnerability in its AI Platform that threat actors have been exploiting in the wild.",
-      "link": "https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks/",
-      "source": "BleepingComputer",
-      "published": "2026-12-23T09:34:17Z",
-      "hn_points": 2,
-      "hn_comments": 0,
-      "also": [
-        "SecurityWeek"
-      ]
+      "title": "The rules of the internet are made by people who show up. You should show up",
+      "summary": "The governance community is welcoming, engaging, and wants your help",
+      "link": "https://www.theregister.com/networks/2026/12/24/the-rules-of-the-internet-are-made-by-people-who-show-up-you-should-show-up/5317200",
+      "source": "The Register",
+      "published": "2026-12-24T11:18:00Z",
+      "hn_points": 45,
+      "hn_comments": 16,
+      "also": []
     },
     {
-      "title": "Vendor Breach Puts Up to 27.57 Million Sompo Records at Risk",
-      "summary": "Hackers breached i-entry, a customer survey system operated by third-party service provider Scala Communications.",
-      "link": "https://www.securityweek.com/vendor-breach-puts-up-to-27-57-million-sompo-records-at-risk/",
-      "source": "SecurityWeek",
-      "published": "2026-12-23T11:49:58Z",
+      "title": "Microsoft shares mitigations for unpatched Windows SMB flaw",
+      "summary": "Microsoft warned customers of an unpatched flaw in the Server Message Block (SMB) network file-sharing protocol that can let attackers read, modify, or delete shared files without valid credentials.",
+      "link": "https://www.bleepingcomputer.com/news/security/microsoft-shares-mitigations-for-unpatched-windows-smb-flaw/",
+      "source": "BleepingComputer",
+      "published": "2026-12-24T10:50:25Z",
       "hn_points": 0,
       "hn_comments": 0,
       "also": [
-        "BleepingComputer"
+        "The Hacker News",
+        "The Register"
       ]
     },
     {
-      "title": "Naughty-or-nice ACID compliance: How nobody on the Xmas list gets double-checked twice",
-      "summary": "The next in our series of festive database solutions for Christmas present delivery",
-      "link": "https://www.theregister.com/databases/2026/12/23/naughty-or-nice-acid-compliance-how-nobody-on-the-xmas-list-gets-double-checked-twice/5317666",
-      "source": "The Register",
-      "published": "2026-12-23T10:35:00Z",
-      "hn_points": 1,
+      "title": "Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL",
+      "summary": "A bot account belonging to Eclipse Adoptium pointed the marketplace download link for a Linux build of Eclipse Temurin 17, the project's widely used free Java development kit, at an outside web host for just over four minutes yesterday.The…",
+      "link": "https://thehackernews.com/2026/12/leaked-adoptium-key-used-to-sign.html",
+      "source": "The Hacker News",
+      "published": "2026-12-25T06:09:38Z",
+      "hn_points": 0,
       "hn_comments": 0,
       "also": []
     }
