@@ -1,35 +1,34 @@
 {
-  "updated": "2026-12-25T06:52:21Z",
+  "updated": "2026-12-26T06:32:28Z",
   "items": [
     {
-      "title": "The rules of the internet are made by people who show up. You should show up",
-      "summary": "The governance community is welcoming, engaging, and wants your help",
-      "link": "https://www.theregister.com/networks/2026/12/24/the-rules-of-the-internet-are-made-by-people-who-show-up-you-should-show-up/5317200",
-      "source": "The Register",
-      "published": "2026-12-24T11:18:00Z",
-      "hn_points": 45,
-      "hn_comments": 16,
-      "also": []
-    },
-    {
-      "title": "Microsoft shares mitigations for unpatched Windows SMB flaw",
-      "summary": "Microsoft warned customers of an unpatched flaw in the Server Message Block (SMB) network file-sharing protocol that can let attackers read, modify, or delete shared files without valid credentials.",
-      "link": "https://www.bleepingcomputer.com/news/security/microsoft-shares-mitigations-for-unpatched-windows-smb-flaw/",
+      "title": "Google finds year-old Anacron backdoor affecting Debian, Ubuntu, Kali Linux",
+      "summary": "Google security researchers discovered a backdoor planted a year ago in Debian's Anacron packages that could let threat actors with limited access to a Linux system elevate their privileges to root.",
+      "link": "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/",
       "source": "BleepingComputer",
-      "published": "2026-12-24T10:50:25Z",
+      "published": "2026-12-25T15:21:32Z",
       "hn_points": 0,
       "hn_comments": 0,
       "also": [
-        "The Hacker News",
-        "The Register"
+        "The Hacker News"
       ]
     },
     {
-      "title": "Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL",
-      "summary": "A bot account belonging to Eclipse Adoptium pointed the marketplace download link for a Linux build of Eclipse Temurin 17, the project's widely used free Java development kit, at an outside web host for just over four minutes yesterday.The…",
-      "link": "https://thehackernews.com/2026/12/leaked-adoptium-key-used-to-sign.html",
+      "title": "INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects",
+      "summary": "A global law enforcement operation has led to the identification of 5,760 suspects and the seizure of about $142 million in assets as part of ongoing efforts to tackle cyber-enabled financial crime.",
+      "link": "https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html",
       "source": "The Hacker News",
-      "published": "2026-12-25T06:09:38Z",
+      "published": "2026-12-25T22:10:54Z",
+      "hn_points": 0,
+      "hn_comments": 0,
+      "also": []
+    },
+    {
+      "title": "In Other News: RSA Quantum Research, Polish Energy Firms Hacked, Unpatched Windows SMB Flaw",
+      "summary": "Other noteworthy stories that might have slipped under the radar: USPS cyber incident, Chinese espionage targets The Intercept, MOTT.ADB botnet targets Android devices.",
+      "link": "https://www.securityweek.com/in-other-news-rsa-quantum-research-polish-energy-firms-hacked-unpatched-windows-smb-flaw/",
+      "source": "SecurityWeek",
+      "published": "2026-12-25T12:33:46Z",
       "hn_points": 0,
       "hn_comments": 0,
       "also": []
