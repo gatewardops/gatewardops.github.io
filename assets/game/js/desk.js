@@ -84,7 +84,7 @@
   }
 
   /* ----- glossary ----- */
-  function words(T, open) { const M = T.sys.menu; return `<details class="words"${open ? ' open' : ''}><summary>${M.words}</summary><p class="dim">${M.wordsSub}</p><label class="sr" for="find">${M.search}</label><input id="find" type="search" placeholder="${M.search}" autocomplete="off"><dl>${T.sys.words.slice().sort((a, b) => a[0].localeCompare(b[0], T.lang2)).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><p class="none" hidden>${M.nothing}</p></details>`; }
+  function words(T, open) { const M = T.sys.menu; return `<details class="words"${open ? ' open' : ''}><summary><h3>${M.words}</h3></summary><p class="dim">${M.wordsSub}</p><label class="sr" for="find">${M.search}</label><input id="find" type="search" placeholder="${M.search}" autocomplete="off"><dl>${T.sys.words.slice().sort((a, b) => a[0].localeCompare(b[0], T.lang2)).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><p class="none" hidden>${M.nothing}</p></details>`; }
   function find(box, text) { const q = text.trim().toLowerCase(); let n = 0; box.querySelectorAll('dl > div').forEach(d => { const hit = d.textContent.toLowerCase().includes(q); d.hidden = !hit; n += hit; }); box.querySelector('.none').hidden = n > 0; }
 
   const Desk = { texts, name, needName, shown, stops, trail, path, stages, calls, gap, diagnosis, late, said, words, find };
