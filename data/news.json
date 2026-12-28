@@ -1,32 +1,32 @@
 {
-  "updated": "2026-12-27T09:19:19Z",
+  "updated": "2026-12-28T02:21:17Z",
   "items": [
     {
-      "title": "If you must vibe code, here are some projects we'd like to see",
-      "summary": "Put the bots to work reviving neglected software and tackling the unglamorous graft programmers leave behind",
-      "link": "https://www.theregister.com/ai-and-ml/2026/12/26/an-amiga-workbench-like-desktop-for-linux-would-be-great-fun-and-other-cool-llm-ideas/5308528",
-      "source": "The Register",
-      "published": "2026-12-26T08:32:00Z",
-      "hn_points": 2,
-      "hn_comments": 1,
-      "also": []
-    },
-    {
-      "title": "Orlando Health confirms disruption caused by AI-powered ARTEX cyberattack",
-      "summary": "Florida healthcare system Orlando Health has confirmed that it's recent disruptions were caused by an ARTEX AI-powered cyberattack that forced the organization to take IT systems offline.",
-      "link": "https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/",
+      "title": "Vodafone data breach exposes banking details of some UK customers",
+      "summary": "Vodafone has confirmed a data breach affecting fewer than 25,000 UK customers, potentially exposing personal information, bank account details, and partial payment card information.",
+      "link": "https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers/",
       "source": "BleepingComputer",
-      "published": "2026-12-26T16:49:38Z",
+      "published": "2026-12-27T16:40:59Z",
       "hn_points": 0,
       "hn_comments": 0,
       "also": []
     },
     {
-      "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
-      "summary": "Italian payments group Nexi has disclosed that it detected unauthorized access to its systems, allowing the attackers to harvest sensitive payment transaction data from a \"limited number\" of customers.",
-      "link": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html",
-      "source": "The Hacker News",
-      "published": "2026-12-26T08:47:44Z",
+      "title": "Former Microsoft tester recalls the bugs that kept Windows printing on hold",
+      "summary": "Alan Morris on overflowing printer labs, disappearing test teams, and waiting nearly 50 days for something to go wrong",
+      "link": "https://www.theregister.com/software/2026/12/27/former-microsoft-tester-recalls-the-bugs-that-kept-windows-printing-on-hold/5309834",
+      "source": "The Register",
+      "published": "2026-12-27T14:28:00Z",
+      "hn_points": 0,
+      "hn_comments": 0,
+      "also": []
+    },
+    {
+      "title": "Wireshark 5.0.1 Released, (Sun, Dec 27th)",
+      "summary": "Wireshark release 5.0.1 fixes 17 vulnerabilities and 8 bugs.",
+      "link": "https://isc.sans.edu/diary/rss/33656",
+      "source": "SANS ISC",
+      "published": "2026-12-27T09:37:43Z",
       "hn_points": 0,
       "hn_comments": 0,
       "also": []
