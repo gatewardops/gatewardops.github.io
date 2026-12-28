@@ -102,7 +102,8 @@ class Lists(unittest.TestCase):
         core, pages = (re.findall(r'"([^"]+)"', re.search(r"var %s = \[(.*?)\]" % v, worker, re.S).group(1)) for v in ("CORE", "PAGES"))
         for path in core:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, path.strip("/") + ("/index.html" if path.endswith("/") else "")) if path != "/" else os.path.join(ROOT, "index.html")), path)
-        self.assertEqual(sorted(pages), sorted(p for p in PUBLIC if not p.startswith("de/") and p != "index.html"))
+        # The game is saved when somebody opens it: its files are too big to load for every visitor
+        self.assertEqual(sorted(pages), sorted(p for p in PUBLIC if not p.startswith("de/") and p not in ("index.html", "game.html")))
 
 
 class Downloads(unittest.TestCase):

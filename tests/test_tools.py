@@ -685,6 +685,40 @@ class Readers(Browser):
                 self.assertIn("<svg", f.read(200))
 
 
+class Game(Browser):
+    """The learning game: its own rules are tested where it is made, here only how it fits into the site."""
+
+    def test_game(self):
+        twin, name = {"en": "de", "de": "en"}, {"en": "IT Career", "de": "IT-Laufbahn"}
+        for lang, page in self.both("game.html"):
+            with self.subTest(lang=lang):
+                page.wait_for_selector(".career")
+                self.assertEqual((page.get_attribute("html", "lang"), page.locator("h1").text_content()), (lang, name[lang]))
+                levels = page.locator("ol.tickets li .tag").filter(has_text=re.compile(r"^Level \d+$")).count()
+                self.assertIn(" %d IT" % levels, page.get_attribute('meta[name="description"]', "content"), "the number of levels in the texts")
+                for width in (1280, 340):
+                    page.set_viewport_size({"width": width, "height": 740})
+                    self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), width, "sideways scrolling")
+                    self.assertTrue(page.is_visible("header .home svg"))
+                page.locator(".next [data-play]").click()
+                self.assertTrue(page.is_visible("#game"))
+                for scheme, wanted in (("dark", "night"), ("light", "day")):
+                    page.emulate_media(color_scheme=scheme)
+                    page.wait_for_function("t => document.documentElement.dataset.theme === t", arg=wanted)
+                page.click("#theme")
+                theme = page.get_attribute("html", "data-theme")
+                page.click("#lang")
+                other = twin[lang]
+                self.assertTrue(page.url.endswith("/de/game.html") == (other == "de") and page.title().startswith(name[other]), page.url)
+                page.reload()
+                page.wait_for_selector(".career")
+                self.assertEqual((page.get_attribute("html", "lang"), page.get_attribute("html", "data-theme")), (other, theme))
+                page.click("header .home")
+                page.wait_for_selector("#sf-q")
+                self.assertEqual((page.get_attribute("html", "lang"), page.get_attribute("html", "data-theme")), (other, theme), "the home page takes both over")
+                self.assertEqual(self.errors, [])
+
+
 class Sheets(Browser):
     def test_one_page(self):
         """Printed from the browser, every sheet fits on one page: on A4 and US Letter, also with a wide font for the commands."""

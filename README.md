@@ -41,6 +41,10 @@ The field on the home page recognises what is typed, pasted or dropped and offer
 
 All of this happens in the browser. Values go to the tool in the part of the address after `#`, which browsers don't send to a server. Tokens, JSON and files are handed over through the browser's own storage instead and removed as soon as the tool has opened.
 
+## The learning game
+
+IT Career (`game.html`, `assets/game/`) teaches IT support and system administration in 100 levels, from a loose network cable to a whole company with servers. It is developed outside this repository; a script copies every new version here and writes `game.html` and the files in `assets/game/`. Only `assets/game/start.js`, which shares language and day or night with the site, is kept by hand. The progress stays in the browser.
+
 ## Tools
 
 Besides the tools there is a page for employers (`skills.html`) that links each skill to its proof, and a plain-language privacy page (`privacy.html`).

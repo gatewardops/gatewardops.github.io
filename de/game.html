@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yTX76mzrGQ9YP7Zc/YEpgcERx5mph3L2HtNarahd6yE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT-Laufbahn: ein Lernspiel — GatewardOps</title>
+<meta name="description" content="Ein kostenloses Lernspiel: Lösen Sie 100 IT-Fälle im Browser, vom losen Netzwerkkabel bis zur ganzen Firma mit Active Directory, Servern und Cloud.">
+<link rel="canonical" href="https://gatewardops.com/de/game.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GatewardOps">
+<meta property="og:url" content="https://gatewardops.com/de/game.html">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="IT-Laufbahn: ein Lernspiel">
+<meta property="og:description" content="Ein kostenloses Lernspiel: Lösen Sie 100 IT-Fälle im Browser, vom losen Netzwerkkabel bis zur ganzen Firma mit Active Directory, Servern und Cloud.">
+<meta property="og:image" content="https://gatewardops.com/assets/og/de/game.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="gatewardops.com: IT-Laufbahn: ein Lernspiel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#e6eaec">
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/game/game.css?v=70635886">
+<style>
+  .home { display: flex; align-items: center; gap: 10px; margin-right: 12px; padding-right: 20px; border-right: 1px solid var(--line); color: var(--text); font: 600 23px/1 var(--head); text-decoration: none; }
+  .home svg { width: 27px; height: 27px; }
+  @media (max-width: 700px) { .home { margin-right: auto; padding: 6px 6px 6px 0; border: 0; font-size: 0; gap: 0; } }
+  @media (max-width: 700px) { header h1 { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+</style>
+<link rel="alternate" hreflang="en" href="https://gatewardops.com/game.html">
+<link rel="alternate" hreflang="de" href="https://gatewardops.com/de/game.html">
+<link rel="alternate" hreflang="x-default" href="https://gatewardops.com/game.html">
+</head>
+<body>
+<header>
+  <a class="home" href="/de/" aria-label="GatewardOps Startseite"><svg viewBox="7 11 34 29" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 38V13h5v4h4.5v-4h4v4h4v-4h4v4H35v-4h4v25H31V28.5a7 7 0 0 0-14 0V38Z"/><path d="M21 23.5V38M24 22.4V38M27 23.5V38M17 31h14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>gatewardops</span></a>
+  <h1 data-t="title">IT-Laufbahn</h1>
+  <button id="tomenu" class="plain"></button>
+  <button id="lang" class="plain"></button>
+  <button id="sound" class="plain icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="wave" d="M15 9a4.200 4.200 0 0 1 0 6M17.500 6.500a7.800 7.800 0 0 1 0 11"/><path class="mute" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+  <button id="theme" class="plain icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
+</header>
+<main id="menu" class="menu"><h2>IT-Laufbahn: ein Lernspiel</h2><p class="sub">Ein kostenloses Lernspiel: Lösen Sie 100 IT-Fälle im Browser, vom losen Netzwerkkabel bis zur ganzen Firma mit Active Directory, Servern und Cloud.</p><p class="sub">Das Spiel wird geladen …</p></main>
+<main id="game" class="game" hidden>
+  <section class="ticket" aria-labelledby="tt"><div class="about"><h2 id="tt"></h2><p id="story"></p></div><div class="acts"><button id="hint" data-t="hint"></button><button id="ask" class="main"></button></div></section>
+  <section class="osi" id="osi"></section>
+  <section class="path"><div class="who" id="who" role="group"></div><div class="strip" id="strip"></div></section>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <p class="say" id="say" role="status"></p>
+  <div class="pane" id="room"></div>
+  <div class="pane" id="tool"></div>
+</main>
+<script src="/assets/game/start.js?v=9fdb4a05"></script>
+<script src="/assets/game/js/net.js?v=e887b147"></script>
+<script src="/assets/game/js/kit.js?v=6177db2f"></script>
+<script src="/assets/game/js/levels-1.js?v=ca9a0943"></script>
+<script src="/assets/game/js/levels-2.js?v=d2f0fefa"></script>
+<script src="/assets/game/js/levels-3.js?v=87df6005"></script>
+<script src="/assets/game/js/project.js?v=016f9b8f"></script>
+<script src="/assets/game/js/net-kinds.js?v=fc05c6d5"></script>
+<script src="/assets/game/js/texts.js?v=066064cf"></script>
+<script src="/assets/game/js/texts-tickets.js?v=166a19fa"></script>
+<script src="/assets/game/js/texts-2.js?v=75bf6491"></script>
+<script src="/assets/game/js/texts-3.js?v=4ae567af"></script>
+<script src="/assets/game/js/net-texts.js?v=df3597a8"></script>
+<script src="/assets/game/js/sound.js?v=de08d7c4"></script>
+<script src="/assets/game/js/devices.js?v=951201c0"></script>
+<script src="/assets/game/js/commands.js?v=4bded5a3"></script>
+<script src="/assets/game/js/scene.js?v=56bf154a"></script>
+<script src="/assets/game/js/sys.js?v=2b5a493c"></script>
+<script src="/assets/game/js/sys-kinds.js?v=1dee3560"></script>
+<script src="/assets/game/js/sys-levels.js?v=d9d3b11e"></script>
+<script src="/assets/game/js/order.js?v=ec708367"></script>
+<script src="/assets/game/js/sys-texts-en.js?v=acac4134"></script>
+<script src="/assets/game/js/sys-texts-de.js?v=62810697"></script>
+<script src="/assets/game/js/sys-texts-more.js?v=ab2a1c76"></script>
+<script src="/assets/game/js/sys-texts-levels.js?v=8f36951b"></script>
+<script src="/assets/game/js/why.js?v=b37dac19"></script>
+<script src="/assets/game/js/shell.js?v=251d723c"></script>
+<script src="/assets/game/js/console.js?v=4614609e"></script>
+<script src="/assets/game/js/desk.js?v=b24abe4d"></script>
+<script src="/assets/game/js/game.js?v=045cad60"></script>
+</body>
+</html>
