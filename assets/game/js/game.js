@@ -12,11 +12,15 @@
   let exam = store('ng-exam') === 'on', talks = store('ng-talk') !== 'off';   // for tickets that are started from now on
   Sound.on = store('ng-sound') !== 'off';
   let solved = {}; try { solved = JSON.parse(store('ng-solved')) || {}; } catch (e) {}
+  /* Weak spots, practice and repetition, see skill.js */
+  const today = () => Keep.day(new Date()), keepSkill = () => store('ng-skill', JSON.stringify(skill));
+  let skill = null, allTopics = false; try { skill = Skill.clean(JSON.parse(store('ng-skill'))); } catch (e) {} skill = skill || Skill.seed(solved, today());
 
   /* ===== Running tickets are kept in the browser. Raise SAVE when a world changes, then older ones are dropped ===== */
   const SAVE = 2, running = {};
-  try { const old = JSON.parse(store('ng-running')); if (old && old.v === SAVE) for (const l of [...Levels, { id: 'rnd' }]) if (old.keep[l.id]) running[l.id] = { ...old.keep[l.id], since: 0, hand: null, note: null, run: 0, back: true }; } catch (e) {}
-  let rnd = null; const levelOf = id => id !== 'rnd' ? Levels.find(l => l.id === id) : rnd = rnd && rnd.seed === running.rnd.seed && rnd.rank === running.rnd.rank ? rnd : SysLevels.random(running.rnd.seed, running.rnd.rank);
+  try { const old = JSON.parse(store('ng-running')); if (old && old.v === SAVE) for (const l of [...Levels, { id: 'rnd' }, { id: 'day' }]) if (old.keep[l.id] && (l.id !== 'day' || (Skill.running(skill) && skill.set.list[skill.set.at].join() === String(old.keep.day.item)))) running[l.id] = { ...old.keep[l.id], since: 0, hand: null, note: null, run: 0, back: true }; } catch (e) {}
+  let rnd = null; const levelOf = id => id === 'day' ? dayLevel() : id !== 'rnd' ? Levels.find(l => l.id === id) : rnd = rnd && rnd.seed === running.rnd.seed && rnd.rank === running.rnd.rank ? rnd : SysLevels.random(running.rnd.seed, running.rnd.rank);
+  function dayLevel() { const l = Skill.ticket(running.day.item); if (!l.sys) NetKinds.write(l); return l; }
   let canSave = store('ng-test', '1'), timer = 0;
   function tick() { const n = Date.now(); if (S && S.since) { S.used += (n - S.since) / 1000; S.since = n; } }
   function save() { clearTimeout(timer); tick(); const keep = {}; for (const id in running) if (running[id] && !running[id].won) keep[id] = running[id]; canSave = store('ng-running', JSON.stringify({ v: SAVE, keep })); }
@@ -24,7 +28,7 @@
   const soon = () => { clearTimeout(timer); timer = setTimeout(save, 400); };
 
   /* ===== State of one ticket ===== */
-  function fresh(level) { const s = begin(level), t = talks ? Talk.begin(level, Date.now() % 9973, !!solved[level.id]) : null; if (t) s.talk = t; return s; }
+  function fresh(level) { const s = begin(level), t = talks && level.id !== 'day' ? Talk.begin(level, Date.now() % 9973, !!solved[level.id]) : null; if (t) s.talk = t; return s; }
   const talking = () => !!S && !!((S.talk && S.talk.open) || (S.report && S.report.open));       // the call or the ticket note covers the game
   function begin(level) {
     const order = Net.T568B.slice();
@@ -76,8 +80,24 @@
     $('#menu').innerHTML = `<div class="top"><div><h2>${N.title}</h2><p class="sub">${N.sub}<br>${canSave ? M.saved : ''}</p></div><div class="options"><label class="exam"><input type="checkbox" id="exam" ${exam ? 'checked' : ''}><span><b>${M.exam}</b><small>${M.examSub}</small></span></label><label class="exam"><input type="checkbox" id="talks" ${talks ? 'checked' : ''}><span><b>${T.talk.on}</b><small>${T.talk.onSub}</small></span></label></div></div>` +
       `<div class="career"><div class="rank"><small>${N.rank}</small><b>${N.ranks[level]}</b><div class="meter"><i style="width:${done / Path.length * 100}%"></i></div><small>${N.count(done, Path.length)}${level < N.ranks.length - 1 ? ', ' + N.toRank(10 - done % 10, N.ranks[level + 1]) : ''}. ${N.starSub}</small></div>` +
       `<div class="next">${next ? `<small>${N.next}</small><b>${num(next)} ${textOf(next).title}</b><p>${textOf(next).topics}</p><button class="main" data-play="${next.id}">${go ? M.resume : M.start}</button>` : `<p>${N.all}</p>`}</div></div>` +
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(chapter).join('') + `<h3>${N.grade.extra}</h3><ol class="tickets">${Levels.filter(l => l.grade === 'project').map(card).join('')}` +
+      `<section class="skills" id="skills">${skillHtml()}</section>` + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(chapter).join('') + `<h3>${N.grade.extra}</h3><ol class="tickets">${Levels.filter(l => l.grade === 'project').map(card).join('')}` +
       `<li><b class="tag">${N.bonus}</b><div><h4>${N.random}</h4><p>${N.randomSub}</p></div><div class="levels" role="group" aria-label="${N.random}">${N.randomLevel.map((n, i) => `<button data-random="${i}">${n}</button>`).join('')}${live ? `<button class="main" data-play="rnd">${M.resume}</button>` : ''}</div></li></ol><section class="keep" id="keep">${keepHtml()}</section>` + Desk.words(T, wordsOpen);
+  }
+  function skillHtml() {
+    const K = T.skill, list = Skill.list(skill); if (!list.length) return '';
+    const day = today(), can = Skill.pool(solved), few = 5, names = l => l.map(t => `<b>${K.topic[t]}</b>`).join(` ${K.and} `), set = skill.set, on = Skill.running(skill), now = Skill.today(skill, solved), r = Skill.repeat(skill, solved, day), soon = r.later[0], label = id => { const l = levelOf(id); return num(l) ? K.level(num(l)) : textOf(l).title; };
+    const count = !on && now.length ? Skill.start(skill, solved, day, now, 1).set.list.length : 0, good = now.every(t => Skill.score(skill, t) >= 90), ok = set ? [...set.res].filter(x => x === '4').length : 0;
+    const how = x => { const b = solved[x.id]; return x.n ? K.went(x.n) : b.solutions ? K.solution : b.hints ? K.hints(b.hints) : K.help; }, button = (t, text, main) => `<button class="${main ? 'main' : ''}" data-practice="${t}">${text}</button>`;
+    return `<h3>${K.head}</h3><p class="sub">${K.sub}</p><div class="cols"><div class="box"><ul>${(allTopics ? list : list.slice(0, few)).map(({ t, p }) => `<li class="${p < Skill.WEAK ? 'weak' : ''}"><b>${K.topic[t]}</b><div class="meter"><i style="width:${p}%"></i></div><span>${K.percent(p)}</span>${Skill.possible(can, t) ? `<button class="${p < Skill.WEAK ? 'main' : ''}" data-practice="${t}" aria-label="${K.practise}: ${K.topic[t]}">${K.practise}</button>` : ''}</li>`).join('')}</ul>${list.length > few ? `<button class="plain" data-topics="1" aria-expanded="${allTopics}">${allTopics ? K.less : K.all(list.length)}</button>` : ''}</div>` +
+      `<div class="side"><div class="box today"><h4>${K.today}</h4>${on ? `<p>${K.at(set.at + 1, set.list.length, names(set.topics))}</p>${button('on', K.on, true)}` : !now.length ? `<p>${K.none}</p>` : set && set.day === day ? `<p>${K.done(ok, set.list.length)}</p>${button('', K.more)}` : `<p>${good ? K.good(names(now)) : K.about(K.number[count], names(now))}</p>${button('', K.start, true)}`}</div>` +
+      `<div class="box again"><h4>${K.repeat}</h4>${r.due.length ? `<ul>${r.due.slice(0, 3).map(x => `<li><p><b>${label(x.id)}</b><small>${how(x)}</small></p><button data-play="${x.id}">${running[x.id] && !running[x.id].won ? K.on2 : K.again}</button></li>`).join('')}</ul>` : `<p>${soon ? K.next(label(soon.id), Skill.between(day, soon.due)) : K.nothing}</p>`}<small>${r.due.length > 3 ? K.others(r.due.length - 3) + ' ' : ''}${K.rule}</small></div></div></div>`;
+  }
+  /* 'on' = go on with the tickets of today, a topic = three tickets only about it, nothing = the topics of today */
+  function practice(t) {
+    if (t !== 'on') { const s = Skill.start(skill, solved, today(), t ? [t] : Skill.today(skill, solved), Date.now() % 99991); if (!s.set) return; skill = s; running.day = null; keepSkill(); }
+    const set = skill.set, item = set.list[set.at], r = running.day;
+    if (!r || r.won || String(r.item) !== item.join()) { running.day = { item }; running.day = { ...fresh(levelOf('day')), exam: false, item, pos: [set.at + 1, set.list.length] }; }
+    play('day');
   }
   /* The backup file for the progress, see keep.js */
   let loaded = null, keepSay = '';
@@ -89,16 +109,16 @@
   }
   const drawKeep = focus => { $('#keep').innerHTML = keepHtml(); const f = focus && $(`[data-file="${focus}"]`); if (f) f.focus(); };
   const files = {
-    save() { const day = Keep.day(new Date()), a = document.createElement('a'), url = URL.createObjectURL(new Blob([Keep.pack(solved, ids, day)], { type: 'application/json' })); a.href = url; a.download = `it-career-${day}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); store('ng-backup', day); loaded = null; keepSay = ['saved']; drawKeep('save'); },
+    save() { const day = Keep.day(new Date()), a = document.createElement('a'), url = URL.createObjectURL(new Blob([Keep.pack(solved, ids, day, skill)], { type: 'application/json' })); a.href = url; a.download = `it-career-${day}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); store('ng-backup', day); loaded = null; keepSay = ['saved']; drawKeep('save'); },
     choose() { $('#file').click(); }, cancel() { loaded = null; keepSay = ''; drawKeep('choose'); },
-    merge() { const m = Keep.merge(solved, loaded.solved), ok = store('ng-solved', JSON.stringify(m.solved)); loaded = null; if (ok) solved = m.solved; keepSay = ok ? ['done', m.better] : ['full']; renderMenu(); $('#keep').scrollIntoView({ block: 'nearest' }); drawKeep('choose'); }
+    merge() { const m = Keep.merge(solved, loaded.solved), ok = store('ng-solved', JSON.stringify(m.solved)); if (ok) { solved = m.solved; skill = Skill.merge(skill, loaded.skill || Skill.seed(loaded.solved, today())); keepSkill(); } loaded = null; keepSay = ok ? ['done', m.better] : ['full']; renderMenu(); $('#keep').scrollIntoView({ block: 'nearest' }); drawKeep('choose'); }
   };
   async function readFile(f) { let o = null; try { if (f.size < 1e6) o = Keep.read(await f.text(), ids); } catch (e) { /* not readable: the same message */ } loaded = o; keepSay = o ? '' : ['bad']; if (!$('#keep')) return; drawKeep(o ? 'merge' : 'choose'); $('#keep').scrollIntoView({ block: 'nearest' }); }
   function openMenu() { loaded = null; keepSay = ''; if (S) { S.run++; S.hand = null; save(); S.since = 0; } $('#menu').hidden = false; $('#game').hidden = true; renderHeader(); renderMenu(); scrollTo(0, 0); }
   function play(id, over) {
     if (S) { S.run++; save(); S.since = 0; }
     L = levelOf(id);
-    if (over || !running[id] || running[id].won) running[id] = fresh(L);
+    if (over || !running[id] || running[id].won) { const old = running[id]; running[id] = fresh(L); if (id === 'day') Object.assign(running[id], { exam: false, item: old.item, pos: old.pos }); }
     S = running[id]; S.since = talking() ? 0 : Date.now(); if (!L.sys) Scene.use(L); roomBox.innerHTML = tool.innerHTML = ''; roomBox.scrollTop = tool.scrollTop = 0; $('#menu').hidden = true; $('#game').hidden = false;
     if (!views().includes(view())) S.view = S.side = 'plan';
     if (talking() && !S.talk.job && !S.back) Sound.play('ring');
@@ -107,7 +127,7 @@
 
   /* ===== Ticket and tabs ===== */
   function renderFrame() {
-    $('#tt').innerHTML = `<span class="tag">${num(L) ? T.sys.menu.level + ' ' + num(L) : T.sys.menu.bonus}</span> <span>${X().title}</span>${S.exam ? ` <span class="tag">${T.menu.examTag}</span>` : ''}`; $('#story').textContent = X().story;
+    $('#tt').innerHTML = `<span class="tag">${num(L) ? T.sys.menu.level + ' ' + num(L) : S.pos ? T.skill.tag(...S.pos) : T.sys.menu.bonus}</span> <span>${X().title}</span>${S.exam ? ` <span class="tag">${T.menu.examTag}</span>` : ''}`; $('#story').textContent = X().story;
     $('#ask').textContent = S.won ? T.again : T.ask; $('#hint').hidden = !!S.won || S.exam || talking(); renderTalk(); $('#osi').hidden = S.exam || silent();
     const now = view();
     $('#game').classList.toggle('exam-on', S.exam || silent()); $('#game').dataset.scene = L.sys ? 'desk' : L.scene || 'office';
@@ -609,14 +629,22 @@
     const best = !old || better < 0 ? { time, hints: S.hints, solutions: S.solutions } : { ...old };
     const passed = S.exam ? Math.min(time, (old && old.exam) || Infinity) : old && old.exam; if (passed) best.exam = passed; else if (S.exam) best.exam = 1;
     for (const k of ['call', 'note']) if (old && old[k]) best[k] = 1; if (Talk.goodCall(S.talk)) best.call = 1;
-    if (L.id !== 'rnd') { solved[L.id] = best; store('ng-solved', JSON.stringify(solved)); }
-    if (talks) S.report = Talk.report(L, Date.now() % 9973, !!old);
+    if (!made()) { solved[L.id] = best; store('ng-solved', JSON.stringify(solved)); }
+    const before = skill.again[L.id], day = today(); skill = Skill.note(skill, L, S.help, day); keepSkill();
+    const back = skill.again[L.id]; if (back && back !== before) S.won.back = back.due ? Skill.between(day, back.due) : 0;
+    if (talks && L.id !== 'day') S.report = Talk.report(L, Date.now() % 9973, !!old);
     S.view = S.side = 'win'; S.hand = null; Sound.play('win'); render(); say(''); save(); if (S.report) scrollTo(0, 0);
+  }
+  const made = () => L.id === 'rnd' || L.id === 'day';      // tickets without a place in the list
+  /* What the result means for the practice: when the level comes back, or how the three tickets went */
+  function practised() {
+    const K = T.skill, set = skill.set; if (L.id !== 'day') return S.won.back === undefined ? '' : `<p class="result">${S.won.back ? K.back(S.won.back) : '✓ ' + K.learnt}</p>`;
+    return !set || Skill.running(skill) ? '' : `<p class="result ok">✓ ${K.finish([...set.res].filter(x => x === '4').length, set.list.length)}</p>${set.topics.map(t => `<p class="result">${K.change(K.topic[t], set.was[t], Skill.score(skill, t))}</p>`).join('')}`;
   }
   function renderWin() {
     const V = T.win, next = num(L) && Path[Path.indexOf(L) + 1], late = L.special === 'calls' ? Desk.late(L, S.closed).length : -1, R = T.sys.rule, used = L.limit && W().n;
-    tool.innerHTML = `<div class="win"><h2>${V.title}</h2><p class="quote">${X().quote}</p>${S.exam ? `<p class="note ok">${V.exam}</p>` : ''}${late < 0 ? '' : `<p class="medal${late ? '' : ' gold1'}">${late ? T.sys.due.some(L.steps.length - late) : '★ ' + T.sys.due.medal}</p>`}${!L.limit ? '' : `<p class="medal${used > L.limit ? '' : ' gold1'}">${used > L.limit ? R.over(used, L.limit) : '★ ' + R.medal(used)}</p>`}${L.id === 'rnd' ? '' : `<p>${starRow(solved[L.id] && S)}</p>`}<p class="score"><span>${V.time} <b>${clock(S.won.time)}</b></span>${L.repair ? `<span>${V.plugs} <b>${S.plugs}</b></span>` : ''}${S.exam ? '' : `<span>${V.hints} <b>${S.hints}</b></span><span>${V.solutions} <b>${S.solutions}</b></span>`}</p>${Talk.results(T, S.talk, S.report)}
-      <div class="row">${next ? `<button class="main" data-play="${next.id}">${T.sys.menu.next}</button>` : L.id === 'rnd' ? `<button class="main" data-random="${L.rank}">${T.sys.menu.random}</button>` : ''}<button data-do="menu">${V.menu}</button></div>${S.won.slow ? `<p class="slow">${V.slow}</p>` : ''}
+    tool.innerHTML = `<div class="win"><h2>${V.title}</h2><p class="quote">${X().quote}</p>${S.exam ? `<p class="note ok">${V.exam}</p>` : ''}${late < 0 ? '' : `<p class="medal${late ? '' : ' gold1'}">${late ? T.sys.due.some(L.steps.length - late) : '★ ' + T.sys.due.medal}</p>`}${!L.limit ? '' : `<p class="medal${used > L.limit ? '' : ' gold1'}">${used > L.limit ? R.over(used, L.limit) : '★ ' + R.medal(used)}</p>`}${made() ? '' : `<p>${starRow(solved[L.id] && S)}</p>`}<p class="score"><span>${V.time} <b>${clock(S.won.time)}</b></span>${L.repair ? `<span>${V.plugs} <b>${S.plugs}</b></span>` : ''}${S.exam ? '' : `<span>${V.hints} <b>${S.hints}</b></span><span>${V.solutions} <b>${S.solutions}</b></span>`}</p>${Talk.results(T, S.talk, S.report)}${practised()}
+      <div class="row">${next ? `<button class="main" data-play="${next.id}">${T.sys.menu.next}</button>` : L.id === 'rnd' ? `<button class="main" data-random="${L.rank}">${T.sys.menu.random}</button>` : L.id === 'day' && Skill.running(skill) ? `<button class="main" data-practice="on">${T.skill.nextTicket}</button>` : ''}<button class="${L.id === 'day' && !Skill.running(skill) ? 'main' : ''}" data-do="menu">${V.menu}</button></div>${S.won.slow ? `<p class="slow">${V.slow}</p>` : ''}
       <h3>${L.grade === 'project' ? V.built : V.head}</h3><ol>${L.steps.map(s => `<li><b>${L.sys ? T.sys.layer : V.layer} ${s.layer}</b><div>${X().steps[s.id].was}<small>${X().steps[s.id].learn}</small></div></li>`).join('')}</ol></div>`;
   }
 
@@ -631,7 +659,7 @@
 
   /* ===== Input ===== */
   const act = {
-    question, area, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { setUi(x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
+    question, area, practice, topics: () => { allTopics = !allTopics; keep(() => { $('#skills').innerHTML = skillHtml(); }); }, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { setUi(x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
     random: r => { const seed = 1000 + Math.floor(Math.random() * 9000); running.rnd = { seed, rank: +r }; running.rnd = fresh(levelOf('rnd')); play('rnd'); },
     play, over: id => play(id, true), view: show, port: onPort, step: id => { const cur = S.open || (step() && step().id); S.open = cur === id ? 'none' : id; keep(renderHelp); }, reveal: n => reveal(+n), go: goTo, solve,
     host: choose, open: pc => { S.host = pc; show('pc'); }, locked: k => say(k === 'wan' ? T.say.wan : T.say.locked[k]),

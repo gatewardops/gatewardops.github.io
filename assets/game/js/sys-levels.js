@@ -171,7 +171,7 @@
     const L = build('rnd', size, [...people].join(' '), [T1.concat('gp', 'dns', 'dhcp', 'sm', 'disk'), T3, T4][grade], faults); Object.assign(L, { seed, grade: 'rnd', rank: grade }); return L;
   }
 
-  const SysLevels = { list: LEVELS.map(x => build(...x)), build, solved, works, gaps, chaos, call, random, facts };
+  const SysLevels = { list: LEVELS.map(x => build(...x)), build, solved, works, gaps, chaos, call, random, facts, person, folder };
   Kit.levels.push(...SysLevels.list);
   if (node) module.exports = SysLevels; else root.SysLevels = SysLevels;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

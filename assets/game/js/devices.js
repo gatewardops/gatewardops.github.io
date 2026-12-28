@@ -63,7 +63,7 @@
     wan: (o, dev) => [o.t.adm.wan, note(o, 'wan ' + dev) + `<div class="fs">${field(o, o.t.adm.address, `hosts|${dev}|wan|ip`)}${mask(o, o.t.adm.mask, `hosts|${dev}|wan|mask`)}${field(o, o.t.adm.wanGw, `hosts|${dev}|wan|gw`)}</div>`],
     vpn: (o, dev) => [o.t.adm.vpn, note(o, 'vpn ' + dev) + `<div class="fs">${field(o, o.t.adm.peer, `hosts|${dev}|vpn|peer`)}${field(o, o.t.adm.key, `hosts|${dev}|vpn|key`, { text: true })}${field(o, o.t.adm.remote, `hosts|${dev}|vpn|net`)}${mask(o, o.t.adm.mask, `hosts|${dev}|vpn|mask`)}</div>`],
     forwards: (o, dev) => [o.t.adm.forwards, '<ul class="fw">' + o.w.hosts[dev].forwards.map((f, i) => line(o.t.adm.forward(f.port, f.to), f.on ? o.t.adm.open : o.t.adm.closed, !f.on, button(f.on ? o.t.adm.close : o.t.adm.reopen, `data-toggle="hosts|${dev}|forwards|${i}|on"`))).join('') + '</ul>'],
-    login: o => [o.t.adm.login, `<div class="fs">${field(o, o.t.adm.pass, 'sets|router|pass', { text: true })}</div>${note(o, 'login')}`],
+    login: o => [o.t.adm.login, `<div class="fs one">${field(o, o.t.adm.pass, 'sets|router|pass', { text: true })}</div>${note(o, 'login')}`],
     matrix(o, dev) {
       const A = o.t.adm, w = o.w, list = w.vlans, rows = [];
       if (o.level.BLOCKS) {

@@ -149,16 +149,19 @@
     return { kind, level, rows, plan, never: { guestprint: T.de.tickets.t5.never.guestprint, guestsrv: 'Schwachstelle: Besucher können das Intranet öffnen.' } };
   };
 
+  const writers = [];
   for (const lang of ['en', 'de']) {
     const t = T[lang], E = X[lang](), all = t.tickets, never = { ...all.t9.never, ...all.t10.never, ...E.never };
-    for (const L of N.list) {
-      const [title, topics, story, quote] = E.level[L.id], from = all[L.base];
-      const out = { title, topics, quote, story, plan: E.plan[L.ownPlan ? L.id : L.base] || [...from.plan, ...L.rows.map(r => E.rows[r])], steps: {} };
+    const make = L => {
+      const [title, topics, story, quote] = L.card ? L.card(t) : E.level[L.id], from = all[L.base];
+      const out = { title, topics, quote, story, plan: E.plan[L.ownPlan ? L.src || L.id : L.base] || [...from.plan, ...L.rows.map(r => E.rows[r])], steps: {} };
       for (const s of L.steps) { const [title, hint, solution, was, learn] = E.kind[s.k](s.f, t); out.steps[s.id] = { title, hint, solution, was, learn }; }
       if (L.never) { const own = { ...never, ...(from && from.never) }; out.never = Object.fromEntries(L.never(L.world()).map(([id]) => [id, own[id]])); }
       if (L.repair) out.bench = from.bench;
       all[L.id] = out;
-    }
+    };
+    N.list.forEach(make); writers.push(make);
   }
+  N.write = L => writers.forEach(f => f(L));     // the texts of a practice ticket, see skill.js
   if (node) module.exports = T;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

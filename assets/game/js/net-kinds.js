@@ -152,7 +152,8 @@
     L.world = () => { const w = start(); faults.forEach(([k, p]) => K[k].make(w, p || {}, good(), L)); return w; };
     return L;
   }
-  const NetKinds = { K, list: LEVELS.map(x => build(...x)), solved };
+  const one = (id, i) => { const [, from, faults, more] = LEVELS.find(x => x[0] === id); return Object.assign(build('day', from, [faults[i]], more), { src: id, n: 0 }); };   // one fault of a level on its own, for practice
+  const NetKinds = { K, list: LEVELS.map(x => build(...x)), solved, one };
   Kit.levels.push(...NetKinds.list);
   if (node) module.exports = NetKinds; else root.NetKinds = NetKinds;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
