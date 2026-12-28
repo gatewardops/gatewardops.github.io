@@ -5,7 +5,7 @@
 
   T.en = {
     title: 'IT Career',
-    hint: 'Hint', again: 'Play again', lang: 'Deutsch', theme: 'Day or night',
+    ask: 'Test everything', hint: 'Hint', again: 'Play again', lang: 'Deutsch', theme: 'Day or night',
     tabs: { room: 'Room', bench: 'Cable bench', pc: 'Computer', plan: 'Network plan' },
     strip: { pc: 'PC', wall: 'Socket', panel: 'Panel', sw: 'Switch', router: 'Router', net: 'Internet' },
     say: {
@@ -82,7 +82,7 @@
 
   T.de = {
     title: 'IT-Laufbahn',
-    hint: 'Tipp', again: 'Noch einmal spielen', lang: 'English', theme: 'Tag oder Nacht',
+    ask: 'Alles testen', hint: 'Tipp', again: 'Noch einmal spielen', lang: 'English', theme: 'Tag oder Nacht',
     tabs: { room: 'Raum', bench: 'Kabelwerkbank', pc: 'Computer', plan: 'Netzwerkplan' },
     strip: { pc: 'PC', wall: 'Dose', panel: 'Patchfeld', sw: 'Switch', router: 'Router', net: 'Internet' },
     say: {

@@ -35,7 +35,7 @@
     const id = [L.id, L.seed, L.rank, T.lang].join('|'); if (cache[id]) return cache[id];
     const M = T.sys.menu, t = L.id === 'rnd' ? [M.randomTitle(L.seed), M.randomTopics + ', ' + M.randomLevel[L.rank], M.randomStory(L.steps.length), M.randomQuote] : T.sys.level[L.id];
     if (L.id === 'rnd') for (const k in cache) if (k.startsWith('rnd')) delete cache[k];
-    const out = { title: t[0], topics: t[1], story: t[2], quote: t[3], ask: T.sys.ask, steps: steps(T, L), get plan() { return this.rows = this.rows || plan(T, L); } };
+    const out = { title: t[0], topics: t[1], story: t[2], quote: t[3], steps: steps(T, L), get plan() { return this.rows = this.rows || plan(T, L); } };
     return cache[id] = out;
   }
 

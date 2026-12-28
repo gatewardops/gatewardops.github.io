@@ -88,7 +88,7 @@
   /* ===== Ticket and tabs ===== */
   function renderFrame() {
     $('#tt').innerHTML = `<span class="tag">${num(L) ? T.sys.menu.level + ' ' + num(L) : T.sys.menu.bonus}</span> <span>${X().title}</span>${S.exam ? ` <span class="tag">${T.menu.examTag}</span>` : ''}`; $('#story').textContent = X().story;
-    $('#ask').textContent = S.won ? T.again : X().ask; $('#hint').hidden = !!S.won || S.exam; $('#osi').hidden = S.exam || silent();
+    $('#ask').textContent = S.won ? T.again : T.ask; $('#hint').hidden = !!S.won || S.exam; $('#osi').hidden = S.exam || silent();
     const now = view();
     $('#game').classList.toggle('exam-on', S.exam || silent()); $('#game').dataset.scene = L.sys ? 'desk' : L.scene || 'office';
     $('#tabs').innerHTML = views().map(v => `<button role="tab" data-view="${v}" aria-selected="${now === v}">${ICON[v]}<span>${L.sys ? T.sys.tabs[v] : T.tabs[v]}</span></button>`).join('');

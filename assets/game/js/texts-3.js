@@ -5,7 +5,7 @@
 
   add(T.en.tickets, {
     t7: {
-      title: 'A network for every department', topics: 'Routing between networks, gateway, order of firewall rules', ask: 'Ask both departments to try again', quote: '“Everyone reaches what they need, and nothing more. Perfect.”',
+      title: 'A network for every department', topics: 'Routing between networks, gateway, order of firewall rules', quote: '“Everyone reaches what they need, and nothing more. Perfect.”',
       story: '“Payroll and the server have their own networks now, for security. Since then nobody reaches the intranet, and PC 2 in payroll has no connection at all. Once it works, make sure the office can’t open payroll’s folders.”',
       plan: [['Office', 'VLAN 10, 192.168.10.0/24, router 192.168.10.1'], ['Servers', 'VLAN 50, 192.168.50.0/24, router 192.168.50.1'], ['Payroll', 'VLAN 60, 192.168.60.0/24, router 192.168.60.1'], ['Server', 'intranet.internal, 192.168.50.5'], ['DNS server', 'The router, in every network'], ['Office and payroll may', 'Use port 443 on the servers, and the internet'], ['Payroll may also', 'Print on the office printer, port 9100'], ['Not allowed', 'Office → payroll, all other ports on the servers'], ['Switch ports', '3: PC 1, 4: PC 2, 5: printer, 6: server']],
       never: { adminport: '“Anyone can log in to the server on port 22. Only port 443 should be open.”', payroll: '“The office can still open the folders of payroll!”' },
@@ -19,7 +19,7 @@
       }
     },
     t8: {
-      title: 'The branch office', topics: 'Internet line, VPN, overlapping networks', ask: 'Ask the branch to try again', quote: '“It feels as if we were sitting in head office. Great work!”',
+      title: 'The branch office', topics: 'Internet line, VPN, overlapping networks', quote: '“It feels as if we were sitting in head office. Great work!”',
       story: '“We opened a branch office in the next town. The technician from the provider was here, but there is no internet and no intranet from head office. PC 2 comes from our old office.”',
       plan: [['Head office', '192.168.10.0/24, router 192.168.10.1'], ['Branch', '192.168.80.0/24, router 192.168.80.1, DHCP .100 to .199'], ['Internet line, head office', '198.51.100.2, mask 255.255.255.252, gateway 198.51.100.1'], ['Internet line, branch (letter from the provider)', '203.0.113.66, mask 255.255.255.248, gateway 203.0.113.65'], ['VPN', 'Each router needs the internet address of the other one, the same key, and the network on the other side'], ['VPN key', 'Seven-Boats-Sail-19'], ['Server', 'intranet.internal, 192.168.10.5'], ['DNS server for internal names', '192.168.10.1 in head office'], ['Allowed through the VPN', 'Only port 443 to the office']],
       steps: {
@@ -34,7 +34,7 @@
       }
     },
     t9: {
-      title: 'The security check', topics: 'Open ports, passwords, Telnet, cameras, visitors', ask: 'Run the check again', quote: '“No weak points left. The insurance company is happy.”',
+      title: 'The security check', topics: 'Open ports, passwords, Telnet, cameras, visitors', quote: '“No weak points left. The insurance company is happy.”',
       story: '“Our insurance company had the network checked. Everything works, but the report lists seven weak points. Please close them all, and don’t break anything!”',
       plan: [['Report, point 1', 'Remote desktop (port 3389) of PC 1 is open to the whole internet'], ['Report, point 2', 'The router still has the password “admin”'], ['Report, point 3', 'The switch accepts Telnet, which sends passwords unencrypted'], ['Report, point 4', 'The password of the Wi-Fi “Office” is easy to guess'], ['Report, point 5', 'Visitors can open the login page of the router'], ['Report, point 6', 'The cameras may talk to the internet'], ['Report, point 7', 'Socket 06 in the lobby leads into the office network. Nobody uses it'], ['New passwords', 'At least 12 characters'], ['Networks', 'Office VLAN 10, cameras VLAN 20, visitors VLAN 30'], ['Must keep working', 'Internet, printer, laptop, visitor Wi-Fi, and the cameras from PC 1']],
       never: { rdp: 'Weak point: port 3389 of PC 1 is open to the internet.', pass: 'Weak point: the router still has a weak password.', telnet: 'Weak point: the switch still accepts Telnet.', wifi: 'Weak point: the password of the Wi-Fi “Office” is easy to guess.', guestadmin: 'Weak point: visitors can open the login page of the router.', cams: 'Weak point: the cameras may talk to the internet.', lobby: 'Weak point: socket 06 in the lobby leads into the office network.' },
@@ -49,7 +49,7 @@
       }
     },
     t10: {
-      title: 'After the power cut', topics: 'Loop, PoE, VLANs, internet line, server, clock', ask: 'Ask everyone to try again', quote: '“Everything is back. And this time the settings are saved, right?”',
+      title: 'After the power cut', topics: 'Loop, PoE, VLANs, internet line, server, clock', quote: '“Everything is back. And this time the settings are saved, right?”',
       story: '“There was a power cut last night. The main switch has forgotten all its settings, because nobody ever saved them. Then somebody tried to help and plugged in a cable. Now nothing works at all.”',
       plan: [['Office', 'VLAN 10, 192.168.10.0/24, router .1'], ['Cameras', 'VLAN 20, 192.168.20.0/24, no internet'], ['Telephones', 'VLAN 40, 192.168.40.0/24, router .1'], ['Servers', 'VLAN 50, 192.168.50.0/24, router .1'], ['Server', 'intranet.internal, fixed address 192.168.50.5'], ['Internet line', '198.51.100.2, mask 255.255.255.252, gateway 198.51.100.1'], ['Switch port 1', 'Accounts, VLAN 10'], ['Switch port 3', 'PC 1, VLAN 10'], ['Switch port 4', 'Access point, VLAN 10, needs PoE'], ['Switch port 5', 'Telephone, VLAN 40'], ['Switch port 6', 'Server, VLAN 50'], ['Switch port 7', 'Cameras, VLAN 20'], ['Switch ports 2 and 8', 'Free'], ['Port UP to the router', 'VLAN 10 without tag; 20, 40 and 50 with tag']],
       never: { camsoffice: '“The cameras are in the office network now. They belong in VLAN 20.”', unsaved: '“And if the power fails again tonight? The settings of the switch aren’t saved.”' },
@@ -65,7 +65,7 @@
       }
     },
     p50: {
-      title: 'A network for 50 computers', topics: 'Buying, cabling, subnets, VLANs, Wi-Fi and firewall, from nothing', ask: 'Start the acceptance test', quote: '“50 computers, a server and two Wi-Fi networks, and everything works. Welcome to our new office!”',
+      title: 'A network for 50 computers', topics: 'Buying, cabling, subnets, VLANs, Wi-Fi and firewall, from nothing', quote: '“50 computers, a server and two Wi-Fi networks, and everything works. Welcome to our new office!”',
       story: '“We are moving to an empty floor: 50 computers, a server and Wi-Fi. The electrician has connected all sockets to the patch panel, the rest is up to you. The budget is 2,500. For addresses, head office gave us 192.168.100.0/24.”',
       plan: [['Sales', 'VLAN 10. 26 PCs, up to 8 laptops, router: 35 addresses'], ['Support', 'VLAN 20. 14 PCs, router: 15 addresses'], ['Accounts', 'VLAN 30. 10 PCs, router: 11 addresses'], ['Servers', 'VLAN 40. Server, router, reserve: 4 addresses'], ['Visitors', 'VLAN 50. Up to 40 devices, router: 41 addresses'], ['Address range', '192.168.100.0 to 192.168.100.255. Networks must not overlap'], ['Size of a network', '/25: 126 devices, /26: 62, /27: 30, /28: 14, /29: 6'], ['Cabling in the cabinet', 'Router → switch A → switch B → switch C, through the uplink ports'], ['Uplinks', 'VLAN 10 without tag, all others with tag'], ['Ports of the access points', 'VLAN 10 without tag, VLAN 50 with tag'], ['Wi-Fi “Office”', 'VLAN 10, password with at least 12 characters'], ['Wi-Fi “Visitors”', 'VLAN 50, a different password with at least 8 characters'], ['Server', 'Fixed address in the network Servers, name intranet.internal'], ['Allowed', 'Sales, support and accounts → server, port 443'], ['Not allowed', 'Visitors → internal networks. Sales and support → accounts']],
       never: { guestin: 'Visitors can open the intranet. They may only use the internet.', salesin: 'Sales can open the folders of accounts.', supportin: 'Support can open the folders of accounts.', weakkey: 'The Wi-Fi “Office” has no strong password yet.', oneset: 'All departments are still in the same network.' },
@@ -86,7 +86,7 @@
 
   add(T.de.tickets, {
     t7: {
-      title: 'Ein Netz für jede Abteilung', topics: 'Routing zwischen Netzen, Gateway, Reihenfolge der Firewall-Regeln', ask: 'Beide Abteilungen testen lassen', quote: '„Jeder erreicht, was er braucht, und nicht mehr. Perfekt.“',
+      title: 'Ein Netz für jede Abteilung', topics: 'Routing zwischen Netzen, Gateway, Reihenfolge der Firewall-Regeln', quote: '„Jeder erreicht, was er braucht, und nicht mehr. Perfekt.“',
       story: '„Lohnbüro und Server haben jetzt aus Sicherheitsgründen eigene Netze. Seitdem kommt niemand mehr ins Intranet, und PC 2 im Lohnbüro hat gar keine Verbindung. Wenn alles läuft, darf das Büro nicht an die Ordner des Lohnbüros kommen.“',
       plan: [['Büro', 'VLAN 10, 192.168.10.0/24, Router 192.168.10.1'], ['Server', 'VLAN 50, 192.168.50.0/24, Router 192.168.50.1'], ['Lohnbüro', 'VLAN 60, 192.168.60.0/24, Router 192.168.60.1'], ['Der Server', 'intranet.internal, 192.168.50.5'], ['DNS-Server', 'Der Router, in jedem Netz'], ['Büro und Lohnbüro dürfen', 'Port 443 auf den Servern benutzen und ins Internet'], ['Das Lohnbüro darf auch', 'Auf dem Bürodrucker drucken, Port 9100'], ['Nicht erlaubt', 'Büro → Lohnbüro, alle anderen Ports auf den Servern'], ['Switch-Ports', '3: PC 1, 4: PC 2, 5: Drucker, 6: Server']],
       never: { adminport: '„Jeder kann sich am Server über Port 22 anmelden. Offen sein soll nur Port 443.“', payroll: '„Das Büro kommt immer noch an die Ordner des Lohnbüros!“' },
@@ -100,7 +100,7 @@
       }
     },
     t8: {
-      title: 'Die Filiale', topics: 'Internetleitung, VPN, überschneidende Netze', ask: 'Filiale testen lassen', quote: '„Das fühlt sich an, als säßen wir in der Zentrale. Tolle Arbeit!“',
+      title: 'Die Filiale', topics: 'Internetleitung, VPN, überschneidende Netze', quote: '„Das fühlt sich an, als säßen wir in der Zentrale. Tolle Arbeit!“',
       story: '„Wir haben in der Nachbarstadt eine Filiale eröffnet. Der Techniker vom Anbieter war da, aber es gibt kein Internet und kein Intranet aus der Zentrale. PC 2 stammt aus unserem alten Büro.“',
       plan: [['Zentrale', '192.168.10.0/24, Router 192.168.10.1'], ['Filiale', '192.168.80.0/24, Router 192.168.80.1, DHCP .100 bis .199'], ['Internetleitung Zentrale', '198.51.100.2, Maske 255.255.255.252, Gateway 198.51.100.1'], ['Internetleitung Filiale (Brief vom Anbieter)', '203.0.113.66, Maske 255.255.255.248, Gateway 203.0.113.65'], ['VPN', 'Jeder Router braucht die Internetadresse des anderen, denselben Schlüssel und das Netz auf der anderen Seite'], ['VPN-Schlüssel', 'Seven-Boats-Sail-19'], ['Server', 'intranet.internal, 192.168.10.5'], ['DNS-Server für interne Namen', '192.168.10.1 in der Zentrale'], ['Durch das VPN erlaubt', 'Nur Port 443 zum Büro']],
       steps: {
@@ -115,7 +115,7 @@
       }
     },
     t9: {
-      title: 'Die Sicherheitsprüfung', topics: 'Offene Ports, Passwörter, Telnet, Kameras, Besucher', ask: 'Prüfung wiederholen', quote: '„Keine Schwachstellen mehr. Die Versicherung ist zufrieden.“',
+      title: 'Die Sicherheitsprüfung', topics: 'Offene Ports, Passwörter, Telnet, Kameras, Besucher', quote: '„Keine Schwachstellen mehr. Die Versicherung ist zufrieden.“',
       story: '„Unsere Versicherung hat das Netz prüfen lassen. Alles funktioniert, aber im Bericht stehen sieben Schwachstellen. Bitte schließen Sie alle, ohne dass etwas kaputtgeht!“',
       plan: [['Bericht, Punkt 1', 'Remotedesktop (Port 3389) von PC 1 ist für das ganze Internet offen'], ['Bericht, Punkt 2', 'Der Router hat noch das Passwort „admin“'], ['Bericht, Punkt 3', 'Der Switch erlaubt Telnet, das Passwörter unverschlüsselt überträgt'], ['Bericht, Punkt 4', 'Das Passwort des WLANs „Office“ ist leicht zu erraten'], ['Bericht, Punkt 5', 'Besucher können die Anmeldeseite des Routers öffnen'], ['Bericht, Punkt 6', 'Die Kameras dürfen ins Internet'], ['Bericht, Punkt 7', 'Dose 06 in der Eingangshalle führt ins Büronetz. Niemand benutzt sie'], ['Neue Passwörter', 'Mindestens 12 Zeichen'], ['Netze', 'Büro VLAN 10, Kameras VLAN 20, Besucher VLAN 30'], ['Muss weiter funktionieren', 'Internet, Drucker, Laptop, Besucher-WLAN und die Kameras an PC 1']],
       never: { rdp: 'Schwachstelle: Port 3389 von PC 1 ist für das Internet offen.', pass: 'Schwachstelle: Der Router hat noch ein schwaches Passwort.', telnet: 'Schwachstelle: Der Switch erlaubt noch Telnet.', wifi: 'Schwachstelle: Das Passwort des WLANs „Office“ ist leicht zu erraten.', guestadmin: 'Schwachstelle: Besucher können die Anmeldeseite des Routers öffnen.', cams: 'Schwachstelle: Die Kameras dürfen ins Internet.', lobby: 'Schwachstelle: Dose 06 in der Eingangshalle führt ins Büronetz.' },
@@ -130,7 +130,7 @@
       }
     },
     t10: {
-      title: 'Nach dem Stromausfall', topics: 'Schleife, PoE, VLANs, Internetleitung, Server, Uhr', ask: 'Alle testen lassen', quote: '„Alles ist wieder da. Und diesmal sind die Einstellungen gespeichert, oder?“',
+      title: 'Nach dem Stromausfall', topics: 'Schleife, PoE, VLANs, Internetleitung, Server, Uhr', quote: '„Alles ist wieder da. Und diesmal sind die Einstellungen gespeichert, oder?“',
       story: '„Letzte Nacht ist der Strom ausgefallen. Der Haupt-Switch hat alle Einstellungen vergessen, weil sie nie jemand gespeichert hat. Dann wollte jemand helfen und hat ein Kabel eingesteckt. Jetzt geht gar nichts mehr.“',
       plan: [['Büro', 'VLAN 10, 192.168.10.0/24, Router .1'], ['Kameras', 'VLAN 20, 192.168.20.0/24, kein Internet'], ['Telefone', 'VLAN 40, 192.168.40.0/24, Router .1'], ['Server', 'VLAN 50, 192.168.50.0/24, Router .1'], ['Der Server', 'intranet.internal, feste Adresse 192.168.50.5'], ['Internetleitung', '198.51.100.2, Maske 255.255.255.252, Gateway 198.51.100.1'], ['Switch-Port 1', 'Buchhaltung, VLAN 10'], ['Switch-Port 3', 'PC 1, VLAN 10'], ['Switch-Port 4', 'Access Point, VLAN 10, braucht PoE'], ['Switch-Port 5', 'Telefon, VLAN 40'], ['Switch-Port 6', 'Server, VLAN 50'], ['Switch-Port 7', 'Kameras, VLAN 20'], ['Switch-Ports 2 und 8', 'Frei'], ['Port UP zum Router', 'VLAN 10 ohne Tag; 20, 40 und 50 mit Tag']],
       never: { camsoffice: '„Die Kameras sind jetzt im Büronetz. Sie gehören in VLAN 20.“', unsaved: '„Und wenn heute Nacht wieder der Strom ausfällt? Die Einstellungen des Switches sind nicht gespeichert.“' },
@@ -146,7 +146,7 @@
       }
     },
     p50: {
-      title: 'Ein Netz für 50 Computer', topics: 'Einkauf, Verkabelung, Subnetze, VLANs, WLAN und Firewall, von null an', ask: 'Abnahme starten', quote: '„50 Computer, ein Server und zwei WLAN-Netze, und alles funktioniert. Willkommen in unserem neuen Büro!“',
+      title: 'Ein Netz für 50 Computer', topics: 'Einkauf, Verkabelung, Subnetze, VLANs, WLAN und Firewall, von null an', quote: '„50 Computer, ein Server und zwei WLAN-Netze, und alles funktioniert. Willkommen in unserem neuen Büro!“',
       story: '„Wir ziehen in eine leere Etage: 50 Computer, ein Server und WLAN. Der Elektriker hat alle Dosen mit dem Patchfeld verbunden, der Rest ist Ihre Sache. Das Budget beträgt 2.500. Als Adressen haben wir von der Zentrale 192.168.100.0/24 bekommen.“',
       plan: [['Vertrieb', 'VLAN 10. 26 PCs, bis zu 8 Laptops, Router: 35 Adressen'], ['Support', 'VLAN 20. 14 PCs, Router: 15 Adressen'], ['Buchhaltung', 'VLAN 30. 10 PCs, Router: 11 Adressen'], ['Server', 'VLAN 40. Server, Router, Reserve: 4 Adressen'], ['Besucher', 'VLAN 50. Bis zu 40 Geräte, Router: 41 Adressen'], ['Adressbereich', '192.168.100.0 bis 192.168.100.255. Netze dürfen sich nicht überschneiden'], ['Größe eines Netzes', '/25: 126 Geräte, /26: 62, /27: 30, /28: 14, /29: 6'], ['Verkabelung im Schrank', 'Router → Switch A → Switch B → Switch C, über die Uplink-Ports'], ['Uplinks', 'VLAN 10 ohne Tag, alle anderen mit Tag'], ['Ports der Access Points', 'VLAN 10 ohne Tag, VLAN 50 mit Tag'], ['WLAN „Office“', 'VLAN 10, Passwort mit mindestens 12 Zeichen'], ['WLAN „Visitors“', 'VLAN 50, ein anderes Passwort mit mindestens 8 Zeichen'], ['Der Server', 'Feste Adresse im Netz Server, Name intranet.internal'], ['Erlaubt', 'Vertrieb, Support und Buchhaltung → Server, Port 443'], ['Nicht erlaubt', 'Besucher → interne Netze. Vertrieb und Support → Buchhaltung']],
       never: { guestin: 'Besucher können das Intranet öffnen. Sie dürfen nur ins Internet.', salesin: 'Der Vertrieb kommt an die Ordner der Buchhaltung.', supportin: 'Der Support kommt an die Ordner der Buchhaltung.', weakkey: 'Das WLAN „Office“ hat noch kein starkes Passwort.', oneset: 'Alle Abteilungen sind noch im selben Netz.' },

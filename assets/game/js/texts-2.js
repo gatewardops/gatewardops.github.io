@@ -56,7 +56,7 @@
     tickets: {
       t2: { never: { open: '“Ports 23 and 445 are open now. That is dangerous, please block them again.”' } },
       t3: {
-        title: 'The intranet is gone', topics: 'Server, services, certificate, DNS records', ask: 'Ask the team to try again', quote: '“The intranet is back. Thank you!”',
+        title: 'The intranet is gone', topics: 'Server, services, certificate, DNS records', quote: '“The intranet is back. Thank you!”',
         story: '“The internet works, but our intranet has been gone since Monday. At the weekend the server moved to a new place in the cabinet. It also got a new address, I think.”',
         plan: [['Office network', '192.168.10.0/24 (mask 255.255.255.0)'], ['Router and DNS server', '192.168.10.1'], ['Server', '192.168.10.8 (until last week 192.168.10.5)'], ['Name of the server', 'intranet.internal'], ['Service on the server', 'Web server, port 443'], ['Switch ports 1 to 6', 'Office'], ['Switch ports 7 and 8', 'Cameras, no internet'], ['Server and router', 'Change them under Devices']],
         steps: {
@@ -68,7 +68,7 @@
         }
       },
       t4: {
-        title: 'A box from home', topics: 'Wrong DHCP server, MAC table, subnet mask, address range', ask: 'Ask room 4 to try again', quote: '“Everyone is online again. And the box is going back home.”',
+        title: 'A box from home', topics: 'Wrong DHCP server, MAC table, subnet mask, address range', quote: '“Everyone is online again. And the box is going back home.”',
         story: '“Since lunch, one PC after the other loses the internet in room 4. We didn’t change anything! Well, someone brought a small box from home for better Wi-Fi, but it isn’t in our room.”',
         plan: [['Office network', '192.168.10.0/24 (mask 255.255.255.0)'], ['Router, DNS and the only DHCP server', '192.168.10.1, MAC 00-00-5E-00-53-01'], ['DHCP hands out', '192.168.10.100 to .199'], ['PC 2, fixed address', '192.168.10.60'], ['Switch port 1', 'Accounts'], ['Switch port 2', 'Manager'], ['Switch ports 3 to 5', 'Room 4'], ['Switch port 6', 'Meeting room'], ['Switch port 7', 'Cameras']],
         steps: {
@@ -80,7 +80,7 @@
         }
       },
       t5: {
-        title: 'Wi-Fi for visitors', topics: 'Access point, PoE, Wi-Fi password, visitor network, firewall', ask: 'Ask the meeting room to try again', quote: '“The laptop and our visitor are online, and the printer is ours again.”',
+        title: 'Wi-Fi for visitors', topics: 'Access point, PoE, Wi-Fi password, visitor network, firewall', quote: '“The laptop and our visitor are online, and the printer is ours again.”',
         story: '“The new access point hangs on the ceiling, but it stays dark. We need Wi-Fi for our laptop and a separate one for visitors. Last time a visitor used our printer. That must not happen again!”',
         plan: [['Office', 'VLAN 10, 192.168.10.0/24, router .1'], ['Visitors', 'VLAN 30, 192.168.30.0/24, router .1, DHCP .100 to .199'], ['Access point', 'On the ceiling, socket 05. Gets its power over the network cable (PoE)'], ['Switch ports with PoE', '1 to 4'], ['Wi-Fi “Office”', 'VLAN 10, password blue-Canal-42'], ['Wi-Fi “Visitors”', 'VLAN 30, password coffee-break'], ['Port of the access point', 'VLAN 10 without tag, VLAN 30 with tag'], ['Port UP to the router', 'VLAN 10 without tag, VLAN 30 with tag'], ['Visitors may', 'Only use the internet'], ['Printer', '192.168.10.20']],
         never: { guestprint: '“A visitor can still use our printer!”' },
@@ -94,7 +94,7 @@
         }
       },
       t6: {
-        title: 'The second floor', topics: 'Upside-down plug, patch panel, VLANs, trunk, telephones', ask: 'Ask the second floor to try again', quote: '“All PCs work, and the telephone just rang!”',
+        title: 'The second floor', topics: 'Upside-down plug, patch panel, VLANs, trunk, telephones', quote: '“All PCs work, and the telephone just rang!”',
         story: '“We moved to the second floor yesterday. No PC works and the new telephone is dead. The trainee made the long green cable to the wall socket, as a surprise.”',
         bench: { take: 'The green cable is still plugged in.', a: 'End at the floor switch', b: 'End at the wall socket', ta: 'Switch end', tb: 'Wall end' },
         plan: [['Office', 'VLAN 10, 192.168.10.0/24, router .1'], ['Cameras', 'VLAN 20, no internet'], ['Telephones', 'VLAN 40, 192.168.40.0/24, router 192.168.40.1'], ['Telephone company', 'sip.example.com, TCP port 5061'], ['Floor switch, ports 1 and 2', 'PC 1 and PC 2'], ['Floor switch, port 3', 'Telephone'], ['Floor switch, port 6', 'Green cable to socket 03'], ['Between the two switches', 'VLAN 10 without tag, VLAN 40 with tag'], ['Free switch ports in the cabinet', '3 to 6']],
@@ -164,7 +164,7 @@
     tickets: {
       t2: { never: { open: '„Die Ports 23 und 445 sind jetzt offen. Das ist gefährlich, bitte sperren Sie sie wieder.“' } },
       t3: {
-        title: 'Das Intranet ist weg', topics: 'Server, Dienste, Zertifikat, DNS-Einträge', ask: 'Team testen lassen', quote: '„Das Intranet ist wieder da. Vielen Dank!“',
+        title: 'Das Intranet ist weg', topics: 'Server, Dienste, Zertifikat, DNS-Einträge', quote: '„Das Intranet ist wieder da. Vielen Dank!“',
         story: '„Das Internet geht, aber unser Intranet ist seit Montag weg. Am Wochenende ist der Server im Schrank umgezogen. Eine neue Adresse hat er, glaube ich, auch bekommen.“',
         plan: [['Büronetz', '192.168.10.0/24 (Maske 255.255.255.0)'], ['Router und DNS-Server', '192.168.10.1'], ['Server', '192.168.10.8 (bis letzte Woche 192.168.10.5)'], ['Name des Servers', 'intranet.internal'], ['Dienst auf dem Server', 'Webserver, Port 443'], ['Switch-Ports 1 bis 6', 'Büro'], ['Switch-Ports 7 und 8', 'Kameras, kein Internet'], ['Server und Router', 'Einstellen unter Geräte']],
         steps: {
@@ -176,7 +176,7 @@
         }
       },
       t4: {
-        title: 'Ein Kasten von zu Hause', topics: 'Falscher DHCP-Server, MAC-Tabelle, Subnetzmaske, Adressbereich', ask: 'Raum 4 testen lassen', quote: '„Alle sind wieder online. Und der Kasten geht zurück nach Hause.“',
+        title: 'Ein Kasten von zu Hause', topics: 'Falscher DHCP-Server, MAC-Tabelle, Subnetzmaske, Adressbereich', quote: '„Alle sind wieder online. Und der Kasten geht zurück nach Hause.“',
         story: '„Seit Mittag verliert in Raum 4 ein PC nach dem anderen das Internet. Wir haben nichts verändert! Na ja, jemand hat für besseres WLAN einen kleinen Kasten von zu Hause mitgebracht, aber der steht nicht bei uns.“',
         plan: [['Büronetz', '192.168.10.0/24 (Maske 255.255.255.0)'], ['Router, DNS und einziger DHCP-Server', '192.168.10.1, MAC 00-00-5E-00-53-01'], ['DHCP vergibt', '192.168.10.100 bis .199'], ['PC 2, feste Adresse', '192.168.10.60'], ['Switch-Port 1', 'Buchhaltung'], ['Switch-Port 2', 'Geschäftsleitung'], ['Switch-Ports 3 bis 5', 'Raum 4'], ['Switch-Port 6', 'Besprechungsraum'], ['Switch-Port 7', 'Kameras']],
         steps: {
@@ -188,7 +188,7 @@
         }
       },
       t5: {
-        title: 'WLAN für Besucher', topics: 'Access Point, PoE, WLAN-Passwort, Besuchernetz, Firewall', ask: 'Besprechungsraum testen lassen', quote: '„Laptop und Besucher sind online, und der Drucker gehört wieder uns.“',
+        title: 'WLAN für Besucher', topics: 'Access Point, PoE, WLAN-Passwort, Besuchernetz, Firewall', quote: '„Laptop und Besucher sind online, und der Drucker gehört wieder uns.“',
         story: '„Der neue Access Point hängt an der Decke, bleibt aber dunkel. Wir brauchen WLAN für unseren Laptop und ein eigenes für Besucher. Letztes Mal hat ein Besucher unseren Drucker benutzt. Das darf nicht noch einmal passieren!“',
         plan: [['Büro', 'VLAN 10, 192.168.10.0/24, Router .1'], ['Besucher', 'VLAN 30, 192.168.30.0/24, Router .1, DHCP .100 bis .199'], ['Access Point', 'An der Decke, Dose 05. Bekommt Strom über das Netzwerkkabel (PoE)'], ['Switch-Ports mit PoE', '1 bis 4'], ['WLAN „Office“', 'VLAN 10, Passwort blue-Canal-42'], ['WLAN „Visitors“', 'VLAN 30, Passwort coffee-break'], ['Port des Access Points', 'VLAN 10 ohne Tag, VLAN 30 mit Tag'], ['Port UP zum Router', 'VLAN 10 ohne Tag, VLAN 30 mit Tag'], ['Besucher dürfen', 'Nur ins Internet'], ['Drucker', '192.168.10.20']],
         never: { guestprint: '„Ein Besucher kann immer noch unseren Drucker benutzen!“' },
@@ -202,7 +202,7 @@
         }
       },
       t6: {
-        title: 'Der zweite Stock', topics: 'Verkehrter Stecker, Patchfeld, VLANs, Trunk, Telefone', ask: 'Zweiten Stock testen lassen', quote: '„Alle PCs gehen, und eben hat das Telefon geklingelt!“',
+        title: 'Der zweite Stock', topics: 'Verkehrter Stecker, Patchfeld, VLANs, Trunk, Telefone', quote: '„Alle PCs gehen, und eben hat das Telefon geklingelt!“',
         story: '„Wir sind gestern in den zweiten Stock gezogen. Kein PC geht und das neue Telefon ist tot. Das lange grüne Kabel zur Dose hat der Azubi gemacht, als Überraschung.“',
         bench: { take: 'Das grüne Kabel ist noch eingesteckt.', a: 'Ende am Etagen-Switch', b: 'Ende an der Dose', ta: 'Ende Switch', tb: 'Ende Dose' },
         plan: [['Büro', 'VLAN 10, 192.168.10.0/24, Router .1'], ['Kameras', 'VLAN 20, kein Internet'], ['Telefone', 'VLAN 40, 192.168.40.0/24, Router 192.168.40.1'], ['Telefonanbieter', 'sip.example.com, TCP-Port 5061'], ['Etagen-Switch, Port 1 und 2', 'PC 1 und PC 2'], ['Etagen-Switch, Port 3', 'Telefon'], ['Etagen-Switch, Port 6', 'Grünes Kabel zu Dose 03'], ['Zwischen den beiden Switches', 'VLAN 10 ohne Tag, VLAN 40 mit Tag'], ['Freie Switch-Ports im Schrank', '3 bis 6']],

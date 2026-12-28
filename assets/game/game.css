@@ -58,7 +58,7 @@ header h1 { font-size: 23px; margin-right: auto; white-space: nowrap; }
 /* ===== Game: layers on top, room on the left, tools on the right ===== */
 .game { display: grid; grid-template: "osi osi" auto "ticket tabs" 42px "ticket tool" auto "path tool" auto "say tool" auto "room tool" minmax(0, 1fr) / minmax(0, 1fr) minmax(400px, 35vw); column-gap: 20px; padding: 10px 20px 12px; height: calc(100vh - 50px); min-height: 590px; }
 .ticket { grid-area: ticket; display: flex; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.ticket p { margin-top: 5px; font-size: 14px; line-height: 1.35; color: var(--dim); max-width: 92ch; } .acts { display: flex; flex-direction: column-reverse; gap: 6px; flex: none; } .acts button { min-height: 36px; padding: 5px 12px; }
+.ticket p { margin-top: 5px; font-size: 18px; line-height: 1.35; max-width: 92ch; } .acts { display: flex; flex-direction: column-reverse; gap: 6px; flex: none; } .acts button { min-height: 36px; padding: 5px 12px; }
 .path { grid-area: path; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-bottom: 6px; } .tabs { grid-area: tabs; align-self: end; } .say { grid-area: say; } #room { grid-area: room; } #tool { grid-area: tool; padding-top: 12px; }
 .who { display: flex; gap: 4px; flex: none; } .who button { min-height: 36px; padding: 4px 10px; border-color: var(--field); } .who i { font-style: normal; font-weight: 600; } .who .ok i { color: var(--ok); } .who .bad i { color: var(--bad); } .who [aria-pressed=true] { background: var(--tape); color: var(--ontape); border-color: var(--ontape); } .who [aria-pressed=true] i { color: inherit; }
 
@@ -180,6 +180,8 @@ header h1 { font-size: 23px; margin-right: auto; white-space: nowrap; }
   .strip { font-size: 12px; } .strip span { width: 54px; margin: 0 -19px; } .strip.tight span { width: 46px; font-size: 11px; } .tabs { gap: 0; } .fs { grid-template-columns: minmax(0, 135fr) minmax(0, 184fr); gap: 7px 8px; } .net { padding: 9px 7px; } .f input { padding: 0 7px !important; } .f select { padding: 0 0 0 5px !important; } .tabs button { flex: 1 1 auto; padding: 7px 2px; font-size: 14px; } .say { min-height: 58px; } #room { flex-direction: column; } #room svg { flex: none; width: 100%; } .term input, .f input, .f select, .url input, .grid input { font-size: 16px; }
   .tickets li { grid-template-columns: minmax(0, 1fr); } .tickets .tag { justify-self: start; } .tickets .state { grid-column: 1; } .go { grid-row: auto; grid-column: 1; margin-top: 6px; }
 }
+/* small windows: the room needs the space */
+@media (min-width: 1051px) and (max-height: 680px), (min-width: 1051px) and (max-width: 1250px) and (max-height: 740px) { .ticket p { font-size: 15px; line-height: 1.25; } }
 @media (min-width: 1051px) and (max-height: 800px) { .cells .wire { height: 38px; } .loose button { min-height: 40px; } .bench { gap: 7px 22px; } }
 @media (max-width: 1050px) { .game[data-scene=desk] #room { overflow: visible; } .apps { position: static; } .adm > .term { height: 420px; } }
 @media (max-width: 1050px) { .levels { grid-column: 2 / -1; justify-content: flex-start; } }
