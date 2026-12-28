@@ -9,7 +9,7 @@
   const roomBox = $('#room'), tool = $('#tool');
   let lang = store('ng-lang') || ((navigator.language || '').startsWith('de') ? 'de' : 'en'), T = Texts[lang];
   let S = null, L = null;                       // the running ticket: its state and its description
-  let exam = store('ng-exam') === 'on';         // for tickets that are started from now on
+  let exam = store('ng-exam') === 'on', talks = store('ng-talk') !== 'off';   // for tickets that are started from now on
   Sound.on = store('ng-sound') !== 'off';
   let solved = {}; try { solved = JSON.parse(store('ng-solved')) || {}; } catch (e) {}
 
@@ -20,10 +20,13 @@
   let canSave = store('ng-test', '1'), timer = 0;
   function tick() { const n = Date.now(); if (S && S.since) { S.used += (n - S.since) / 1000; S.since = n; } }
   function save() { clearTimeout(timer); tick(); const keep = {}; for (const id in running) if (running[id] && !running[id].won) keep[id] = running[id]; canSave = store('ng-running', JSON.stringify({ v: SAVE, keep })); }
+  const live = () => !!S && (!!S.since || talking());   // a ticket is open. During the call its clock stands still, but it is saved, too
   const soon = () => { clearTimeout(timer); timer = setTimeout(save, 400); };
 
   /* ===== State of one ticket ===== */
-  function fresh(level) {
+  function fresh(level) { const s = begin(level), t = talks ? Talk.begin(level, Date.now() % 9973, !!solved[level.id]) : null; if (t) s.talk = t; return s; }
+  const talking = () => !!S && !!((S.talk && S.talk.open) || (S.report && S.report.open));       // the call or the ticket note covers the game
+  function begin(level) {
     const order = Net.T568B.slice();
     do order.sort(() => Math.random() - .5); while (order.join() === Net.T568B.join());
     if (level.sys) return { id: level.id, exam, w: level.world(), view: two() ? 'room' : 'calls', side: 'calls', host: level.pcs[0], need: null, ui: { tool: level.tools[0] }, term: { ps: [], sh: [] }, hist: [], closed: [], seed: level.seed, rank: level.rank, help: {}, open: null, hints: 0, solutions: 0, used: 0, since: 0, sel: null, won: null, run: 0, note: null };
@@ -35,6 +38,7 @@
   const nameOf = d => L.sys ? Desk.name(T, d) : T.dev[d] || (/^p\d+$/.test(d) ? 'PC ' + +d.slice(1) : d);
   const portName = p => { const [d, n] = p.split('.'); return typeof T.port[d] === 'function' ? T.port[d](n) : T.port[d] || nameOf(d); };
   const say = text => { $('#say').textContent = text; };
+  const greet = () => { say(S.back ? T.say.restored : silent() ? T.sys.rule.silentStart : L.sys ? T.sys.say.start : T.say.start); S.back = false; };
   const two = () => wide.matches;                                                     // room and tools side by side
   const views = () => L.sys ? ['room', 'calls', 'plan', 'help'].filter(v => (v !== 'room' || !two()) && (v !== 'help' || !S.exam)) : VIEWS.filter(v => (v !== 'room' || !two()) && (v !== 'bench' || L.repair) && (v !== 'dev' || L.admin) && (v !== 'help' || !S.exam));
   const view = () => two() && S.view === 'room' ? S.side : S.view;                    // what the tool pane shows
@@ -64,36 +68,74 @@
     const M = T.menu, N = T.sys.menu, done = Path.filter(l => solved[l.id]).length, next = nextLevel(), level = Math.floor(done / 10), at = next ? Math.floor((num(next) - 1) / 10) : 0;
     const card = l => {
       const t = textOf(l), b = solved[l.id], run = running[l.id] && !running[l.id].won, n = num(l);
-      return `<li class="${n && n % 10 === 0 ? 'special' : ''}"><b class="tag">${n ? N.level + ' ' + n : N.bonus}</b><div><h4>${t.title}${n && n % 10 === 0 ? ` <small>${N.special}: ${T.sys.rule.kind[l.special || 'cut']}</small>` : ''}</h4><p>${t.topics}</p></div><p class="state ${b ? 'done' : ''}">${b ? starRow(b) + ' ' + M.best(clock(b.time), b.hints, b.solutions) : run ? M.running + (running[l.id].exam ? ', ' + M.examTag : '') : `${N.area[l.area]}, ${l.grade === 'project' ? M.steps(l.steps.length) : M.faults(l.steps.length)}`}${b && b.exam ? `<br>✓ ${M.passed(clock(b.exam))}` : ''}</p>` +
+      return `<li class="${n && n % 10 === 0 ? 'special' : ''}"><b class="tag">${n ? N.level + ' ' + n : N.bonus}</b><div><h4>${t.title}${n && n % 10 === 0 ? ` <small>${N.special}: ${T.sys.rule.kind[l.special || 'cut']}</small>` : ''}</h4><p>${t.topics}</p></div><p class="state ${b ? 'done' : ''}">${b ? starRow(b) + ' ' + M.best(clock(b.time), b.hints, b.solutions) : run ? M.running + (running[l.id].exam ? ', ' + M.examTag : '') : `${N.area[l.area]}, ${l.grade === 'project' ? M.steps(l.steps.length) : M.faults(l.steps.length)}`}${b && b.exam ? `<br>✓ ${M.passed(clock(b.exam))}` : ''}${Talk.badge(T, b) ? `<br>✓ ${Talk.badge(T, b)}` : ''}</p>` +
         `<div class="go"><button class="${run || !b ? 'main' : ''}" data-play="${l.id}">${run ? M.resume : b ? M.again : M.start}</button>${run ? `<button class="plain" data-over="${l.id}">${M.drop}</button>` : ''}</div></li>`;
     };
     const chapter = c => { const list = Path.filter(l => Math.floor((num(l) - 1) / 10) === c); return `<details class="chapter" data-chapter="${c}" ${(c in chapterOpen ? chapterOpen[c] : c === at) ? 'open' : ''}><summary><h3>${N.grade[c]}</h3><i>${list.filter(l => solved[l.id]).length}/${list.length}</i></summary><ol class="tickets">${list.map(card).join('')}</ol></details>`; };
     const live = running.rnd && !running.rnd.won, go = next && running[next.id] && !running[next.id].won;
-    $('#menu').innerHTML = `<div class="top"><div><h2>${N.title}</h2><p class="sub">${N.sub}<br>${canSave ? M.saved : ''}</p></div><label class="exam"><input type="checkbox" id="exam" ${exam ? 'checked' : ''}><span><b>${M.exam}</b><small>${M.examSub}</small></span></label></div>` +
+    $('#menu').innerHTML = `<div class="top"><div><h2>${N.title}</h2><p class="sub">${N.sub}<br>${canSave ? M.saved : ''}</p></div><div class="options"><label class="exam"><input type="checkbox" id="exam" ${exam ? 'checked' : ''}><span><b>${M.exam}</b><small>${M.examSub}</small></span></label><label class="exam"><input type="checkbox" id="talks" ${talks ? 'checked' : ''}><span><b>${T.talk.on}</b><small>${T.talk.onSub}</small></span></label></div></div>` +
       `<div class="career"><div class="rank"><small>${N.rank}</small><b>${N.ranks[level]}</b><div class="meter"><i style="width:${done / Path.length * 100}%"></i></div><small>${N.count(done, Path.length)}${level < N.ranks.length - 1 ? ', ' + N.toRank(10 - done % 10, N.ranks[level + 1]) : ''}. ${N.starSub}</small></div>` +
       `<div class="next">${next ? `<small>${N.next}</small><b>${num(next)} ${textOf(next).title}</b><p>${textOf(next).topics}</p><button class="main" data-play="${next.id}">${go ? M.resume : M.start}</button>` : `<p>${N.all}</p>`}</div></div>` +
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(chapter).join('') + `<h3>${N.grade.extra}</h3><ol class="tickets">${Levels.filter(l => l.grade === 'project').map(card).join('')}` +
-      `<li><b class="tag">${N.bonus}</b><div><h4>${N.random}</h4><p>${N.randomSub}</p></div><div class="levels" role="group" aria-label="${N.random}">${N.randomLevel.map((n, i) => `<button data-random="${i}">${n}</button>`).join('')}${live ? `<button class="main" data-play="rnd">${M.resume}</button>` : ''}</div></li></ol>` + Desk.words(T, wordsOpen);
+      `<li><b class="tag">${N.bonus}</b><div><h4>${N.random}</h4><p>${N.randomSub}</p></div><div class="levels" role="group" aria-label="${N.random}">${N.randomLevel.map((n, i) => `<button data-random="${i}">${n}</button>`).join('')}${live ? `<button class="main" data-play="rnd">${M.resume}</button>` : ''}</div></li></ol><section class="keep" id="keep">${keepHtml()}</section>` + Desk.words(T, wordsOpen);
   }
-  function openMenu() { if (S) { S.run++; S.hand = null; save(); S.since = 0; } $('#menu').hidden = false; $('#game').hidden = true; renderHeader(); renderMenu(); scrollTo(0, 0); }
+  /* The backup file for the progress, see keep.js */
+  let loaded = null, keepSay = '';
+  const ids = Levels.map(l => l.id), sum = all => T.keep.count(Path.filter(l => all[l.id]).length, Path.length, Levels.reduce((n, l) => n + stars(all[l.id]), 0)), dayText = d => { const [y, m, n] = d.split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  function keepHtml() {
+    const K = T.keep, last = store('ng-backup');
+    return `<h3>${K.head}</h3><div class="pair"><div class="box"><p><b>${sum(solved)}</b><small>${last && Keep.isDay(last) ? K.last(dayText(last)) : K.never}</small></p><button data-file="save">${K.save}</button></div><div class="box"><p><b>${K.load}</b><small>${K.loadSub}</small></p><button data-file="choose">${K.choose}</button><input type="file" id="file" accept=".json,application/json" aria-label="${K.load}" hidden></div></div>` +
+      (loaded ? `<div class="box load"><h4>${K.ask}</h4><div class="pair"><p><small>${K.file(loaded.date && dayText(loaded.date))}</small><b>${sum(loaded.solved)}</b></p><p><small>${K.here}</small><b>${sum(solved)}</b></p></div><p>${K.rule}</p><div class="row"><button class="main" data-file="merge">${K.merge}</button><button data-file="cancel">${K.cancel}</button></div></div>` : '') + `<p class="told" role="status">${keepSay ? K[keepSay[0]](keepSay[1]) : ''}</p><p class="info">${K.info}</p>`;
+  }
+  const drawKeep = focus => { $('#keep').innerHTML = keepHtml(); const f = focus && $(`[data-file="${focus}"]`); if (f) f.focus(); };
+  const files = {
+    save() { const day = Keep.day(new Date()), a = document.createElement('a'), url = URL.createObjectURL(new Blob([Keep.pack(solved, ids, day)], { type: 'application/json' })); a.href = url; a.download = `it-career-${day}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); store('ng-backup', day); loaded = null; keepSay = ['saved']; drawKeep('save'); },
+    choose() { $('#file').click(); }, cancel() { loaded = null; keepSay = ''; drawKeep('choose'); },
+    merge() { const m = Keep.merge(solved, loaded.solved), ok = store('ng-solved', JSON.stringify(m.solved)); loaded = null; if (ok) solved = m.solved; keepSay = ok ? ['done', m.better] : ['full']; renderMenu(); $('#keep').scrollIntoView({ block: 'nearest' }); drawKeep('choose'); }
+  };
+  async function readFile(f) { let o = null; try { if (f.size < 1e6) o = Keep.read(await f.text(), ids); } catch (e) { /* not readable: the same message */ } loaded = o; keepSay = o ? '' : ['bad']; if (!$('#keep')) return; drawKeep(o ? 'merge' : 'choose'); $('#keep').scrollIntoView({ block: 'nearest' }); }
+  function openMenu() { loaded = null; keepSay = ''; if (S) { S.run++; S.hand = null; save(); S.since = 0; } $('#menu').hidden = false; $('#game').hidden = true; renderHeader(); renderMenu(); scrollTo(0, 0); }
   function play(id, over) {
     if (S) { S.run++; save(); S.since = 0; }
     L = levelOf(id);
     if (over || !running[id] || running[id].won) running[id] = fresh(L);
-    S = running[id]; S.since = Date.now(); if (!L.sys) Scene.use(L); roomBox.innerHTML = tool.innerHTML = ''; roomBox.scrollTop = tool.scrollTop = 0; $('#menu').hidden = true; $('#game').hidden = false;
+    S = running[id]; S.since = talking() ? 0 : Date.now(); if (!L.sys) Scene.use(L); roomBox.innerHTML = tool.innerHTML = ''; roomBox.scrollTop = tool.scrollTop = 0; $('#menu').hidden = true; $('#game').hidden = false;
     if (!views().includes(view())) S.view = S.side = 'plan';
-    render(); say(S.back ? T.say.restored : silent() ? T.sys.rule.silentStart : L.sys ? T.sys.say.start : T.say.start); S.back = false; scrollTo(0, 0); soon();
+    if (talking() && !S.talk.job && !S.back) Sound.play('ring');
+    render(); if (talking()) say(''); else greet(); scrollTo(0, 0); soon();
   }
 
   /* ===== Ticket and tabs ===== */
   function renderFrame() {
     $('#tt').innerHTML = `<span class="tag">${num(L) ? T.sys.menu.level + ' ' + num(L) : T.sys.menu.bonus}</span> <span>${X().title}</span>${S.exam ? ` <span class="tag">${T.menu.examTag}</span>` : ''}`; $('#story').textContent = X().story;
-    $('#ask').textContent = S.won ? T.again : T.ask; $('#hint').hidden = !!S.won || S.exam; $('#osi').hidden = S.exam || silent();
+    $('#ask').textContent = S.won ? T.again : T.ask; $('#hint').hidden = !!S.won || S.exam || talking(); renderTalk(); $('#osi').hidden = S.exam || silent();
     const now = view();
     $('#game').classList.toggle('exam-on', S.exam || silent()); $('#game').dataset.scene = L.sys ? 'desk' : L.scene || 'office';
     $('#tabs').innerHTML = views().map(v => `<button role="tab" data-view="${v}" aria-selected="${now === v}">${ICON[v]}<span>${L.sys ? T.sys.tabs[v] : T.tabs[v]}</span></button>`).join('');
     roomBox.hidden = !two() && S.view !== 'room'; tool.hidden = !two() && S.view === 'room';
   }
+  /* The call before a level and the ticket note after it, see talk.js. The clock of the ticket stands still meanwhile */
+  function renderTalk() {
+    const on = talking(), n = on && S.report, K = T.talk; $('#game').classList.toggle('talking', on); $('#talk').hidden = !on; $('#skip').hidden = !n || n.shown;
+    if (!on) { $('#talk').innerHTML = ''; return; }
+    $('#story').textContent = n ? n.cause ? K.note.lead : K.note.leadNew : Talk.lead(T, L, S.talk); $('#skip').textContent = K.note.skip;
+    $('#ask').textContent = n ? n.shown ? K.note.on : K.note.close : S.talk.pick ? K.go : K.enough; $('#talk').innerHTML = n ? Talk.noteHtml(T, L, n) : Talk.callHtml(T, L, S.talk, S.exam);
+  }
+  const toTalk = (sel, focus) => { const e = [...document.querySelectorAll('#talk ' + sel)].pop(), f = focus && $('#talk ' + focus); if (f) f.focus({ preventScroll: true }); if (e) e.scrollIntoView({ block: 'nearest' }); };
+  function question(q) {
+    const t = S.talk; if (Talk.full(t) || t.asked.includes(q)) return;
+    t.asked.push(q); Sound.play('plug'); render(); const a = Talk.answer(T, L, t, q); say(Talk.heard(S.exam ? a[0] : a.join(' '))); toTalk('.you', Talk.full(t) ? '[data-area]:not(:disabled)' : '[data-question]'); if (document.activeElement === document.body) $('#ask').focus({ preventScroll: true });
+  }
+  function area(a) { S.talk.pick = a; render(); say($('#talk .verdict').textContent); Sound.play(S.exam ? 'plug' : Talk.right(S.talk) ? 'plug' : 'lost'); $('#ask').focus({ preventScroll: true }); toTalk('.verdict'); }
+  /* The main button and "Without a note" */
+  function onward(skip) {
+    const n = S.report; if (!n) { S.talk.open = false; S.since = Date.now(); render(); greet(); scrollTo(0, 0); return; }
+    if (skip || n.shown) { n.open = false; render(); say(''); scrollTo(0, 0); return; }
+    n.miss = !Talk.ready(n); if (n.miss) { keep(render); say(T.talk.note.pick); toTalk('.verdict'); return; }
+    n.shown = true; if (Talk.goodNote(n) && solved[L.id]) { solved[L.id].note = 1; store('ng-solved', JSON.stringify(solved)); }
+    Sound.play(Talk.goodNote(n) ? 'win' : 'plug'); render(); say($('#talk .verdict').textContent); scrollTo(0, 0); if (!two()) toTalk('.verdict');
+  }
+
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const ICON = { calls: icon('M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'), room: icon('M4 20V5h16v15M4 20h16M9 20v-7h6v7'), bench: icon('M5 4l6 8M19 4l-6 8M9 15a3 3 0 1 1-4 4 3 3 0 0 1 4-4l2-3M15 15a3 3 0 1 0 4 4 3 3 0 0 0-4-4l-2-3'), pc: icon('M3 5h18v11H3zM9 20h6M12 16v4'), dev: icon('M3 6h18v5H3zM3 14h18v5H3zM7 8.500v.2M7 16.500v.2M11 8.500h6M11 16.500h6'), plan: icon('M6 3h9l4 4v14H6zM9 11h7M9 15h7'), help: icon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 16.500v.2') };
 
@@ -536,6 +578,7 @@
   /* The button says that a test run is on its way: for screen readers and for tests/play.py */
   let asks = 0;
   async function ask() {
+    if (talking()) { onward(); return; }
     if (S.won) { play(L.id, true); return; }
     const me = ++asks, b = $('#ask'); b.setAttribute('aria-busy', 'true');
     await testRun(); if (me === asks) b.removeAttribute('aria-busy');
@@ -565,12 +608,14 @@
     S.won = { time, slow: !L.sys && L.pcs.some(p => Net.link(W(), port0(p)).speed === 100) };
     const best = !old || better < 0 ? { time, hints: S.hints, solutions: S.solutions } : { ...old };
     const passed = S.exam ? Math.min(time, (old && old.exam) || Infinity) : old && old.exam; if (passed) best.exam = passed; else if (S.exam) best.exam = 1;
+    for (const k of ['call', 'note']) if (old && old[k]) best[k] = 1; if (Talk.goodCall(S.talk)) best.call = 1;
     if (L.id !== 'rnd') { solved[L.id] = best; store('ng-solved', JSON.stringify(solved)); }
-    S.view = S.side = 'win'; S.hand = null; Sound.play('win'); render(); say(''); save();
+    if (talks) S.report = Talk.report(L, Date.now() % 9973, !!old);
+    S.view = S.side = 'win'; S.hand = null; Sound.play('win'); render(); say(''); save(); if (S.report) scrollTo(0, 0);
   }
   function renderWin() {
     const V = T.win, next = num(L) && Path[Path.indexOf(L) + 1], late = L.special === 'calls' ? Desk.late(L, S.closed).length : -1, R = T.sys.rule, used = L.limit && W().n;
-    tool.innerHTML = `<div class="win"><h2>${V.title}</h2><p class="quote">${X().quote}</p>${S.exam ? `<p class="note ok">${V.exam}</p>` : ''}${late < 0 ? '' : `<p class="medal${late ? '' : ' gold1'}">${late ? T.sys.due.some(L.steps.length - late) : '★ ' + T.sys.due.medal}</p>`}${!L.limit ? '' : `<p class="medal${used > L.limit ? '' : ' gold1'}">${used > L.limit ? R.over(used, L.limit) : '★ ' + R.medal(used)}</p>`}${L.id === 'rnd' ? '' : `<p>${starRow(solved[L.id] && S)}</p>`}<p class="score"><span>${V.time} <b>${clock(S.won.time)}</b></span>${L.repair ? `<span>${V.plugs} <b>${S.plugs}</b></span>` : ''}${S.exam ? '' : `<span>${V.hints} <b>${S.hints}</b></span><span>${V.solutions} <b>${S.solutions}</b></span>`}</p>
+    tool.innerHTML = `<div class="win"><h2>${V.title}</h2><p class="quote">${X().quote}</p>${S.exam ? `<p class="note ok">${V.exam}</p>` : ''}${late < 0 ? '' : `<p class="medal${late ? '' : ' gold1'}">${late ? T.sys.due.some(L.steps.length - late) : '★ ' + T.sys.due.medal}</p>`}${!L.limit ? '' : `<p class="medal${used > L.limit ? '' : ' gold1'}">${used > L.limit ? R.over(used, L.limit) : '★ ' + R.medal(used)}</p>`}${L.id === 'rnd' ? '' : `<p>${starRow(solved[L.id] && S)}</p>`}<p class="score"><span>${V.time} <b>${clock(S.won.time)}</b></span>${L.repair ? `<span>${V.plugs} <b>${S.plugs}</b></span>` : ''}${S.exam ? '' : `<span>${V.hints} <b>${S.hints}</b></span><span>${V.solutions} <b>${S.solutions}</b></span>`}</p>${Talk.results(T, S.talk, S.report)}
       <div class="row">${next ? `<button class="main" data-play="${next.id}">${T.sys.menu.next}</button>` : L.id === 'rnd' ? `<button class="main" data-random="${L.rank}">${T.sys.menu.random}</button>` : ''}<button data-do="menu">${V.menu}</button></div>${S.won.slow ? `<p class="slow">${V.slow}</p>` : ''}
       <h3>${L.grade === 'project' ? V.built : V.head}</h3><ol>${L.steps.map(s => `<li><b>${L.sys ? T.sys.layer : V.layer} ${s.layer}</b><div>${X().steps[s.id].was}<small>${X().steps[s.id].learn}</small></div></li>`).join('')}</ol></div>`;
   }
@@ -586,7 +631,7 @@
 
   /* ===== Input ===== */
   const act = {
-    op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { setUi(x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
+    question, area, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { setUi(x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
     random: r => { const seed = 1000 + Math.floor(Math.random() * 9000); running.rnd = { seed, rank: +r }; running.rnd = fresh(levelOf('rnd')); play('rnd'); },
     play, over: id => play(id, true), view: show, port: onPort, step: id => { const cur = S.open || (step() && step().id); S.open = cur === id ? 'none' : id; keep(renderHelp); }, reveal: n => reveal(+n), go: goTo, solve,
     host: choose, open: pc => { S.host = pc; show('pc'); }, locked: k => say(k === 'wan' ? T.say.wan : T.say.locked[k]),
@@ -608,13 +653,13 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('button,[data-port],[data-plug],[data-open],[data-locked]');
     if (!b) return;
-    if (b.id === 'hint') hint(); else if (b.id === 'ask') ask(); else if (b.id === 'tomenu') openMenu();
+    if (b.id === 'hint') hint(); else if (b.id === 'ask') ask(); else if (b.id === 'skip') onward(true); else if (b.id === 'tomenu') openMenu();
     else if (b.id === 'lang') { lang = lang === 'en' ? 'de' : 'en'; store('ng-lang', lang); T = Texts[lang]; if (S) S.run++; if ($('#game').hidden) { renderHeader(); renderMenu(); } else { render(); say(''); } }
     else if (b.id === 'theme') { const n = root.dataset.theme === 'night' ? 'day' : 'night'; root.dataset.theme = n; store('ng-theme', n); }
     else if (b.id === 'sound') { Sound.on = !Sound.on; store('ng-sound', Sound.on ? 'on' : 'off'); renderHeader(); Sound.play('plug'); }
     else if (b.dataset.plug) { if (e.detail === 0) onPlug(b.dataset.plug); }
     else { const k = Object.keys(b.dataset).find(k => act[k]); if (k === 'tool') act.tool(b.dataset.tool, b); else if (k) act[k](b.dataset[k]); }
-    if (S && S.since) soon();
+    if (live()) soon();
   });
   document.addEventListener('submit', e => {
     e.preventDefault();
@@ -627,6 +672,9 @@
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'exam') { exam = e.target.checked; store('ng-exam', exam ? 'on' : 'off'); }
+    else if (e.target.id === 'talks') { talks = e.target.checked; store('ng-talk', talks ? 'on' : 'off'); }
+    else if (e.target.id === 'file') { if (e.target.files[0]) readFile(e.target.files[0]); }
+    else if (e.target.dataset.reply) { const n = S.report; n.pick[e.target.dataset.reply] = e.target.value; if (n.miss && Talk.ready(n)) { n.miss = false; $('#talk .verdict').textContent = ''; } }
     else if (e.target.dataset.cfg) (L.sys ? field : configure)(e.target);
     else if (e.target.dataset.pick) { if (e.target.value) { const p = e.target; later = () => operate(p.dataset.pick, p.value); if (!down) setTimeout(flush, 0); } }
     else if (e.target.dataset.go) { S.ui[e.target.dataset.go] = e.target.value; S.ui.msg = null; renderRoom(); }
@@ -641,8 +689,8 @@
   document.addEventListener('input', e => { if (e.target.id === 'find') Desk.find(e.target.closest('.words'), e.target.value); });
   document.addEventListener('toggle', e => { const d = e.target; if (!$('#menu').hidden && d.dataset && d.dataset.chapter) chapterOpen[d.dataset.chapter] = d.open; else if (!$('#menu').hidden && d.classList && d.classList.contains('words')) wordsOpen = d.open; }, true);
   wide.addEventListener('change', () => { if (!$('#game').hidden) { if (!views().includes(view()) && !S.won) S.view = S.side; render(); } });
-  addEventListener('pagehide', () => { if (S && S.since) save(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && S && S.since) save(); });
+  addEventListener('pagehide', () => { if (live()) save(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && live()) save(); });
 
   openMenu();
   window.Game = { get state() { return S; }, get level() { return L; }, play, show, render, refresh, save, menu: openMenu };   // for the tests

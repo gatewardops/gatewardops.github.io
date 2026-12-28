@@ -24,7 +24,7 @@
 <link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
-<link rel="stylesheet" href="/assets/game/game.css?v=ca0bad5f">
+<link rel="stylesheet" href="/assets/game/game.css?v=c1f4a695">
 <style>
   .home { display: flex; align-items: center; gap: 10px; margin-right: 12px; padding-right: 20px; border-right: 1px solid var(--line); color: var(--text); font: 600 23px/1 var(--head); text-decoration: none; }
   .home svg { width: 27px; height: 27px; }
@@ -46,7 +46,8 @@
 </header>
 <main id="menu" class="menu"><h2>IT-Laufbahn: ein Lernspiel</h2><p class="sub">Ein kostenloses Lernspiel: Lösen Sie 100 IT-Fälle im Browser, vom losen Netzwerkkabel bis zur ganzen Firma mit Active Directory, Servern und Cloud.</p><p class="sub">Das Spiel wird geladen …</p></main>
 <main id="game" class="game" hidden>
-  <section class="ticket" aria-labelledby="tt"><div class="about"><h2 id="tt"></h2><p id="story"></p></div><div class="acts"><button id="hint" data-t="hint"></button><button id="ask" class="main"></button></div></section>
+  <section class="ticket" aria-labelledby="tt"><div class="about"><h2 id="tt"></h2><p id="story"></p></div><div class="acts"><button id="hint" data-t="hint"></button><button id="skip" hidden></button><button id="ask" class="main"></button></div></section>
+  <section class="talkbox" id="talk" hidden></section>
   <section class="osi" id="osi"></section>
   <section class="path"><div class="who" id="who" role="group"></div><div class="strip" id="strip"></div></section>
   <div class="tabs" id="tabs" role="tablist"></div>
@@ -82,7 +83,11 @@
 <script src="/assets/game/js/why.js?v=b37dac19"></script>
 <script src="/assets/game/js/shell.js?v=251d723c"></script>
 <script src="/assets/game/js/console.js?v=4614609e"></script>
-<script src="/assets/game/js/desk.js?v=7b66d3ca"></script>
-<script src="/assets/game/js/game.js?v=fc0cd0a8"></script>
+<script src="/assets/game/js/desk.js?v=3868f874"></script>
+<script src="/assets/game/js/talk-kinds.js?v=8c92cc93"></script>
+<script src="/assets/game/js/talk-texts.js?v=05360a52"></script>
+<script src="/assets/game/js/talk.js?v=9d23f182"></script>
+<script src="/assets/game/js/keep.js?v=25607458"></script>
+<script src="/assets/game/js/game.js?v=62487a31"></script>
 </body>
 </html>
