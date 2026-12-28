@@ -5,7 +5,7 @@
    Parameters: u person, m machine, s service or share, g group, d drive, n number, v value */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, O = Sys.ops, { PEOPLE, free, up } = Sys;
+  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, HW = node ? require('./hw.js') : root.HW, O = Sys.ops, { PEOPLE, free, up } = Sys;
   const U = (w, p) => w.users[p.u], PC = (w, p) => w.pcs[p.u], V = (w, p) => (w.srv[p.m] || w.pcs[p.m]).svc[p.s], dept = p => p.g || PEOPLE[p.u][1], K = {};
   const user = p => ({ user: p.u }), mach = p => ({ m: p.m }), pcOf = p => ({ m: p.u }), kind = (id, stage, tool, ui, make, done, solve, more) => { K[id] = { id, stage, tool, ui: ui || (() => ({})), make, done, solve, ...more }; };
   const strict = { strict: true }, NAMES = { ntds: 'NTDS', dns: 'DNS', dhcp: 'DHCPServer', time: 'W32Time', files: 'LanmanServer', spool: 'Spooler', iis: 'W3SVC', sql: 'MSSQLSERVER', backup: 'BackupAgent', sync: 'ADSync', net: 'LanmanWorkstation', av: 'WinDefend' };
@@ -163,7 +163,7 @@
   kind('promote', 4, 'sm', mach, (w, p) => { Object.assign(w.srv[p.m], { roles: [], svc: {}, bare: undefined }); }, (w, p) => Sys.isDc(w, p.m), (w, p) => { if (!w.srv[p.m].roles.includes('ad')) O.role(w, p.m, 'ad'); if (/^WIN-/.test(w.srv[p.m].name)) O.rename(w, p.m, p.m); if (!w.srv[p.m].ip) Sys.set(w, `srv|${p.m}|ip`, '10.0.0.10'); O.promote(w, p.m); }, strict);
 
   /* ----- more faults for the levels 1 to 100 ----- */
-  kind('pcoff', 1, 'pc', pcOf, (w, p) => { PC(w, p).on = false; }, (w, p) => PC(w, p).on, (w, p) => O.wake(w, p.u));
+  kind('pcoff', 1, 'pc', pcOf, (w, p) => { PC(w, p).on = false; }, (w, p) => PC(w, p).on, (w, p) => { if (O.wake(w, p.u)) O.hwstart(w, p.u); });
   kind('unplugged', 2, 'pc', pcOf, (w, p) => { PC(w, p).cut = true; }, (w, p) => !PC(w, p).cut, (w, p) => O.plug(w, p.u));
   kind('pcspool', 1, 'svc', pcOf, (w, p) => { Object.assign(PC(w, p).svc.spool, { on: false, auto: false, off: true }); }, (w, p) => PC(w, p).svc.spool.on && PC(w, p).svc.spool.auto, (w, p) => { O.mode(w, p.u, 'spool', 'auto'); O.start(w, p.u, 'spool'); }, strict);
   kind('avoff', 1, 'svc', pcOf, (w, p) => { Object.assign(PC(w, p).svc.av, { on: false, auto: false, off: true }); }, (w, p) => PC(w, p).svc.av.on && PC(w, p).svc.av.auto, (w, p) => { O.mode(w, p.u, 'av', 'auto'); O.start(w, p.u, 'av'); }, strict);
@@ -198,6 +198,9 @@
   kind('b_shares', 6, 'fs', null, none, w => TEAMS.every(t => w.shares[t] && w.shares[t].on && ['modify', 'full'].includes(w.shares[t].np[t])), w => TEAMS.forEach(t => { if (!w.shares[t]) Sys.share(w, t, 'fs1'); w.shares[t].on = true; w.shares[t].np[t] = 'modify'; }));
   kind('b_gpo', 5, 'gp', () => ({ ou: 'Sales' }), none, w => TEAMS.every(t => w.ou[t] && w.ou[t].links.some(l => l.on && w.gpo[l.g] && w.gpo[l.g].on && (w.gpo[l.g].set.drive || '').toLowerCase() === `\\\\fs1\\${t}`.toLowerCase())), w => TEAMS.forEach(t => { if (!w.ou[t]) return; const id = 'd' + t; w.gpo[id] = { name: 'Drive ' + t, on: true, filter: '*', set: { drive: '\\\\FS1\\' + t } }; if (!w.ou[t].links.some(l => l.g === id)) w.ou[t].links.unshift(Sys.link(id)); }));
   kind('b_join', 4, 'pc', () => ({ m: 'anna' }), none, w => STAFF.every(u => w.pcs[u].joined), w => STAFF.forEach(u => { w.pcs[u].joined = w.pcs[u].trust = true; }));
+
+  /* ----- inside the PC: the rules are in hw.js. Nobody phones about more memory, and a PC that is still in pieces has no user yet ----- */
+  for (const k in HW.FAULT) kind(k, 1, 'hw', pcOf, (w, p) => HW.breaks(w, k, p), (w, p) => HW.done(w, k, p), (w, p) => HW.repair(w, k, p), /^hb|more$|card$|data$/.test(k) ? strict : {});
 
   const Kinds = { K, dept, target, NAMES, machine };
   if (node) module.exports = Kinds; else root.Kinds = Kinds;

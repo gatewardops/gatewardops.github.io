@@ -12,7 +12,7 @@
     for (const s of L.steps) {
       const [title, hint, lines, was, learn, order] = E.kind[s.k](s.f, E.b), tool = E.tool[s.tool][0], at = s.ui.m && (s.f.M || s.f.PC || String(s.ui.m).toUpperCase());
       const cmds = s.kind.ps && L.tools.includes('ps') ? [].concat(s.kind.ps(s.p, s.f)).map(c => esc(c.replace('{PC}', s.f.PC).replace('{IP}', s.f.IP))) : [], code = c => `<code>${c}</code>`;
-      const solution = s.k === 'b_dhcp' ? lines : s.tool === 'ps' && s.kind.tool !== 'ps' ? [E.open(tool), ...cmds.map(code)] : [at && ['sm', 'svc', 'tm', 'disk', 'pc'].includes(s.tool) ? E.openAt(tool, at) : E.open(tool), ...(s.tool === 'sh' ? lines.map(x => /^(sudo |df|du|ls|cat )/.test(x) ? code(x) : x) : lines), ...(cmds.length ? [s.tool === 'ps' ? cmds.map(code).join(' ') : E.orPs(cmds.map(code).join(', '))] : [])];
+      const solution = s.k === 'b_dhcp' ? lines : s.tool === 'ps' && s.kind.tool !== 'ps' ? [E.open(tool), ...cmds.map(code)] : [at && ['sm', 'svc', 'tm', 'disk', 'pc', 'hw'].includes(s.tool) ? E.openAt(tool, at) : E.open(tool), ...(s.tool === 'sh' ? lines.map(x => /^(sudo |df|du|ls|cat )/.test(x) ? code(x) : x) : lines), ...(cmds.length ? [s.tool === 'ps' ? cmds.map(code).join(' ') : E.orPs(cmds.map(code).join(', '))] : [])];
       out[s.id] = { title, hint, solution, was, learn, order: order || title };
     }
     return out;
@@ -28,6 +28,7 @@
     add(H.dhcp, `${d.from} ${T.sys.b.to.toLowerCase()} ${d.to}`); add(H.opts, [d.gw, d.dns1, d.dns2].filter(Boolean).join(', ')); if (!w.bare) add(H.printer, H.printerText(w.srv[w.prn.srv].name));
     if (w.size > 1) { add(H.intranet, H.intranetText); const acc = []; for (const s in w.srv) for (const k in w.srv[s].svc) if (w.srv[s].svc[k].acct) acc.push(`${w.srv[s].svc[k].acct}: ${Sys.SERVICE[k]}, ${w.srv[s].name}`); if (w.tasks) acc.push('svc-task: ' + T.sys.tool.ts[0]); add(H.svc, br(acc)); }
     add(H.security, H.securityText); if (w.vm) { add(H.hosts, H.hostsText); add(H.backup, H.backupText); } if (w.lx) { add(H.cloud, H.cloudText); add(H.linux, H.linuxText); }
+    if (L.tools.includes('hw')) { const B = T.sys.hw.book; add(B.beeps, br(T.sys.hw.codes.map(([a, b]) => `${a}: ${b}`))); add(B.mem, B.memText); add(B.power, B.powerText); add(B.card, B.cardText); add(B.disks, B.disksText); }
     return rows;
   }
   const cache = {};

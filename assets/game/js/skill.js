@@ -25,6 +25,7 @@
     gpo ou gpolink gpopath gpoforced gpoorder gpofilter gpooff gpoblock rootlink b_ous b_gpo
     prn queue driver noprinter pcspool paused prnport
     pc pcdisk hog pcsvc bitlocker rollback pcoff avoff
+    hw hwcable hwport hwmem hwram hwmore hwbtn hwp24 hwp8 hwgpu hwfan hwdust hwbat hwdisk hwdata hwpsu hwssd hwcard hbcpu hbcool hbmem hbssd hbwin
     srv svcdown svcpw volfull grow raid srvoff svcperson srvhog svclock b_name role2 dfs
     vm snapshot vmram vmvlan ha spareram vmtiny
     web fwport certold certbind
@@ -34,7 +35,7 @@
     dc repldns replink repltime timesrc subnet fsmo metadata promote b_domain
     lx lxdisk lxsvc lxperm lxcert lxport lxconf lxupd lxroot`);
   const SERVICE = { spool: 'prn', dhcp: 'ip', dns: 'dns' };      // a stopped service belongs to what no longer works
-  const TOPICS = ['cable', 'ip', 'dns', 'lan', 'fw', 'acc', 'perm', 'gpo', 'prn', 'pc', 'srv', 'vm', 'web', 'bk', 'cloud', 'sec', 'dc', 'lx'];
+  const TOPICS = ['cable', 'ip', 'dns', 'lan', 'fw', 'acc', 'perm', 'gpo', 'prn', 'pc', 'hw', 'srv', 'vm', 'web', 'bk', 'cloud', 'sec', 'dc', 'lx'];
   const topicOf = (L, s) => L.sys ? (['svcdown', 'svclock'].includes(s.k) && SERVICE[s.p.s]) || SYS[s.k] : NET[Talk.kindOf(L, s)];
 
   const two = n => String(n).padStart(2, '0'), text = d => d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), date = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -85,7 +86,7 @@
   function build(id, step, who) {
     const L = level(id), i = L ? L.steps.findIndex(s => s.id === step) : -1; if (i < 0) return null;
     if (!L.sys) return L.made && !who ? N.one(L.id, i) : null;
-    const s = L.steps[i], p = bare(s.p); if (who && !(p.u ? X.person.includes(s.k) ? A1 : [] : p.g && X.folder.includes(s.k) ? DEPT : []).includes(who)) return null; if (who) { p[p.u ? 'u' : 'g'] = who; if (s.k === 'gpofilter') p.v = who === 'HR' ? 'Sales' : 'HR'; }
+    const s = L.steps[i], p = bare(s.p); if (who && !(p.u ? X.person.includes(s.k) ? A1 : [] : p.g && X.folder.includes(s.k) ? DEPT : []).includes(who)) return null; if (p.now) p.alone = true; if (who) { p[p.u ? 'u' : 'g'] = who; if (s.k === 'gpofilter') p.v = who === 'HR' ? 'Sales' : 'HR'; }
     const own = p.u && PEOPLE[p.u] ? [p.u] : p.g ? A1.filter(u => PEOPLE[u][1] === p.g) : [], all = [...new Set([...own, ...L.pcs])], make = people => X.build('day', L.size, people.join(' '), L.tools, [[s.k, p]]);
     const bad = X.works(make(all), make(all).world()).filter(x => !x.ok).map(x => x.pc), people = [...new Set([...own.filter(u => bad.includes(u)), ...bad, ...all])].slice(0, 3);
     return make(all.filter(u => people.includes(u)));

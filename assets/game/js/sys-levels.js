@@ -5,7 +5,7 @@
    waves = new calls come in when the old ones are done, window = only a few changes allowed, silent = nobody phones, final = waves and chaos. */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Kit = node ? require('./kit.js') : root.Kit, Sys = node ? require('./sys.js') : root.Sys, { K, target } = node ? require('./sys-kinds.js') : root.Kinds, { PEOPLE, SERVICE } = Sys;
+  const node = typeof module !== 'undefined' && module.exports, Kit = node ? require('./kit.js') : root.Kit, Sys = node ? require('./sys.js') : root.Sys, { K, target } = node ? require('./sys-kinds.js') : root.Kinds, HW = node ? require('./hw.js') : root.HW, { PEOPLE, SERVICE } = Sys;
   const T1 = ['ad', 'pc', 'tm', 'svc', 'pr', 'fs', 'ev'], T2 = ['sm', 'ad', 'gp', 'dns', 'dhcp', 'fs', 'pr', 'svc', 'disk', 'tm', 'ev', 'pc', 'ca', 'ps'], T3 = [...T2, 'hv', 'bk', 'up', 'ts'], T4 = [...T3, 'cl', 'rp', 'sh'];
   const fs2 = w => { Sys.server(w, 'fs2', 'FS2', '10.0.0.21', ['files'], ['files'], { alert: true, patched: true }); w.srv.fs2.vol.D = { size: 1500, used: 640, junk: [] }; };
   const strict = { strict: true }, SIX = ['dc1', 'dc2', 'fs1', 'fs2', 'hv1', 'hv2'];
@@ -97,6 +97,21 @@
       ['promote', { m: 'dc2' }], ['dns2'], ['partner'], ['role2', { m: 'fs2', v: 'files' }], ['dfs'], ['ha', { m: 'web1' }], ['ha', { m: 'sql1' }], ['spareram'], ['bktest'], ['bkoffline']], { special: 'final', waves: [6, 6, 7, 10], setup: fs2, chaos: SIX }]
   ];
 
+  /* PC hardware: ten tickets of their own, next to the path of the 100 levels. now = a PC in pieces that nobody has switched on yet */
+  const now = { u: 'greta', now: true, ...strict };
+  const HARD = [
+    ['h1', 1, 'anna ben', ['hw', 'pc'], [['hwcable', { u: 'anna', v: 'switch' }], ['hwport', { u: 'ben' }]]],
+    ['h2', 1, 'eva david', ['hw', 'pc'], [['hwmem', { u: 'eva', n: 4 }], ['hwcable', { u: 'david', v: 'cable' }]]],
+    ['h3', 1, 'clara finn', ['hw', 'pc'], [['hwdisk', { u: 'clara' }], ['hwbtn', { u: 'finn' }]]],
+    ['h4', 1, 'david greta', ['hw', 'pc', 'ev'], [['hwdust', { u: 'david' }], ['hwfan', { u: 'greta' }]]],
+    ['h5', 1, 'henry anna ben', ['hw', 'pc', 'ev'], [['hwbat', { u: 'henry' }], ['hwp8', { u: 'anna' }], ['hwgpu', { u: 'ben', v: 'power' }]]],
+    ['h6', 1, 'clara david eva', ['hw', 'pc'], [['hwmore', { u: 'clara' }], ['hwcard', { u: 'david' }], ['hwdata', { u: 'eva' }]]],
+    ['h7', 1, 'anna ben clara', ['hw', 'pc', 'tm', 'ev'], [['hwram', { u: 'anna', n: 2 }], ['hwpsu', { u: 'ben' }], ['hog', { u: 'clara' }]]],
+    ['h8', 1, 'clara ben eva david', ['hw', 'pc', 'tm', 'ev'], [['hwssd', { u: 'clara' }], ['hwgpu', { u: 'ben', v: 'seat' }], ['hwmem', { u: 'eva', n: 2 }], ['pcdisk', { u: 'david' }]]],
+    ['h9', 1, 'anna ben clara david eva', ['hw', 'pc', 'ad', 'tm', 'ev'], [['hwpsu', { u: 'anna' }], ['hwp8', { u: 'ben' }], ['hwgpu', { u: 'ben', v: 'seat' }], ['hwport', { u: 'clara' }], ['bitlocker', { u: 'david' }], ['hwbat', { u: 'eva' }]]],
+    ['h10', 1, 'greta henry', ['hw', 'pc'], [['hbcpu', now], ['hbcool', now], ['hbmem', now], ['hbssd', now], ['hwp24', now], ['hwp8', now], ['hwbtn', now], ['hbwin', now]]]
+  ];
+
   /* The level in which a domain is built starts with a new server, a file server and four PCs. No domain, no users, no policies */
   function empty(w) {
     w.srv.dc1 = { name: 'WIN-7K2M9QD', ip: '', auto: true, on: true, joined: false, roles: [], svc: {}, vol: w.srv.dc1.vol, dns1: '', fw: true, web: false, smb1: false, rdp: 'admins', skew: 0 };
@@ -150,6 +165,8 @@
   /* ===== Random tickets: faults that don't get in each other's way. The same seed gives the same ticket ===== */
   const A1 = ['anna', 'ben', 'clara', 'david', 'eva', 'finn', 'greta', 'henry'], dep = u => PEOPLE[u][1];
   const person = ['pcoff', 'unplugged', 'hours', 'locked', 'badpw', 'disabled', 'expired', 'nogroup', 'ou', 'deleted', 'compoff', 'pcdisk', 'hog', 'pcsvc', 'trust', 'pcclock', 'pcdns', 'bitlocker', 'rollback', 'wipe', 'ntfsdeny'], folder = ['sharegone', 'sharero', 'ntfsmiss', 'lost', 'gpolink', 'gpooff', 'gpofilter', 'gpopath', 'gpoorder', 'nested'];
+  /* Hardware faults for the random tickets of level 1. They only come with the numbers from 10000: a ticket that somebody started before must stay as it was */
+  const HARDWARE = [['hwcable', { v: 'cable' }], ['hwcable', { v: 'switch' }], ['hwport'], ['hwmem', { n: 2 }], ['hwmem', { n: 4 }], ['hwram', { n: 4 }], ['hwbtn'], ['hwp8'], ['hwgpu', { v: 'power' }], ['hwgpu', { v: 'seat' }], ['hwfan'], ['hwdust'], ['hwbat'], ['hwdisk'], ['hwpsu'], ['hwssd']].map(([k, p]) => [k, 'person', p]);
   const POOL = [
     [...person.map(k => [k, 'person']), ...folder.map(k => [k, 'folder']), ['queue', 'print'], ['paused', 'print'], ['driver', 'print'], ['svcdown', 'print', { m: 'fs1', s: 'spool' }], ['noprinter', 'print'], ['prnport', 'print'], ['srvhog', 'fs', { m: 'fs1' }], ['guest', 'guest'], ['officeoff', 'audit'], ['lockout', 'audit', { v: '2' }], ['nofwd', 'net'], ['gwopt', 'net'], ['dhcpfull', 'dhcp'], ['dhcpauth', 'dhcp'], ['svcdown', 'dhcp', { m: 'dc1', s: 'dhcp' }], ['dhcpdns', 'dhcp'], ['wrongrec', 'fs', { v: 'fs1', n: 77 }], ['volfull', 'fs', { m: 'fs1', d: 'D' }], ['svcdown', 'fs', { m: 'fs1', s: 'files' }], ['srvoff', 'fs', { m: 'fs1' }], ['stale', 'paul', { u: 'paul' }], ['everyone', 'audit', { g: 'IT' }]],
     [['srvhog', 'web', { m: 'web1' }], ['svclock', 'web', { m: 'web1', s: 'iis' }], ['svclock', 'sql', { m: 'sql1', s: 'sql' }], ['vmtiny', 'sql', { m: 'sql1' }], ['bkoff', 'bk'], ['krbtgt', 'krb'], ['norec', 'web', { v: 'intranet' }], ['wrongrec', 'web', { v: 'intranet', n: 44 }], ['svcpw', 'web', { m: 'web1', s: 'iis' }], ['certbind', 'web'], ['fwport', 'web', { m: 'web1' }], ['volfull', 'web', { m: 'web1', d: 'C' }], ['svcdown', 'sql', { m: 'sql1', s: 'sql' }], ['grow', 'sql', { m: 'sql1', d: 'D' }], ['srvoff', 'sql', { m: 'sql1' }], ['vmvlan', 'sql', { m: 'sql1' }], ['snapshot', 'hv', { m: 'test1', ...strict }], ['raid', 'raid', { m: 'fs1', n: 1 }], ['bkoffline', 'bk'], ['bktest', 'bk'], ['bksrc', 'bk', { m: 'sql1' }], ['taskoff', 'ts', { v: 'cleanup' }], ['smb1', 'audit', { m: 'fs1' }], ['macro', 'audit'], ['laps', 'audit'], ['adminuser', 'paul', { u: 'paul' }]],
@@ -157,10 +174,10 @@
   ];
   function random(seed, grade) {
     let s = seed >>> 0 || 1; const rnd = n => { s = (s * 1664525 + 1013904223) >>> 0; return Math.floor(s / 4294967296 * n); };
-    const size = [1, 3, 4][grade], count = [3, 5, 8][grade], pool = POOL.slice(0, grade + 1).flat().filter(([k]) => size > 1 || !['pcsvc'].includes(k)), taken = new Set(), faults = [], people = new Set(size > 3 ? ['cust', 'ida'] : []);
+    const size = [1, 3, 4][grade], count = [3, 5, 8][grade], hard = seed >= 10000, pool = [...POOL.slice(0, grade + 1).flat(), ...(hard ? HARDWARE : [])].filter(([k]) => size > 1 || !['pcsvc'].includes(k)), taken = new Set(), faults = [], people = new Set(size > 3 ? ['cust', 'ida'] : []);
     for (let i = 0; i < 400 && faults.length < count; i++) {
       const [k, key, fixed] = pool[rnd(pool.length)]; let p = { ...fixed }, keys = [key];
-      if (key === 'person') { const u = A1[rnd(A1.length)]; p = { u }; keys = ['p:' + u, 'g:' + dep(u)]; }
+      if (key === 'person') { const u = A1[rnd(A1.length)]; p = { u, ...fixed }; keys = ['p:' + u, 'g:' + dep(u)]; }
       if (key === 'folder') { const g = ['Sales', 'Accounts', 'Support', 'HR'][rnd(4)]; p = { g, ...(k === 'gpofilter' ? { v: g === 'HR' ? 'Sales' : 'HR' } : {}) }; keys = ['g:' + g]; people.add(A1.find(u => dep(u) === g)); }
       if (keys.some(x => taken.has(x)) || faults.some(f => f[0] === k)) continue;
       keys.forEach(x => taken.add(x)); if (p.u && A1.includes(p.u)) people.add(p.u); faults.push([k, p]);
@@ -168,10 +185,11 @@
     // first room on the host, then the servers, then everything that runs on them
     const first = f => ({ snapshot: 0, srvoff: 1 })[f[0]] ?? 2; faults.sort((a, b) => first(a) - first(b));
     for (const u of A1) if (people.size < 3) people.add(u);
-    const L = build('rnd', size, [...people].join(' '), [T1.concat('gp', 'dns', 'dhcp', 'sm', 'disk'), T3, T4][grade], faults); Object.assign(L, { seed, grade: 'rnd', rank: grade }); return L;
+    const L = build('rnd', size, [...people].join(' '), [T1.concat('gp', 'dns', 'dhcp', 'sm', 'disk'), T3, T4][grade].concat(hard ? 'hw' : []), faults); Object.assign(L, { seed, grade: 'rnd', rank: grade }); return L;
   }
 
-  const SysLevels = { list: LEVELS.map(x => build(...x)), build, solved, works, gaps, chaos, call, random, facts, person, folder };
+  const hard = HARD.map(x => Object.assign(build(...x), { grade: 'hw' })); hard.forEach((l, i) => { l.pcn = i + 1; });
+  const SysLevels = { list: [...LEVELS.map(x => build(...x)), ...hard], hard, build, solved, works, gaps, chaos, call, random, facts, person: [...person, ...Object.keys(HW.FAULT).filter(k => k.startsWith('hw'))], folder };
   Kit.levels.push(...SysLevels.list);
   if (node) module.exports = SysLevels; else root.SysLevels = SysLevels;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

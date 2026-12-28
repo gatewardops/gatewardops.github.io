@@ -4,7 +4,7 @@
   const node = typeof module !== 'undefined' && module.exports, T = node ? require('./talk-texts.js') : root.Texts;
   T.en.skill = {
     head: 'What you’re good at, and what needs practice', sub: 'Counted from your last 12 faults of every topic. Solved without help counts fully, with a hint half, with the solution not at all.',
-    topic: { cable: 'Cables and sockets', ip: 'IP addresses, DHCP', dns: 'Names, DNS', lan: 'Switch, VLAN, Wi-Fi', fw: 'Firewall, internet, VPN', acc: 'Accounts and sign-in', perm: 'Folders and permissions', gpo: 'Group Policy', prn: 'Printing', pc: 'Trouble on the PC', srv: 'Servers and services', vm: 'Virtual servers', web: 'Websites and certificates', bk: 'Backup and tasks', cloud: 'Microsoft 365 and email', sec: 'Security', dc: 'Domain controllers', lx: 'Linux' },
+    topic: { cable: 'Cables and sockets', ip: 'IP addresses, DHCP', dns: 'Names, DNS', lan: 'Switch, VLAN, Wi-Fi', fw: 'Firewall, internet, VPN', acc: 'Accounts and sign-in', perm: 'Folders and permissions', gpo: 'Group Policy', prn: 'Printing', pc: 'Trouble on the PC', hw: 'PC hardware', srv: 'Servers and services', vm: 'Virtual servers', web: 'Websites and certificates', bk: 'Backup and tasks', cloud: 'Microsoft 365 and email', sec: 'Security', dc: 'Domain controllers', lx: 'Linux' },
     percent: n => n + '%', practise: 'Practise', all: n => `Show all ${n} topics`, less: 'Only the weakest',
     today: 'Today for you', and: 'and', number: ['', 'One short ticket', 'Two short tickets', 'Three short tickets'],
     about: (n, t) => `${n}, only about ${t}.`, good: t => `Nothing is weak right now. A few short tickets to stay in practice: ${t}.`, start: 'Start practice', at: (i, n, t) => `Ticket ${i} of ${n}, about ${t}.`, on: 'Go on with the practice',
@@ -17,7 +17,7 @@
   };
   T.de.skill = {
     head: 'Was Sie gut können und was Übung braucht', sub: 'Gezählt aus Ihren letzten 12 Fehlern je Thema. Ohne Hilfe gelöst zählt ganz, mit Tipp halb, mit Lösung gar nicht.',
-    topic: { cable: 'Kabel und Dosen', ip: 'IP-Adressen, DHCP', dns: 'Namen, DNS', lan: 'Switch, VLAN, WLAN', fw: 'Firewall, Internet, VPN', acc: 'Konten und Anmeldung', perm: 'Ordner und Rechte', gpo: 'Gruppenrichtlinien', prn: 'Drucken', pc: 'Ärger am PC', srv: 'Server und Dienste', vm: 'Virtuelle Server', web: 'Websites und Zertifikate', bk: 'Sicherung und Aufgaben', cloud: 'Microsoft 365 und E-Mail', sec: 'Sicherheit', dc: 'Domänencontroller', lx: 'Linux' },
+    topic: { cable: 'Kabel und Dosen', ip: 'IP-Adressen, DHCP', dns: 'Namen, DNS', lan: 'Switch, VLAN, WLAN', fw: 'Firewall, Internet, VPN', acc: 'Konten und Anmeldung', perm: 'Ordner und Rechte', gpo: 'Gruppenrichtlinien', prn: 'Drucken', pc: 'Ärger am PC', hw: 'PC-Hardware', srv: 'Server und Dienste', vm: 'Virtuelle Server', web: 'Websites und Zertifikate', bk: 'Sicherung und Aufgaben', cloud: 'Microsoft 365 und E-Mail', sec: 'Sicherheit', dc: 'Domänencontroller', lx: 'Linux' },
     percent: n => n + ' %', practise: 'Üben', all: n => `Alle ${n} Themen zeigen`, less: 'Nur die schwächsten',
     today: 'Heute für Sie', and: 'und', number: ['', 'Ein kurzes Ticket', 'Zwei kurze Tickets', 'Drei kurze Tickets'],
     about: (n, t) => `${n}, nur zu ${t}.`, good: t => `Im Moment ist nichts schwach. Ein paar kurze Tickets, um in Übung zu bleiben: ${t}.`, start: 'Übung starten', at: (i, n, t) => `Ticket ${i} von ${n} zu ${t}.`, on: 'Übung fortsetzen',

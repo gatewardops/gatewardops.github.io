@@ -3,7 +3,7 @@
    Everything is worked out from the state on each call, so every correct repair works. ops = everything an administrator can do. */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net;
+  const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net, HW = node ? require('./hw.js') : root.HW;
   const DOM = 'corp.internal', GW = '10.0.0.1', PRN = '10.0.0.70', PUBLIC = ['8.8.8.8', '1.1.1.1', '9.9.9.9'], RIGHTS = ['none', 'read', 'modify', 'full'], MB = 1024;
   /* login: [name, department]. All people are invented */
   const PEOPLE = {
@@ -118,7 +118,7 @@
     const [kind, arg] = need.split(':'), no = (stage, code, at) => ({ ok: false, need, stage, code, at }), yes = at => ({ ok: true, need, stage: 8, at });
     if (kind === 'shop') return shop(w, no, yes);
     const pc = w.pcs[u], U = w.users[u];
-    if (!pc.on) return no(1, 'pcoff'); if (pc.lock) return no(1, 'bitlocker'); if (pc.virus) return no(1, 'virus');
+    const inside = pc.hw ? HW.look(pc).code : pc.on ? '' : 'pcoff'; if (inside) return no(1, inside); if (pc.lock) return no(1, 'bitlocker'); if (pc.virus) return no(1, 'virus');
     if (free(pc.vol.C) < 1) return no(1, 'pcdisk'); if (pc.hog) return no(1, 'hog'); if (pc.bad) return no(1, 'badupdate'); if (!pc.svc.net.on) return no(1, 'pcsvc');
     if (pc.cut) return no(2, 'cut');
     if (!pc.ip) { const d = dhcp(w); if (d !== 'ok') return no(2, d, 'dhcp'); }
@@ -175,7 +175,7 @@
       const U = w.users[u]; if (U.deleted || !U.on) continue;
       for (const s in w.shares) out[`access|${u}|${s}`] = access(w, u, s).right;
       out['admin|' + u] = allGroups(w, u).has('Domain Admins') ? 1 : 0; out['forever|' + u] = U.forever ? 1 : 0; if (w.scope && !U.service) out['mfa|' + u] = U.mfa ? 0 : 1;
-      if (w.pcs[u]) { const R = rsop(w, u), v = k => R[k] ? R[k][0] : ''; out['macro|' + u] = v('macro') === 'block' ? 0 : 1; out['laps|' + u] = v('laps') === 'on' ? 0 : 1; out['pwlen|' + u] = Math.max(0, 12 - (+v('pwlen') || 0)); }
+      if (w.pcs[u]) { const R = rsop(w, u), v = k => R[k] ? R[k][0] : ''; out['macro|' + u] = v('macro') === 'block' ? 0 : 1; out['laps|' + u] = v('laps') === 'on' ? 0 : 1; out['pwlen|' + u] = Math.max(0, 12 - (+v('pwlen') || 0)); const h = w.pcs[u].hw; out['hwmem|' + u] = HW.missing(w.pcs[u]) ? 1 : 0; out['hwbat|' + u] = h && !h.bat ? 1 : 0; }
     }
     for (const s in w.srv) { const x = w.srv[s]; if (x.gone) continue; out['fw|' + s] = x.fw ? 0 : 1; out['smb1|' + s] = x.smb1 ? 1 : 0; out['rdp|' + s] = x.rdp === 'admins' ? 0 : 1; }
     out['legacy|'] = w.legacy ? 1 : 0;
@@ -212,6 +212,7 @@
       if (pc.hog) add('warn', 'Monitoring', 0, 'hog', pc.hog); if (pc.bad) add('err', 'Application Error', 1000, 'badupdate', ''); if (pc.virus) add('warn', 'Windows Defender', 1116, 'virus', ''); if (!pc.svc.av.on) add('info', 'Windows Defender', 5001, 'avoff', '');
       for (const k of ['net', 'spool']) if (!pc.svc[k].on) add('info', 'Service Control Manager', 7036, 'svcoff', SERVICE[k]); if (pc.dns && PUBLIC.includes(pc.dns)) add('err', 'NETLOGON', 5719, 'nodcfound', pc.dns);
       if (dhcp(w) !== 'ok' && !pc.ip) add('err', 'Dhcp-Client', 1001, 'noaddress', '');
+      const c = pc.hw && HW.look(pc).code; if (c === 'hwslow') add('err', 'disk', 7, 'hwdisk', ''); if (c === 'hwblue') add('err', 'BugCheck', 1001, 'hwcrash', ''); if (c === 'hwblue' || c === 'hwhot') add('crit', 'Kernel-Power', 41, 'hwpower', '');
     }
     return out;
   }
@@ -228,7 +229,7 @@
     create(w, u, ou) { if (!w.dom) return 'nodom'; if (!runs(w, w.holder, 'ntds')) return 'norid'; if (w.users[u]) return 'exists'; if (!w.ou[ou]) return 'noou'; w.users[u] = user(u, { ou, groups: [], last: 0 }); w.hr = w.hr.filter(x => x !== u); },
     remove(w, u) { if (u === 'adm-it') return 'lastadmin'; U(w, u).deleted = true; }, revive(w, u) { U(w, u).deleted = false; },
     group(w, g) { g = String(g || '').trim(); if (!g || w.groups[g]) return 'exists'; w.groups[g] = { in: [] }; }, unit(w, n) { n = String(n || '').trim(); if (!n || w.ou[n]) return 'exists'; w.ou[n] = { up: 'root', block: false, links: [] }; }, delegate(w) { w.deleg = true; },
-    compon(w, p) { w.pcs[p].acct = true; }, hours(w, u) { U(w, u).hours = ''; }, archive(w, u) { U(w, u).mbox = ''; }, krbtgt(w) { w.krb = Math.min(2, w.krb + 1); }, wake(w, p) { w.pcs[p].on = true; },
+    compon(w, p) { w.pcs[p].acct = true; }, hours(w, u) { U(w, u).hours = ''; }, archive(w, u) { U(w, u).mbox = ''; }, krbtgt(w) { w.krb = Math.min(2, w.krb + 1); }, wake(w, p) { const pc = w.pcs[p]; if (pc.hw && pc.hw.pulled) return 'hwwake'; pc.on = true; if (pc.hw) pc.hw.good = HW.parts(pc.hw); },
     // a PC, by remote help
     rejoin(w, p) { const pc = w.pcs[p], d = resolver(w, pc); if (!w.dom || d.code || pc.cut) return 'nodomfound'; if (Math.abs(pc.skew) > 5) return 'clockfirst'; pc.joined = pc.trust = true; },
     sync(w, p) { w.pcs[p].skew = 0; }, autodns(w, p) { w.pcs[p].dns = ''; }, rollback(w, p) { w.pcs[p].bad = false; }, cut(w, p) { w.pcs[p].cut = true; }, plug(w, p) { w.pcs[p].cut = false; },
@@ -300,6 +301,10 @@
     w.shares[next].enc = true; return next;
   }
 
-  const Sys = { DOM, GW, PRN, PUBLIC, PEOPLE, DEPTS, RIGHTS, SERVICE, company, server, user, seat, share, link, clone, first, free, up, runs, isDc, dcs, room, dhcp, split, allGroups, rsop, access, goodCert, reach, needs, chain, posture, excess, events, ops, set, tick, load, vms, badAccount, byName, byIp };
+  Object.assign(ops, HW.ops);
+  /* Does a PC answer over the network? */
+  const awake = (w, u) => HW.running(w.pcs[u]);
+
+  const Sys = { DOM, GW, PRN, PUBLIC, PEOPLE, DEPTS, RIGHTS, SERVICE, company, server, user, seat, share, link, clone, first, free, up, runs, isDc, dcs, room, dhcp, split, allGroups, rsop, access, goodCert, reach, needs, chain, posture, excess, events, awake, ops, set, tick, load, vms, badAccount, byName, byIp };
   if (node) module.exports = Sys; else root.Sys = Sys;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

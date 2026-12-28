@@ -3,7 +3,7 @@
    data-ui opens something inside a tool. o = { t: texts, w: world, L: level, ui: what is open } */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, { free, up, SERVICE, PEOPLE, RIGHTS } = Sys;
+  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, HW = node ? require('./hw.js') : root.HW, View = node ? require('./hw-view.js') : root.HwView, { free, up, SERVICE, PEOPLE, RIGHTS } = Sys;
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), read = (w, path) => path.split('|').reduce((x, k) => x && x[k], w);
   let B, E, w, ui, L, S;
   /* ----- parts ----- */
@@ -24,6 +24,8 @@
   /* Which machine a tool looks at */
   function machine(list) { const m = list.includes(ui.m) ? ui.m : list[0]; return [m, `<label class="f"><span>${B.machine}</span><select data-go="m">${opts(list.map(x => [x, label(x)]), m)}</select></label>`]; }
   const bar = (used, size, unit) => { const p = Math.min(100, Math.round(used / size * 100)); return `<div class="meter${p >= 95 ? ' high' : ''}"><i style="width:${p}%"></i></div><small>${B.used(used, size)} ${unit || 'GB'}</small>`; };
+  /* A PC whose hardware doesn't let it start answers no tool. (A PC that is only switched off keeps its old view) */
+  const dead = m => !!w.pcs[m] && !!w.pcs[m].hw && !Sys.awake(w, m);
   const nodom = () => note(B.nodom, 'bad'), title = u => esc(w.users[u].name), names = () => Object.keys(w.users), groups = () => Object.keys(w.groups).map(g => [g, g]), hosts = () => servers(s => s.roles.includes('hv'));
 
   /* ----- the tools ----- */
@@ -104,7 +106,7 @@
         (files.length > 1 || w.size > 3 ? sec(B.dfs, facts([[B.copy, s.also ? w.srv[s.also].name : B.none]]) + pick(B.dfsall, 'dfsall', servers(x => x !== w.srv[s.srv]).filter(x => x.startsWith('fs')).map(x => [x, w.srv[x].name])), B.dfsSub) : '') + make);
     },
     svc() {
-      const [m, choose] = machine([...servers(), ...pcs()]), b = box(m), keys = Object.keys(b.svc), off = w.srv[m] && !up(w, m);
+      const [m, choose] = machine([...servers(), ...pcs()]), b = box(m), keys = Object.keys(b.svc), off = w.srv[m] ? !up(w, m) : dead(m);
       return choose + (off ? note(B.noconnect, 'bad') : lines(keys.map(k => { const s = b.svc[k], id = `${m}|${k}`; return `<li class="sv"><span><b>${SERVICE[k]}</b></span>${good(s.on, B.running, B.stopped)}<span class="btns">${s.on ? btn(B.stop, `stop|${id}`) : btn(B.start, `start|${id}`, 'main')}${pick(B.starttype, `mode|${id}`, [['auto', B.auto], ['manual', B.manual], ['off', B.svcoff]], s.off ? 'off' : s.auto ? 'auto' : 'manual', true)}</span>` + (s.acct ? `<span class="acct">${pick(B.logon, `svcuser|${id}`, [...new Set([s.acct, ...names().filter(u => w.users[u].service)])].map(u => [u, u]), s.acct)}${btn(B.svcpw, `svcpw|${id}`)}</span>` : '') + '</li>'; })) + (keys.length ? '' : note(B.nosvc)));
     },
     disk() {
@@ -115,18 +117,19 @@
     },
     tm() {
       const [m, choose] = machine([...pcs(), ...servers()]), b = box(m);
-      if (w.srv[m] && !up(w, m)) return choose + note(B.noconnect, 'bad');
+      if (w.srv[m] ? !up(w, m) : dead(m)) return choose + note(B.noconnect, 'bad');
       const list = [['System', 2, 4], ['explorer.exe', 1, 6], ['svchost.exe', 2, 9], ['MsMpEng.exe', 3, 8], ...(w.pcs[m] ? [['outlook.exe', 2, 11], ['chrome.exe', 4, 14]] : [['lsass.exe', 1, 5]])]; if (b.hog) list.splice(3, 0, [b.hog, 88, 34]);
       const sum = n => Math.min(100, list.reduce((s, x) => s + x[n], 0));
       return choose + facts([['CPU', good(sum(1) < 90, sum(1) + ' %', sum(1) + ' %')], ['RAM', sum(2) + ' %']]) + `<table class="plain-t"><tr><th>${B.process}</th><th>CPU</th><th>RAM</th><th></th></tr>${list.map(p => `<tr><td>${esc(p[0])}</td><td>${p[1]} %</td><td>${p[2]} %</td><td>${btn(B.endtask, `kill|${m}|${p[0]}`)}</td></tr>`).join('')}</table>`;
     },
     ev() {
-      const [m, choose] = machine([...servers(), ...pcs()]), list = Sys.events(w, m);
+      const [m, choose] = machine([...servers(), ...pcs()]), list = Sys.events(w, m); if (dead(m)) return choose + note(B.noconnect, 'bad');
       return choose + (list.length ? `<ol class="events">${list.map(e => `<li class="${e.l}"><b>${e.src === 'Security' ? B.audit[e.id === 4771 ? 'bad' : 'ok'] : B.lvl[e.l]}</b><span>${esc(e.src)}${e.id ? `, ${B.eventid} ${e.id}` : ''}</span><p>${esc(E.ev[e.key](e.a))}</p></li>`).join('')}</ol>` : note(B.noevents, 'ok'));
     },
     pc() {
       const [m, choose] = machine(pcs()), p = w.pcs[m], v = p.vol.C;
       const screen = !p.on ? B.scrOff : p.lock ? B.scrLock(p.lock.id) : p.virus ? B.scrVirus : p.bad ? B.scrBad : p.hog ? B.scrSlow : free(v) < 1 ? B.scrFull : !p.trust && p.joined ? B.scrTrust : B.scrOk;
+      if (p.on && dead(m)) return choose + facts([[B.screen, E.hw.see[HW.look(p).code]]]) + note(B.noconnect, 'bad') + `<p class="dim">${E.hw.gothere}</p>`;
       if (!p.on) return choose + facts([[B.screen, screen]]) + row(btn(B.wake, 'wake|' + m, 'main')) + `<p class="dim">${B.wakeSub}</p>`;
       return choose + facts([[B.screen, screen], [B.domain, p.joined ? Sys.DOM : B.nodomain], [B.clock, p.skew ? `<b class="shut">${B.skew(p.skew)}</b>` : B.clockok], [B.dns1, p.dns || B.byDhcp], p.cut && [B.cable, `<b class="shut">${B.cutoff}</b>`]]) +
         sec(B.connection, `<div class="fs">${inp(B.dnsfix, `pcs|${m}|dns`)}</div>` + row(btn(B.autodns, 'autodns|' + m), btn(B.synctime, 'sync|' + m), p.cut ? btn(B.replug, 'plug|' + m, 'main') : btn(B.unplug, 'cut|' + m))) + sec(B.domain, row(btn(p.joined ? B.repair : B.joindom, 'rejoin|' + m)), B.domainSub) +
@@ -170,9 +173,30 @@
       return list.map(s => sec(w.srv[s].name, facts([[B.state, good(up(w, s), B.on, B.noanswer)], [B.fsmo, w.holder === s ? B.yes : B.no], [B.clock, w.srv[s].skew ? `<b class="shut">${B.skew(w.srv[s].skew)}</b>` : B.clockok]]) + row(w.srv[s].skew ? btn(B.synctime, 'dctime|' + s) : '', w.holder === s ? '' : btn(B.seize, 'seize|' + s), btn(B.metadata, 'metadata|' + s)))).join('') +
         sec(B.replication, note(list.length < 2 ? B.onedc : r ? B.repl[r] : B.replok, r || list.length < 2 ? 'bad' : 'ok') + facts([[B.sitelink, good(w.repl !== false, B.on, B.off)]]) + (w.repl === false ? row(btn(B.replon, 'replon', 'main')) : '')) + sec(B.timesrc, facts([[B.source, w.time === 'ntp' ? B.ntp : `<b class="shut">${B.cmos}</b>`]]) + (w.time === 'ntp' ? '' : row(btn(B.setntp, 'ntp', 'main'))), B.timeSub) +
         sec(B.sites, facts([['10.0.0.0/24', B.hq], ['10.0.1.0/24', w.sites.branch ? B.branch : `<b class="shut">${B.nosite}</b>`]]) + (w.sites.branch ? '' : row(btn(B.addsubnet, 'subnet', 'main'))));
+    },
+    /* The technician stands in front of the PC: first safety, then the parts. While the case is closed, only some of them can be seen */
+    hw() {
+      const H = E.hw, [m, choose] = machine(L.pcs.some(u => w.pcs[u]) ? L.pcs.filter(u => w.pcs[u]) : pcs()), pc = w.pcs[m], h = HW.of(pc), c = HW.look(pc), runs = HW.running(pc), op = (...x) => 'hw' + x[0] + ['', m, ...x.slice(1)].join('|');
+      const parts = h.open ? Object.keys(H.part) : ['power', 'screen', 'mem', 'disk', ...(h.time ? [] : ['bat'])], now = parts.includes(ui.part) ? ui.part : 'power', fix = (ok, label, ...x) => ok ? '' : btn(label, op(...x), 'main');
+      const step = (done, label, name) => `<li>${done ? `<p class="chk on"><i>✓</i>${label}</p>` : `<button type="button" class="chk" data-op="${op(name)}"><i></i>${label}</button>`}</li>`, tested = /^mem/.test(h.test) ? note(H[h.test], h.test === 'memok' ? 'ok' : 'bad') : '';
+      const PART = {
+        power: () => lines([li(H.cable, good(!h.pulled && !h.loose, H.in, h.pulled ? H.out : H.loose), fix(!h.loose, H.push, 'push')), li(H.switch, good(h.sw, 'I', '0'), btn(h.sw ? H.to0 : H.to1, op('switch'), h.sw ? '' : 'main')), h.open ? li(H.tester, /^psu/.test(h.test) ? good(h.test === 'psuok', H.psuok, H.psubad) : '', btn(H.measure, op('volt'))) : '']) + (h.open ? row(btn(H.newpsu, op('new', 'psu'))) : ''),
+        screen: () => lines([li(H.part.screen, `<b>${h.port === 'card' ? H.atcard : H.atboard}</b>`, h.port === 'card' ? btn(H.toboard, op('port', 'board')) : btn(H.tocard, op('port', 'card')))]),
+        board: () => lines(['p24', 'p8', 'btn'].map(k => li(H[k], good(h[k], H.in, H.loose), fix(h[k], H.plug, 'plug', k)))),
+        cpu: () => !h.cpu ? note(H.nocpu) + row(btn(H.putcpu, op('cpu'), 'main')) : note(H.cpuin) + lines(h.cool ? [li(H.cooler, `<b>${H.mounted}</b>`), li(H.fan, good(h.fan, H.in, H.loose), fix(h.fan, H.plug, 'plug', 'fan')), li(H.cooling, good(!h.dust, H.clean, H.dusty), fix(!h.dust, H.blow, 'clean')), runs ? li(H.temp, good(!h.dust, '46 °C', '98 °C')) : ''] : [li(H.paste, `<b>${h.paste ? H.pasted : H.none}</b>`, h.paste ? '' : btn(H.putpaste, op('paste'))), li(H.cooler, `<b>${H.nocooler}</b>`, btn(H.putcool, op('cool')))]),
+        mem: () => (h.open ? lines(h.mem.map((x, i) => li(`${H.slot(i + 1)}: ${x ? H.stick(x.id, x.gb) : H.empty}`, x ? good(x.seat, H.seated, H.high) : '', ...(x ? [fix(x.seat, H.pushin, 'seat', 'mem', i), btn(H.take, op('take', i))] : [pick(`${H.put}, ${H.slot(i + 1)}`, op('put', i), [...h.tray.map(t => [t.id, H.table(t.id)]), ...Object.entries(H.fresh)], undefined, true)])))) + (h.tray.length ? `<p class="dim">${H.ontable(h.tray.map(t => H.stick(t.id, t.gb)))}</p>` : '') : '') +
+          (runs ? facts([[H.total, HW.total(h) + ' GB'], [H.pair, HW.parts(h).pair ? H.side : H.single]]) + row(btn(H.testmem, op('memtest'))) + tested : ''),
+        gpu: () => !h.gpu ? note(H.nocard) + row(btn(H.newcard, op('new', 'gpu'))) : lines([li(H.card, good(h.gpu.seat, H.seated, H.high), fix(h.gpu.seat, H.pushin, 'seat', 'gpu')), li(H.cardpower, good(h.gpu.power, H.in, H.loose), fix(h.gpu.power, H.plug, 'plug', 'gpu'))]),
+        disk: () => (!h.ssd ? note(H.nossd) : lines([h.open ? li(H.ssd, h.ssd.state === 'empty' && h.ssd.seat ? `<b>${H.blank}</b>` : good(h.ssd.seat, H.seated, H.up), fix(h.ssd.seat, H.screw, 'seat', 'ssd')) : '', runs ? li(H.health, good(h.ssd.state === 'ok', H.fine, H.worn), h.saved ? '' : btn(H.copy, op('copy'))) : '', h.hdd && h.open ? li(H.hdd, good(h.hdd.data, H.in, H.loose), fix(h.hdd.data, H.plug, 'plug', 'data')) : ''])) +
+          (h.saved ? note(H.saved, 'ok') : '') + (c.code === 'hwnodisk' && h.ssd && h.ssd.seat ? row(btn(H.image, op('image'), 'main')) : '') + (h.open ? row(btn(H.newssd, op('new', 'ssd'))) : !runs ? note(H.see[c.code]) : ''),
+        bat: () => lines([h.open ? li(H.cell, good(h.bat, H.cellok, H.cellbad), btn(H.newcell, op('new', 'bat'), h.bat ? '' : 'main')) : '', li(H.clock, good(h.time, H.right, H.wrong), h.time ? '' : btn(H.setclock, op('clock'), 'main'))])
+      };
+      return `<div class="hw">${choose}<div class="hwpic">${View.draw(pc, now, H)}</div><div class="hwr"><div class="hwstate">` + facts([[H.screen, H.see[c.code]], pc.on && [H.hear, c.beep ? H.beep[c.beep] : c.fans ? H.turning : H.silent], h.open && [H.lamp, c.lamp ? `<b class="shut">${H.lamps[c.lamp]}</b>` : H.none], h.open && [H.light, c.board ? H.on : H.dark]]) + (h.pulled || !pc.on || c.code === 'hwdead' ? row(btn(H.start, op('start'), 'main')) : '') +
+        `</div>${sec(H.safety, `<ul class="safe">${step(h.pulled, H.off, 'off')}${step(h.earth, H.earth, 'earth')}${step(h.open, H.open, 'open')}</ul>`)}${sec(H.choose, `<div class="chips">${parts.map(p => nav(H.part[p], 'part|' + p, p === now)).join('')}</div><div class="onepart">${PART[now]()}</div>`, h.open ? '' : H.openfirst)}` +
+        sec(H.manual, facts(H.codes), H.manualSub) + '</div></div>';
     }
   };
-  const ICON = { sm: 'M4 4h16v6H4zM4 14h16v6H4zM7 7h.1M7 17h.1', ad: 'M12 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5 20a7 7 0 0 1 14 0', gp: 'M5 4h14v16H5zM8 9l1.500 1.500L12 8M8 15l1.500 1.500L12 14M14 9h3M14 15h3', dns: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', dhcp: 'M4 7h16v10H4zM8 10v4M12 10v4M16 10v4', fs: 'M3 6h7l2 2h9v11H3z', pr: 'M6 9V4h12v5M4 9h16v8H4zM7 14h10v6H7z', svc: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v3M12 18v3M3 12h3M18 12h3', disk: 'M4 6c0-3 16-3 16 0v12c0 3-16 3-16 0zM4 6c0 3 16 3 16 0M4 12c0 3 16 3 16 0', tm: 'M3 12h4l3-7 4 14 3-7h4', ev: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', pc: 'M3 5h18v11H3zM9 20h6M12 16v4', ca: 'M12 3l7 3v6c0 5-4 8-7 9-3-1-7-4-7-9V6z', ps: 'M3 5h18v14H3zM7 9l3 3-3 3M12 15h5', hv: 'M3 4h12v9H3zM9 11h12v9H9z', bk: 'M4 12a8 8 0 1 0 3-6M4 4v4h4M12 8v4l3 2', up: 'M12 20V8M7 12l5-5 5 5M5 4h14', ts: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', cl: 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.500 4.500 0 0 0 1 9z', rp: 'M4 5h6v6H4zM14 13h6v6h-6zM12 7h5v4M12 17H7v-4', sh: 'M3 5h18v14H3zM7 15h4M7 9l2 2-2 2' };
+  const ICON = { sm: 'M4 4h16v6H4zM4 14h16v6H4zM7 7h.1M7 17h.1', ad: 'M12 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5 20a7 7 0 0 1 14 0', gp: 'M5 4h14v16H5zM8 9l1.500 1.500L12 8M8 15l1.500 1.500L12 14M14 9h3M14 15h3', dns: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', dhcp: 'M4 7h16v10H4zM8 10v4M12 10v4M16 10v4', fs: 'M3 6h7l2 2h9v11H3z', pr: 'M6 9V4h12v5M4 9h16v8H4zM7 14h10v6H7z', svc: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v3M12 18v3M3 12h3M18 12h3', disk: 'M4 6c0-3 16-3 16 0v12c0 3-16 3-16 0zM4 6c0 3 16 3 16 0M4 12c0 3 16 3 16 0', tm: 'M3 12h4l3-7 4 14 3-7h4', ev: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', pc: 'M3 5h18v11H3zM9 20h6M12 16v4', ca: 'M12 3l7 3v6c0 5-4 8-7 9-3-1-7-4-7-9V6z', ps: 'M3 5h18v14H3zM7 9l3 3-3 3M12 15h5', hw: 'M6 3h12v18H6zM9 7h6M9 10h6M12 15a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z', hv: 'M3 4h12v9H3zM9 11h12v9H9z', bk: 'M4 12a8 8 0 1 0 3-6M4 4v4h4M12 8v4l3 2', up: 'M12 20V8M7 12l5-5 5 5M5 4h14', ts: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', cl: 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.500 4.500 0 0 0 1 9z', rp: 'M4 5h6v6H4zM14 13h6v6h-6zM12 7h5v4M12 17H7v-4', sh: 'M3 5h18v14H3zM7 15h4M7 9l2 2-2 2' };
 
   const setup = o => { E = o.t.sys; B = E.b; w = o.w; ui = o.ui; L = o.L; };
   const toolNow = (L, ui) => L.tools.includes(ui.tool) ? ui.tool : L.tools[0];
@@ -186,8 +210,13 @@
     const [name, ...args] = op.split('|'); if (name === 'grantnew') return Sys.ops.grant(w, args[0], args[1], more[0], 'read');
     return Sys.ops[name](w, ...args, ...more);
   }
+  /* What the player reads after working on a PC, and the sound the PC makes when it is switched on. Other operations return nothing */
+  function told(t, w, op) {
+    const [name, u] = op.split('|'), H = t.sys.hw; if (!H.did[name] && name !== 'hwstart') return null; if (name !== 'hwstart') return { text: H.did[name] };
+    const c = HW.look(w.pcs[u]); return { text: c.code ? H.started(H.see[c.code]) + (c.beep ? ` ${H.hear}: ${H.beep[c.beep]}.` : '') : w.pcs[u].hw.open ? H.started(H.see['']) : H.runs, sound: c.beep ? 'beep' + c.beep : '' };
+  }
   /* Fields: DNS records are stored directly under their name */
   const set = (w, path, v) => path.startsWith('dns|rec|') ? Sys.ops.record(w, path.split('|')[2], v) : Sys.set(w, path, v);
-  const Console = { html, run, set, toolNow, TOOLS: Object.keys(TOOL).concat('ps', 'sh'), draw(o, t) { setup(o); return TOOL[t](); } };
+  const Console = { html, run, told, set, toolNow, TOOLS: Object.keys(TOOL).concat('ps', 'sh'), draw(o, t) { setup(o); return TOOL[t](); } };
   if (node) module.exports = Console; else root.Console = Console;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
