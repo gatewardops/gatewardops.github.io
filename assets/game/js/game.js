@@ -30,9 +30,9 @@
   function dayLevel() { const l = Skill.ticket(running.day.item); if (!l.sys) NetKinds.write(l); return l; }
   let canSave = store('ng-test', '1'), timer = 0;
   function tick() { const n = Date.now(); if (S && S.since) { S.used += (n - S.since) / 1000; S.since = n; } }
-  function save() { clearTimeout(timer); tick(); const keep = {}; for (const id in running) if (running[id] && !running[id].won) keep[id] = running[id]; canSave = store('ng-running', JSON.stringify({ v: SAVE, keep })); }
+  function save() { clearTimeout(timer); timer = 0; tick(); const keep = {}; for (const id in running) if (running[id] && !running[id].won) keep[id] = running[id]; canSave = store('ng-running', JSON.stringify({ v: SAVE, keep })); }
   const live = () => !!S && (!!S.since || talking());   // a ticket is open. During the call its clock stands still, but it is saved, too
-  const soon = () => { clearTimeout(timer); timer = setTimeout(save, 400); };
+  const soon = () => { timer = timer || setTimeout(save, 400); };   // also while somebody keeps clicking
 
   /* ===== State of one ticket ===== */
   function fresh(level) { const s = begin(level), t = talks && level.id !== 'day' ? Talk.begin(level, Date.now() % 9973, !!solved[level.id]) : null; if (t) s.talk = t; return s; }

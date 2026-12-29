@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   let ctx = null;
-  const Sound = { on: true, play(name) { if (!Sound.on || !kinds[name]) return; try { ctx = ctx || new AudioContext(); if (ctx.state !== 'running') ctx.resume(); /* an iPhone also says "interrupted", for example after a call */ kinds[name](ctx.currentTime + .01); Sound.last = name; } catch (e) { /* no sound card */ } } };
+  const Sound = { on: true, play(name) { if (!Sound.on || !kinds[name]) return; try { ctx = ctx || new AudioContext(); if (ctx.state !== 'running') Promise.resolve(ctx.resume()).catch(() => {}); /* an iPhone also says "interrupted", for example after a call. Firefox reports an error if the page is left meanwhile */ kinds[name](ctx.currentTime + .01); Sound.last = name; } catch (e) { /* no sound card */ } } };
 
   function tone(at, from, to, length, volume, type) {
     const o = ctx.createOscillator(), g = ctx.createGain();
