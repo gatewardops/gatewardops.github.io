@@ -1,33 +1,37 @@
 {
-  "updated": "2026-12-28T02:21:17Z",
+  "updated": "2026-12-29T02:03:27Z",
   "items": [
     {
-      "title": "Vodafone data breach exposes banking details of some UK customers",
-      "summary": "Vodafone has confirmed a data breach affecting fewer than 25,000 UK customers, potentially exposing personal information, bank account details, and partial payment card information.",
-      "link": "https://www.bleepingcomputer.com/news/security/vodafone-data-breach-exposes-banking-details-of-some-uk-customers/",
+      "title": "Mistral AI discloses breach, asks users to rotate credentials",
+      "summary": "Paris-based artificial intelligence (AI) company Mistral AI notified customers of a security breach after attackers accessed their Vibe sandboxes in early November.",
+      "link": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
       "source": "BleepingComputer",
-      "published": "2026-12-27T16:40:59Z",
-      "hn_points": 0,
-      "hn_comments": 0,
-      "also": []
+      "published": "2026-12-28T15:45:22Z",
+      "hn_points": 144,
+      "hn_comments": 24,
+      "also": [
+        "SecurityWeek"
+      ]
     },
     {
-      "title": "Former Microsoft tester recalls the bugs that kept Windows printing on hold",
-      "summary": "Alan Morris on overflowing printer labs, disappearing test teams, and waiting nearly 50 days for something to go wrong",
-      "link": "https://www.theregister.com/software/2026/12/27/former-microsoft-tester-recalls-the-bugs-that-kept-windows-printing-on-hold/5309834",
-      "source": "The Register",
-      "published": "2026-12-27T14:28:00Z",
+      "title": "Blackboard Breach Triggers Global Learning Platform Outage",
+      "summary": "The outage hit customers in the Americas, Europe, the Middle East, Africa, and Asia Pacific, and also affected the company’s US government cloud.",
+      "link": "https://www.securityweek.com/blackboard-breach-triggers-global-learning-platform-outage/",
+      "source": "SecurityWeek",
+      "published": "2026-12-28T09:04:53Z",
       "hn_points": 0,
       "hn_comments": 0,
-      "also": []
+      "also": [
+        "BleepingComputer"
+      ]
     },
     {
-      "title": "Wireshark 5.0.1 Released, (Sun, Dec 27th)",
-      "summary": "Wireshark release 5.0.1 fixes 17 vulnerabilities and 8 bugs.",
-      "link": "https://isc.sans.edu/diary/rss/33656",
-      "source": "SANS ISC",
-      "published": "2026-12-27T09:37:43Z",
-      "hn_points": 0,
+      "title": "2026 was the year that AI changed security forever",
+      "summary": "The good, the bad, and the hype of AI's role in today's security regimens.",
+      "link": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
+      "source": "Ars Technica",
+      "published": "2026-12-28T13:00:38Z",
+      "hn_points": 2,
       "hn_comments": 0,
       "also": []
     }
