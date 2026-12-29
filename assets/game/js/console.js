@@ -213,7 +213,10 @@
   }
   /* What the player reads after working on a PC, and the sound the PC makes when it is switched on. Other operations return nothing */
   function told(t, w, op) {
-    const [name, u] = op.split('|'), H = t.sys.hw; if (t.sys.ms.did[name]) return { text: t.sys.ms.did[name] }; if (!H.did[name] && name !== 'hwstart') return null; if (name !== 'hwstart') return { text: H.did[name] };
+    const [name, u, x] = op.split('|'), H = t.sys.hw, say = t.sys.say, v = ['start', 'mode', 'svcpw', 'svcuser'].includes(name) ? (w.srv[u] || w.pcs[u]).svc[x] : null;
+    /* half of the repair is done: say what is still missing */
+    if (name === 'start' && v && !v.auto) return { text: say.manual }; if (name === 'mode' && v && v.auto && !v.on) return { text: say.still }; if ((name === 'svcpw' || name === 'svcuser') && v && !v.on) return { text: say.nowstart }; if (name === 'krbtgt') return { text: w.krb < 2 ? t.sys.say.krb1 : t.sys.say.krb2 };
+    if (t.sys.ms.did[name]) return { text: t.sys.ms.did[name] }; if (!H.did[name] && name !== 'hwstart') return null; if (name !== 'hwstart') return { text: H.did[name] };
     const c = HW.look(w.pcs[u]); return { text: c.code ? H.started(H.see[c.code]) + (c.beep ? ` ${H.hear}: ${H.beep[c.beep]}.` : '') : w.pcs[u].hw.open ? H.started(H.see['']) : H.runs, sound: c.beep ? 'beep' + c.beep : '' };
   }
   /* Fields: DNS records are stored directly under their name */

@@ -500,7 +500,8 @@
     const E = T.sys, before = works().filter(x => x.ok).map(x => x.pc), mistake = fn(W()); let note; if (mistake === null) return false;
     if (mistake) { Sound.play('lost'); note = ['bad', E.err[mistake] || mistake]; }
     else {
-      const more = Sys.tick(W()); for (const s of L.steps) if (!S.closed.includes(s.id) && s.done(W())) S.closed.push(s.id);
+      /* a call with a deadline is answered as soon as the service runs again, even if its start type is still missing */ const helped = s => s.done(W()) || (s.p.due && s.k === 'svcdown' && W().srv[s.p.m].svc[s.p.s].on);
+      const more = Sys.tick(W()); for (const s of L.steps) if (!S.closed.includes(s.id) && helped(s)) S.closed.push(s.id);
       const glad = works().filter(x => x.ok && !before.includes(x.pc)).map(x => nameOf(x.pc)); Sound.play(more ? 'lost' : glad.length ? 'link' : 'plug');
       note = more ? ['bad', E.say.spread(more)] : ['ok', ((typeof text === 'function' ? text() : text) || E.say.done) + (glad.length ? ' ' + E.say.works(glad.join(', ')) : '')]; if (L.limit) note[1] += ' ' + E.rule.count(W().n, L.limit);
       const calls = L.next(W()); if (calls) { note[1] += ' ' + E.rule.fresh(calls); Sound.play('ring'); }
@@ -554,7 +555,7 @@
     return t => p ? t.replace(new RegExp(`\\b${old}\\b`, 'g'), p.slice(5)) : t;
   }
   function renderHelp() {
-    const H = T.help, now = step(), open = S.open || (now && now.id), at = atSocket();
+    const H = T.help, now = nearest(), open = S.open || (now && now.id), at = atSocket();
     tool.innerHTML = `<div class="help"><div class="now"><b>${H.now}${several() ? ', ' + nameOf(S.host) : ''}</b><p>${diagnosis()}</p></div><h2>${H.title}</h2><ol>` + L.steps.map((s, i) => {
       if (!here(s)) return '';
       const x = X().steps[s.id], done = s.done(W()), seen = S.help[s.id] || 0, is = open === s.id;
@@ -564,12 +565,17 @@
     }).join('') + '</ol></div>';
   }
   function reveal(n) {
-    const id = S.open || step().id, seen = S.help[id] || 0;
+    const id = S.open || nearest().id, seen = S.help[id] || 0;
     S.open = id;
     if (n > seen) { if (seen < 1 && n >= 1) S.hints++; if (n === 2) S.solutions++; S.help[id] = n; }
     renderHelp(); const b = tool.querySelector('.body .main') || tool.querySelector(`[data-step="${id}"]`); if (b) b.focus({ preventScroll: true });
   }
-  function hint() { const s = step(); S.open = s ? s.id : null; show('help'); if (s && !S.help[s.id]) reveal(1); }
+  /* The hint and the help section are about the fault that the chosen person has right now. Where the order counts (deadlines, an emergency, building something new, the tickets with a story), and if no single step helps this person, it is the next one in the list */
+  function nearest() {
+    const code = w => { const x = (L.sys ? SysLevels.works(L, w) : Kit.works(L, w)).find(x => x.pc === S.host); return x && !x.ok ? JSON.stringify([L.sys ? x.bad.code : '', x.tests.map(t => t.ok), L.sys ? '' : x.tests.map(t => t.r && t.r.code)]) : ''; }, now = ['calls', 'build', 'spread', 'silent'].includes(L.special) || L.run || L.grade === 'hw' || !L.steps[0].k ? '' : code(W());
+    if (now) for (const s of L.steps) if (here(s) && !s.done(W()) && !(s.kind && s.kind.wait && s.kind.wait(W()))) { const w = JSON.parse(JSON.stringify(W())); try { s.solve(w); if (s.done(w) && code(w) !== now) return s; } catch (e) { /* not possible yet */ } } return step();
+  }
+  function hint() { const s = nearest(); S.open = s ? s.id : null; show('help'); if (s && !S.help[s.id]) reveal(1); }
   function goTo(id) {
     const s = L.steps.find(x => x.id === id);
     if (L.sys) { const u = s.p.u; if (u && L.pcs.includes(u)) { S.host = u; S.need = null; } S.ui = { ...S.ui, group: '', comp: '', gpo: '', ...s.ui, tool: s.tool, msg: null }; if (s.ui.user && W().users[s.ui.user] && W().users[s.ui.user].deleted) S.ui.user = ''; roomBox.scrollTop = 0; show('room'); toHeading(); return; }
@@ -663,7 +669,7 @@
   const act = {
     question, area, practice, topics: () => { allTopics = !allTopics; keep(() => { $('#skills').innerHTML = skillHtml(); }); }, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { setUi(x); renderRoom(); }, part: x => { setUi('part|' + x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
     random: r => { const seed = 10000 + Math.floor(Math.random() * 90000); running.rnd = { seed, rank: +r }; running.rnd = fresh(levelOf('rnd')); play('rnd'); },
-    play, over: id => play(id, true), view: show, port: onPort, step: id => { const cur = S.open || (step() && step().id); S.open = cur === id ? 'none' : id; keep(renderHelp); }, reveal: n => reveal(+n), go: goTo, solve,
+    play, over: id => play(id, true), view: show, port: onPort, step: id => { const next = nearest(), cur = S.open || (next && next.id); S.open = cur === id ? 'none' : id; keep(renderHelp); }, reveal: n => reveal(+n), go: goTo, solve,
     host: choose, open: pc => { S.host = pc; show('pc'); }, locked: k => say(k === 'wan' ? T.say.wan : T.say.locked[k]),
     layer: n => { S.sel = S.sel === +n ? null : +n; keep(renderOsi); }, close: () => { S.sel = null; renderOsi(); },
     app: a => { S.app = a; S.run++; keep(renderPc); }, quick: c => { if (L.sys) { shell(c); return; } const i = $('#cmd'); i.value = c; i.focus(); if (!/ $/.test(c)) { i.value = ''; command(c); } },

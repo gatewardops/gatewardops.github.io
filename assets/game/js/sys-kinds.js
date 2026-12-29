@@ -66,7 +66,7 @@
   const target = (w, name) => (w.srv[{ intranet: 'web1', shop: 'lx1' }[name] || name] || {}).ip;
   kind('nofwd', 3, 'dns', null, w => { w.dns.fwd = '10.0.0.99'; }, w => Sys.PUBLIC.includes(w.dns.fwd), w => { w.dns.fwd = '9.9.9.9'; });
   kind('dhcpauth', 2, 'dhcp', null, w => { w.dhcp.auth = false; }, w => w.dhcp.auth, w => O.authorize(w), { ps: () => 'Add-DhcpServerInDC DC1' });
-  kind('dhcpfull', 2, 'dhcp', null, w => { w.dhcp.to = '10.0.0.163'; }, w => Sys.room(w) > w.dhcp.used + 9, w => { w.dhcp.to = '10.0.0.199'; });
+  kind('dhcpfull', 2, 'dhcp', null, w => { w.dhcp.to = '10.0.0.163'; }, w => Sys.room(w) > w.dhcp.used + 9, w => { w.dhcp.to = '10.0.0.199'; }, { /* the longer range is refused while a server sits in it: repair its address first */ wait: w => Object.values(w.srv).some(s => /^10\.0\.0\.1\d\d$/.test(s.ip)) });
   kind('dhcpdns', 3, 'dhcp', null, (w, p) => { w.dhcp.dns1 = p.v || '8.8.8.8'; w.dhcp.dns2 = ''; }, w => { const s = Sys.byIp(w, w.dhcp.dns1); return !!s && w.srv[s].roles.includes('dns') && !w.srv[s].dead; }, w => { w.dhcp.dns1 = alive(w); });
   const alive = w => w.srv[Object.keys(w.srv).find(s => w.srv[s].roles.includes('dns') && !w.srv[s].dead)].ip;
   kind('gwopt', 2, 'dhcp', null, w => { w.dhcp.gw = '10.0.0.254'; }, w => w.dhcp.gw === Sys.GW, w => { w.dhcp.gw = Sys.GW; });
