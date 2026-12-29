@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Career</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffd21f'/%3E%3Cpath d='M7 8h18v15h-5v3h-8v-3H7z' fill='%2314181b'/%3E%3C/svg%3E">
+<script>
+  try { var th = localStorage.getItem('ng-theme') } catch (e) {}
+  document.documentElement.dataset.theme = th || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day');
+</script>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6"/><path d="M7 8h18v15h-5v3h-8v-3H7z"/></svg>
+  <h1 data-t="title"></h1>
+  <button id="tomenu" class="plain"></button>
+  <button id="lang" class="plain"></button>
+  <button id="sound" class="plain icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="wave" d="M15 9a4.200 4.200 0 0 1 0 6M17.500 6.500a7.800 7.800 0 0 1 0 11"/><path class="mute" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+  <button id="theme" class="plain icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg></button>
+</header>
+<main id="menu" class="menu"></main>
+<main id="game" class="game" hidden>
+  <section class="ticket" aria-labelledby="tt"><div class="about"><h2 id="tt"></h2><p id="story"></p></div><div class="acts"><button id="hint" data-t="hint"></button><button id="skip" hidden></button><button id="ask" class="main"></button></div></section>
+  <section class="talkbox" id="talk" hidden></section>
+  <section class="osi" id="osi"></section>
+  <section class="path"><div class="who" id="who" role="group"></div><div class="strip" id="strip"></div></section>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <p class="say" id="say" role="status"></p>
+  <div class="pane" id="room"></div>
+  <div class="pane" id="tool"></div>
+</main>
+<script src="js/net.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/levels-1.js"></script>
+<script src="js/levels-2.js"></script>
+<script src="js/levels-3.js"></script>
+<script src="js/project.js"></script>
+<script src="js/net-kinds.js"></script>
+<script src="js/ios.js"></script>
+<script src="js/nw-kinds.js"></script>
+<script src="js/texts.js"></script>
+<script src="js/texts-tickets.js"></script>
+<script src="js/texts-2.js"></script>
+<script src="js/texts-3.js"></script>
+<script src="js/net-texts.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/devices.js"></script>
+<script src="js/nw-view.js"></script>
+<script src="js/commands.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/hw.js"></script>
+<script src="js/ms.js"></script>
+<script src="js/sys.js"></script>
+<script src="js/sys-kinds.js"></script>
+<script src="js/cmds.js"></script>
+<script src="js/sys-levels.js"></script>
+<script src="js/order.js"></script>
+<script src="js/sys-texts-en.js"></script>
+<script src="js/sys-texts-de.js"></script>
+<script src="js/sys-texts-more.js"></script>
+<script src="js/hw-texts.js"></script>
+<script src="js/ms-texts.js"></script>
+<script src="js/cmds-texts.js"></script>
+<script src="js/nw-texts.js"></script>
+<script src="js/nw-words.js"></script>
+<script src="js/sys-texts-levels.js"></script>
+<script src="js/why.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/hw-view.js"></script>
+<script src="js/ms-view.js"></script>
+<script src="js/console.js"></script>
+<script src="js/desk.js"></script>
+<script src="js/talk-kinds.js"></script>
+<script src="js/talk-texts.js"></script>
+<script src="js/talk.js"></script>
+<script src="js/skill-texts.js"></script>
+<script src="js/skill.js"></script>
+<script src="js/ask-en.js"></script>
+<script src="js/ask-de.js"></script>
+<script src="js/ask.js"></script>
+<script src="js/check.js"></script>
+<script src="js/keep.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

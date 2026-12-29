@@ -1,0 +1,54 @@
+play.py pc talk0
+play.py pc talk1
+play.py pc talk2
+play.py pc talk3
+play.py phone talk0
+play.py phone talk1
+play.py phone talk2
+play.py phone talk3
+looks.py tiny de check
+looks.py phone de ask
+looks.py tiny de ask
+looks.py pc de hw1
+looks.py pc en hw1
+looks.py small de hw1
+looks.py small en hw1
+looks.py big de hw1
+looks.py big en hw1
+looks.py phone de hw1
+looks.py phone en hw1
+looks.py turned de hw1
+looks.py tiny de hw1
+looks.py pc de hw2
+looks.py pc en hw2
+looks.py small de hw2
+looks.py small en hw2
+looks.py big de hw2
+looks.py big en hw2
+looks.py phone de hw2
+looks.py phone en hw2
+looks.py turned de hw2
+looks.py tiny de hw2
+looks.py tiny de ms1
+looks.py tiny de ms2
+looks.py tiny de ps1
+looks.py tiny de ps2
+looks.py tiny de nw1
+looks.py tiny de nw2
+looks.py tiny de sys1
+looks.py tiny de sys2
+looks.py tiny de sys3
+looks.py tiny de sys4
+looks.py tiny de net2
+looks.py pc de net1
+looks.py tiny de net1
+looks.py phone de talk1
+looks.py tiny de talk1
+looks.py tiny de talk2
+looks.py tiny de talk3
+looks.py tiny de talk4
+looks.py phone de skill1
+looks.py tiny de skill1
+looks.py tiny de skill2
+looks.py tiny de skill3
+looks.py tiny de skill4
