@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); return true; } catch (e) { return null; } };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1051px)'), wait = ms => new Promise(r => setTimeout(r, ms));
-  const VIEWS = ['room', 'bench', 'pc', 'dev', 'plan', 'help'], Levels = Kit.levels, num = l => l.n || 0, Path = Order.path, Hard = SysLevels.hard, root = document.documentElement;
+  const VIEWS = ['room', 'bench', 'pc', 'dev', 'plan', 'help'], Levels = Kit.levels, num = l => l.n || 0, Path = Order.path, Hard = SysLevels.hard, Cloud = SysLevels.cloud, root = document.documentElement;
   const roomBox = $('#room'), tool = $('#tool');
   let lang = store('ng-lang') || ((navigator.language || '').startsWith('de') ? 'de' : 'en'), T = Texts[lang];
   let S = null, L = null;                       // the running ticket: its state and its description
@@ -72,7 +72,7 @@
     const M = T.menu, N = T.sys.menu, done = Path.filter(l => solved[l.id]).length, next = nextLevel(), level = Math.floor(done / 10), at = next ? Math.floor((num(next) - 1) / 10) : 0;
     const card = l => {
       const t = textOf(l), b = solved[l.id], run = running[l.id] && !running[l.id].won, n = num(l);
-      return `<li class="${n && n % 10 === 0 ? 'special' : ''}"><b class="tag">${n ? N.level + ' ' + n : l.pcn ? N.hwTag(l.pcn) : N.bonus}</b><div><h4>${t.title}${n && n % 10 === 0 ? ` <small>${N.special}: ${T.sys.rule.kind[l.special || 'cut']}</small>` : ''}</h4><p>${t.topics}</p></div><p class="state ${b ? 'done' : ''}">${b ? starRow(b) + ' ' + M.best(clock(b.time), b.hints, b.solutions) : run ? M.running + (running[l.id].exam ? ', ' + M.examTag : '') : `${N.area[l.area]}, ${l.grade === 'project' || (l.pcn && l.steps.every(s => s.strict)) ? M.steps(l.steps.length) : M.faults(l.steps.length)}`}${b && b.exam ? `<br>✓ ${M.passed(clock(b.exam))}` : ''}${Talk.badge(T, b) ? `<br>✓ ${Talk.badge(T, b)}` : ''}</p>` +
+      return `<li class="${n && n % 10 === 0 ? 'special' : ''}"><b class="tag">${n ? N.level + ' ' + n : l.pcn ? N.hwTag(l.pcn) : l.msn ? N.msTag(l.msn) : N.bonus}</b><div><h4>${t.title}${n && n % 10 === 0 ? ` <small>${N.special}: ${T.sys.rule.kind[l.special || 'cut']}</small>` : ''}</h4><p>${t.topics}</p></div><p class="state ${b ? 'done' : ''}">${b ? starRow(b) + ' ' + M.best(clock(b.time), b.hints, b.solutions) : run ? M.running + (running[l.id].exam ? ', ' + M.examTag : '') : `${N.area[l.area]}, ${l.grade === 'project' || ((l.pcn || l.msn) && l.steps.every(s => s.strict)) ? M.steps(l.steps.length) : M.faults(l.steps.length)}`}${b && b.exam ? `<br>✓ ${M.passed(clock(b.exam))}` : ''}${Talk.badge(T, b) ? `<br>✓ ${Talk.badge(T, b)}` : ''}</p>` +
         `<div class="go"><button class="${run || !b ? 'main' : ''}" data-play="${l.id}">${run ? M.resume : b ? M.again : M.start}</button>${run ? `<button class="plain" data-over="${l.id}">${M.drop}</button>` : ''}</div></li>`;
     };
     const chapter = c => { const list = Path.filter(l => Math.floor((num(l) - 1) / 10) === c); return `<details class="chapter" data-chapter="${c}" ${(c in chapterOpen ? chapterOpen[c] : c === at) ? 'open' : ''}><summary><h3>${N.grade[c]}</h3><i>${list.filter(l => solved[l.id]).length}/${list.length}</i></summary><ol class="tickets">${list.map(card).join('')}</ol></details>`; };
@@ -81,7 +81,8 @@
       `<div class="career"><div class="rank"><small>${N.rank}</small><b>${N.ranks[level]}</b><div class="meter"><i style="width:${done / Path.length * 100}%"></i></div><small>${N.count(done, Path.length)}${level < N.ranks.length - 1 ? ', ' + N.toRank(10 - done % 10, N.ranks[level + 1]) : ''}. ${N.starSub}</small></div>` +
       `<div class="next">${next ? `<small>${N.next}</small><b>${num(next)} ${textOf(next).title}</b><p>${textOf(next).topics}</p><button class="main" data-play="${next.id}">${go ? M.resume : M.start}</button>` : `<p>${N.all}</p>`}</div></div>` +
       `<section class="skills" id="skills">${skillHtml()}</section>` + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(chapter).join('') +
-      `<details class="chapter" data-chapter="hw" ${chapterOpen.hw ? 'open' : ''}><summary><h3>${N.grade.hw}</h3><i>${Hard.filter(l => solved[l.id]).length}/${Hard.length}</i></summary><p class="dim">${N.hwSub}</p><ol class="tickets">${Hard.map(card).join('')}</ol></details>` + `<h3>${N.grade.extra}</h3><ol class="tickets">${Levels.filter(l => l.grade === 'project').map(card).join('')}` +
+      `<details class="chapter" data-chapter="hw" ${chapterOpen.hw ? 'open' : ''}><summary><h3>${N.grade.hw}</h3><i>${Hard.filter(l => solved[l.id]).length}/${Hard.length}</i></summary><p class="dim">${N.hwSub}</p><ol class="tickets">${Hard.map(card).join('')}</ol></details>` +
+      `<details class="chapter" data-chapter="ms" ${chapterOpen.ms ? 'open' : ''}><summary><h3>${N.grade.ms}</h3><i>${Cloud.filter(l => solved[l.id]).length}/${Cloud.length}</i></summary><p class="dim">${N.msSub}</p><ol class="tickets">${Cloud.map(card).join('')}</ol></details>` + `<h3>${N.grade.extra}</h3><ol class="tickets">${Levels.filter(l => l.grade === 'project').map(card).join('')}` +
       `<li><b class="tag">${N.bonus}</b><div><h4>${N.random}</h4><p>${N.randomSub}</p></div><div class="levels" role="group" aria-label="${N.random}">${N.randomLevel.map((n, i) => `<button data-random="${i}">${n}</button>`).join('')}${live ? `<button class="main" data-play="rnd">${M.resume}</button>` : ''}</div></li></ol><section class="keep" id="keep">${keepHtml()}</section>` + Desk.words(T, wordsOpen);
   }
   function skillHtml() {
@@ -128,7 +129,7 @@
 
   /* ===== Ticket and tabs ===== */
   function renderFrame() {
-    $('#tt').innerHTML = `<span class="tag">${num(L) ? T.sys.menu.level + ' ' + num(L) : L.pcn ? T.sys.menu.hwName + ' ' + L.pcn : S.pos ? T.skill.tag(...S.pos) : T.sys.menu.bonus}</span> <span>${X().title}</span>${S.exam ? ` <span class="tag">${T.menu.examTag}</span>` : ''}`; $('#story').textContent = X().story;
+    $('#tt').innerHTML = `<span class="tag">${num(L) ? T.sys.menu.level + ' ' + num(L) : L.pcn ? T.sys.menu.hwName + ' ' + L.pcn : L.msn ? T.sys.menu.msName + ' ' + L.msn : S.pos ? T.skill.tag(...S.pos) : T.sys.menu.bonus}</span> <span>${X().title}</span>${S.exam ? ` <span class="tag">${T.menu.examTag}</span>` : ''}`; $('#story').textContent = X().story;
     $('#ask').textContent = S.won ? T.again : T.ask; $('#hint').hidden = !!S.won || S.exam || talking(); renderTalk(); $('#osi').hidden = S.exam || silent();
     const now = view();
     $('#game').classList.toggle('exam-on', S.exam || silent()); $('#game').dataset.scene = L.sys ? 'desk' : L.scene || 'office';
@@ -643,7 +644,7 @@
     return !set || Skill.running(skill) ? '' : `<p class="result ok">✓ ${K.finish([...set.res].filter(x => x === '4').length, set.list.length)}</p>${set.topics.map(t => `<p class="result">${K.change(K.topic[t], set.was[t], Skill.score(skill, t))}</p>`).join('')}`;
   }
   function renderWin() {
-    const V = T.win, next = num(L) ? Path[Path.indexOf(L) + 1] : L.pcn && Hard[L.pcn], late = L.special === 'calls' ? Desk.late(L, S.closed).length : -1, R = T.sys.rule, used = L.limit && W().n;
+    const V = T.win, next = num(L) ? Path[Path.indexOf(L) + 1] : L.pcn ? Hard[L.pcn] : L.msn && Cloud[L.msn], late = L.special === 'calls' ? Desk.late(L, S.closed).length : -1, R = T.sys.rule, used = L.limit && W().n;
     tool.innerHTML = `<div class="win"><h2>${V.title}</h2><p class="quote">${X().quote}</p>${S.exam ? `<p class="note ok">${V.exam}</p>` : ''}${late < 0 ? '' : `<p class="medal${late ? '' : ' gold1'}">${late ? T.sys.due.some(L.steps.length - late) : '★ ' + T.sys.due.medal}</p>`}${!L.limit ? '' : `<p class="medal${used > L.limit ? '' : ' gold1'}">${used > L.limit ? R.over(used, L.limit) : '★ ' + R.medal(used)}</p>`}${made() ? '' : `<p>${starRow(solved[L.id] && S)}</p>`}<p class="score"><span>${V.time} <b>${clock(S.won.time)}</b></span>${L.repair ? `<span>${V.plugs} <b>${S.plugs}</b></span>` : ''}${S.exam ? '' : `<span>${V.hints} <b>${S.hints}</b></span><span>${V.solutions} <b>${S.solutions}</b></span>`}</p>${Talk.results(T, S.talk, S.report)}${practised()}
       <div class="row">${next ? `<button class="main" data-play="${next.id}">${T.sys.menu.next}</button>` : L.id === 'rnd' ? `<button class="main" data-random="${L.rank}">${T.sys.menu.random}</button>` : L.id === 'day' && Skill.running(skill) ? `<button class="main" data-practice="on">${T.skill.nextTicket}</button>` : ''}<button class="${L.id === 'day' && !Skill.running(skill) ? 'main' : ''}" data-do="menu">${V.menu}</button></div>${S.won.slow ? `<p class="slow">${V.slow}</p>` : ''}
       <h3>${L.grade === 'project' ? V.built : V.head}</h3><ol>${L.steps.map(s => `<li><b>${L.sys ? T.sys.layer : V.layer} ${s.layer}</b><div>${X().steps[s.id].was}<small>${X().steps[s.id].learn}</small></div></li>`).join('')}</ol></div>`;
@@ -656,7 +657,7 @@
     S.run++; if (v !== 'room' && !two()) S.hand = null;
     why = null; tool.innerHTML = ''; tool.scrollTop = 0; render(); say(L.sys ? '' : v === 'room' ? (S.hand ? T.say.held : T.say.start) : '');
   }
-  function choose(pc) { if (pc === S.host) return; S.host = pc; if (L.sys && S.ui.tool === 'hw' && W().pcs[pc]) { S.ui.m = pc; S.ui.msg = null; } S.need = null; S.run++; S.note = null; keep(render); }
+  function choose(pc) { if (pc === S.host) return; S.host = pc; if (L.sys && S.ui.tool === 'hw' && W().pcs[pc]) { S.ui.m = pc; S.ui.msg = null; } if (L.sys && !L.size) Object.assign(S.ui, { user: pc, mbox: '', msg: null }); S.need = null; S.run++; S.note = null; keep(render); }
 
   /* ===== Input ===== */
   const act = {

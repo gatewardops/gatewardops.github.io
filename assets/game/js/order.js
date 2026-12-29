@@ -13,7 +13,12 @@
     2.5 hwmore hwp24 hwp8 hwbat hbwin pcdns everyone norec wrongrec gpolink rootlink gpooff noprinter grow hacked certbind fwport officeoff macro laps legacy sender raid restore isolate svclock nestadmin notjoined taskoff lockout pwpolicy vmram vmvlan decline b_domain b_dhcp b_shares b_gpo
     3 hwpsu hwcard ntfsdeny ntfsmiss nested gpopath gpofilter gpoorder gpoblock gpoforced nofwd dhcpfull dhcpauth dhcpdns gwopt svcpw certold delegate bkfull bksrc bktest bkoffline vmtiny patches srvip scope syncsvc subnet spray lxdisk lxsvc lxcert
     3.5 hwram hwssd lxperm lxport lxconf lxupd lxroot taskacct svcperson spf replink repldns repltime timesrc krbtgt dns2 ha spareram
-    4 import partner dfs takedhcp fsmo metadata eviltask promote role2`);
+    4 import partner dfs takedhcp fsmo metadata eviltask promote role2
+    1 msrevoke msretire mslogin msfull msdown msfwd
+    1.5 mspw mslost msname msteam msowner msguest msfreelic msdrive mslink
+    2 msapp mslic msnobox msnosend msheld msgone msover mstrip msrole msalien msstolen
+    2.5 msenc msupd msreport msshare msallow msconsent msbye msdmarc
+    3 msspam msconvert mslimit`);
   /* Network faults by kind, and the steps of the first ten tickets by name. What is not in the list has 2.5 */
   const NET = points(`
     1 loose srvplug clock uplink plug
@@ -28,11 +33,11 @@
     return L.steps.reduce((n, s) => n + (L.made ? NET[s.k] : NET[s.id] || 2.5), 0) + (L.pcs.length - 1) * .5 + Object.values(L.admin || {}).flat().length * .2;
   };
   const SPECIAL = ['c5', 'l20', 't10', 'c11', 'l30', 'c18', 'l40', 'c24', 'l50', 'c32'];
-  const all = Kit.levels.filter(l => !['project', 'hw'].includes(l.grade)), rest = all.filter(l => !SPECIAL.includes(l.id)).map(l => [score(l), l]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const all = Kit.levels.filter(l => !['project', 'hw', 'ms'].includes(l.grade)), rest = all.filter(l => !SPECIAL.includes(l.id)).map(l => [score(l), l]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const path = []; SPECIAL.forEach((id, i) => { path.push(...rest.slice(i * 9, i * 9 + 9), all.find(l => l.id === id)); });
   path.forEach((l, i) => { l.n = i + 1; l.grade = Math.floor(i / 10); });
   /* What a level is about: the network, or a company of size 1 to 4. The level that builds a domain starts small, but it is about servers */
-  Kit.levels.forEach(l => { l.area = !l.sys ? 'net' : l.grade === 'hw' ? 'hw' : l.special === 'build' ? 2 : l.size; });
+  Kit.levels.forEach(l => { l.area = !l.sys ? 'net' : ['hw', 'ms'].includes(l.grade) ? l.grade : l.special === 'build' ? 2 : l.size; });
   const Order = { path, score, SPECIAL, SYS, NET };
   if (node) module.exports = Order; else root.Order = Order;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

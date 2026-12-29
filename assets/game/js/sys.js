@@ -3,7 +3,7 @@
    Everything is worked out from the state on each call, so every correct repair works. ops = everything an administrator can do. */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net, HW = node ? require('./hw.js') : root.HW;
+  const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net, HW = node ? require('./hw.js') : root.HW, MS = node ? require('./ms.js') : root.MS;
   const DOM = 'corp.internal', GW = '10.0.0.1', PRN = '10.0.0.70', PUBLIC = ['8.8.8.8', '1.1.1.1', '9.9.9.9'], RIGHTS = ['none', 'read', 'modify', 'full'], MB = 1024;
   /* login: [name, department]. All people are invented */
   const PEOPLE = {
@@ -14,14 +14,16 @@
   const SERVICE = { ntds: 'Active Directory Domain Services', dns: 'DNS Server', dhcp: 'DHCP Server', time: 'Windows Time', files: 'Server (file sharing)', spool: 'Print Spooler', iis: 'World Wide Web Publishing Service', sql: 'SQL Server', backup: 'Backup Agent', sync: 'Cloud Sync', net: 'Workstation', av: 'Virus protection' };
   const clone = x => JSON.parse(JSON.stringify(x)), first = u => PEOPLE[u][0].split(' ')[0];
 
-  /* ===== The healthy company. size 1: office, 2: with intranet, 3: with virtual machines and backup, 4: with branch, cloud and web shop ===== */
+  /* ===== The healthy company. size 1: office, 2: with intranet, 3: with virtual machines and backup, 4: with branch, cloud and web shop. 0: another company that works only in the cloud, see ms.js ===== */
   const svc = (list, more) => Object.fromEntries(list.map(s => [s, { on: true, auto: true, ...(more || {})[s] }]));
   function server(w, id, name, ip, roles, services, more) { w.srv[id] = { name, ip, on: true, joined: true, roles, svc: svc(services), vol: { C: { size: 120, used: 48, junk: [] } }, dns1: '10.0.0.10', fw: true, web: false, smb1: false, rdp: 'admins', ...more }; w.dns.rec[id] = ip; }
   const user = (u, more) => ({ name: PEOPLE[u] ? PEOPLE[u][0] : u, ou: PEOPLE[u] ? PEOPLE[u][1] : 'IT', on: true, locked: false, expired: false, pw: 'ok', groups: PEOPLE[u] ? [PEOPLE[u][1]] : [], last: 1, forever: false, lic: true, mfa: true, ...more });
   function seat(w, u) { const n = String(Object.keys(w.pcs).length + 1).padStart(2, '0'); w.pcs[u] = { name: 'PC-' + n, on: true, joined: true, trust: true, acct: true, skew: 0, ip: '', dns: '', vol: { C: { size: 250, used: 120, junk: [{ id: 'docs', gb: 38, mine: true }] } }, svc: svc(['net', 'spool', 'av']), branch: PEOPLE[u][1] === 'Branch' }; }
   const link = (g, more) => ({ g, on: true, enf: false, ...more });
   function share(w, name, srv) { w.shares[name] = { srv, vol: 'D', on: true, sp: { Everyone: 'modify' }, np: { [name]: 'modify', IT: 'read' }, also: '' }; }
+  const CREW = ['anna', 'ben', 'clara', 'david', 'eva', 'finn', 'greta', 'henry', 'ida', 'jan', 'kim', 'paul'];
   function company(size, people) {
+    if (!size) return MS.company([...new Set([...CREW, ...(people || [])])], PEOPLE);
     const w = { sys: 1, size, n: 0, dom: true, srv: {}, pcs: {}, users: {}, groups: {}, ou: {}, gpo: {}, dns: { rec: {}, fwd: '9.9.9.9' }, shares: {}, hr: [], sites: { branch: true },
       dhcp: { srv: 'dc1', from: '10.0.0.100', to: '10.0.0.199', used: 64, gw: GW, dns1: '10.0.0.10', dns2: '', auth: true, partner: '' }, prn: { srv: 'fs1', ip: PRN, driver: 'ok', paused: false, stuck: '', jobs: 0 },
       time: 'ntp', holder: 'dc1', bin: true, deleg: false, old: [], mailblock: false, legacy: false, spf: true };
@@ -116,7 +118,7 @@
   /* ===== Can this person do that? needs: signin, share:<name>, print, intranet, internet, mail, shop ===== */
   function reach(w, u, need) {
     const [kind, arg] = need.split(':'), no = (stage, code, at) => ({ ok: false, need, stage, code, at }), yes = at => ({ ok: true, need, stage: 8, at });
-    if (kind === 'shop') return shop(w, no, yes);
+    if (w.ms) return MS.reach(w, u, need); if (kind === 'shop') return shop(w, no, yes);
     const pc = w.pcs[u], U = w.users[u];
     const inside = pc.hw ? HW.look(pc).code : pc.on ? '' : 'pcoff'; if (inside) return no(1, inside); if (pc.lock) return no(1, 'bitlocker'); if (pc.virus) return no(1, 'virus');
     if (free(pc.vol.C) < 1) return no(1, 'pcdisk'); if (pc.hog) return no(1, 'hog'); if (pc.bad) return no(1, 'badupdate'); if (!pc.svc.net.on) return no(1, 'pcsvc');
@@ -161,7 +163,7 @@
     if (l.owner !== 'www-data' && +l.mode[2] < 4) return no(6, 'lxperm', 'lx1');
     return !runs(w, 'sql1', 'sql') ? no(7, 'dbdown', 'sql1') : small(w, 'sql1') ? no(7, 'vmlow', 'sql1') : yes('lx1');
   }
-  const needs = (w, u) => w.needs && w.needs[u] || (u === 'cust' ? ['shop'] : ['signin', 'share:' + ((w.dept || {})[u] || PEOPLE[u][1]), 'print', ...(w.size > 1 ? ['intranet'] : []), 'internet', ...(w.size > 3 ? ['mail'] : [])]);
+  const needs = (w, u) => w.ms ? MS.needs(w, u) : w.needs && w.needs[u] || (u === 'cust' ? ['shop'] : ['signin', 'share:' + ((w.dept || {})[u] || PEOPLE[u][1]), 'print', ...(w.size > 1 ? ['intranet'] : []), 'internet', ...(w.size > 3 ? ['mail'] : [])]);
   /* All needs of a person. worst = the first problem on the way */
   function chain(w, u) {
     const tests = needs(w, u).map(n => reach(w, u, n)), bad = tests.filter(t => !t.ok).sort((a, b) => a.stage - b.stage)[0];
@@ -170,6 +172,7 @@
 
   /* ===== Security: what could be done now that should not be possible? Higher number = worse ===== */
   function posture(w) {
+    if (w.ms) return MS.posture(w);
     const out = {};
     for (const u in w.users) {
       const U = w.users[u]; if (U.deleted || !U.on) continue;
@@ -185,6 +188,7 @@
 
   /* ===== What the event log of a machine says: [level, source, number, text, data] ===== */
   function events(w, m) {
+    if (w.ms) return [];
     const out = [], add = (l, src, id, key, a) => out.push({ l, src, id, key, a }), s = w.srv[m], pc = w.pcs[m];
     if (s && !s.linux) {
       if (isDc(w, m) && w.dom) {
@@ -301,7 +305,7 @@
     w.shares[next].enc = true; return next;
   }
 
-  Object.assign(ops, HW.ops);
+  Object.assign(ops, HW.ops, MS.ops);
   /* Does a PC answer over the network? */
   const awake = (w, u) => HW.running(w.pcs[u]);
 

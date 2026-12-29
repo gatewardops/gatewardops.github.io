@@ -5,7 +5,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net, Kit = node ? require('./kit.js') : root.Kit, Sys = node ? require('./sys.js') : root.Sys, X = node ? require('./sys-levels.js') : root.SysLevels, Lib = node ? require('./sys-kinds.js') : root.Kinds, D = node ? require('./desk.js') : root.Desk, TK = node ? require('./talk-kinds.js') : root.TalkKinds;
   const { PEOPLE } = Sys, { SYS, NET, SAME, LOOKS, FAMILY } = TK, MAX = 4, GOOD = ['screen', 'others', 'works', 'before'], POOR = ['restart', 'blame', 'version', 'password'], JOB = ['goal', 'pause', 'back', 'who'], JOBPOOR = ['mess', 'later', 'password'], AREAS = ['p', 'n', 'a', 's'], PLANS = ['wait', 'plan', 'buy', 'restart'];
-  const NOBODY = ['leaver', 'stale'], SECRET = ['badpw', 'hacked', 'newuser', 'import', 'b_users', 'wkey', 'weakkey', 'newwifi'], NEW = ['n18', 'p50', 'l30', 'h10'], DARK = ['pcoff', 'hwdead', 'hwparts'], RUNS = ['pcdisk', 'hog', 'badupdate', 'pcsvc', 'hwblue', 'hwhot', 'hwslow'];
+  const NOBODY = ['leaver', 'stale'], SECRET = ['mspw', 'msstolen', 'badpw', 'hacked', 'newuser', 'import', 'b_users', 'wkey', 'weakkey', 'newwifi'], NEW = ['n18', 'p50', 'l30', 'h10'], DARK = ['pcoff', 'hwdead', 'hwparts'], RUNS = ['pcdisk', 'hog', 'badupdate', 'pcsvc', 'hwblue', 'hwhot', 'hwslow'];
   const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7), dice = seed => { let s = seed >>> 0 || 1; return n => { s = (s * 1664525 + 1013904223) >>> 0; return Math.floor(s / 4294967296 * n); }; };
   const mix = (list, rnd) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const works = (L, w) => L.sys ? X.works(L, w) : Kit.works(L, w), sign = (x, id) => { if (x.bad !== undefined) return x.ok ? '' : x.bad.code + x.bad.need; const t = x.tests.find(y => y.id === id); return t.ok ? '' : JSON.stringify([t.r.code, t.r.why]); };
@@ -37,7 +37,7 @@
     const same = others.filter(y => !y.ok && (!L.sys || y.bad.code === x.bad.code)).map(y => y.pc), diff = others.filter(y => !y.ok && !same.includes(y.pc)).map(y => y.pc), stage = L.sys ? x.bad.stage : 0, code = L.sys ? x.bad.code : Net.together(w, () => screen(w, x));
     const early = !L.sys || stage === 2 || stage === 3 || DARK.includes(code), port = !L.sys && w.hosts[x.pc].ifs[0].port;
     return {
-      open: true, who: x.pc, code, stage, can: x.tests.filter(y => y.ok).map(y => y.id), same, diff, everybody: same.length > 1 && same.length === others.length, areas: AREAS.filter(a => steps.some(s => entry(L, s)[0].includes(a))).join(''), kinds: steps.map(s => kindOf(L, s)),
+      open: true, ...(L.sys && !L.size ? { cloud: true } : {}), who: x.pc, code, stage, can: x.tests.filter(y => y.ok).map(y => y.id), same, diff, everybody: same.length > 1 && same.length === others.length, areas: AREAS.filter(a => steps.some(s => entry(L, s)[0].includes(a))).join(''), kinds: steps.map(s => kindOf(L, s)),
       light: L.sys ? DARK.includes(code) ? 'off' : code === 'cut' ? 'dark' : 'light' : w.ports[port].kind === 'radio' ? 'radio' : Net.together(w, () => Net.link(w, port).up) ? 'light' : 'dark', early,
       list: mix([...GOOD, ...(cust ? [] : ['light']), ...take(POOR, 2)], rnd), asked: [], pick: ''
     };
@@ -45,17 +45,17 @@
   const helps = (t, q) => t.job ? JOB.includes(q) : GOOD.includes(q) || (q === 'light' && t.early), minutes = q => q === 'restart' ? 5 : 1, full = t => t.asked.length >= MAX;
   /* What the caller answers, and what the answer tells you */
   function answer(T, L, t, q) {
-    const K = T.talk, A = K.a, so = K.so, cust = t.who === 'cust', names = l => l.map(u => L.sys ? D.name(T, u) : T.dev[u]);
+    const K = T.talk, A = K.a, so = t.cloud ? { ...K.so, ...K.cloudSo } : K.so, cust = t.who === 'cust', names = l => l.map(u => L.sys ? D.name(T, u) : T.dev[u]);
     if (t.job) { const k = q === 'pause' && t.fresh ? 'pauseNew' : q, s = K.job.so[k]; return [K.job.a[k], typeof s === 'function' ? s((L.sys ? T.sys.tabs : T.tabs).plan) : s]; }
     if (q === 'screen') return L.sys ? [T.sys.code[t.code][2], so.code[t.code] || so.stage[t.stage - 1]] : [K.net[t.code], so[t.code] || so.other];
     if (q === 'others') return cust ? [A.cust, so.cust] : !L.sys && t.same.length ? [A.too(names(t.same)), so.many] : t.everybody ? [A.all, so.many] : t.same.length ? [A.same(names(t.same)), so.many] : [t.diff.length ? A.diff(names(t.diff)) : A.one, !L.sys || /[pa]/.test(t.areas) ? t.diff.length ? so.mixed : so.one : t.diff.length ? so.root : so.dept];
-    if (q === 'works') return cust ? [A.custWorks, so.custWorks] : t.can.length ? [A.works(t.can.map(x => L.sys ? D.needName(T, x) : K.can[x])), so.works] : RUNS.includes(t.code) ? [A.starts, so.starts] : t.stage === 4 ? [A.signin, so.signin] : [A.nothing, so.nothing];
+    if (q === 'works') return cust ? [A.custWorks, so.custWorks] : t.can.length ? [A.works(t.can.map(x => L.sys ? D.needName(T, x) : K.can[x])), so.works] : RUNS.includes(t.code) ? [A.starts, so.starts] : t.stage === 4 || (t.stage === 5 && !L.size) ? [A.signin, so.signin] : [A.nothing, so.nothing];
     if (q === 'before') { const b = cust ? '' : K.before[L.sys ? t.kinds.find(k => K.before[k]) : L.id]; return b ? [b, L.id === 'n17' ? so.unknown : so.change] : [cust ? A.custBefore : A.nothingBefore, so.nochange]; }
     if (q === 'light') return [A[t.light], t.early ? so[t.light] : so.lightLate];
     if (q === 'restart') return [DARK.includes(t.code) ? A.restartOff : A.restart, so.restart];
     return [A[q], q === 'version' && cust ? so.versionCust : so[q]];
   }
-  const areaNames = (T, t) => t.job ? T.talk.job.area : T.talk.area, right = t => !!t.pick && (t.job ? t.pick === t.areas : t.areas.includes(t.pick)), where = (T, t) => [...t.areas].map(a => T.talk.area[a]).join(' ' + T.talk.or + ' ');
+  const areaNames = (T, t) => t.job ? T.talk.job.area : t.cloud ? { ...T.talk.area, ...T.talk.cloud } : T.talk.area, right = t => !!t.pick && (t.job ? t.pick === t.areas : t.areas.includes(t.pick)), where = (T, t) => [...t.areas].map(a => areaNames(T, t)[a]).join(' ' + T.talk.or + ' ');
   function lead(T, L, t) { const K = T.talk.lead; return t.job ? K.job : t.who === 'cust' ? K.cust : L.sys ? K.sys(D.name(T, t.who), dept(L, t.who)) : K.net; }
   const dept = (L, u) => { const w = L.world(); return (w.dept && w.dept[u]) || PEOPLE[u][1]; };
   function callHtml(T, L, t, exam) {
@@ -73,9 +73,9 @@
     const e = entry(L, s), have = L.steps.map(x => kindOf(L, x)), mine = new Set([e[3]]);
     if (!L.sys) { const fams = L.steps.map(x => entry(L, x)[1]), used = L.steps.map(x => entry(L, x)[3]); return mix(Object.keys(LOOKS), rnd).filter(f => !fams.includes(f) && !used.includes(LOOKS[f][1])).slice(0, 2).map(f => ({ f })); }
     const w = L.world(), plain = Sys.company(L.size, L.pcs), u = s.p.u && PEOPLE[s.p.u] ? s.p.u : L.pcs.find(x => x !== 'cust'), out = [];
-    for (const [k, more] of [...mix(FAMILY[e[1]] || [...FAMILY.acc, ...FAMILY.pc], rnd), ...mix([...FAMILY.prn, ...FAMILY.sec, ...FAMILY.acc], rnd)]) {
+    for (const [k, more] of L.size ? [...mix(FAMILY[e[1]] || [...FAMILY.acc, ...FAMILY.pc], rnd), ...mix([...FAMILY.prn, ...FAMILY.sec, ...FAMILY.acc], rnd)] : [...mix(FAMILY[e[1] || 'ms'], rnd), ...mix([...FAMILY.msacc, ...FAMILY.msmail, ...FAMILY.msfile], rnd)]) {
       if (out.length === 2) break; if (have.includes(k) || out.some(o => o.k === k) || mine.has(SYS[k][3])) continue;
-      const p = { u, g: s.p.g && plain.shares[s.p.g] ? s.p.g : PEOPLE[u][1], m: s.p.m && w.srv[s.p.m] ? s.p.m : 'fs1', ...more };
+      const p = { u, g: s.p.g && (!L.size || plain.shares[s.p.g]) ? s.p.g : PEOPLE[u][1], m: s.p.m && w.srv[s.p.m] ? s.p.m : 'fs1', ...more };
       let healthy = false; quiet(() => { healthy = Lib.K[k].done(w, p) === true && (!p.d || !!plain.srv[p.m].vol[p.d]); }); if (!healthy) continue;
       mine.add(SYS[k][3]); out.push({ k, p });
     }
@@ -83,7 +83,7 @@
   }
   function report(L, seed, again, id) {
     const rnd = dice(hash(L.id) * 3 + (seed || 0)), call = again ? L.steps : L.steps.filter(s => !s.strict && entry(L, s)[1]), list = call.length ? call : L.steps, s = L.steps.find(x => x.id === id) || list[rnd(list.length)], e = entry(L, s), k = kindOf(L, s), alt = others(L, s, rnd), order = () => mix([0, 1, 2], rnd);
-    let u = L.sys && s.p.u && PEOPLE[s.p.u] && !NOBODY.includes(k) ? s.p.u : ''; if (L.sys && !u) quiet(() => { u = X.call(L, s).u; });
+    let u = L.sys && s.p.u && PEOPLE[s.p.u] && !NOBODY.includes(k) && (L.size || L.pcs.includes(s.p.u)) ? s.p.u : ''; if (L.sys && !u) quiet(() => { u = X.call(L, s).u; });
     if (L.sys && !u) { const w = L.world(); for (let i = 0; i < 3; i++) L.steps.forEach(o => { if (o !== s && !o.done(w)) quiet(() => o.solve(w)); }); const x = X.works(L, w).find(y => !y.ok); u = x ? x.pc : ''; }
     return { open: true, step: s.id, alt, to: u, cause: e[1] ? order() : null, did: order(), msg: mix(['good', 'tech', SECRET.includes(k) ? 'secret' : ['short', 'blame', 'vague'][rnd(3)]], rnd), pick: {}, shown: false };
   }

@@ -3,7 +3,7 @@
    data-ui opens something inside a tool. o = { t: texts, w: world, L: level, ui: what is open } */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, HW = node ? require('./hw.js') : root.HW, View = node ? require('./hw-view.js') : root.HwView, { free, up, SERVICE, PEOPLE, RIGHTS } = Sys;
+  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, HW = node ? require('./hw.js') : root.HW, View = node ? require('./hw-view.js') : root.HwView, Cloud = node ? require('./ms-view.js') : root.MsView, { free, up, SERVICE, PEOPLE, RIGHTS } = Sys;
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), read = (w, path) => path.split('|').reduce((x, k) => x && x[k], w);
   let B, E, w, ui, L, S;
   /* ----- parts ----- */
@@ -30,6 +30,7 @@
 
   /* ----- the tools ----- */
   const TOOL = {
+    ms() { return Cloud.html({ btn, nav, pick, facts, sec, row, note, lines, li, good, bar, esc, opts }, w, ui, L, E); },
     sm() {
       const m = ui.m && w.srv[ui.m] && !w.srv[ui.m].linux ? ui.m : servers()[0], s = w.srv[m];
       const tree = servers().map(x => { const n = Sys.events(w, x).filter(e => e.src !== 'Security' && (e.l !== 'info' || e.key === 'svcoff')).length; return nav(w.srv[x].name, 'm|' + x, x === m, !up(w, x) ? B.off : n ? '! ' + n : ''); }).join('');
@@ -196,7 +197,7 @@
         sec(H.manual, facts(H.codes), H.manualSub) + '</div></div>';
     }
   };
-  const ICON = { sm: 'M4 4h16v6H4zM4 14h16v6H4zM7 7h.1M7 17h.1', ad: 'M12 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5 20a7 7 0 0 1 14 0', gp: 'M5 4h14v16H5zM8 9l1.500 1.500L12 8M8 15l1.500 1.500L12 14M14 9h3M14 15h3', dns: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', dhcp: 'M4 7h16v10H4zM8 10v4M12 10v4M16 10v4', fs: 'M3 6h7l2 2h9v11H3z', pr: 'M6 9V4h12v5M4 9h16v8H4zM7 14h10v6H7z', svc: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v3M12 18v3M3 12h3M18 12h3', disk: 'M4 6c0-3 16-3 16 0v12c0 3-16 3-16 0zM4 6c0 3 16 3 16 0M4 12c0 3 16 3 16 0', tm: 'M3 12h4l3-7 4 14 3-7h4', ev: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', pc: 'M3 5h18v11H3zM9 20h6M12 16v4', ca: 'M12 3l7 3v6c0 5-4 8-7 9-3-1-7-4-7-9V6z', ps: 'M3 5h18v14H3zM7 9l3 3-3 3M12 15h5', hw: 'M6 3h12v18H6zM9 7h6M9 10h6M12 15a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z', hv: 'M3 4h12v9H3zM9 11h12v9H9z', bk: 'M4 12a8 8 0 1 0 3-6M4 4v4h4M12 8v4l3 2', up: 'M12 20V8M7 12l5-5 5 5M5 4h14', ts: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', cl: 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.500 4.500 0 0 0 1 9z', rp: 'M4 5h6v6H4zM14 13h6v6h-6zM12 7h5v4M12 17H7v-4', sh: 'M3 5h18v14H3zM7 15h4M7 9l2 2-2 2' };
+  const ICON = { ms: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', sm: 'M4 4h16v6H4zM4 14h16v6H4zM7 7h.1M7 17h.1', ad: 'M12 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5 20a7 7 0 0 1 14 0', gp: 'M5 4h14v16H5zM8 9l1.500 1.500L12 8M8 15l1.500 1.500L12 14M14 9h3M14 15h3', dns: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18', dhcp: 'M4 7h16v10H4zM8 10v4M12 10v4M16 10v4', fs: 'M3 6h7l2 2h9v11H3z', pr: 'M6 9V4h12v5M4 9h16v8H4zM7 14h10v6H7z', svc: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v3M12 18v3M3 12h3M18 12h3', disk: 'M4 6c0-3 16-3 16 0v12c0 3-16 3-16 0zM4 6c0 3 16 3 16 0M4 12c0 3 16 3 16 0', tm: 'M3 12h4l3-7 4 14 3-7h4', ev: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5', pc: 'M3 5h18v11H3zM9 20h6M12 16v4', ca: 'M12 3l7 3v6c0 5-4 8-7 9-3-1-7-4-7-9V6z', ps: 'M3 5h18v14H3zM7 9l3 3-3 3M12 15h5', hw: 'M6 3h12v18H6zM9 7h6M9 10h6M12 15a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3z', hv: 'M3 4h12v9H3zM9 11h12v9H9z', bk: 'M4 12a8 8 0 1 0 3-6M4 4v4h4M12 8v4l3 2', up: 'M12 20V8M7 12l5-5 5 5M5 4h14', ts: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', cl: 'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11-1 4.500 4.500 0 0 0 1 9z', rp: 'M4 5h6v6H4zM14 13h6v6h-6zM12 7h5v4M12 17H7v-4', sh: 'M3 5h18v14H3zM7 15h4M7 9l2 2-2 2' };
 
   const setup = o => { E = o.t.sys; B = E.b; w = o.w; ui = o.ui; L = o.L; };
   const toolNow = (L, ui) => L.tools.includes(ui.tool) ? ui.tool : L.tools[0];
@@ -212,7 +213,7 @@
   }
   /* What the player reads after working on a PC, and the sound the PC makes when it is switched on. Other operations return nothing */
   function told(t, w, op) {
-    const [name, u] = op.split('|'), H = t.sys.hw; if (!H.did[name] && name !== 'hwstart') return null; if (name !== 'hwstart') return { text: H.did[name] };
+    const [name, u] = op.split('|'), H = t.sys.hw; if (t.sys.ms.did[name]) return { text: t.sys.ms.did[name] }; if (!H.did[name] && name !== 'hwstart') return null; if (name !== 'hwstart') return { text: H.did[name] };
     const c = HW.look(w.pcs[u]); return { text: c.code ? H.started(H.see[c.code]) + (c.beep ? ` ${H.hear}: ${H.beep[c.beep]}.` : '') : w.pcs[u].hw.open ? H.started(H.see['']) : H.runs, sound: c.beep ? 'beep' + c.beep : '' };
   }
   /* Fields: DNS records are stored directly under their name */

@@ -5,7 +5,7 @@
    Parameters: u person, m machine, s service or share, g group, d drive, n number, v value */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, HW = node ? require('./hw.js') : root.HW, O = Sys.ops, { PEOPLE, free, up } = Sys;
+  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, HW = node ? require('./hw.js') : root.HW, MS = node ? require('./ms.js') : root.MS, O = Sys.ops, { PEOPLE, free, up } = Sys;
   const U = (w, p) => w.users[p.u], PC = (w, p) => w.pcs[p.u], V = (w, p) => (w.srv[p.m] || w.pcs[p.m]).svc[p.s], dept = p => p.g || PEOPLE[p.u][1], K = {};
   const user = p => ({ user: p.u }), mach = p => ({ m: p.m }), pcOf = p => ({ m: p.u }), kind = (id, stage, tool, ui, make, done, solve, more) => { K[id] = { id, stage, tool, ui: ui || (() => ({})), make, done, solve, ...more }; };
   const strict = { strict: true }, NAMES = { ntds: 'NTDS', dns: 'DNS', dhcp: 'DHCPServer', time: 'W32Time', files: 'LanmanServer', spool: 'Spooler', iis: 'W3SVC', sql: 'MSSQLSERVER', backup: 'BackupAgent', sync: 'ADSync', net: 'LanmanWorkstation', av: 'WinDefend' };
@@ -201,6 +201,9 @@
 
   /* ----- inside the PC: the rules are in hw.js. Nobody phones about more memory, and a PC that is still in pieces has no user yet ----- */
   for (const k in HW.FAULT) kind(k, 1, 'hw', pcOf, (w, p) => HW.breaks(w, k, p), (w, p) => HW.done(w, k, p), (w, p) => HW.repair(w, k, p), /^hb|more$|card$|data$/.test(k) ? strict : {});
+
+  /* ----- Microsoft 365: the rules and the faults are in ms.js ----- */
+  for (const k in MS.KIND) { const [stage, , make, done, solve, quiet] = MS.KIND[k]; kind(k, stage, 'ms', p => MS.ui(k, p, p.g || (p.u && dept(p))), make, done, solve, quiet ? strict : {}); }
 
   const Kinds = { K, dept, target, NAMES, machine };
   if (node) module.exports = Kinds; else root.Kinds = Kinds;

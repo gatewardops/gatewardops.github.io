@@ -5,7 +5,7 @@
    waves = new calls come in when the old ones are done, window = only a few changes allowed, silent = nobody phones, final = waves and chaos. */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Kit = node ? require('./kit.js') : root.Kit, Sys = node ? require('./sys.js') : root.Sys, { K, target } = node ? require('./sys-kinds.js') : root.Kinds, HW = node ? require('./hw.js') : root.HW, { PEOPLE, SERVICE } = Sys;
+  const node = typeof module !== 'undefined' && module.exports, Kit = node ? require('./kit.js') : root.Kit, Sys = node ? require('./sys.js') : root.Sys, { K, target } = node ? require('./sys-kinds.js') : root.Kinds, HW = node ? require('./hw.js') : root.HW, MS = node ? require('./ms.js') : root.MS, { PEOPLE, SERVICE } = Sys;
   const T1 = ['ad', 'pc', 'tm', 'svc', 'pr', 'fs', 'ev'], T2 = ['sm', 'ad', 'gp', 'dns', 'dhcp', 'fs', 'pr', 'svc', 'disk', 'tm', 'ev', 'pc', 'ca', 'ps'], T3 = [...T2, 'hv', 'bk', 'up', 'ts'], T4 = [...T3, 'cl', 'rp', 'sh'];
   const fs2 = w => { Sys.server(w, 'fs2', 'FS2', '10.0.0.21', ['files'], ['files'], { alert: true, patched: true }); w.srv.fs2.vol.D = { size: 1500, used: 640, junk: [] }; };
   const strict = { strict: true }, SIX = ['dc1', 'dc2', 'fs1', 'fs2', 'hv1', 'hv2'];
@@ -112,6 +112,20 @@
     ['h10', 1, 'greta henry', ['hw', 'pc'], [['hbcpu', now], ['hbcool', now], ['hbmem', now], ['hbssd', now], ['hwp24', now], ['hwp8', now], ['hwbtn', now], ['hbwin', now]]]
   ];
 
+  /* Microsoft 365: ten tickets of their own in a company without servers. run = the written rule for this emergency, and the person it is about */
+  const CLOUD = [
+    ['m1', 0, 'henry anna', ['ms'], [['msrevoke', { u: 'henry', v: 'lost' }], ['mslost', { u: 'henry' }], ['msapp', { u: 'henry' }], ['msretire', { u: 'henry' }]], { run: ['lost', 'henry'] }],
+    ['m2', 0, 'lea anna', ['ms'], [['msapp', { u: 'lea', v: 'new' }], ['msteam', { u: 'lea' }], ['mslic', { u: 'lea', v: 'loc' }]]],
+    ['m3', 0, 'eva finn clara', ['ms'], [['msnobox', { u: 'eva' }], ['msnosend', { u: 'finn' }], ['mspw', { u: 'clara' }], ['mslogin']]],
+    ['m4', 0, 'clara ben anna', ['ms'], [['msheld', { u: 'clara' }], ['msfull', { u: 'ben' }], ['msspam', { u: 'anna' }], ['msdmarc']]],
+    ['m5', 0, 'ben clara david', ['ms'], [['mstrip', { u: 'ben' }], ['msenc', { u: 'clara' }], ['msupd', { u: 'david' }], ['msreport']]],
+    ['m6', 0, 'clara eva anna ben greta', ['ms'], [['msgone', { g: 'Accounts' }], ['msover', { g: 'Support' }], ['msguest', { u: 'anna', g: 'Sales' }], ['msname', { u: 'ben' }], ['msowner', { u: 'greta', g: 'HR' }]]],
+    ['m7', 0, 'anna henry', ['ms'], [['msrole', { u: 'finn', v: 'helpdesk' }], ['msrole', { u: 'paul' }], ['mslink'], ['msshare'], ['msallow'], ['msreport']]],
+    ['m8', 0, 'nora anna', ['ms'], [['msbye', { u: 'paul' }], ['msconvert', { u: 'paul', v: 'anna' }], ['msdrive', { u: 'paul', v: 'anna' }], ['msretire', { u: 'paul', v: 'left' }], ['msfreelic', { u: 'paul' }], ['mslic', { u: 'nora', n: 0 }]], { run: ['left', 'paul'] }],
+    ['m9', 0, 'greta anna', ['ms'], [['msstolen', { u: 'greta' }], ['msrevoke', { u: 'greta', v: 'alien' }], ['msalien', { u: 'greta' }], ['msconsent', { u: 'greta' }], ['msfwd', { u: 'greta' }], ['mslimit', { u: 'greta' }]], { run: ['stolen', 'greta'] }],
+    ['m10', 0, 'anna ben clara david eva finn greta henry', ['ms'], [['msdown'], ['msapp', { u: 'henry' }], ['mstrip', { u: 'ben' }], ['msenc', { u: 'david' }], ['msnosend', { u: 'finn' }], ['msheld', { u: 'clara' }], ['msover', { g: 'HR' }], ['mslink'], ['msrole', { u: 'paul' }]]]
+  ];
+
   /* The level in which a domain is built starts with a new server, a file server and four PCs. No domain, no users, no policies */
   function empty(w) {
     w.srv.dc1 = { name: 'WIN-7K2M9QD', ip: '', auto: true, on: true, joined: false, roles: [], svc: {}, vol: w.srv.dc1.vol, dns1: '', fw: true, web: false, smb1: false, rdp: 'admins', skew: 0 };
@@ -124,7 +138,7 @@
   /* Names for the texts of a fault: person, PC, server, department */
   function facts(w, k, p) {
     const u = p.u, m = p.m, g = p.g || (u && PEOPLE[u] ? PEOPLE[u][1] : '');
-    return { ...p, U: u && PEOPLE[u] ? PEOPLE[u][0] : u || '', F: u && PEOPLE[u] ? Sys.first(u) : u || '', PC: u && w.pcs[u] ? w.pcs[u].name : '', M: m && w.srv[m] ? w.srv[m].name : (m || '').toUpperCase(), HOST: m && w.vm && w.vm[m] ? w.srv[w.vm[m].host].name : '', S: p.s ? SERVICE[p.s] : '', G: g, IP: p.v ? target(w, p.v) || '' : '', path: g && w.shares[g] ? `\\\\${w.srv[w.shares[g].srv].name}\\${g}` : '', spare: m && p.d && w.srv[m] ? w.srv[m].vol[p.d].size / 2 : 0 };
+    return { ...p, W: PEOPLE[p.v] ? PEOPLE[p.v][0] : '', U: u && PEOPLE[u] ? PEOPLE[u][0] : u || '', F: u && PEOPLE[u] ? Sys.first(u) : u || '', PC: u && w.pcs[u] ? w.pcs[u].name : '', M: m && w.srv[m] ? w.srv[m].name : (m || '').toUpperCase(), HOST: m && w.vm && w.vm[m] ? w.srv[w.vm[m].host].name : '', S: p.s ? SERVICE[p.s] : '', G: g, IP: p.v ? target(w, p.v) || '' : '', path: g && w.shares[g] ? `\\\\${w.srv[w.shares[g].srv].name}\\${g}` : '', spare: m && p.d && w.srv[m] ? w.srv[m].vol[p.d].size / 2 : 0 };
   }
   function build(id, size, people, tools, faults, more) {
     more = more || {}; people = people.split(' '); const waves = more.waves, waveOf = i => { let n = 0; for (let k = 0; waves && k < waves.length && i >= waves[k]; k++) { i -= waves[k]; n++; } return n; };
@@ -140,7 +154,7 @@
         solve: w => { if (!here(w)) next(w); if (here(w) && !done(w)) try { kind.solve(w, p); } catch (e) { if (!w.srv) throw e; } } };
     });
     let goal = null;
-    const L = { id, sys: true, size, pcs: people, tools, steps, special: more.special || '', waves, next, more: w => !!waves && w.wave < waves.length - 1, limit: more.limit, spare: more.spare || [], chaos: more.chaos, world: make, wrong: w => Sys.excess(w, goal = goal || Sys.posture(solved(L))) };
+    const L = { id, sys: true, size, pcs: people, tools, steps, special: more.special || '', waves, next, more: w => !!waves && w.wave < waves.length - 1, limit: more.limit, run: more.run, spare: more.spare || [], chaos: more.chaos, world: make, wrong: w => Sys.excess(w, goal = goal || Sys.posture(solved(L))) };
     return L;
   }
   /* Repairs everything. Some steps need another one first, so it goes round until nothing is left */
@@ -174,9 +188,9 @@
   ];
   function random(seed, grade) {
     let s = seed >>> 0 || 1; const rnd = n => { s = (s * 1664525 + 1013904223) >>> 0; return Math.floor(s / 4294967296 * n); };
-    const size = [1, 3, 4][grade], count = [3, 5, 8][grade], hard = seed >= 10000, pool = [...POOL.slice(0, grade + 1).flat(), ...(hard ? HARDWARE : [])].filter(([k]) => size > 1 || !['pcsvc'].includes(k)), taken = new Set(), faults = [], people = new Set(size > 3 ? ['cust', 'ida'] : []);
+    const cloud = grade === 3, size = [1, 3, 4, 0][grade], count = [3, 5, 8, 6][grade], hard = seed >= 10000 && !cloud, pool = cloud ? MS.POOL : [...POOL.slice(0, grade + 1).flat(), ...(hard ? HARDWARE : [])].filter(([k]) => size !== 1 || !['pcsvc'].includes(k)), taken = new Set(), faults = [], people = new Set(size > 3 ? ['cust', 'ida'] : []);
     for (let i = 0; i < 400 && faults.length < count; i++) {
-      const [k, key, fixed] = pool[rnd(pool.length)]; let p = { ...fixed }, keys = [key];
+      /* in the cloud, half of the faults make somebody call */ const from = cloud && faults.length < 3 ? pool.filter(([x]) => !MS.KIND[x][5]) : pool, [k, key, fixed] = from[rnd(from.length)]; let p = { ...fixed }, keys = [key];
       if (key === 'person') { const u = A1[rnd(A1.length)]; p = { u, ...fixed }; keys = ['p:' + u, 'g:' + dep(u)]; }
       if (key === 'folder') { const g = ['Sales', 'Accounts', 'Support', 'HR'][rnd(4)]; p = { g, ...(k === 'gpofilter' ? { v: g === 'HR' ? 'Sales' : 'HR' } : {}) }; keys = ['g:' + g]; people.add(A1.find(u => dep(u) === g)); }
       if (keys.some(x => taken.has(x)) || faults.some(f => f[0] === k)) continue;
@@ -185,11 +199,12 @@
     // first room on the host, then the servers, then everything that runs on them
     const first = f => ({ snapshot: 0, srvoff: 1 })[f[0]] ?? 2; faults.sort((a, b) => first(a) - first(b));
     for (const u of A1) if (people.size < 3) people.add(u);
-    const L = build('rnd', size, [...people].join(' '), [T1.concat('gp', 'dns', 'dhcp', 'sm', 'disk'), T3, T4][grade].concat(hard ? 'hw' : []), faults); Object.assign(L, { seed, grade: 'rnd', rank: grade }); return L;
+    const L = build('rnd', size, [...people].join(' '), [T1.concat('gp', 'dns', 'dhcp', 'sm', 'disk'), T3, T4, ['ms']][grade].concat(hard ? 'hw' : []), faults); Object.assign(L, { seed, grade: 'rnd', rank: grade }); return L;
   }
 
   const hard = HARD.map(x => Object.assign(build(...x), { grade: 'hw' })); hard.forEach((l, i) => { l.pcn = i + 1; });
-  const SysLevels = { list: [...LEVELS.map(x => build(...x)), ...hard], hard, build, solved, works, gaps, chaos, call, random, facts, person: [...person, ...Object.keys(HW.FAULT).filter(k => k.startsWith('hw'))], folder };
+  const cloud = CLOUD.map(x => Object.assign(build(...x), { grade: 'ms' })); cloud.forEach((l, i) => { l.msn = i + 1; });
+  const SysLevels = { list: [...LEVELS.map(x => build(...x)), ...hard, ...cloud], hard, cloud, build, solved, works, gaps, chaos, call, random, facts, person: [...person, ...Object.keys(HW.FAULT).filter(k => k.startsWith('hw')), ...MS.PERSON], folder: [...folder, ...MS.FOLDER] };
   Kit.levels.push(...SysLevels.list);
   if (node) module.exports = SysLevels; else root.SysLevels = SysLevels;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
