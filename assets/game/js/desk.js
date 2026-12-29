@@ -2,7 +2,7 @@
    Returns HTML or texts, changes nothing. T = texts of one language, L = level, w = world */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, X = node ? require('./sys-levels.js') : root.SysLevels, { PEOPLE } = Sys;
+  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, X = node ? require('./sys-levels.js') : root.SysLevels, Cmds = node ? require('./cmds.js') : root.Cmds, { PEOPLE } = Sys;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const name = (T, u) => u === 'cust' ? T.sys.cust : PEOPLE[u] ? Sys.first(u) : u, needName = (T, n) => T.sys.need[n.split(':')[0]], server = (w, m) => w.srv[m] ? w.srv[m].name : m;
 
@@ -13,7 +13,7 @@
       const [title, hint, lines, was, learn, order] = E.kind[s.k](s.f, E.b), tool = E.tool[s.tool][0], at = s.ui.m && (s.f.M || s.f.PC || String(s.ui.m).toUpperCase());
       const cmds = s.kind.ps && L.tools.includes('ps') ? [].concat(s.kind.ps(s.p, s.f)).map(c => esc(c.replace('{PC}', s.f.PC).replace('{IP}', s.f.IP))) : [], code = c => `<code>${c}</code>`;
       const solution = s.k === 'b_dhcp' ? lines : s.tool === 'ms' ? [E.ms.go(E.ms.page[s.ui.part], s.ui.mbox === 'info' ? 'info@' : s.ui.user ? PEOPLE[s.ui.user][0] : '', s.ui.team && T.sys.dept(s.ui.team)), ...lines] : s.tool === 'ps' && s.kind.tool !== 'ps' ? [E.open(tool), ...cmds.map(code)] : [at && ['sm', 'svc', 'tm', 'disk', 'pc', 'hw'].includes(s.tool) ? E.openAt(tool, at) : E.open(tool), ...(s.tool === 'sh' ? lines.map(x => /^(sudo |df|du|ls|cat )/.test(x) ? code(x) : x) : lines), ...(cmds.length ? [s.tool === 'ps' ? cmds.map(code).join(' ') : E.orPs(cmds.map(code).join(', '))] : [])];
-      out[s.id] = { title, hint, solution, was, learn, order: order || title };
+      out[s.id] = { title, hint: L.only && s.kind.look ? E.only.look(code(esc(Cmds.look(s)))) : hint, solution, was, learn, order: order || title };
     }
     return out;
   }
@@ -21,7 +21,7 @@
   function plan(T, L) {
     const H = T.sys.book, w = X.solved(L), d = w.dhcp, list = Object.keys(w.srv).filter(s => !w.srv[s].gone), rows = [], add = (k, v) => rows.push([k, v]), br = a => a.join('<br>');
     if (w.ms) return cloudPlan(T, L, w);
-    if (w.bare) add(H.newdom, H.newdomText);
+    if (L.only) add(...T.sys.only.book); if (w.bare) add(H.newdom, H.newdomText);
     add(H.domain, Sys.DOM); add(H.servers, br(list.map(s => `${w.srv[s].name}, ${w.srv[s].ip}: ${w.srv[s].roles.map(r => T.sys.b.role[r]).join(', ') || 'Test'}`)));
     const by = {}; for (const u in w.users) if (PEOPLE[u] && w.users[u].on && !w.users[u].deleted) (by[w.users[u].ou] = by[w.users[u].ou] || []).push(w.users[u].name);
     add(H.people, br(Object.keys(by).filter(g => by[g].length).map(g => `${T.sys.dept(g)}: ${by[g].join(', ')}`)));
@@ -64,9 +64,10 @@
   /* ----- calls and work orders ----- */
   const said = (T, x, L) => !x.bad ? T.sys.works : L && L.special === 'silent' ? T.sys.rule.silentNo : T.sys.code[x.bad.code][2];
   const late = (L, closed) => L.steps.filter(s => { const i = closed.indexOf(s.id); return i >= 0 ? i + 1 > s.p.due : closed.length >= s.p.due; });
-  function calls(T, L, w, all, u, need, closed) {
+  function calls(T, L, w, all, u, need, closed, used) {
     const E = T.sys, t = texts(T, L), D = E.due, R = E.rule, orders = L.steps.filter(s => s.strict && !s.p.due && s.here(w)), miss = L.special === 'calls' ? late(L, closed) : [], head = (h, p) => `<h2>${h}</h2><p class="dim">${p}</p>`; let out = '';
     if (L.waves) out += head(R.round(w.wave + 1, L.waves.length), L.more(w) ? R.roundSub : R.roundLast);
+    if (L.only) out += `<div class="cmdbox"><h2>${E.only.head}</h2><p><b>${used || 0}</b> ${E.only.so(L.medal)}</p><p class="dim">${E.only.rule}</p></div>`;
     if (L.limit) out += head(R.window(w.n, L.limit), R.windowSub);
     if (L.special === 'silent') out += head(R.silent, R.silentSub);
     if (L.special === 'calls') out += `<h2>${D.head}</h2><p class="dim">${D.sub}</p><ol class="dues">${L.steps.map(s => { const c = X.call(L, s), i = closed.includes(s.id), bad = miss.includes(s); return `<li class="${i && s.done(w) ? 'done' : ''}"><div><b>${s.p.all ? D.all : name(T, c.u)}</b><p>${c.code ? E.code[c.code][2] : t.steps[s.id].order}</p>${i && !s.done(w) ? `<p class="dim">${D.rest} ${t.steps[s.id].order}</p>` : ''}</div><span class="${bad ? 'shut' : i ? 'free' : ''}">${bad ? D.late : i ? '✓ ' + D.ok : D.by(s.p.due, L.steps.length)}</span></li>`; }).join('')}</ol>`;

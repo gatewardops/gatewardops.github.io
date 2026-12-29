@@ -160,7 +160,7 @@
     msconsent: [6, 'firm', (w, p) => { M(w).app.push({ id: 'evil', ok: false, who: p.u }); }, w => !evil(w), w => ops.msapp(w, M(w).app.findIndex(a => !a.ok)), S]
   };
   /* What the help section opens: the page, and on it the person, the mailbox or the team */
-  const BOX = ['msnobox', 'msnosend', 'mslogin'], ui = (k, p, g) => ({ part: KIND[k][1], ...(BOX.includes(k) ? { mbox: 'info' } : p.u ? { user: p.u, mbox: '' } : {}), ...(KIND[k][1] === 'files' && g ? { team: g } : {}) });
+  const BOX = ['msnobox', 'msnosend', 'mslogin'], ui = (k, p, g) => ({ part: KIND[k][1], ...(BOX.includes(k) ? { mbox: 'info' } : p.u ? { user: p.u, mbox: '' } : KIND[k][1] === 'mail' ? { mbox: '' } : {}), ...(KIND[k][1] === 'files' && g ? { team: g } : {}) });
 
   /* Faults for random tickets. The key says what they need for themselves: two faults with the same key never meet */
   const PERSON = ['mspw', 'msapp', 'mslic', 'msenc', 'msupd', 'msname', 'mstrip', 'msnobox', 'msnosend', 'msheld', 'msfull', 'msspam', 'msteam'], FOLDER = ['msgone', 'msover'];

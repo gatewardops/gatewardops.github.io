@@ -89,7 +89,7 @@
     const L = level(id), i = L ? L.steps.findIndex(s => s.id === step) : -1; if (i < 0) return null;
     if (!L.sys) return L.made && !who ? N.one(L.id, i) : null;
     const s = L.steps[i], p = bare(s.p); if (who && !(p.u ? X.person.includes(s.k) ? A1 : [] : p.g && X.folder.includes(s.k) ? DEPT : []).includes(who)) return null; if (p.now || !L.size) p.alone = true; if (who) { p[p.u ? 'u' : 'g'] = who; if (s.k === 'gpofilter') p.v = who === 'HR' ? 'Sales' : 'HR'; }
-    const own = p.u && PEOPLE[p.u] ? [p.u] : p.g ? A1.filter(u => PEOPLE[u][1] === p.g) : [], all = [...new Set([...own, ...L.pcs])], make = people => X.build('day', L.size, people.join(' '), L.tools, [[s.k, p]]);
+    const own = p.u && PEOPLE[p.u] ? [p.u] : p.g ? A1.filter(u => PEOPLE[u][1] === p.g) : [], all = [...new Set([...own, ...L.pcs])], make = people => X.build('day', L.size, people.join(' '), L.tools, [[s.k, p]], { only: L.only });
     const bad = X.works(make(all), make(all).world()).filter(x => !x.ok).map(x => x.pc), people = [...new Set([...own.filter(u => bad.includes(u)), ...bad, ...all])].slice(0, 3);
     return make(all.filter(u => people.includes(u)));
   }
