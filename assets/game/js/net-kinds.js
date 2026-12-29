@@ -6,7 +6,7 @@
   const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net, Kit = node ? require('./kit.js') : root.Kit;
   if (node) ['levels-1', 'levels-2', 'levels-3'].forEach(f => require('./' + f + '.js'));
   const { MASK, ROUTER, INTRANET, addNet, setPort, wireless, goal, nic, plugged, other, automatic, free, rule, strong } = Kit, K = {};
-  const kind = (id, layer, where, make, done, solve) => { K[id] = { id, layer, where: typeof where === 'function' ? where : () => where, make, done, solve }; };
+  const kind = (id, layer, where, make, done, solve, facts) => { K[id] = { id, layer, where: typeof where === 'function' ? where : () => where, make, done, solve, facts }; };
   const copy = x => JSON.parse(JSON.stringify(x)), same = (a, b) => JSON.stringify(a) === JSON.stringify(b), dev = (d, section) => ({ view: 'dev', dev: d, admin: { [d]: [section] } }), pcApp = app => p => ({ view: 'pc', app, pc: p.pc });
   const gate = (w, pc) => Net.iface(w, Net.goals(w, pc)[0].router), pool = (w, p) => w.hosts[p.r || 'router'].ifs[p.i || 0], sorted = p => [p.vlan, [...(p.tagged || [])].sort()];
 
@@ -83,7 +83,7 @@
 
   /* ===== The solved world of a ticket ===== */
   function solved(L) { const w = L.world(); for (let i = 0; i < 4; i++) L.steps.forEach(s => { if (!s.done(w)) s.solve(w); }); return w; }
-  const base = id => id === 'all' ? ALL : Kit.levels.find(l => l.id === id);
+  const base = id => typeof id === 'object' ? id : id === 'all' ? ALL : Kit.levels.find(l => l.id === id);
   const line = w => { w.isp = { ...w.isp, router: { ip: '198.51.100.2', mask: '255.255.255.252', gw: '198.51.100.1' } }; w.hosts.router.wan = { ...w.isp.router }; };
 
   /* The largest office: everything from tickets 5, 9 and 10 in one room */
@@ -126,7 +126,7 @@
 
   /* What the texts have to name: the right values of the solved world */
   function facts(g, k, p) {
-    const f = { ...p }, r = p.r || 'router';
+    const f = { ...p }, r = p.r || 'router'; if (K[k].facts) return Object.assign(f, K[k].facts(g, p));
     if (['dhcpoff', 'pool', 'poolgw', 'pooldns', 'iface'].includes(k)) { const x = pool(g, p); Object.assign(f, { r, zone: x.zone, ip: x.ip, mask: x.mask, first: x.pool.from, last: x.pool.to, dns: x.pool.dns || x.ip }); }
     if (k === 'vlan' || k === 'trunk') { const x = g.ports[full(p)]; Object.assign(f, { d: p.d || 'sw', port: p.n === 'up' ? 'UP' : p.n, vlan: x.vlan, tags: x.tagged || [] }); }
     if (k === 'srvip' || k === 'record') { const x = nic(g, 'srv'); Object.assign(f, { ip: x.ip, mask: x.mask, gw: x.gw }); }
@@ -139,7 +139,7 @@
   function build(id, from, faults, more) {
     const B = base(from); more = more || {}; let ideal = null;
     /* Only parts of the devices page that a fault needs, plus those of the ticket */
-    const admin = copy(B.admin || {}), count = {}, L = { ...B, id, base: from, made: true, rows: more.rows || [], ownPlan: more.plan, faults };
+    const admin = copy(B.admin || {}), count = {}, L = { ...B, id, base: B.id, made: true, rows: more.rows || [], ownPlan: more.plan, faults };
     const start = () => { const w = solved(B); if (faults.some(([k, p]) => k === 'wan' && !(p || {}).r) && !(w.isp || {}).router) line(w); if (more.setup) more.setup(w); return w; }, good = () => ideal = ideal || start();
     L.steps = faults.map(([k, p]) => {
       p = p || {}; const x = K[k], n = count[k] = (count[k] || 0) + 1; if (!x) throw Error(k); const at = x.where(p);
@@ -152,8 +152,8 @@
     L.world = () => { const w = start(); faults.forEach(([k, p]) => K[k].make(w, p || {}, good(), L)); return w; };
     return L;
   }
-  const one = (id, i) => { const [, from, faults, more] = LEVELS.find(x => x[0] === id); return Object.assign(build('day', from, [faults[i]], more), { src: id, n: 0 }); };   // one fault of a level on its own, for practice
-  const NetKinds = { K, list: LEVELS.map(x => build(...x)), solved, one };
+  const one = (id, i) => { const [, from, faults, more] = LEVELS.find(x => x[0] === id); const L = build('day', from, [faults[i]], more), never = L.never; if (never && !/save$/.test(faults[i][0])) L.never = w => never(w).filter(x => x[0] !== 'unsaved' || !L.steps[0].done(w)); return Object.assign(L, { src: id, n: 0 }); };   // one fault of a level on its own, for practice. Saving the switch is a fault of its own
+  const NetKinds = { K, kind, build, source: LEVELS, list: LEVELS.map(x => build(...x)), solved, one };
   Kit.levels.push(...NetKinds.list);
   if (node) module.exports = NetKinds; else root.NetKinds = NetKinds;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

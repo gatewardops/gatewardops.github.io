@@ -64,6 +64,12 @@
   /* ----- calls and work orders ----- */
   const said = (T, x, L) => !x.bad ? T.sys.works : L && L.special === 'silent' ? T.sys.rule.silentNo : T.sys.code[x.bad.code][2];
   const late = (L, closed) => L.steps.filter(s => { const i = closed.indexOf(s.id); return i >= 0 ? i + 1 > s.p.due : closed.length >= s.p.due; });
+  /* The deadline of a call in a few words, and the call that comes next */
+  const deadline = (T, L, closed, s) => late(L, closed).includes(s) ? T.sys.due.late : closed.includes(s.id) ? T.sys.due.ok : T.sys.due.by(s.p.due, L.steps.length);
+  function nextCall(T, L, closed, s) {
+    const D = T.sys.due, c = X.call(L, s), order = texts(T, L).steps[s.id].order, on = closed.includes(s.id);
+    return `<b>${D.next}: ${s.p.all ? D.all : name(T, c.u)}</b><p>${on ? D.rest + ' ' + order : `${c.code ? T.sys.code[c.code][2] : order}<br>${D.limit}: ${deadline(T, L, closed, s)}`}</p>`;
+  }
   function calls(T, L, w, all, u, need, closed, used) {
     const E = T.sys, t = texts(T, L), D = E.due, R = E.rule, orders = L.steps.filter(s => s.strict && !s.p.due && s.here(w)), miss = L.special === 'calls' ? late(L, closed) : [], head = (h, p) => `<h2>${h}</h2><p class="dim">${p}</p>`; let out = '';
     if (L.waves) out += head(R.round(w.wave + 1, L.waves.length), L.more(w) ? R.roundSub : R.roundLast);
@@ -98,6 +104,6 @@
   /* The texts of any level, also of the network levels */
   const textsOf = (T, L) => L.sys ? texts(T, L) : T.tickets[L.id];
 
-  const Desk = { texts, textsOf, name, needName, shown, stops, trail, path, stages, calls, gap, diagnosis, late, said, words, find };
+  const Desk = { texts, textsOf, name, needName, shown, stops, trail, path, stages, calls, gap, diagnosis, late, deadline, nextCall, said, words, find };
   if (node) module.exports = Desk; else root.Desk = Desk;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

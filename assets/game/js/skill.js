@@ -13,9 +13,11 @@
     ip addr pool dhcpoff poolgw released renew rogue iface srvip ranges nets newsrv
     dns pcdns pooldns record
     lan vlan trunk blank loop portoff poe wkey ssidoff apvlan save ports trunks newwifi
-    fw allow block order wan peer vkey vnet newrules
+    cli iosvlan iosshut ioserr iostrunk iosmode iosnovlan iospoe iosssh iossave
+    six ra sixnet sixpc sixwall cut cutpc
+    fw allow block order wan peer vkey vnet newrules fwdnew fwdto
     web cert clock service
-    sec forward login telnet weakkey lobby`);
+    sec forward login telnet weakkey lobby fwdout`);
   const SYS = map(`
     cable unplugged
     ip b_ip b_dhcp dhcpauth dhcpfull gwopt takedhcp srvip partner
@@ -37,7 +39,7 @@
     dc repldns replink repltime timesrc subnet fsmo metadata promote b_domain
     lx lxdisk lxsvc lxperm lxcert lxport lxconf lxupd lxroot`);
   const SERVICE = { spool: 'prn', dhcp: 'ip', dns: 'dns' };      // a stopped service belongs to what no longer works
-  const TOPICS = ['cable', 'ip', 'dns', 'lan', 'fw', 'acc', 'perm', 'gpo', 'prn', 'pc', 'hw', 'srv', 'vm', 'web', 'bk', 'cloud', 'ms', 'msuse', 'sec', 'dc', 'lx'];
+  const TOPICS = ['cable', 'ip', 'dns', 'lan', 'cli', 'six', 'fw', 'acc', 'perm', 'gpo', 'prn', 'pc', 'hw', 'srv', 'vm', 'web', 'bk', 'cloud', 'ms', 'msuse', 'sec', 'dc', 'lx'];
   const topicOf = (L, s) => L.sys ? (['svcdown', 'svclock'].includes(s.k) && SERVICE[s.p.s]) || SYS[s.k] : NET[Talk.kindOf(L, s)];
 
   const two = n => String(n).padStart(2, '0'), text = d => d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()), date = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -104,8 +106,8 @@
   }
   /* Title, topics, story and thanks of a practice ticket. The story is what the affected person says */
   function card(L) {
-    const t = Talk.begin(L, 1), away = L.steps[0].p.who;      // away = somebody without a PC in the picture has no connection
-    return T => { const K = T.skill; return [K.topic[L.topic], K.short, away ? K.caller(T.dev[away], T.talk.net.cable) : t.job ? L.sys ? K.order : K.quiet : K.caller(L.sys ? D.name(T, t.who) : T.dev[t.who], Talk.answer(T, L, t, 'screen')[0]), t.job && !away ? K.thanksPlan : K.thanks]; };
+    const t = Talk.begin(L, 1), away = L.steps[0].p.who, shop = !L.sys && Kit.works(L, L.world()).some(x => x.pc === 'cust' && !x.ok);      // away = somebody without a PC in the picture has no connection, shop = customers outside get nowhere
+    return T => { const K = T.skill; return [K.topic[L.topic], K.short, away ? K.caller(T.dev[away], T.talk.net.cable) : t.job ? shop ? K.caller(T.dev.cust, T.reply.noshop) : L.sys ? K.order : K.quiet : K.caller(L.sys ? D.name(T, t.who) : T.dev[t.who], Talk.answer(T, L, t, 'screen')[0]), t.job && !away && !shop ? K.thanksPlan : K.thanks]; };
   }
   /* Everything that can be practised: the faults of all solved levels, and for the hand-written network levels faults of the same kind */
   function pool(solved) {

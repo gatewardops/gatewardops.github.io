@@ -22,18 +22,19 @@
   /* Network faults by kind, and the steps of the first ten tickets by name. What is not in the list has 2.5 */
   const NET = points(`
     1 loose srvplug clock uplink plug
-    1.5 rdp pass key released wkey ssidoff portoff renew cert service forward telnet login save
+    1.5 rdp pass key released wkey ssidoff portoff renew cert service forward telnet login save iossave fwdout sixwall sixpc
     2 dns address gateway double mask fixed wifi patch addr pcdns poe loop dhcpoff weakkey vkey
-    2.5 rule pool poolgw pooldns record srvip apvlan lobby
+    2.5 rule pool poolgw pooldns record srvip apvlan lobby iosshut iospoe iosssh fwdnew fwdto ra cutpc
     3 cable crimp vlan iface wan peer vnet access phoneport back line lan net
-    3.5 trunk order
+    3.5 trunk order iosvlan iosnovlan ioserr sixnet cut
+    4 iostrunk iosmode
     5 blank`);
   const score = L => {
     if (L.sys) return L.steps.reduce((n, s) => n + SYS[s.k] + (s.strict ? .5 : 0), 0) + (L.size - 1) * 1.5 + L.tools.length * .15 + (L.special === 'spread' ? 3 : 0);
     return L.steps.reduce((n, s) => n + (L.made ? NET[s.k] : NET[s.id] || 2.5), 0) + (L.pcs.length - 1) * .5 + Object.values(L.admin || {}).flat().length * .2;
   };
   const SPECIAL = ['c5', 'l20', 't10', 'c11', 'l30', 'c18', 'l40', 'c24', 'l50', 'c32'];
-  const all = Kit.levels.filter(l => !['project', 'hw', 'ms', 'ps'].includes(l.grade)), rest = all.filter(l => !SPECIAL.includes(l.id)).map(l => [score(l), l]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const all = Kit.levels.filter(l => !['project', 'hw', 'ms', 'ps', 'nw'].includes(l.grade)), rest = all.filter(l => !SPECIAL.includes(l.id)).map(l => [score(l), l]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const path = []; SPECIAL.forEach((id, i) => { path.push(...rest.slice(i * 9, i * 9 + 9), all.find(l => l.id === id)); });
   path.forEach((l, i) => { l.n = i + 1; l.grade = Math.floor(i / 10); });
   /* What a level is about: the network, or a company of size 1 to 4. The level that builds a domain starts small, but it is about servers */

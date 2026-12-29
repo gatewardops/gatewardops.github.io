@@ -162,9 +162,9 @@
 
   function rack(o) {
     const t = o.t.room, n = [1, 2, 3, 4, 5, 6, 7, 8];
-    const tags = L.admin && L.admin.sw && L.admin.sw.includes('matrix'), P = o.world.ports, power = n.filter(i => P['sw.' + i].poe);
+    const P = o.world.ports, own = !!(o.world.ios || {}).sw, tags = !own && ((L.admin && L.admin.sw && L.admin.sw.includes('matrix')) || n.some(i => P['sw.' + i].vlan !== (i < 7 ? 10 : 20))), power = n.filter(i => P['sw.' + i].poe);
     const strip = tags ? `<g class="vlan">${[...n, 'up'].map(i => { const p = P['sw.' + i], x = POS['sw.' + i][0], more = (p.tagged || []).length; return `<rect class="${p.off ? 'none' : 'v' + p.vlan}" x="${x - 22}" y="336" width="44" height="18" rx="2"/><text x="${x}" y="349.500" text-anchor="middle">${p.off ? t.off : (p.vlan || '') + (more ? '+T' : '')}</text>`; }).join('')}</g>`
-      : `<g class="vlan"><rect class="v10" x="36" y="336" width="308" height="18"/><rect class="v20" x="349" y="336" width="104" height="18"/><text x="190" y="349.500" text-anchor="middle">${t.office}</text><text x="401" y="349.500" text-anchor="middle">${t.cams}</text></g>`;
+      : `<g class="vlan"><rect class="v10" x="36" y="336" width="308" height="18"/><rect class="v20" x="349" y="336" width="104" height="18"/><text x="190" y="349.500" text-anchor="middle">${t.office}</text><text x="401" y="349.500" text-anchor="middle">${t.cams}</text></g>`, below = own ? '' : strip;      // own = a switch with a command line keeps its networks to itself: show vlan brief
     const poe = power.length ? power.map(i => `<rect class="poe" x="${POS['sw.' + i][0] - 22}" y="252" width="44" height="4"/>`).join('') + `<text class="small oncab poetext" x="30" y="248">PoE</text>` : '';
     return `<g class="rackground">${ground}</g><rect class="cabinet" x="12" y="24" width="536" height="350" rx="4"/>${tape(18, 0, t.rack)}
       ${L.server ? `<g class="unit"><rect x="28" y="34" width="190" height="62" rx="3"/><text x="44" y="71">${t.srv}</text></g>${led(202, 48, o.light('srv.eth'))}<g class="unit"><rect x="226" y="34" width="306" height="62" rx="3"/><text x="240" y="71">${t.router}</text></g>` : `<g class="unit"><rect x="28" y="34" width="504" height="62" rx="3"/><text x="44" y="71">${t.router}</text></g>`}
@@ -173,7 +173,7 @@
       <g class="unit"><rect x="28" y="252" width="504" height="108" rx="3"/>${n.map(i => `<text x="${POS['sw.' + i][0] - 6}" y="327" text-anchor="middle">${i}</text>`).join('')}<text x="482" y="327" text-anchor="middle">UP</text></g>
       <text class="small oncab" x="32" y="111">${t.panel}</text><text class="small${tags ? ' oncab' : ''}" x="${tags ? 457 : 494}" y="${tags ? 247 : 350}" text-anchor="middle">${t.sw}</text>
       ${n.map(i => led(POS['sw.' + i][0] + 10, 322, o.light('sw.' + i))).join('')}${led(504, 322, o.light('sw.up'))}
-      ${strip}${poe}
+      ${below}${poe}
       <text class="small" x="265" y="402" text-anchor="middle">${t.spare}</text><path class="hook" d="M60 412H470"/>
       ${jacks(o, [...n.map(i => 'panel.0' + i), ...n.map(i => 'sw.' + i), ...(L.server ? ['srv.eth'] : [])])}${cables(o, 'rack')}`;
   }

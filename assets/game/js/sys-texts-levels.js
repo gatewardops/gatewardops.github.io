@@ -2,7 +2,7 @@
    Every level: [title, topics, story, what somebody says at the end] */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Texts = node ? require('./cmds-texts.js') : root.Texts;
+  const node = typeof module !== 'undefined' && module.exports, Texts = node ? require('./nw-words.js') : root.Texts;
 
   Object.assign(Texts.en.sys.level, {
     c1: ['The black screen', 'Power button, locked account', 'Anna’s screen stays black, and Ben has mistyped the password a few times. Two calls, two quick answers.', '“It was switched off? Please don’t tell anybody.”'],

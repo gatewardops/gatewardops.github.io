@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); return true; } catch (e) { return null; } };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1051px)'), wait = ms => new Promise(r => setTimeout(r, ms));
-  const VIEWS = ['room', 'bench', 'pc', 'dev', 'plan', 'help'], Levels = Kit.levels, num = l => l.n || 0, Path = Order.path, GROUPS = SysLevels.groups, root = document.documentElement;
+  const VIEWS = ['room', 'bench', 'pc', 'dev', 'plan', 'help'], Levels = Kit.levels, num = l => l.n || 0, Path = Order.path, GROUPS = { ...SysLevels.groups, nw: NwKinds.list }, root = document.documentElement;
   const roomBox = $('#room'), tool = $('#tool');
   let lang = store('ng-lang') || ((navigator.language || '').startsWith('de') ? 'de' : 'en'), T = Texts[lang];
   let S = null, L = null;                       // the running ticket: its state and its description
@@ -15,6 +15,13 @@
   /* Weak spots, practice and repetition, see skill.js */
   const today = () => Keep.day(new Date()), keepSkill = () => store('ng-skill', JSON.stringify(skill));
   let skill = null, allTopics = false; try { skill = Skill.clean(JSON.parse(store('ng-skill'))); } catch (e) {} skill = skill || Skill.seed(solved, today());
+
+  /* Interview training, see ask.js. asking = the menu shows a question, asked = the result of the round that has just ended */
+  let learned = null, asking = false, asked = null; try { learned = Ask.clean(JSON.parse(store('ng-ask'))); } catch (e) {} learned = learned || Ask.empty();
+
+  /* The list for phones, see check.js. It stays open as long as #phone is in the address */
+  let checking = false, checked = []; try { checked = Check.clean(JSON.parse(store('ng-check'))); } catch (e) {}
+  const checkHtml = () => Check.html(T, checked, { ua: navigator.userAgent, touch: navigator.maxTouchPoints || 0, width: innerWidth, height: innerHeight, sound: Sound.on, saving: !!canSave }, levelName);
 
   /* ===== Running tickets are kept in the browser. Raise SAVE when a world changes, then older ones are dropped ===== */
   const SAVE = 2, running = {};
@@ -60,7 +67,7 @@
   function renderHeader() {
     root.lang = lang; document.title = T.title;
     document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[e.dataset.t]; });
-    $('#tomenu').textContent = T.sys.menu.title; $('#tomenu').hidden = !S || $('#game').hidden; $('#lang').textContent = T.lang;
+    $('#tomenu').textContent = T.sys.menu.title; $('#tomenu').hidden = !asking && !checking && (!S || $('#game').hidden); $('#lang').textContent = T.lang;
     for (const [id, text] of [['#theme', T.theme], ['#sound', T.sound]]) { $(id).setAttribute('aria-label', text); $(id).title = text; }
     $('#sound').setAttribute('aria-pressed', Sound.on);
   }
@@ -68,7 +75,10 @@
   const stars = b => !b ? 0 : b.solutions ? 1 : b.hints ? 2 : 3, starRow = b => `<span class="stars" role="img" aria-label="${T.sys.menu.stars(stars(b))}">${[1, 2, 3].map(n => `<i class="${n <= stars(b) ? 'on' : ''}">${n <= stars(b) ? '★' : '☆'}</i>`).join('')}</span>`;
   const nextLevel = () => Path.find(l => running[l.id] && !running[l.id].won && !solved[l.id]) || Path.find(l => !solved[l.id]);
   let wordsOpen = false; const chapterOpen = {};
+  const levelName = id => { const l = levelOf(id), N = T.sys.menu; return num(l) ? N.level + ' ' + num(l) : N[l.grade + 'Name'] + ' ' + l.gn; };
   function renderMenu() {
+    if (checking) { $('#menu').innerHTML = checkHtml(); return; }
+    if (asking) { $('#menu').innerHTML = asked ? Ask.resultHtml(T, lang, asked, levelName) : Ask.html(T, lang, learned, levelName); return; }
     const M = T.menu, N = T.sys.menu, done = Path.filter(l => solved[l.id]).length, next = nextLevel(), level = Math.floor(done / 10), at = next ? Math.floor((num(next) - 1) / 10) : 0;
     const card = l => {
       const t = textOf(l), b = solved[l.id], run = running[l.id] && !running[l.id].won, n = num(l);
@@ -82,8 +92,18 @@
       `<div class="next">${next ? `<small>${N.next}</small><b>${num(next)} ${textOf(next).title}</b><p>${textOf(next).topics}</p><button class="main" data-play="${next.id}">${go ? M.resume : M.start}</button>` : `<p>${N.all}</p>`}</div></div>` +
       `<section class="skills" id="skills">${skillHtml()}</section>` + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(chapter).join('') +
       Object.keys(GROUPS).map(g => `<details class="chapter" data-chapter="${g}" ${chapterOpen[g] ? 'open' : ''}><summary><h3>${N.grade[g]}</h3><i>${GROUPS[g].filter(l => solved[l.id]).length}/${GROUPS[g].length}</i></summary><p class="dim">${N[g + 'Sub']}</p><ol class="tickets">${GROUPS[g].map(card).join('')}</ol></details>`).join('') + `<h3>${N.grade.extra}</h3><ol class="tickets">${Levels.filter(l => l.grade === 'project').map(card).join('')}` +
-      `<li><b class="tag">${N.bonus}</b><div><h4>${N.random}</h4><p>${N.randomSub}</p></div><div class="levels" role="group" aria-label="${N.random}">${N.randomLevel.map((n, i) => `<button data-random="${i}">${n}</button>`).join('')}${live ? `<button class="main" data-play="rnd">${M.resume}</button>` : ''}</div></li></ol><section class="keep" id="keep">${keepHtml()}</section>` + Desk.words(T, wordsOpen);
+      `<li><b class="tag">${N.bonus}</b><div><h4>${N.random}</h4><p>${N.randomSub}</p></div><div class="levels" role="group" aria-label="${N.random}">${N.randomLevel.map((n, i) => `<button data-random="${i}">${n}</button>`).join('')}${live ? `<button class="main" data-play="rnd">${M.resume}</button>` : ''}</div></li>${askRow()}</ol><section class="keep" id="keep">${keepHtml()}</section>` + Desk.words(T, wordsOpen);
   }
+  function askRow() {
+    const A = T.asking, on = !!learned.round, n = Ask.known(learned), seen = Object.keys(learned.seen).length;
+    return `<li><b class="tag">${A.tag}</b><div><h4>${A.title}</h4><p>${A.sub(Ask.ALL.length)}</p></div><p class="state ${n ? 'done' : ''}">${seen ? A.known(n, Ask.ALL.length) : ''}</p><div class="go"><button class="${on || !seen ? 'main' : ''}" data-train="${on ? 'on' : 'start'}" aria-label="${on ? A.on : A.start}: ${A.title}">${on ? A.on : A.start}</button>${on ? `<button class="plain" data-train="start">${A.drop}</button>` : ''}</div></li>`;
+  }
+  /* The page of the interview training. After every click the keyboard goes on where the reading goes on */
+  function train(k) {
+    if (k === 'start') { learned = Ask.start(learned); asked = null; } else if (k === 'show') learned = Ask.show(learned); else if (k === 'next') { const r = Ask.next(learned); learned = r.state; asked = r.result; }
+    store('ng-ask', JSON.stringify(learned)); asking = true; renderHeader(); renderMenu(); if (k !== 'show') scrollTo(0, 0); $(k === 'show' ? '#good' : '.askhead h2').focus({ preventScroll: k !== 'show' });
+  }
+  function rate(n) { learned = Ask.rate(learned, +n, today()); store('ng-ask', JSON.stringify(learned)); Sound.play('plug'); keep(renderMenu); }
   function skillHtml() {
     const K = T.skill, list = Skill.list(skill); if (!list.length) return '';
     const day = today(), can = Skill.pool(solved), few = 5, names = l => l.map(t => `<b>${K.topic[t]}</b>`).join(` ${K.and} `), set = skill.set, on = Skill.running(skill), now = Skill.today(skill, solved), r = Skill.repeat(skill, solved, day), soon = r.later[0], label = id => { const l = levelOf(id); return num(l) ? K.level(num(l)) : textOf(l).title; };
@@ -106,17 +126,18 @@
   function keepHtml() {
     const K = T.keep, last = store('ng-backup');
     return `<h3>${K.head}</h3><div class="pair"><div class="box"><p><b>${sum(solved)}</b><small>${last && Keep.isDay(last) ? K.last(dayText(last)) : K.never}</small></p><button data-file="save">${K.save}</button></div><div class="box"><p><b>${K.load}</b><small>${K.loadSub}</small></p><button data-file="choose">${K.choose}</button><input type="file" id="file" accept=".json,application/json" aria-label="${K.load}" hidden></div></div>` +
-      (loaded ? `<div class="box load"><h4>${K.ask}</h4><div class="pair"><p><small>${K.file(loaded.date && dayText(loaded.date))}</small><b>${sum(loaded.solved)}</b></p><p><small>${K.here}</small><b>${sum(solved)}</b></p></div><p>${K.rule}</p><div class="row"><button class="main" data-file="merge">${K.merge}</button><button data-file="cancel">${K.cancel}</button></div></div>` : '') + `<p class="told" role="status">${keepSay ? K[keepSay[0]](keepSay[1]) : ''}</p><p class="info">${K.info}</p>`;
+      (loaded ? `<div class="box load"><h4>${K.ask}</h4><div class="pair"><p><small>${K.file(loaded.date && dayText(loaded.date))}</small><b>${sum(loaded.solved)}</b></p><p><small>${K.here}</small><b>${sum(solved)}</b></p></div><p>${K.rule}</p><div class="row"><button class="main" data-file="merge">${K.merge}</button><button data-file="cancel">${K.cancel}</button></div></div>` : '') + `<p class="told" role="status">${keepSay ? K[keepSay[0]](keepSay[1]) : ''}</p>${Check.forgets(navigator.userAgent) ? `<p class="told">${K.safari}</p>` : ''}<p class="info">${K.info}</p>`;
   }
   const drawKeep = focus => { $('#keep').innerHTML = keepHtml(); const f = focus && $(`[data-file="${focus}"]`); if (f) f.focus(); };
   const files = {
-    save() { const day = Keep.day(new Date()), a = document.createElement('a'), url = URL.createObjectURL(new Blob([Keep.pack(solved, ids, day, skill)], { type: 'application/json' })); a.href = url; a.download = `it-career-${day}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); store('ng-backup', day); loaded = null; keepSay = ['saved']; drawKeep('save'); },
+    save() { const day = Keep.day(new Date()), a = document.createElement('a'), url = URL.createObjectURL(new Blob([Keep.pack(solved, ids, day, skill, learned)], { type: 'application/json' })); a.href = url; a.download = `it-career-${day}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); store('ng-backup', day); loaded = null; keepSay = ['saved']; drawKeep('save'); },
     choose() { $('#file').click(); }, cancel() { loaded = null; keepSay = ''; drawKeep('choose'); },
-    merge() { const m = Keep.merge(solved, loaded.solved), ok = store('ng-solved', JSON.stringify(m.solved)); if (ok) { solved = m.solved; skill = Skill.merge(skill, loaded.skill || Skill.seed(loaded.solved, today())); keepSkill(); } loaded = null; keepSay = ok ? ['done', m.better] : ['full']; renderMenu(); $('#keep').scrollIntoView({ block: 'nearest' }); drawKeep('choose'); }
+    merge() { const m = Keep.merge(solved, loaded.solved), ok = store('ng-solved', JSON.stringify(m.solved)); if (ok) { solved = m.solved; skill = Skill.merge(skill, loaded.skill || Skill.seed(loaded.solved, today())); keepSkill(); if (loaded.ask) { learned = Ask.merge(learned, loaded.ask); store('ng-ask', JSON.stringify(learned)); } } loaded = null; keepSay = ok ? ['done', m.better] : ['full']; renderMenu(); $('#keep').scrollIntoView({ block: 'nearest' }); drawKeep('choose'); }
   };
   async function readFile(f) { let o = null; try { if (f.size < 1e6) o = Keep.read(await f.text(), ids); } catch (e) { /* not readable: the same message */ } loaded = o; keepSay = o ? '' : ['bad']; if (!$('#keep')) return; drawKeep(o ? 'merge' : 'choose'); $('#keep').scrollIntoView({ block: 'nearest' }); }
-  function openMenu() { loaded = null; keepSay = ''; if (S) { S.run++; S.hand = null; save(); S.since = 0; } $('#menu').hidden = false; $('#game').hidden = true; renderHeader(); renderMenu(); scrollTo(0, 0); }
+  function openMenu() { const from = asking; if (checking && !$('#menu').hidden) history.replaceState(null, '', location.pathname + location.search); checking = location.hash === Check.HASH; asking = false; asked = null; loaded = null; keepSay = ''; if (S) { S.run++; S.hand = null; save(); S.since = 0; } $('#menu').hidden = false; $('#game').hidden = true; renderHeader(); renderMenu(); scrollTo(0, 0); const b = from && $('[data-train]'); if (b) b.focus(); }
   function play(id, over) {
+    asking = checking = false; asked = null;
     if (S) { S.run++; save(); S.since = 0; }
     L = levelOf(id);
     if (over || !running[id] || running[id].won) { const old = running[id]; running[id] = fresh(L); if (id === 'day') Object.assign(running[id], { exam: false, item: old.item, pos: old.pos }); }
@@ -175,8 +196,8 @@
     const no = d => { const p = find(d); if (!p || !/wall|panel|sw/.test(d)) return ''; const [dev, n] = p.split('.'); return ' ' + (alias(dev) !== dev ? dev.slice(1).toUpperCase() : n); };
     $('#who').hidden = !several();
     $('#who').innerHTML = !several() ? '' : floor() ? crowd().map(x => `<button data-host="${x.to}" aria-pressed="${x.on}" class="${x.ok ? 'ok' : 'bad'}">${x.name} <i>${x.n}</i></button>`).join('')
-      : works().filter(x => L.pcs.includes(x.pc)).map(x => `<button data-host="${x.pc}" aria-pressed="${S.host === x.pc}" class="${x.ok ? 'ok' : 'bad'}">${nameOf(x.pc)} <i>${x.ok ? '✓' : '✕'}</i></button>`).join('');
-    $('#strip').innerHTML = stations().map(d => (d === 'pc' ? '' : `<i class="${(d in joined ? joined[d] : seen.includes(d)) ? '' : 'gap'}"></i>`) + `<span data-st="${d}"><b></b>${d === 'pc' ? nameOf(S.host) : T.strip[d]}${no(d)}</span>`).join('') + '<em class="dot"></em>';
+      : works().filter(x => L.pcs.includes(x.pc)).map(x => `<button data-host="${x.pc}" aria-pressed="${S.host === x.pc}" class="${x.ok ? 'ok' : 'bad'}">${nameOf(x.pc)} <i>${x.ok ? '✓' : '✕'}</i></button>`).join('') + works().filter(x => !w.hosts[x.pc]).map(x => `<span class="${x.ok ? 'ok' : 'bad'}">${nameOf(x.pc)} <i>${x.ok ? '✓' : '✕'}</i></span>`).join('');
+    $('#strip').innerHTML = stations().map(d => (d === 'pc' ? '' : `<i class="${(d in joined ? joined[d] : seen.includes(d)) ? '' : 'gap'}"></i>`) + `<span data-st="${d}"><b></b>${(d === 'pc' ? nameOf(S.host) : T.strip[d]).replace(/^(Patch|Tele|Besu)(?=[a-z])/, '$1&shy;')}${no(d)}</span>`).join('') + '<em class="dot"></em>';   // the soft hyphen only works on very small phones, see game.css
     fitStations();
   }
   /* Names that would touch each other get two lines, and if that is not enough, a row of their own */
@@ -188,7 +209,7 @@
   async function fly(trail, ok) {
     const me = ++flight, strip = $('#strip'), dot = strip.querySelector('.dot'), box = strip.getBoundingClientRect(), list = stations();
     strip.querySelectorAll('span').forEach(s => s.classList.remove('lost', 'hit'));
-    const stops = trail.map((d, i) => i ? alias(d) : 'pc').filter(d => list.includes(d)).map(d => strip.querySelector(`[data-st="${d}"]`)), last = stops[stops.length - 1];
+    const stops = trail.map((d, i) => i || d === 'net' ? alias(d) : 'pc').filter(d => list.includes(d)).map(d => strip.querySelector(`[data-st="${d}"]`)), last = stops[stops.length - 1];
     if (!last) return;
     if (!calm.matches && stops.length > 1) {
       const x = stops.map(s => { const r = s.querySelector('b').getBoundingClientRect(); return (r.left + r.width / 2 - box.left) + 'px'; });
@@ -209,7 +230,7 @@
     if (L.sys) { $('#osi').innerHTML = Desk.stages(T, W(), works(), S.host, S.need, S.sel); return; }
     const w = W(), A = Net.layers(w, S.host), g = A.goal, O = T.osi, first = A.findIndex(l => l.state === 'bad'), i = S.sel !== null ? S.sel : first < 0 ? 6 : first, l = A[i];
     const c = Net.conf(w, S.host), reached = l.state === 'ok' || l.state === 'warn', msg = x => O.msg[x.code].replace('443', g.port);
-    const data = { id: g.id, len: c.link.up ? c.link.channel.len : 0, radio: c.link.radio, speed: T.speed(c.link.speed), mac: c.mac, gwMac: Net.iface(w, g.router).mac, ip: c.ip, dst: Net.inside(w, g), name: g.name, port: g.port };
+    const data = { id: g.id, len: c.link.up ? c.link.channel.len : 0, radio: c.link.radio, speed: T.speed(c.link.speed), mac: c.mac, gwMac: Net.iface(w, g.router).mac, ip: g.six ? Net.conf6(w, S.host).ip : c.ip, dst: Net.inside(w, g), name: g.name, port: g.port };
     $('#osi').innerHTML = `<div class="layers">` +
       A.map((l, n) => `<button class="layer ${l.state}" data-layer="${n}" aria-pressed="${S.sel === n}" title="${O.names[n]}: ${msg(l)}" aria-label="${n + 1} ${O.names[n]}: ${msg(l)}, ${O.state[l.state]}"><b>${n + 1}</b><span>${O.names[n]}</span><small>${msg(l)}</small><i>${SIGN[l.state]}</i></button>`).join('') +
       `</div><div class="detail${S.sel === null ? ' auto' : ''}"><h3>${i + 1} ${O.names[i]}</h3><p>${O.what[i]}</p><dl><dt>${O.tools}</dt><dd>${O.check[i]}</dd><dt>${O.packet}</dt><dd class="mono">${reached ? esc(O.now[i](data)) : O.none}</dd></dl><button class="close" data-close="1">${O.close}</button></div>`;
@@ -218,6 +239,7 @@
   /* ===== Room ===== */
   const light = port => { const l = Net.link(W(), port); return !l.up ? '' : Net.wild(W(), port) ? 'storm' : l.speed === 100 ? 'slow' : 'on'; };
   function status(x) {
+    if (!W().hosts[x.pc]) return { ok: x.ok, text: '' };      // customers: they are not in the room
     const l = Net.link(W(), port0(x.pc)), bad = x.tests.filter(t => !t.ok), worst = bad.find(t => t.id === 'web') || bad[0];
     return { ok: x.ok, radio: !!l.radio && l.up, light: l.up, text: worst ? T.room.fail[worst.id] : x.pc === 'phone' ? T.room.ready : T.room.online };
   }
@@ -347,8 +369,18 @@
 
   /* ===== Devices: router, switch, access point, server ===== */
   let why = null;
-  const devNow = () => L.admin[S.dev] ? S.dev : Object.keys(L.admin)[0], devInfo = () => ({ t: T, w: W(), level: L, why });
-  function renderDev() { const top = tool.scrollTop; tool.innerHTML = Devices.html(devInfo(), devNow()); tool.scrollTop = top; }
+  const devNow = () => L.admin[S.dev] ? S.dev : Object.keys(L.admin)[0], devInfo = () => ({ t: T, w: W(), level: L, why, session: ios });
+  function renderDev() {
+    const top = tool.scrollTop, c = $('#cmd'), typed = c && c.name === devNow() ? c.value : '', on = !!c && document.activeElement === c; tool.innerHTML = Devices.html(devInfo(), devNow()); tool.scrollTop = top;
+    const n = $('#cmd'), o = $('#out'); if (n) { n.name = devNow(); n.value = typed; o.scrollTop = o.scrollHeight; if (on) n.focus({ preventScroll: true }); }
+  }
+  /* The command line of a switch, see ios.js. Each switch keeps its own lines and its mode. ask = only the question mark: the typed text stays */
+  const ios = d => { const all = S.ios = S.ios || {}; return all[d] = all[d] || { ...Ios.start(), out: [], hist: [] }; }, cli = () => !!S && !!L && !L.sys && view() === 'dev' && !!$('#cmd');
+  function tell(line) {
+    const d = devNow(), s = ios(d), c = $('#cmd'), o = $('#out'), ask = /\?\s*$/.test(line); let r = null; s.out.push([Ios.prompt(W(), d, s), line]); if (line.trim() && !ask) s.hist.push(line); s.back = 0; c.value = ask ? line.replace(/\?\s*$/, '') : '';
+    change(() => { r = Ios.run(W(), d, s, line, T.nw.ios, o.clientWidth < 480); s.out.push(...r.out); if (s.out.length > 300) s.out.splice(0, s.out.length - 300); if (r.changed) forget(); }); if (r.bad) Sound.play('lost');
+  }
+  function ioKey(k) { const d = devNow(), s = ios(d), c = $('#cmd'); if (k === 'up') { s.back = Math.min(s.hist.length, (s.back || 0) + 1); c.value = s.back ? s.hist[s.hist.length - s.back] : ''; c.focus({ preventScroll: true }); return true; } const next = Ios.complete(W(), d, s, c.value, T.nw.ios); if (next) c.value = next; c.focus({ preventScroll: true }); return !!next; }
   /* Open web pages are out of date after a change. The page of the router stays, because the change may come from there */
   const forget = () => { for (const p in S.pcs) { const x = S.pcs[p], at = x.page && x.page.at; if (!at || !(W().hosts[at] || {}).router) x.page = null; x.printed = null; } };
   /* A field was changed */
@@ -393,7 +425,7 @@
     else if (at === 'recorder') body = page(true, C.page.cam, C.page.camText);
     else if (r && r.ok) body = page(true, C.page.title, C.page.text(esc(r.name)));
     else if (r) {
-      const f = C.fail[C.fail[r.code] ? r.code : r.code === 'nxdomain' ? 'nx' : r.step === 'dns' ? 'dns' : 'time'];
+      const f = C.fail[C.fail[r.code] && (r.step !== 'dns' || r.code === 'down') ? r.code : r.code === 'nxdomain' ? 'nx' : r.step === 'dns' ? 'dns' : 'time'];
       body = page(false, f[0], f[1], `<code>${f[2]}</code>`);
     }
     app(`<form class="url" data-form="web"><label class="sr" for="url">${C.address}</label><input id="url" value="${esc(P().url)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main">${C.go}</button></form>${body}`);
@@ -419,7 +451,7 @@
   /* Address, gateway and DNS server in use, for devices without a Command Prompt */
   function inUse() {
     const C = T.pc, c = Net.conf(W(), S.host), v = c.seg && [...c.seg.nodes].map(n => +n.split('/')[1])[0], z = (W().vlans.find(x => x[0] === v) || [])[1];
-    return `<dl class="facts">${[[C.phoneIp, c.ip || C.nowhere], [C.gw, c.gw || C.nowhere], [C.dns, c.dns || C.nowhere], [C.phoneVlan, v ? `VLAN ${v}${z ? ', ' + T.zone[z] : ''}` : C.nowhere]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+    return `<dl class="facts">${[[C.phoneIp, c.ip || C.nowhere], [C.gw, c.gw || C.nowhere], [C.dns, c.dns || C.nowhere], [C.phoneVlan, v ? `VLAN ${v}${z ? ', ' + T.zone[z] : ''}` : C.nowhere], ...(W().six ? [['IPv6', Net.conf6(W(), S.host).ip || Net.conf6(W(), S.host).local || C.nowhere]] : [])].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
   }
   function wifiState() {
     const l = Net.link(W(), port0(S.host)), key = l.up ? 'ok' : l.why;
@@ -446,7 +478,7 @@
     const o = $('#out');
     if (!o) return;
     let text = [T.cmd.hello, '', ...P().term].join('\n');
-    if (o.clientWidth < 560) text = text.replace(/ ?(?:\. ?){2,}:/g, ':');   // no room for the dotted lines of ipconfig
+    if (o.clientWidth < 560) text = text.replace(/ ?(?:\. ?){2,}:/g, ':').replace(/^ {20,}/gm, '      ');   // no room for the dotted lines of ipconfig
     o.textContent = text; o.scrollTop = o.scrollHeight;
   };
   async function command(line) {
@@ -463,13 +495,13 @@
   }
   function renderNet() {
     const C = T.pc, f = nic(), c = Net.conf(W(), S.host), field = (id, label, v, off) => `<label for="${id}">${label}</label><input id="${id}" value="${esc(v || '')}" inputmode="decimal" autocomplete="off" ${off ? 'disabled' : ''}>`;
-    const man = f.mode === 'static', dman = man || f.dnsMode === 'static';
+    const man = f.mode === 'static', dman = man || f.dnsMode === 'static', v6 = W().six ? Net.conf6(W(), S.host) : null;
     app(`<form class="set" data-form="net"><fieldset>
       <label class="pick"><input type="radio" name="mode" value="dhcp" ${man ? '' : 'checked'}>${C.auto}</label><label class="pick"><input type="radio" name="mode" value="static" ${man ? 'checked' : ''}>${C.manual}</label>
       <div class="grid">${field('f-ip', C.ip, f.ip, !man)}${field('f-mask', C.mask, f.mask, !man)}${field('f-gw', C.gw, f.gw, !man)}</div></fieldset><fieldset>
       <label class="pick"><input type="radio" name="dns" value="dhcp" ${dman ? '' : 'checked'} ${man ? 'disabled' : ''}>${C.dnsAuto}</label><label class="pick"><input type="radio" name="dns" value="static" ${dman ? 'checked' : ''}>${C.dnsManual}</label>
       <div class="grid">${field('f-dns', C.dns, f.dns, !dman)}</div>
-      <div class="usage"><b>${C.now}</b><span>${C.ip}: ${c.ip || '–'}</span><span>${C.gw}: ${c.gw || '–'}</span><span>${C.dns}: ${c.dns || '–'}</span></div></fieldset>
+      <div class="usage"><b>${C.now}</b><span>${C.ip}: ${c.ip || '–'}</span><span>${C.gw}: ${c.gw || '–'}</span><span>${C.dns}: ${c.dns || '–'}</span>${v6 ? `<span class="long">IPv6: ${v6.ip || v6.local || '–'}</span>` : ''}</div></fieldset>${v6 ? `<label class="pick row"><input type="checkbox" id="f-six" ${f.no6 ? '' : 'checked'}>${T.nw.proto}</label>` : ''}
       <div class="row"><button class="main">${C.save}</button><p role="status" class="${S.note ? S.note[0] : ''}">${S.note ? S.note[1] : ''}</p></div></form>`);
   }
   function radios() {
@@ -484,7 +516,7 @@
     if (dman && v('dns') && Net.num(v('dns')) <= 0) return fail('dns');
     const f = nic(); f.released = false; f.mode = man ? 'static' : 'dhcp'; f.dnsMode = dman ? 'static' : 'dhcp';
     if (man) Object.assign(f, { ip: v('ip'), mask: v('mask'), gw: v('gw') });
-    if (dman) f.dns = v('dns');
+    if (dman) f.dns = v('dns'); if ($('#f-six')) f.no6 = !$('#f-six').checked;
     P().page = null; P().printed = null;
     const c = Net.conf(W(), S.host);
     S.note = c.src === 'dup' ? ['bad', E.dup] : man && f.gw && !Net.same(f.gw, f.ip, f.mask) ? ['bad', E.gwnet] : ['good', T.pc.saved];
@@ -544,6 +576,7 @@
     if (L.sys) return Desk.diagnosis(T, L, W(), works(), S.host, S.need);
     const D = T.help.state, w = W(), all = works(), bad = all.filter(x => !x.ok), A = Net.layers(w, S.host), i = A.findIndex(l => l.state === 'bad'), l = A[i];
     if (!bad.length) { const open = gaps(); return open.length ? `${T.help.gaps}</p><ul>${open.map(g => `<li>${X().never[g.id]}</li>`).join('')}</ul><p>` : D.all; }
+    if (i < 0 && bad[0].pc === 'cust') return D.shop[bad[0].tests[0].r.code] || D.shop.closed;
     if (i < 0) return (A[0].state === 'warn' ? D.slow : D.done) + (bad.some(x => x.pc !== S.host) && several() ? ' ' + T.reply.count(all.length - bad.length, all.length, nameOf(bad[0].pc)) : '');
     if (i === 0) return D[l.why] || D.nocable;
     if (l.code === 'vpn') return D.vpn[l.why];
@@ -557,13 +590,13 @@
     return t => p ? t.replace(new RegExp(`\\b${old}\\b`, 'g'), p.slice(5)) : t;
   }
   function renderHelp() {
-    const H = T.help, now = nearest(), open = S.open || (now && now.id), at = atSocket();
-    tool.innerHTML = `<div class="help"><div class="now"><b>${H.now}${several() ? ', ' + nameOf(S.host) : ''}</b><p>${diagnosis()}</p></div><h2>${H.title}</h2><ol>` + L.steps.map((s, i) => {
+    const H = T.help, now = nearest(), open = S.open || (now && now.id), at = atSocket(), due = L.special === 'calls';
+    tool.innerHTML = `<div class="help"><div class="now">${due && now ? Desk.nextCall(T, L, S.closed, now) : `<b>${H.now}${several() ? ', ' + nameOf(S.host) : ''}</b><p>${diagnosis()}</p>`}</div><h2>${H.title}</h2><ol>` + L.steps.map((s, i) => {
       if (!here(s)) return '';
-      const x = X().steps[s.id], done = s.done(W()), seen = S.help[s.id] || 0, is = open === s.id;
-      return `<li class="${done ? 'done' : s === now ? 'cur' : ''}"><button class="head" data-step="${s.id}" aria-expanded="${is}"><b>${i + 1}</b><span>${at(x.title)}<small>${L.sys ? T.sys.layer : H.layer} ${s.layer}, ${done ? H.done : H.todo}</small></span><i>${done ? '✓' : is ? '–' : '+'}</i></button>` + (is ? `<div class="body">
-        ${seen > 0 ? `<p><b>${H.hintHead}:</b> ${at(x.hint)}</p>` : ''}${seen > 1 ? `<b>${H.solHead}:</b><ol class="sol">${x.solution.map(l => `<li>${at(l)}</li>`).join('')}</ol><p class="why"><b>${H.whyHead}:</b> ${at(Why.text(lang, L, s, x))}</p>` : ''}
-        <div class="row">${seen < 1 ? `<button class="main" data-reveal="1">${H.hint}</button>` : ''}${seen < 2 ? `<button class="${seen ? 'main' : ''}" data-reveal="2">${H.solution}</button>` : done ? '' : `<button class="main" data-go="${s.id}">${H.go}</button><button data-solve="${s.id}">${H.doIt}</button>`}</div></div>` : '') + '</li>';
+      const x = X().steps[s.id], done = s.done(W()), seen = S.help[s.id] || 0, is = open === s.id, first = is && !done && Kit.before(L, W(), s, S.closed);
+      return `<li class="${done ? 'done' : s === now ? 'cur' : ''}"><button class="head" data-step="${s.id}" aria-expanded="${is}"><b>${i + 1}</b><span>${at(x.title)}<small>${L.sys ? T.sys.layer : H.layer} ${s.layer}, ${done ? H.done : H.todo}${due ? ', ' + Desk.deadline(T, L, S.closed, s) : ''}</small></span><i>${done ? '✓' : is ? '–' : '+'}</i></button>` + (is ? `<div class="body">
+        ${first ? `<p class="first"><b>${H.first1}: ${at(X().steps[first.s.id].title)}.</b> ${H.firstWhy[first.why]}</p>` : ''}${seen > 0 ? `<p><b>${H.hintHead}:</b> ${at(x.hint)}</p>` : ''}${seen > 1 ? `<b>${H.solHead}:</b><ol class="sol">${x.solution.map(l => `<li>${at(l)}</li>`).join('')}</ol><p class="why"><b>${H.whyHead}:</b> ${at(Why.text(lang, L, s, x))}</p>` : ''}
+        <div class="row">${first ? `<button class="main" data-step="${first.s.id}">${H.toFirst}</button>` : ''}${seen < 1 ? `<button class="${first ? '' : 'main'}" data-reveal="1">${H.hint}</button>` : ''}${seen < 2 ? `<button class="${seen && !first ? 'main' : ''}" data-reveal="2">${H.solution}</button>` : done || first ? '' : `<button class="main" data-go="${s.id}">${H.go}</button><button data-solve="${s.id}">${H.doIt}</button>`}</div></div>` : '') + '</li>';
     }).join('') + '</ol></div>';
   }
   function reveal(n) {
@@ -572,10 +605,10 @@
     if (n > seen) { if (seen < 1 && n >= 1) S.hints++; if (n === 2) S.solutions++; S.help[id] = n; }
     renderHelp(); const b = tool.querySelector('.body .main') || tool.querySelector(`[data-step="${id}"]`); if (b) b.focus({ preventScroll: true });
   }
-  /* The hint and the help section are about the fault that the chosen person has right now. Where the order counts (deadlines, an emergency, building something new, the tickets with a story), and if no single step helps this person, it is the next one in the list */
+  /* The hint and the help section are about the fault that the chosen person has right now. Where the order counts (deadlines, an emergency, building something new, the tickets with a story), and if no single step helps this person, it is the next one in the list. Never one that another step has to come before */
   function nearest() {
-    const code = w => { const x = (L.sys ? SysLevels.works(L, w) : Kit.works(L, w)).find(x => x.pc === S.host); return x && !x.ok ? JSON.stringify([L.sys ? x.bad.code : '', x.tests.map(t => t.ok), L.sys ? '' : x.tests.map(t => t.r && t.r.code)]) : ''; }, now = ['calls', 'build', 'spread', 'silent'].includes(L.special) || L.run || L.grade === 'hw' || !L.steps[0].k ? '' : code(W());
-    if (now) for (const s of L.steps) if (here(s) && !s.done(W()) && !(s.kind && s.kind.wait && s.kind.wait(W()))) { const w = JSON.parse(JSON.stringify(W())); try { s.solve(w); if (s.done(w) && code(w) !== now) return s; } catch (e) { /* not possible yet */ } } return step();
+    const first = s => { const x = s && Kit.before(L, W(), s, S.closed); return x ? x.s : s; }, code = w => { const x = (L.sys ? SysLevels.works(L, w) : Kit.works(L, w)).find(x => x.pc === S.host); return x && !x.ok ? JSON.stringify([L.sys ? x.bad.code : '', x.tests.map(t => t.ok), L.sys ? '' : x.tests.map(t => t.r && t.r.code)]) : ''; }, now = ['calls', 'build', 'spread', 'silent'].includes(L.special) || L.run || L.grade === 'hw' || !L.steps[0].k ? '' : code(W());
+    if (now) for (const s of L.steps) if (here(s) && !s.done(W()) && !(s.kind && s.kind.wait && s.kind.wait(W()))) { const w = JSON.parse(JSON.stringify(W())); try { s.solve(w); if (s.done(w) && code(w) !== now) return first(s); } catch (e) { /* not possible yet */ } } return first(step());
   }
   function hint() { const s = nearest(); S.open = s ? s.id : null; show('help'); if (s && !S.help[s.id]) reveal(1); }
   function goTo(id) {
@@ -597,13 +630,13 @@
   /* ===== Closing the ticket ===== */
   /* What the person at this device says */
   function complaint(x) {
-    const R = T.reply, l = Net.link(W(), port0(x.pc)), bad = x.tests.filter(t => !t.ok), failed = id => bad.some(t => t.id === id), ok = id => x.tests.some(t => t.ok && t.id === id), net = bad.find(t => t.id === 'web');
+    const R = T.reply; if (x.pc === 'cust') return R.noshop; const l = Net.link(W(), port0(x.pc)), bad = x.tests.filter(t => !t.ok), failed = id => bad.some(t => t.id === id), ok = id => x.tests.some(t => t.ok && t.id === id), net = bad.find(t => t.id === 'web');
     if (x.pc === 'phone') return R.nophone;
     if (!l.up) return l.why === 'key' || radio(x.pc) ? R.nowifi : R.down;
     if (Net.conf(W(), x.pc).seg.storm) return W().ports['ds.1'] ? R.storm : several() ? R.dead : R.none;
     if (['cert', 'clock'].includes(bad[0].r.code)) return R.cert;
     if (net) return net.r.step === 'dns' ? R.dns : failed('print') ? R.nothing : ok('print') ? R.noweb : R.none;
-    return failed('intranet') ? R.nointranet : failed('print') ? R.noprint : R.nocam;
+    return failed('intranet') ? R.nointranet : failed('print') ? R.noprint : failed('six') ? R.nosix : R.nocam;
   }
   /* The button says that a test run is on its way: for screen readers and for tests/play.py */
   let asks = 0;
@@ -670,14 +703,16 @@
 
   /* ===== Input ===== */
   const act = {
-    question, area, practice, topics: () => { allTopics = !allTopics; keep(() => { $('#skills').innerHTML = skillHtml(); }); }, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { setUi(x); renderRoom(); }, term, part: x => { setUi('part|' + x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
+    question, area, practice, train, rate, hear: n => { if (!Sound.on) { Sound.on = true; store('ng-sound', 'on'); renderHeader(); keep(renderMenu); } Sound.play(n); }, topics: () => { allTopics = !allTopics; keep(() => { $('#skills').innerHTML = skillHtml(); }); }, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { setUi(x); renderRoom(); }, term, part: x => { setUi('part|' + x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
     random: r => { const seed = 10000 + Math.floor(Math.random() * 90000); running.rnd = { seed, rank: +r }; running.rnd = fresh(levelOf('rnd')); play('rnd'); },
-    play, over: id => play(id, true), view: show, port: onPort, step: id => { const next = nearest(), cur = S.open || (next && next.id); S.open = cur === id ? 'none' : id; keep(renderHelp); }, reveal: n => reveal(+n), go: goTo, solve,
+    play, over: id => play(id, true), view: show, port: onPort, step: id => { const next = nearest(), cur = S.open || (next && next.id); S.open = cur === id ? 'none' : id; keep(renderHelp); if (cur !== id) { const b = tool.querySelector(`.head[data-step="${id}"]`); b.closest('li').scrollIntoView({ block: 'nearest' }); if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } }, reveal: n => reveal(+n), go: goTo, solve,
     host: choose, open: pc => { S.host = pc; show('pc'); }, locked: k => say(k === 'wan' ? T.say.wan : T.say.locked[k]),
     layer: n => { S.sel = S.sel === +n ? null : +n; keep(renderOsi); }, close: () => { S.sel = null; renderOsi(); },
     app: a => { S.app = a; S.run++; keep(renderPc); }, quick: c => { if (L.sys) { shell(c); return; } const i = $('#cmd'); i.value = c; i.focus(); if (!/ $/.test(c)) { i.value = ''; command(c); } },
     wire: x => { S.slots[S.slots.indexOf(null)] = x; renderBench(); const b = tool.querySelector('.loose button:not(:disabled)') || tool.querySelector('[data-do=crimp]'); b.focus({ preventScroll: true }); },
     slot: i => { S.slots[+i] = null; keep(renderBench); },
+    ios: c => { const i = $('#cmd'); if (c === '?') tell(i.value + '?'); else if (/[ /]$/.test(c)) { i.value = c; i.focus({ preventScroll: true }); } else tell(c); }, iokey: ioKey,
+    publish: d => { press(w => w.hosts[d].forwards.push({ port: '', to: '', inner: '', on: true })); const f = [...tool.querySelectorAll('[data-cfg$="|port"]')].pop(); if (f) f.focus(); }, drop: k => { const [d, i] = k.split('|'); press(w => w.hosts[d].forwards.splice(+i, 1)); },
     dev: d => { S.dev = d; why = null; tool.scrollTop = 0; keep(renderDev); }, cell: k => press(w => Devices.cell(w, k)), toggle: p => press(w => flip(w, p)), renew: d => press(w => { w.hosts[d].cert = 'ok'; }), keep: d => press(w => { w.sets[d].saved = L.saved(w); }),
     rule: k => press(w => { const [d, i] = k.split('|'), r = w.hosts[d].rules[i]; r.act = r.act === 'allow' ? 'block' : 'allow'; }),
     move: k => { const [d, i, by] = k.split('|').map((x, n) => n ? +x : x); press(w => { const r = w.hosts[d].rules; r.splice(i + by, 0, r.splice(i, 1)[0]); }); const b = $(`[data-move="${d}|${i + by}|${by}"]:not(:disabled)`) || $(`[data-rule="${d}|${i + by}"]`); if (b) b.focus({ preventScroll: true }); },
@@ -695,7 +730,7 @@
     if (b.id === 'hint') hint(); else if (b.id === 'ask') ask(); else if (b.id === 'skip') onward(true); else if (b.id === 'tomenu') openMenu();
     else if (b.id === 'lang') { lang = lang === 'en' ? 'de' : 'en'; store('ng-lang', lang); T = Texts[lang]; if (S) S.run++; if ($('#game').hidden) { renderHeader(); renderMenu(); } else { render(); say(''); } }
     else if (b.id === 'theme') { const n = root.dataset.theme === 'night' ? 'day' : 'night'; root.dataset.theme = n; store('ng-theme', n); }
-    else if (b.id === 'sound') { Sound.on = !Sound.on; store('ng-sound', Sound.on ? 'on' : 'off'); renderHeader(); Sound.play('plug'); }
+    else if (b.id === 'sound') { Sound.on = !Sound.on; store('ng-sound', Sound.on ? 'on' : 'off'); renderHeader(); if (checking) renderMenu(); Sound.play('plug'); }
     else if (b.dataset.plug) { if (e.detail === 0) onPlug(b.dataset.plug); }
     else { const k = Object.keys(b.dataset).find(k => act[k]); if (k === 'tool') act.tool(b.dataset.tool, b); else if (k) act[k](b.dataset[k]); }
     if (live()) soon();
@@ -706,12 +741,13 @@
     if (f === 'op') { const d = new FormData(e.target); operate(e.target.dataset.run, ...[...d.values()]); soon(); return; }
     if (f === 'cmd' && L.sys) { const c = $('#cmd'), l = c.value; c.value = ''; shell(l); soon(); return; }
     if (f === 'web') browse(); else if (f === 'net') saveNet(); else if (f === 'wifi') { const n = $('#ssid').value, k = $('#wkey').value.trim(); change(() => { Object.assign(nic(), { ssid: n, key: k }); forget(); }); renderPc(); }
-    else if (f === 'cmd') { const c = $('#cmd'), l = c.value; c.value = ''; command(l); }
+    else if (f === 'ios') tell($('#cmd').value); else if (f === 'cmd') { const c = $('#cmd'), l = c.value; c.value = ''; command(l); }
     soon();
   });
   document.addEventListener('change', e => {
     if (e.target.id === 'exam') { exam = e.target.checked; store('ng-exam', exam ? 'on' : 'off'); }
     else if (e.target.id === 'talks') { talks = e.target.checked; store('ng-talk', talks ? 'on' : 'off'); }
+    else if (e.target.dataset.check) { checked = Check.toggle(checked, e.target.dataset.check); store('ng-check', JSON.stringify(checked)); keep(renderMenu); }
     else if (e.target.id === 'file') { if (e.target.files[0]) readFile(e.target.files[0]); }
     else if (e.target.dataset.reply) { const n = S.report; n.pick[e.target.dataset.reply] = e.target.value; if (n.miss && Talk.ready(n)) { n.miss = false; $('#talk .verdict').textContent = ''; } }
     else if (e.target.dataset.cfg) (L.sys ? field : configure)(e.target);
@@ -722,16 +758,18 @@
   document.addEventListener('keydown', e => {
     const g = e.target.closest && e.target.closest('svg [role=button]');
     if ((e.key === 'Enter' || e.key === ' ') && g) { e.preventDefault(); const d = g.dataset; d.plug ? onPlug(d.plug) : d.port ? onPort(d.port) : act.open(d.open); }
-    if (e.key === 'Tab' && !e.shiftKey && e.target.id === 'cmd' && L.sys && complete()) e.preventDefault();
-    if (e.target.id === 'cmd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); const pc = L.sys ? S : P(), h = pc.hist; pc.back = Math.max(0, Math.min(h.length, (pc.back || 0) + (e.key === 'ArrowUp' ? 1 : -1))); e.target.value = pc.back ? h[h.length - pc.back] : ''; }
+    if (e.key === 'Tab' && !e.shiftKey && e.target.id === 'cmd' && (L.sys ? complete() : cli() && ioKey('tab'))) e.preventDefault();
+    if (e.target.id === 'cmd' && cli() && (e.key === '?' || (e.ctrlKey && e.key.toLowerCase() === 'z' && ios(devNow()).mode.length > 1 && !['user', 'exec'].includes(ios(devNow()).mode)))) { e.preventDefault(); tell(e.key === '?' ? e.target.value + '?' : 'end'); soon(); return; }
+    if (e.target.id === 'cmd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); const pc = L.sys ? S : cli() ? ios(devNow()) : P(), h = pc.hist; pc.back = Math.max(0, Math.min(h.length, (pc.back || 0) + (e.key === 'ArrowUp' ? 1 : -1))); e.target.value = pc.back ? h[h.length - pc.back] : ''; }
     if (e.key === 'Escape' && S && S.hand) { S.hand = null; renderRoom(); say(T.say.start); }
   });
   document.addEventListener('input', e => { if (e.target.id === 'find') Desk.find(e.target.closest('.words'), e.target.value); });
   document.addEventListener('toggle', e => { const d = e.target; if (!$('#menu').hidden && d.dataset && d.dataset.chapter) chapterOpen[d.dataset.chapter] = d.open; else if (!$('#menu').hidden && d.classList && d.classList.contains('words')) wordsOpen = d.open; }, true);
   wide.addEventListener('change', () => { if (!$('#game').hidden) { if (!views().includes(view()) && !S.won) S.view = S.side; render(); } });
+  addEventListener('hashchange', () => { if (location.hash === Check.HASH && !checking) openMenu(); }); addEventListener('resize', () => { if (checking && !$('#menu').hidden) keep(renderMenu); });
   addEventListener('pagehide', () => { if (live()) save(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && live()) save(); });
 
   openMenu();
-  window.Game = { get state() { return S; }, get level() { return L; }, play, show, render, refresh, save, menu: openMenu };   // for the tests
+  window.Game = { groups: GROUPS, get state() { return S; }, get level() { return L; }, play, show, render, refresh, save, menu: openMenu };   // for the tests
 })();

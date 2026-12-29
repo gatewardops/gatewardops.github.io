@@ -8,8 +8,10 @@
      cables: { id: { a: port|null, b: port|null, len, ends: { a: {wires, bad}, b: {…} }, locked } }
      aps:    { id: { port, nets: [ {ssid, key, vlan, on} ] } }                    access points
      hosts:  { id: { ifs: [ {port, tag, zone, mac, mode: 'static'|'dhcp', ip, mask, gw, dnsMode, dns, ssid, key, lease, pool: {on, from, to, gw, dns}} ],
-                     router, wan: true | {ip, mask, gw}, rules: [ {from, to, port, act} ], vpn: {peer, key, net, mask}, forwards: [ {port, to, on} ],
+                     router, wan: true | {ip, mask, gw}, rules: [ {from, to, port, act} ], vpn: {peer, key, net, mask}, forwards: [ {port, to, inner, on} ],
                      dns, names: {name: ip}, tcp: [ports], services: [ {id, port, on} ], cert: 'ok'|'old', clock: 'ok'|'old' } }
+     six:    true = IPv6 is used, too. Then ifs have v6: {on, net} on a router and no6 on a PC, hosts.router.wall6 is the firewall for IPv6,
+             isp6: { router: prefix }, zone6: { name: address }
      isp:    { router: {ip, mask, gw} }                                           what the internet provider has given to each router
      internet: { ip: { tcp: [ports], dns: true } },  zone: { name: ip },  hops: [ip]
      goal: { router: interface, name, port },  goals: { host: [ {id, router, name, port, host} ] }      what must work
@@ -331,16 +333,57 @@
     return { ok: true, dst, from: c.ip, trail: short(go.trail), hops: go.hops, ms, ttl, host: go.host, at: go.at, nextMac: go.mac, blocked: go.blocked };
   });
 
+  /* ===== IPv6 ===== */
+  const six = {
+    /* the address as a number, or null */
+    parse(s) { s = String(s || '').trim().replace(/%\w+$/, '').toLowerCase(); if (!/^[0-9a-f:]+$/.test(s) || /:::/.test(s) || s.split('::').length > 2 || /^:[^:]|[^:]:$/.test(s)) return null; const [a, b] = s.split('::'), l = a ? a.split(':') : [], r = b ? b.split(':') : [], n = 8 - l.length - r.length; if (b === undefined ? n !== 0 : n < 1) return null; const all = [...l, ...Array(b === undefined ? 0 : n).fill('0'), ...r]; return all.every(x => /^[0-9a-f]{1,4}$/.test(x)) ? all.reduce((x, y) => (x << 16n) + BigInt('0x' + y), 0n) : null; },
+    /* the short way of writing it: the longest row of zeros becomes :: */
+    text(n) { const g = Array.from({ length: 8 }, (_, i) => Number(n >> BigInt(112 - i * 16) & 0xffffn)); let at = -1, len = 1; for (let i = 0; i < 8; i++) { let k = i; while (k < 8 && !g[k]) k++; if (k - i > len) { at = i; len = k - i; } } const hex = l => l.map(x => x.toString(16)).join(':'); return at < 0 ? hex(g) : hex(g.slice(0, at)) + '::' + hex(g.slice(at + len)); },
+    net: s => { const n = six.parse(s); return n === null ? '' : six.text(n >> 64n << 64n); },
+    /* is the address part of a range like 2001:db8:10::/48? */
+    within(s, range) { const [p, b] = String(range || '').split('/'), n = six.parse(s), m = six.parse(p); return n !== null && m !== null && n >> BigInt(128 - b) === m >> BigInt(128 - b); }
+  };
+  const tail = f => { const n = parseInt(f.mac.slice(-2), 16) + 3; return (n * 7219 % 61000 + 4096).toString(16) + ':' + (n * 5923 % 61000 + 4096).toString(16); };
+  /* The IPv6 addresses of an interface. src: down | off | local (no router offers a network, so there is only fe80…) | auto | router */
+  const conf6 = (w, id, i) => once('six ' + id + ' ' + (i || 0), () => {
+    const f = w.hosts[id].ifs[i || 0], key = nameOf(f), l = link(w, f.port), out = { link: l, key, zone: f.zone, local: '', ip: '', gw: '' }; if (!l.up) return { ...out, src: 'down' }; if (!w.six || f.no6) return { ...out, src: 'off' };
+    const seg = segment(w, key); if (w.hosts[id].router) return { ...out, seg, local: 'fe80::1', ip: f.v6 && f.v6.net ? f.v6.net + '1' : '', src: 'router' };
+    const from = seg.storm ? null : seg.nics.find(k => k !== key && iface(w, k).v6 && iface(w, k).v6.on && iface(w, k).v6.net), local = 'fe80::' + tail(f); return from ? { ...out, seg, local, ip: iface(w, from).v6.net + tail(f), gw: 'fe80::1', from, src: 'auto' } : { ...out, seg, local, src: 'local' };
+  });
+  /* One packet there and one back, like send(). More codes: off6 (switched off on this PC) | only6 (only an address for this network) | back6 (sent from a range that isn't ours, so no answer comes back) */
+  const send6 = (w, id, dst, port, free) => once(['send6', id, dst, port, free].join(' '), () => {
+    const c = conf6(w, id), me = box(w, id), n = six.parse(dst), to = n === null ? '' : six.text(n), fail = (code, t, more) => ({ ok: false, code, dst: to, from: c.ip || c.local, trail: short(t || [me]), six: true, ...more }), good = (host, t, hops, ms, ttl, at) => ({ ok: true, dst: to, from: c.ip || c.local, trail: short(t), hops, ms, ttl, host, at, six: true });
+    if (c.src === 'down') return fail('down'); if (c.src === 'off') return fail('off6'); if ([c.ip, c.local].includes(to)) return good(w.hosts[id], [me], [to], 0, 128, id); if (c.seg.storm) return fail('storm', nearby(w, id));
+    const has = k => { const x = cards(w).get(k), a = conf6(w, x.host, x.i); return a.ip === to || a.local === to; }, near = /^fe80:/.test(to) || (!!c.ip && six.net(to) === six.net(c.ip)), hit = near && c.seg.nics.find(k => k !== c.key && has(k));
+    if (near) return hit ? good(w.hosts[cards(w).get(hit).host], trail(w, c.key, hit), [to], 0, w.hosts[cards(w).get(hit).host].router ? 64 : 128, cards(w).get(hit).host) : fail('arp', nearby(w, id), { hop: to });
+    if (!c.ip) return fail('only6');
+    const r = cards(w).get(c.from).host, R = w.hosts[r], way = trail(w, c.key, c.from), here = iface(w, c.from).zone, next = R.ifs.find(f => f.v6 && f.v6.on && f.v6.net && six.net(to) === f.v6.net), wall = z => !free && !pass(R, here, z, port), gate = conf6(w, r, R.ifs.indexOf(iface(w, c.from))).ip;
+    if (next) { if (wall(next.zone)) return fail(port ? 'filtered' : 'fwall', way, { by: r }); const k = segment(w, nameOf(next)).nics.find(has); return k ? good(w.hosts[cards(w).get(k).host], [...way, ...trail(w, nameOf(next), k)], [gate, to], 0, 127, cards(w).get(k).host) : fail('lost', way); }
+    if (wall('net')) return fail(port ? 'filtered' : 'fwall', way, { by: r }); if (!online(w, r)) return fail('noline', way, { by: r }); if (!six.within(c.ip, (w.isp6 || {})[r])) return fail('back6', [...way, 'net']);
+    return w.internet[to] ? good(w.internet[to], [...way, 'net'], [gate, '2001:db8:ff::1', to], 14, 57) : fail('lost', [...way, 'net']);
+  });
+
+  /* From the internet to a service in the house: the router hands a port on to one device.
+     code: noline | closed (no rule for this port) | nobody (no device at that address) | refused | noreply (the answer finds no way out) | cert */
+  function outside(w, r, port) {
+    const no = (code, t) => ({ ok: false, code, trail: short(t || ['net', box(w, r)]) }); if (!online(w, r)) return no('noline', ['net']);
+    const f = (w.hosts[r].forwards || []).find(x => x.on !== false && +x.port === port); if (!f) return no('closed');
+    const go = walk(w, r, f.to, { answer: true }), t = ['net', ...go.trail]; if (!go.ok || !go.at || go.at === r) return no('nobody', t);
+    if (!walk(w, go.at, '8.8.8.8', { answer: true }).ok) return no('noreply', t); if (!listens(go.host).includes(+(f.inner || f.port))) return no('refused', t);
+    return go.host.cert === 'old' ? no('cert', t) : { ok: true, trail: short(t), at: go.at, host: go.host };
+  }
+
   /* ===== Layers 4 to 7 ===== */
   const listens = h => [...(h.tcp || []), ...(h.services || []).filter(s => s.on).map(s => s.port)];
   function tcp(w, id, dst, port) {
     const r = send(w, id, dst, port);
     return !r.ok || listens(r.host || {}).includes(port) ? r : { ...r, ok: false, code: 'refused' };
   }
+  function tcp6(w, id, dst, port) { const r = send6(w, id, dst, port); return !r.ok || listens(r.host || {}).includes(port) ? r : { ...r, ok: false, code: 'refused' }; }
 
   /* code: down | nodns | dnsdown (no answer) | nxdomain */
   function resolve(w, id, name) {
-    if (num(name) >= 0) return { ok: true, ip: name };
+    if (num(name) >= 0) return { ok: true, ip: name }; const long = w.six && six.parse(name.replace(/^\[|\]$/g, '')); if (long || long === 0n) return { ok: true, ip: six.text(long), six: true, typed: true };
     const c = conf(w, id), server = c.dns, key = name.toLowerCase().replace(/\.$/, ''), no = (code, t, more) => ({ ok: false, code, server, trail: t || [box(w, id)], ...more });
     if (!c.link.up) return no('down');
     if (!server) return no('nodns');
@@ -350,7 +393,7 @@
     const own = (r.host.names || {})[key];
     if (own) return { ok: true, ip: own, server, trail: r.trail };
     if (r.host.ifs && !(r.host.router ? online(w, r.at || id) : send(w, r.at || id, '8.8.8.8').ok)) return no('dnsdown', r.trail);
-    return w.zone[key] ? { ok: true, ip: w.zone[key], server, trail: r.trail } : no('nxdomain', r.trail);
+    const new6 = w.six && (w.zone6 || {})[key]; return w.zone[key] ? { ok: true, ip: w.zone[key], server, trail: r.trail } : new6 ? { ok: true, ip: new6, six: true, server, trail: r.trail } : no('nxdomain', r.trail);
   }
   /* Encryption: the certificate must be valid, and the clock of the PC must be right to see that. code: clock | cert */
   const tls = (w, id, host) => w.hosts[id].clock === 'old' ? 'clock' : host && host.cert === 'old' ? 'cert' : null;
@@ -358,13 +401,14 @@
   function web(w, id, name, port) {
     const d = resolve(w, id, name);
     if (!d.ok) return { ok: false, step: 'dns', ...d };
-    const t = tcp(w, id, d.ip, port || 443), bad = t.ok && tls(w, id, t.host);
+    const own = d.six && !d.typed && conf6(w, id).src; if (own === 'off' || own === 'local') return { ok: false, step: 'dns', code: own === 'off' ? 'off6' : 'only6', ip: d.ip, trail: [box(w, id)] };   // without a full IPv6 address, Windows doesn't ask for one, so the name is not found
+    const t = (d.six ? tcp6 : tcp)(w, id, d.ip, port || 443), bad = t.ok && tls(w, id, t.host);
     return t.ok && !bad ? { ...t, ip: d.ip } : { ...t, step: bad ? 'tls' : 'tcp', ip: d.ip, ok: false, ...(bad ? { code: bad } : {}) };
   }
 
   /* One goal of one device: a website or service by name, or a device in the house (printer) directly */
-  const inside = (w, g) => g.host ? conf(w, g.host).ip : w.zone[g.name];
-  function reach(w, id, g) { return g.name ? web(w, id, g.name, g.port) : inside(w, g) ? tcp(w, id, inside(w, g), g.port) : { ok: false, code: 'target', trail: [box(w, id)] }; }
+  const inside = (w, g) => g.six ? w.zone6[g.name] : g.host ? conf(w, g.host).ip : w.zone[g.name];
+  function reach(w, id, g) { return g.outside ? outside(w, g.outside, g.port) : g.name ? web(w, id, g.name, g.port) : inside(w, g) ? tcp(w, id, inside(w, g), g.port) : { ok: false, code: 'target', trail: [box(w, id)] }; }
   /* Printing goes straight to the printer, TCP port 9100 */
   const print = (w, id) => tcp(w, id, w.goal.printer, 9100);
 
@@ -383,10 +427,10 @@
     out.push({ state: 'ok', code: 'segment', mac: iface(w, g.router).mac });
     const ip = inside(w, g);
     if (!ip) return bad(c.src === 'auto' || c.src === 'dup' ? c.src : 'target');
-    const r = send(w, id, ip, port, true);
-    if (!r.ok) return bad(['dup', 'auto', 'released'].includes(c.src) ? c.src : r.code === 'arp' && r.hop === ip ? 'nobody' : r.code, { why: r.why });
+    const r = (g.six ? send6 : send)(w, id, ip, port, true);
+    if (!r.ok) return bad(!g.six && ['dup', 'auto', 'released'].includes(c.src) ? c.src : r.code === 'arp' && r.hop === ip ? 'nobody' : r.code, { why: r.why });
     out.push({ state: 'ok', code: g.host ? 'near' : 'ip' });
-    const t = tcp(w, id, ip, port);
+    const t = (g.six ? tcp6 : tcp)(w, id, ip, port);
     if (!t.ok) return bad(t.code);
     out.push({ state: 'ok', code: 'tcp' }, { state: 'ok', code: 'session' });
     const lock = g.name && tls(w, id, t.host);
@@ -403,7 +447,7 @@
     return first;
   }
 
-  const Net = { T568A, T568B, PAIRS, twist, pinout, cableSpeed, num, text, same, maskOk, check, bits };
-  Object.entries({ cableAt, channel, link, segment, way, iface, conf, trail, send, tcp, resolve, web, print, reach, layers, goals, online, tunnel, macTable, wild, inside, together: (w, fn) => fn() }).forEach(([k, fn]) => { Net[k] = open(fn); });
+  const Net = { T568A, T568B, PAIRS, twist, pinout, cableSpeed, six, num, text, same, maskOk, check, bits };
+  Object.entries({ cableAt, channel, link, segment, way, iface, conf, conf6, trail, send, send6, tcp, outside, resolve, web, print, reach, layers, goals, online, tunnel, macTable, wild, inside, together: (w, fn) => fn() }).forEach(([k, fn]) => { Net[k] = open(fn); });
   if (typeof module !== 'undefined' && module.exports) module.exports = Net; else root.Net = Net;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -3,8 +3,8 @@
    sys = kinds of faults in the company levels. A kind without a text of its own uses "what to learn" from its fault, because that already is the reason */
 (function (root) {
   'use strict';
-  const last = s => s.replace(/^\w+\./, '');
-  const blocks = p => ['guest', 'cams'].includes(p.from) || (p.from === 'office' && p.to === 'payroll');
+  const node = typeof module !== 'undefined' && module.exports, last = s => s.replace(/^\w+\./, '');
+  const blocks = p => ['guest', 'cams', 'servers'].includes(p.from) || (p.from === 'office' && p.to === 'payroll');
 
   const en = {
     level: {
@@ -540,9 +540,11 @@
     }
   };
 
+  /* the kinds of "More networking" have theirs in nw-texts.js */
+  const more = lang => ((node ? require('./net-kinds.js') : root.NetKinds).books || {})[lang].why;
   /* lang = en or de, L = level, s = step, x = texts of the step */
   const text = (lang, L, s, x) => {
-    const W = lang === 'de' ? de : en, own = L.sys ? W.sys[s.k] : L.made ? W.net[s.k] : (W.level[L.id] || {})[s.id];
+    const W = lang === 'de' ? de : en, own = L.sys ? W.sys[s.k] : L.made ? W.net[s.k] || more(lang)[s.k] : (W.level[L.id] || {})[s.id];
     return (typeof own === 'function' ? own(s.f, s.p) : own) || x.learn;
   };
   const Why = { en, de, text };

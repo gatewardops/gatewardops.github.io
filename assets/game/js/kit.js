@@ -95,6 +95,21 @@
   const gaps = (level, w) => level.never ? Net.together(w, () => level.never(w)).filter(x => x[1]).map(x => ({ id: x[0], pc: x[2] })) : [];
   const happy = (level, w) => works(level, w).every(x => x.ok) && !gaps(level, w).length;
 
-  const Kit = { levels: [], MASK, ROUTER, PRINTER, INTRANET, VLAN, mac, ends, office, fixed, auto, host, cable, inUse, addNet, setPort, place, server, accessPoint, wireless, goal, phoneCompany, nic, plugged, other, officePort, goodAddress, goodDns, automatic, free, ip, near, behind, rule, strong, works, gaps, happy };
+  /* Does another step come first? Returns { s, why }, or null if this one is right now a good choice.
+     late = a call with a shorter deadline still waits, spread = the infected PC is still connected, needs = this step isn't possible yet, twice = the other step would undo this one */
+  function before(L, w, s, closed = [], deep = 0) {
+    if (!s || s.done(w)) return null; const copy = x => JSON.parse(JSON.stringify(x)), open = L.steps.filter(x => x !== s && (!x.here || x.here(w)) && !x.done(w));
+    const run = (x, w) => { if (x.kind && x.kind.wait && x.kind.wait(w)) return false; try { x.solve(w); return !!x.done(w); } catch (e) { return false; } }, hit = (x, why) => { const y = deep < 9 && before(L, w, x, closed, deep + 1); return { s: y ? y.s : x, why }; };
+    if (L.special === 'calls' && !closed.includes(s.id)) {
+      const n = closed.length, wait = L.steps.filter(x => x !== s && !closed.includes(x.id) && n < x.p.due).sort((a, b) => a.p.due - b.p.due), x = wait[0];
+      if (x && (n >= s.p.due || x.p.due < s.p.due) && wait.some((y, i) => n + i + 2 > y.p.due)) return hit(x, 'late');
+    }
+    if (L.special === 'spread' && s !== L.steps[0] && !L.steps[0].done(w)) return hit(L.steps[0], 'spread');
+    const after = copy(w); if (run(s, after)) { for (const x of open) { const t = copy(after); if (run(x, t) && !s.done(t)) return hit(x, 'twice'); } return null; }
+    let t = copy(w); for (let n = 0; n < 3; n++) for (const x of open) { if (x.done(t)) continue; const u = copy(t); if (!run(x, u)) continue; t = u; if (run(s, copy(t))) return hit(x, 'needs'); }
+    return null;
+  }
+
+  const Kit = { levels: [], MASK, ROUTER, PRINTER, INTRANET, VLAN, mac, ends, office, fixed, auto, host, cable, inUse, addNet, setPort, place, server, accessPoint, wireless, goal, phoneCompany, nic, plugged, other, officePort, goodAddress, goodDns, automatic, free, ip, near, behind, rule, strong, works, gaps, happy, before };
   if (node) module.exports = Kit; else root.Kit = Kit;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

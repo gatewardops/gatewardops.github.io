@@ -149,9 +149,9 @@
     return { kind, level, rows, plan, never: { guestprint: T.de.tickets.t5.never.guestprint, guestsrv: 'Schwachstelle: Besucher können das Intranet öffnen.' } };
   };
 
-  const writers = [];
+  const writers = []; N.books = {};
   for (const lang of ['en', 'de']) {
-    const t = T[lang], E = X[lang](), all = t.tickets, never = { ...all.t9.never, ...all.t10.never, ...E.never };
+    const t = T[lang], E = X[lang](), all = t.tickets, never = E.never = { ...all.t9.never, ...all.t10.never, ...E.never }; N.books[lang] = E;
     const make = L => {
       const [title, topics, story, quote] = L.card ? L.card(t) : E.level[L.id], from = all[L.base];
       const out = { title, topics, quote, story, plan: E.plan[L.ownPlan ? L.src || L.id : L.base] || [...from.plan, ...L.rows.map(r => E.rows[r])], steps: {} };

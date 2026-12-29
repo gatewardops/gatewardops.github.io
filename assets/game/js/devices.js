@@ -7,7 +7,7 @@
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const MASKS = [16, 22, 23, 24, 25, 26, 27, 28, 29, 30].map(b => [b, Net.text((0xffffffff << (32 - b)) >>> 0)]);
   const read = (w, path) => path.split('|').reduce((x, k) => x && x[k], w);
-  let id = 0;
+  let id = 0; const more = {};      // more: messages of nw-view.js
 
   /* o: { t: texts, w: world, level } */
   const field = (o, label, path, more) => `<label class="f"><span>${label}</span><input data-cfg="${esc(path)}" value="${esc(read(o.w, path))}" placeholder="${esc((more || {}).hint)}" ${(more || {}).text ? '' : 'inputmode="decimal"'} ${(more || {}).off ? 'disabled' : ''} autocomplete="off" autocapitalize="off" spellcheck="false"><small class="err"></small></label>`;
@@ -27,7 +27,7 @@
 
   /* Messages that follow from the state: [class, text] */
   function notes(o, name) {
-    const A = o.t.adm, w = o.w, [kind, a, b] = name.split(' ');
+    const A = o.t.adm, w = o.w, [kind, a, b] = name.split(' '); if (more[kind]) return more[kind](o, a, b);
     if (kind === 'wan') return Net.online(w, a) ? ['ok', A.wanOk] : ['bad', A.wanBad];
     if (kind === 'vpn') { const t = Net.tunnel(w, a); return t.up ? ['ok', A.vpnOk] : ['bad', A.vpnBad[t.why]]; }
     if (kind === 'login') return Kit.strong(w.sets.router.pass) ? ['ok', A.loginOk] : ['bad', A.loginBad];
@@ -47,7 +47,7 @@
       const A = o.t.adm, big = !!o.level.NETS;
       return [A.nets, o.w.hosts[dev].ifs.map((f, i) => {
         const at = `hosts|${dev}|ifs|${i}|`, need = big && o.level.NETS.find(n => n[0] === f.zone)[2];
-        return `<div class="net"><h4>${zone(o, f.zone)}${f.tag || o.w.hosts[dev].ifs.length > 1 ? `<i>VLAN ${f.tag || 10}</i>` : ''}${need ? `<i>${A.devices(need)}</i>` : ''}</h4><div class="fs">${field(o, A.address, at + 'ip')}${mask(o, A.mask, at + 'mask')}</div>${note(o, 'net ' + f.zone)}` +
+        return `<div class="net"><h4>${zone(o, f.zone)}${f.tag || o.w.hosts[dev].ifs.length > 1 ? `<i>VLAN ${f.tag || 10}</i>` : ''}${need ? `<i>${A.devices(need)}</i>` : ''}</h4><div class="fs">${field(o, A.address, at + 'ip')}${mask(o, A.mask, at + 'mask')}</div>${note(o, o.level.cuts ? `cut ${dev} ${i}` : 'net ' + f.zone)}` +
           (big && f.zone === 'servers' ? '' : `${check(o, A.dhcp, at + 'pool|on')}<div class="fs">${field(o, A.from, at + 'pool|from')}${field(o, A.to, at + 'pool|to')}${big ? '' : field(o, A.gw, at + 'pool|gw', { hint: A.dnsOwn }) + field(o, A.dns, at + 'pool|dns', { hint: A.dnsOwn })}</div>`) + '</div>';
       }).join('')];
     },
@@ -108,6 +108,8 @@
     if (typeof v === 'boolean') { box[last] = v; return; }
     if (last === 'vlan') { box[last] = +v; return; }
     if (last === 'mode') { Object.assign(box, { mode: v, dnsMode: v }); return; }
+    if (keys.includes('v6') && last === 'net') { const n = Net.six.net(v.replace(/\/64$/, '')); if (!n) return 'six'; box.net = n; return; }
+    if (keys[2] === 'forwards' && last !== 'to') { if (v !== '' && !(/^\d{1,5}$/.test(v) && +v > 0 && +v < 65536)) return 'port'; box[last] = v === '' ? '' : +v; return; }
     if (last === 'mask') { if (box.ip && Net.check(box.ip, v) !== 'ok') return Net.check(box.ip, v); box.mask = v; return; }
     if (last === 'key' && path.startsWith('aps') && v.length < 8) return 'short';
     if (['key', 'pass'].includes(last) || path.startsWith('patch')) { box[last] = v; return; }
@@ -136,6 +138,7 @@
     box.querySelectorAll('[data-note]').forEach(e => { const [c, t] = notes(o, e.dataset.note); e.className = 'note ' + c; e.textContent = t; });
   }
 
-  const Devices = { html, rules, set, cell, sync, read };
+  const add = (pages, texts) => { Object.assign(sections, pages); Object.assign(more, texts); };
+  const Devices = { html, rules, set, cell, sync, read, add, parts: { esc, field, check, note, button } };
   if (node) module.exports = Devices; else root.Devices = Devices;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

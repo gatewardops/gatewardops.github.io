@@ -25,7 +25,7 @@
   function screen(w, x) {
     const t = x.tests.find(y => !y.ok), r = t.r, port = w.hosts[x.pc].ifs[0].port, radio = w.ports[port].kind === 'radio', c = Net.conf(w, x.pc);
     if (!Net.link(w, port).up) return radio ? 'wifi' : x.pc === 'phone' ? 'phone' : 'cable';
-    if (x.pc === 'phone' || t.id === 'phone') return 'phone'; if (t.id === 'print') return 'print'; if (t.id === 'cam') return 'cam';
+    if (x.pc === 'phone' || t.id === 'phone') return 'phone'; if (t.id === 'six') return 'six'; if (t.id === 'print') return 'print'; if (t.id === 'cam') return 'cam';
     if (/^169\.254\./.test(c.ip || '')) return 'auto'; if (!c.ip) return 'none';
     return ['nodns', 'dnsdown', 'nxdomain'].includes(r.code) ? 'name' : r.code === 'refused' ? 'refused' : ['cert', 'clock'].includes(r.code) ? 'cert' : 'slow';
   }
