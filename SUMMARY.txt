@@ -1,0 +1,108 @@
+firefox looks.py big de hw1 | 0
+firefox looks.py big de hw2 | 0
+firefox looks.py big en hw1 | 0
+firefox looks.py big en hw2 | 0
+firefox looks.py pc de hw1 | 0
+firefox looks.py pc de hw2 | 0
+firefox looks.py pc de net1 | 0
+firefox looks.py pc en hw1 | 0
+firefox looks.py pc en hw2 | 0
+firefox looks.py phone de ask | 0
+firefox looks.py phone de hw1 | 0
+firefox looks.py phone de hw2 | 0
+firefox looks.py phone de skill1 | 0
+firefox looks.py phone de talk1 | 0
+firefox looks.py phone en hw1 | 0
+firefox looks.py phone en hw2 | 0
+firefox looks.py small de hw1 | 0
+firefox looks.py small de hw2 | 0
+firefox looks.py small en hw1 | 0
+firefox looks.py small en hw2 | 0
+firefox looks.py tiny de ask | 0
+firefox looks.py tiny de check | 0
+firefox looks.py tiny de hw1 | 0
+firefox looks.py tiny de hw2 | 0
+firefox looks.py tiny de ms1 | 0
+firefox looks.py tiny de ms2 | 0
+firefox looks.py tiny de net1 | 0
+firefox looks.py tiny de net2 | 0
+firefox looks.py tiny de nw1 | 0
+firefox looks.py tiny de nw2 | 0
+firefox looks.py tiny de ps1 | 0
+firefox looks.py tiny de ps2 | 0
+firefox looks.py tiny de skill1 | 0
+firefox looks.py tiny de skill2 | 0
+firefox looks.py tiny de skill3 | 0
+firefox looks.py tiny de skill4 | 0
+firefox looks.py tiny de sys1 | 0
+firefox looks.py tiny de sys2 | 0
+firefox looks.py tiny de sys3 | 0
+firefox looks.py tiny de sys4 | 0
+firefox looks.py tiny de talk1 | 0
+firefox looks.py tiny de talk2 | 0
+firefox looks.py tiny de talk3 | 0
+firefox looks.py tiny de talk4 | 0
+firefox looks.py turned de hw1 | 0
+firefox looks.py turned de hw2 | 0
+firefox play.py pc talk0 | 0
+firefox play.py pc talk1 | 0
+firefox play.py pc talk2 | 0
+firefox play.py pc talk3 | 0
+firefox play.py phone talk0 | 0
+firefox play.py phone talk1 | 0
+firefox play.py phone talk2 | 0
+firefox play.py phone talk3 | 0
+webkit looks.py big de hw1 | 0
+webkit looks.py big de hw2 | 0
+webkit looks.py big en hw1 | 0
+webkit looks.py big en hw2 | 0
+webkit looks.py pc de hw1 | 0
+webkit looks.py pc de hw2 | 0
+webkit looks.py pc de net1 | 0
+webkit looks.py pc en hw1 | 0
+webkit looks.py pc en hw2 | 0
+webkit looks.py phone de ask | 0
+webkit looks.py phone de hw1 | 0
+webkit looks.py phone de hw2 | 0
+webkit looks.py phone de skill1 | 0
+webkit looks.py phone de talk1 | 0
+webkit looks.py phone en hw1 | 0
+webkit looks.py phone en hw2 | 0
+webkit looks.py small de hw1 | 0
+webkit looks.py small de hw2 | 0
+webkit looks.py small en hw1 | 0
+webkit looks.py small en hw2 | 0
+webkit looks.py tiny de ask | 0
+webkit looks.py tiny de check | 0
+webkit looks.py tiny de hw1 | 0
+webkit looks.py tiny de hw2 | 0
+webkit looks.py tiny de ms1 | 0
+webkit looks.py tiny de ms2 | 0
+webkit looks.py tiny de net1 | 0
+webkit looks.py tiny de net2 | 0
+webkit looks.py tiny de nw1 | 0
+webkit looks.py tiny de nw2 | 0
+webkit looks.py tiny de ps1 | 0
+webkit looks.py tiny de ps2 | 0
+webkit looks.py tiny de skill1 | 0
+webkit looks.py tiny de skill2 | 0
+webkit looks.py tiny de skill3 | 0
+webkit looks.py tiny de skill4 | 0
+webkit looks.py tiny de sys1 | 0
+webkit looks.py tiny de sys2 | 0
+webkit looks.py tiny de sys3 | 0
+webkit looks.py tiny de sys4 | 0
+webkit looks.py tiny de talk1 | 0
+webkit looks.py tiny de talk2 | 0
+webkit looks.py tiny de talk3 | 0
+webkit looks.py tiny de talk4 | 0
+webkit looks.py turned de hw1 | 0
+webkit looks.py turned de hw2 | 0
+webkit play.py pc talk0 | 0
+webkit play.py pc talk1 | 0
+webkit play.py pc talk2 | 0
+webkit play.py pc talk3 | 0
+webkit play.py phone talk0 | 0
+webkit play.py phone talk1 | 0
+webkit play.py phone talk2 | 0
+webkit play.py phone talk3 | 0
