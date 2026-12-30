@@ -34,6 +34,7 @@
     if (kind === 'login') return Kit.strong(w.sets.router.pass) ? ['ok', A.loginOk] : ['bad', A.loginBad];
     if (kind === 'ap') return Net.link(w, w.aps[a].port).up ? ['ok', A.wifiOk] : ['bad', A.wifiBad];
     if (kind === 'save') return w.sets.sw.saved === o.level.saved(w) ? ['ok', A.saveOk] : ['bad', A.saveBad];
+    if (kind === 'relay') { const f = w.hosts.router.ifs.find(x => x.zone === a).pool; return f.on ? ['ok', A.relayOk(f.from, f.to)] : f.relay ? ['bad', A.relayBad] : ['', '']; }
     if (kind === 'net') { const f = o.level.netFaults && o.level.netFaults(w)[a], need = o.level.netFaults && o.level.NETS.find(n => n[0] === a)[2]; return !f || f === 'empty' ? ['', ''] : ['bad', f === 'small' ? A.netFault.small(need) : A.netFault[f]]; }
     return ['', b || ''];
   }
@@ -49,13 +50,13 @@
       return [A.nets, o.w.hosts[dev].ifs.map((f, i) => {
         const at = `hosts|${dev}|ifs|${i}|`, need = big && o.level.NETS.find(n => n[0] === f.zone)[2];
         return `<div class="net"><h4>${zone(o, f.zone)}${f.tag || o.w.hosts[dev].ifs.length > 1 ? `<i>VLAN ${f.tag || 10}</i>` : ''}${need ? `<i>${A.devices(need)}</i>` : ''}</h4><div class="fs">${field(o, A.address, at + 'ip')}${mask(o, A.mask, at + 'mask')}</div>${note(o, o.level.cuts ? `cut ${dev} ${i}` : 'net ' + f.zone)}` +
-          (big && f.zone === 'servers' ? '' : `${check(o, A.dhcp, at + 'pool|on')}<div class="fs">${field(o, A.from, at + 'pool|from')}${field(o, A.to, at + 'pool|to')}${big ? '' : field(o, A.gw, at + 'pool|gw', { hint: A.dnsOwn }) + field(o, A.dns, at + 'pool|dns', { hint: A.dnsOwn })}</div>`) + '</div>';
+          (big && f.zone === 'servers' ? '' : (o.level.relay || []).includes(f.zone) ? `<div class="fs one">${field(o, A.relay, at + 'pool|relay')}</div>${note(o, 'relay ' + f.zone)}` : `${check(o, A.dhcp, at + 'pool|on')}<div class="fs">${field(o, A.from, at + 'pool|from')}${field(o, A.to, at + 'pool|to')}${big ? '' : field(o, A.gw, at + 'pool|gw', { hint: A.dnsOwn }) + field(o, A.dns, at + 'pool|dns', { hint: A.dnsOwn })}</div>`) + '</div>';
       }).join('')];
     },
     rules(o, dev) {
       const A = o.t.adm, list = o.w.hosts[dev].rules;
       return [A.rules, `<p class="dim">${A.rulesSub}</p><ol class="fw">` + list.map((r, i) => {
-        const open = r.act === 'allow', name = `${zone(o, r.from)} → ${zone(o, r.to)}, ${r.port === 'any' ? A.all : A.port + ' ' + r.port}`;
+        const open = r.act === 'allow', name = `${zone(o, r.from)} → ${zone(o, r.to)}, ${r.port === 'any' ? A.all : r.port === 'ad' ? A.adPorts : A.port + ' ' + r.port}`;
         return `<li><span>${name}</span><b class="${open ? 'free' : 'shut'}">${open ? A.allowed : A.blocked}</b><span class="btns">${button(open ? A.block : A.allow, `data-rule="${dev}|${i}" aria-label="${open ? A.block : A.allow}: ${name}"`)}` +
           (list.length > 1 ? button('↑', `data-move="${dev}|${i}|-1" class="sq" aria-label="${A.up}: ${name}" ${i ? '' : 'disabled'}`) + button('↓', `data-move="${dev}|${i}|1" class="sq" aria-label="${A.down}: ${name}" ${i < list.length - 1 ? '' : 'disabled'}`) : '') + '</span></li>';
       }).join('') + '</ol>'];
@@ -84,7 +85,7 @@
     cert: (o, dev) => { const old = o.w.hosts[dev].cert === 'old'; return [o.t.adm.cert, `<div class="line"><p class="note ${old ? 'bad' : 'ok'}">${old ? o.t.adm.certBad : o.t.adm.certOk}</p>${old ? button(o.t.adm.renew, `data-renew="${dev}"`, true) : ''}</div>`]; },
     shop(o) {
       const A = o.t.adm, w = o.w, l = o.level, money = n => n.toLocaleString(document.documentElement.lang === 'de' ? 'de-DE' : 'en-GB'), sum = l.SHOP.reduce((s, [k, p]) => s + p * w.order[k], 0), done = !!w.have.sw;
-      return [A.shop, `<p class="dim">${A.shopSub(53, money(l.BUDGET))}</p><ul class="shop">` + l.SHOP.map(([k, p]) => `<li><span><b>${A.item[k][0]}</b><small>${A.item[k][1]}</small></span><em>${money(p)} ${A.each}</em><span class="btns">${button('−', `data-buy="${k}|-1" class="sq" aria-label="${A.item[k][0]}: ${A.less}" ${done || !w.order[k] ? 'disabled' : ''}`)}<output>${w.order[k]}</output>${button('+', `data-buy="${k}|1" class="sq" aria-label="${A.item[k][0]}: ${A.more}" ${done || w.order[k] > 8 ? 'disabled' : ''}`)}</span></li>`).join('') +
+      return [A.shop, `<p class="dim">${A.shopSub(l.count || 53, money(l.BUDGET))}</p><ul class="shop">` + l.SHOP.map(([k, p]) => `<li><span><b>${A.item[k][0]}</b><small>${A.item[k][1]}</small></span><em>${money(p)} ${A.each}</em><span class="btns">${button('−', `data-buy="${k}|-1" class="sq" aria-label="${A.item[k][0]}: ${A.less}" ${done || !w.order[k] ? 'disabled' : ''}`)}<output>${w.order[k]}</output>${button('+', `data-buy="${k}|1" class="sq" aria-label="${A.item[k][0]}: ${A.more}" ${done || w.order[k] > 8 ? 'disabled' : ''}`)}</span></li>`).join('') +
         `</ul><div class="line"><p><b>${A.total}: <span class="${sum > l.BUDGET ? 'shut' : ''}">${money(sum)}</span></b></p>${done ? '' : button(A.order, 'data-order="1"', true)}</div><p class="note ${done ? 'ok' : 'bad'}" role="status">${done ? A.delivered : o.why ? A.why[o.why] : ''}</p>`];
     },
     patch(o) {
@@ -133,7 +134,7 @@
     if (last === 'mask') { if (box.ip && Net.check(box.ip, v) !== 'ok') return Net.check(box.ip, v); box.mask = v; return; }
     if (last === 'key' && path.startsWith('aps') && v.length < 8) return 'short';
     if (['key', 'pass'].includes(last) || path.startsWith('patch')) { box[last] = v; return; }
-    if (v === '' && (last === 'gw' || last === 'dns')) { box[last] = ''; return; }
+    if (v === '' && ['gw', 'dns', 'relay'].includes(last)) { box[last] = ''; return; }
     if (Net.num(v) < 0) return last === 'gw' || last === 'dns' ? last : 'ip';
     if (last === 'ip' && !name) {
       if (Net.maskOk(box.mask) && Net.check(v, box.mask) !== 'ok') return Net.check(v, box.mask);

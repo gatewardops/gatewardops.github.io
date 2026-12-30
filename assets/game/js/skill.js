@@ -9,15 +9,20 @@
   const { PEOPLE } = Sys, LOG = 12, STEPS = [1, 3, 7], WEAK = 60, SET = 3;
   const map = text => Object.fromEntries(text.trim().split(/\n/).flatMap(l => { const [t, ...list] = l.trim().split(/\s+/); return list.map(k => [k, t]); }));
   const NET = map(`
-    cable crimp loose patch srvplug buy uplink sockets
-    ip addr pool dhcpoff poolgw released renew rogue iface srvip ranges nets newsrv
-    dns pcdns pooldns record
+    cable crimp loose patch srvplug buy uplink sockets adbuy adsock
+    ip addr pool dhcpoff poolgw released renew rogue iface srvip ranges nets newsrv adnets relay scopes
+    dns pcdns pooldns record adfwd
     lan vlan trunk blank loop portoff poe wkey ssidoff apvlan save ports trunks newwifi
     cli iosvlan iosshut ioserr iostrunk iosmode iosnovlan iospoe iosssh iossave
     six ra sixnet sixpc sixwall cut cutpc
-    fw allow block order wan peer vkey vnet newrules fwdnew fwdto
+    fw allow block order wan peer vkey vnet newrules fwdnew fwdto adrules
     web cert clock service
-    sec forward login telnet weakkey lobby fwdout`);
+    sec forward login telnet weakkey lobby fwdout adpolicy
+    acc adusers adjoin
+    perm adshares
+    gpo adous addrives
+    srv dc1 adfs
+    dc forest`);
   const SYS = map(`
     cable unplugged
     ip b_ip b_dhcp dhcpauth dhcpfull gwopt takedhcp srvip partner

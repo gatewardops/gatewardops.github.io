@@ -5,7 +5,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net, Kit = node ? require('./kit.js') : root.Kit, Sys = node ? require('./sys.js') : root.Sys, X = node ? require('./sys-levels.js') : root.SysLevels, Lib = node ? require('./sys-kinds.js') : root.Kinds, D = node ? require('./desk.js') : root.Desk, TK = node ? require('./talk-kinds.js') : root.TalkKinds;
   const { PEOPLE } = Sys, { SYS, NET, SAME, LOOKS, FAMILY } = TK, MAX = 4, GOOD = ['screen', 'others', 'works', 'before'], POOR = ['restart', 'blame', 'version', 'password'], JOB = ['goal', 'pause', 'back', 'who'], JOBPOOR = ['mess', 'later', 'password'], AREAS = ['p', 'n', 'a', 's'], PLANS = ['wait', 'plan', 'buy', 'restart'];
-  const NOBODY = ['leaver', 'stale'], SECRET = ['mspw', 'msstolen', 'badpw', 'hacked', 'newuser', 'import', 'b_users', 'wkey', 'weakkey', 'newwifi'], NEW = ['n18', 'p50', 'l30', 'h10'], DARK = ['pcoff', 'hwdead', 'hwparts'], RUNS = ['pcdisk', 'hog', 'badupdate', 'pcsvc', 'hwblue', 'hwhot', 'hwslow'];
+  const NOBODY = ['leaver', 'stale'], SECRET = ['mspw', 'msstolen', 'badpw', 'hacked', 'newuser', 'import', 'b_users', 'wkey', 'weakkey', 'newwifi', 'adusers'], NEW = ['n18', 'p50', 'p51', 'l30', 'h10'], DARK = ['pcoff', 'hwdead', 'hwparts'], RUNS = ['pcdisk', 'hog', 'badupdate', 'pcsvc', 'hwblue', 'hwhot', 'hwslow'];
   const hash = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7), dice = seed => { let s = seed >>> 0 || 1; return n => { s = (s * 1664525 + 1013904223) >>> 0; return Math.floor(s / 4294967296 * n); }; };
   const mix = (list, rnd) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const works = (L, w) => L.sys ? X.works(L, w) : Kit.works(L, w), sign = (x, id) => { if (x.bad !== undefined) return x.ok ? '' : x.bad.code + x.bad.need; const t = x.tests.find(y => y.id === id); return t.ok ? '' : JSON.stringify([t.r.code, t.r.why]); };
@@ -102,7 +102,7 @@
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function noteHtml(T, L, n) {
-    const N = T.talk.note, head = { cause: N.cause, did: n.cause ? N.did : N.didNew, msg: n.to === 'cust' ? N.msg.cust : n.to ? N.msg.one(D.name(T, n.to)) : L.sys || ['t9', 'n14', 'n17', 'n18', 'p50'].includes(L.id) ? N.msg.boss : N.msg.net };
+    const N = T.talk.note, head = { cause: N.cause, did: n.cause ? N.did : N.didNew, msg: n.to === 'cust' ? N.msg.cust : n.to ? N.msg.one(D.name(T, n.to)) : L.sys || ['t9', 'n14', 'n17', 'n18', 'p50', 'p51'].includes(L.id) ? N.msg.boss : N.msg.net };
     const part = p => `<fieldset class="choice"><legend>${head[p]}</legend>${n[p].map(i => { const on = n.pick[p] === String(i), good = i === 0 || i === 'good', mark = !n.shown ? '' : good ? 'ok' : on ? 'bad' : ''; return `<label class="${mark}"><input type="radio" name="note-${p}" data-reply="${p}" value="${i}" ${on ? 'checked' : ''} ${n.shown ? 'disabled' : ''}><span>${esc(text(T, L, n, p, i))}${n.shown && p === 'msg' ? `<small>${N.why[i]}</small>` : ''}</span>${mark ? `<i>${mark === 'ok' ? '✓' : '✕'}</i>` : ''}</label>`; }).join('')}</fieldset>`;
     return `<div class="talk"><section>${n.cause ? part('cause') : ''}${part('did')}</section><section>${part('msg')}<p class="verdict ${n.shown ? score(n) === parts(n).length ? 'ok' : '' : 'bad'}">${n.shown ? N.head(score(n), parts(n).length) : n.miss ? N.pick : ''}</p></section></div>`;
   }

@@ -3,7 +3,7 @@
    data-ui opens something inside a tool. o = { t: texts, w: world, L: level, ui: what is open } */
 (function (root) {
   'use strict';
-  const node = typeof module !== 'undefined' && module.exports, Sys = node ? require('./sys.js') : root.Sys, HW = node ? require('./hw.js') : root.HW, View = node ? require('./hw-view.js') : root.HwView, Cloud = node ? require('./ms-view.js') : root.MsView, Win = node ? require('./win.js') : root.Win, { free, up, SERVICE, PEOPLE, RIGHTS } = Sys;
+  const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net, Sys = node ? require('./sys.js') : root.Sys, HW = node ? require('./hw.js') : root.HW, View = node ? require('./hw-view.js') : root.HwView, Cloud = node ? require('./ms-view.js') : root.MsView, Win = node ? require('./win.js') : root.Win, { free, up, SERVICE, PEOPLE, RIGHTS } = Sys;
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), read = (w, path) => path.split('|').reduce((x, k) => x && x[k], w);
   let B, E, w, ui, L, S;
   /* ----- parts ----- */
@@ -32,17 +32,21 @@
   const nodom = () => note(B.nodom, 'bad'), title = u => esc(w.users[u].name), names = () => Object.keys(w.users), groups = () => Object.keys(w.groups).map(g => [g, g]), hosts = () => servers(s => s.roles.includes('hv'));
 
   /* ----- the tools ----- */
+  /* The project with two sides: the servers are part of a real network, see project-ad.js */
+  const real = () => !!w.lan, span = z => { const n = w.lan.nets[z]; return n && n.ip && n.mask ? `${Net.text((Net.num(n.ip) & Net.num(n.mask)) >>> 0)} /${Net.bits(n.mask)}` : ''; };
   const TOOL = {
     ms() { return Cloud.html({ btn, nav, pick, facts, sec, row, note, lines, li, good, bar, esc, opts }, w, ui, L, E); },
     sm() {
       const m = ui.m && w.srv[ui.m] && !w.srv[ui.m].linux ? ui.m : servers()[0], s = w.srv[m];
       const tree = servers().map(x => { const n = Sys.events(w, x).filter(e => e.src !== 'Security' && (e.l !== 'info' || e.key === 'svcoff')).length; return nav(w.srv[x].name, 'm|' + x, x === m, !up(w, x) ? B.off : n ? '! ' + n : '', 'srv'); }).join('');
+      if (real() && !w.lan.here) return note(E.two.nosrv, 'bad');
       const v = w.vm && w.vm[m], fresh = s.bare && s.roles.includes('ad');
       return split(tree, `<h3>${esc(s.name)}</h3>${facts([[B.state, good(up(w, m), B.on, s.on ? B.noanswer : B.off)], [B.roles, s.roles.map(r => B.role[r]).join(', ') || B.none], v && [B.runson, w.srv[v.host].name], [B.domain, s.joined ? Sys.DOM : B.nodomain]])}` +
         row(s.on ? btn(B.restart, 'restart|' + m) + btn(B.shutdown, 'off|' + m) : btn(B.poweron, 'on|' + m, 'main'), `<button type="button" data-tool="ev" data-ui="m|${m}">${E.tool.ev[0]}</button>`) +
-        sec(B.address, (w.bare ? form('rename|' + m, ask(B.name, s.name), B.rename) : '') + `<div class="fs">${inp(B.ip, `srv|${m}|ip`)}${inp(B.dns1, `srv|${m}|dns1`)}</div>`) +
-        sec(B.rolesHead, pick(B.addrole, 'role|' + m, ['ad', 'dns', 'dhcp', 'files', 'print', 'iis'].filter(r => !s.roles.includes(r)).map(r => [r, B.role[r]])) + (fresh ? note(B.promoteSub) + row(btn(B.promote, 'promote|' + m, 'main')) : '')) +
-        sec(B.security, `<div class="ticks">${tick(B.fw, `srv|${m}|fw`)}${tick(B.port443, `srv|${m}|web`)}${tick(B.smb1, `srv|${m}|smb1`)}${s.alert === undefined ? '' : tick(B.alert, `srv|${m}|alert`)}</div>${sel(B.rdp, `srv|${m}|rdp`, [['admins', B.rdpAdmins], ['all', B.rdpAll]])}`));
+        sec(B.address, (w.bare ? form('rename|' + m, ask(B.name, s.name), B.rename) : '') + `<div class="fs">${inp(B.ip, `srv|${m}|ip`)}${real() ? inp(E.two.mask, `srv|${m}|mask`) + inp(B.gw, `srv|${m}|gw`) : ''}${inp(B.dns1, `srv|${m}|dns1`)}</div>`) +
+        (real() && !s.joined ? sec(B.domain, row(btn(B.joindom, 'joinsrv|' + m, s.roles.includes('ad') ? '' : 'main')), E.two.joinSub) : '') +
+        sec(B.rolesHead, pick(B.addrole, 'role|' + m, (real() ? ['ad', 'dns', 'dhcp', 'files'] : ['ad', 'dns', 'dhcp', 'files', 'print', 'iis']).filter(r => !s.roles.includes(r)).map(r => [r, B.role[r]])) + (fresh ? note(B.promoteSub) + row(btn(B.promote, 'promote|' + m, 'main')) : '')) +
+        sec(B.security, `<div class="ticks">${tick(B.fw, `srv|${m}|fw`)}${real() ? '' : tick(B.port443, `srv|${m}|web`)}${tick(B.smb1, `srv|${m}|smb1`)}${s.alert === undefined ? '' : tick(B.alert, `srv|${m}|alert`)}</div>${sel(B.rdp, `srv|${m}|rdp`, [['admins', B.rdpAdmins], ['all', B.rdpAll]])}`));
     },
     ad() {
       if (!w.dom) return nodom();
@@ -95,6 +99,8 @@
     },
     dhcp() {
       const d = w.dhcp, s = w.srv[d.srv]; if (!s) return note(B.nodhcp, 'bad');
+      if (real()) return way('DHCP', s.name, 'IPv4') + facts([[B.server, s.name], [B.state, good(Sys.runs(w, d.srv, 'dhcp'), B.running, B.noanswer)], [B.auth, good(d.auth, B.yes, B.no)]]) + (d.auth ? '' : row(btn(B.authorize, 'authorize', 'main'))) + `<p class="dim">${E.two.scopeSub}</p>` +
+        Object.keys(d.scopes).map(z => { const at = `dhcp|scopes|${z}|`; return sec(`${E.two.scope} ${E.dept(L.full.TEAMS[z])}`, tick(E.two.active, at + 'on') + `<div class="fs">${inp(B.from, at + 'from')}${inp(B.to, at + 'to')}${inp(B.gw, at + 'gw')}${inp(B.dnsA, at + 'dns1')}</div>`, span(z) ? E.two.inNet(span(z)) : E.two.noNet); }).join('');
       const dcs = Sys.dcs(w).filter(x => x !== d.srv);
       return way('DHCP', s.name, 'IPv4', B.scopeN) + facts([[B.server, s.name], [B.state, good(Sys.runs(w, d.srv, 'dhcp'), B.running, B.noanswer)], [B.auth, good(d.auth, B.yes, B.no)], [B.leases, B.leasesOf(Math.min(d.used, Sys.room(w)), Sys.room(w))]]) + (d.auth ? '' : row(btn(B.authorize, 'authorize', 'main'))) +
         sec(B.scope, `<div class="fs">${inp(B.from, 'dhcp|from')}${inp(B.to, 'dhcp|to')}</div>`) + sec(B.options, `<div class="fs">${inp(B.gw, 'dhcp|gw')}${inp(B.dnsA, 'dhcp|dns1')}${inp(B.dnsB, 'dhcp|dns2')}</div>`, B.optionsSub) +
@@ -138,6 +144,7 @@
       const screen = !p.on ? B.scrOff : p.lock ? B.scrLock(p.lock.id) : p.virus ? B.scrVirus : p.bad ? B.scrBad : p.hog ? B.scrSlow : free(v) < 1 ? B.scrFull : !p.trust && p.joined ? B.scrTrust : B.scrOk;
       const see = (text, how) => `<div class="scr ${how}"><span class="sr">${B.screen}: </span><p>${how === 'black' ? '' : Win.icon({ virus: 'lock', '': 'good' }[how] || 'warn', 22)}<span>${text}</span></p></div>`, how = !p.on || p.lock ? 'black' : p.virus ? 'virus' : p.bad || p.hog || free(v) < 1 || (!p.trust && p.joined) ? 'bad' : '';
       if (p.on && dead(m)) return choose + see(E.hw.see[HW.look(p).code], 'black') + note(B.noconnect, 'bad') + `<p class="dim">${E.hw.gothere}</p>`;
+      if (real()) { const far = w.lan.pc[m], left = pcs().filter(x => !w.pcs[x].joined).length; return sec(E.two.all, (left ? row(btn(E.two.allBtn, 'joinall', 'main')) : note(E.two.allDone, 'ok')), left ? E.two.allSub(left) : '') + choose + see(p.joined ? screen : E.two.screen, p.joined ? how : 'bad') + facts([[B.domain, p.joined ? Sys.DOM : B.nodomain], [B.connection, good(!far, E.two.way, far ? E.code[far[1]][0] : '')]]) + row(btn(p.joined ? B.repair : B.joindom, 'rejoin|' + m)); }
       if (!p.on) return choose + see(screen, 'black') + row(btn(B.wake, 'wake|' + m, 'main')) + `<p class="dim">${B.wakeSub}</p>`;
       return choose + see(screen, how) + facts([[B.domain, p.joined ? Sys.DOM : B.nodomain], [B.clock, p.skew ? `<b class="shut">${B.skew(p.skew)}</b>` : B.clockok], [B.dns1, p.dns || B.byDhcp], p.cut && [B.cable, `<b class="shut">${B.cutoff}</b>`]]) +
         sec(B.connection, `<div class="fs">${inp(B.dnsfix, `pcs|${m}|dns`)}</div>` + row(btn(B.autodns, 'autodns|' + m), btn(B.synctime, 'sync|' + m), p.cut ? btn(B.replug, 'plug|' + m, 'main') : btn(B.unplug, 'cut|' + m))) + sec(B.domain, row(btn(p.joined ? B.repair : B.joindom, 'rejoin|' + m)), B.domainSub) +

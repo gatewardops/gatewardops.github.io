@@ -101,6 +101,28 @@
         server: 'The PCs look for the server by its name, and the name leads to one address. So this address must never change, and DNS must know it.',
         wifi: 'Both networks come from the same access points. The VLAN and a second password keep visitors out of the office.',
         firewall: 'The router connects all five networks, so it must also know who may go where. Everybody needs the intranet (port 443), but only accounts needs the folders of accounts.'
+      },
+      p51: {
+        buy: '54 sockets need three switches with 24 ports. Windows Server Essentials stops at 25 users, so it has to be Standard, and Standard asks for a client licence for each of the 50 people. Two servers keep the domain and the files apart.',
+        uplink: 'The chain connects every switch with the router. A cable from the last switch back to the first would make a circle, and the network would stand still.',
+        patch: 'A socket only works when its patch panel port leads to a switch. No switch has enough ports for all groups, so they are spread over three.',
+        ports: 'The switch port decides which network a device belongs to. The servers get their own network, so all traffic to them has to pass the firewall of the router.',
+        trunk: 'The departments are spread over three switches. The one cable between two switches has to carry all networks, so each one gets its number (tag).',
+        nets: 'A PC sends everything that is not in its own network to the router. So the router needs an address in each network. The third number is the VLAN, so nobody has to look it up.',
+        wifi: 'Both networks come from the same access points. The VLAN and a second password keep visitors out of the office.',
+        rules: 'A domain needs certain ports: 53 for names, 88 for Kerberos, 135 and 389 for the directory, 445 for policies and files. Real domains also use high ports from 49152 (RPC). Everything else stays closed, for example remote desktop. The rule that blocks everything catches all that is left, so it stands below.',
+        dc1: 'The DNS records of the domain lead to this address, and all 50 PCs ask there. If it changed, no PC would find the domain any more. As its own DNS server, DC1 finds the records of its own domain.',
+        forest: 'Without a domain, every PC has its own accounts: 50 people, 50 lists. The domain controller keeps one list for all. The DNS role comes along, because PCs find the domain by its name.',
+        fwd: 'The PCs only ask DC1, because only DC1 knows the domain. So DC1 also has to answer for the rest of the world, and it asks a public server for that.',
+        scopes: 'Each department is a network of its own, so each one needs its own range and its own gateway. The DNS server is always DC1, otherwise the PC finds websites but no domain. Windows only lets authorised DHCP servers work in a domain.',
+        relay: 'A PC without an address can only call to everybody in its own network, and routers do not pass such calls on. With the relay, the router takes the call and carries it to DC1. It also says which network it came from, so DC1 chooses the right scope. Visitors stay away from the servers, so the router gives them addresses itself.',
+        fs1: 'FS1 checks at the domain controller who somebody is and which groups they are in. For that it must belong to the domain, and to join, it must find the domain through DC1 as its DNS server.',
+        ous: 'A policy is linked to an OU and then applies to everybody in it. Three departments need three different drives, so there are three OUs.',
+        people: 'The rights hang on the groups and the drives on the OUs. An account in the wrong place gets neither. The import puts everybody in the right one at once.',
+        folders: 'Whoever is not on the list of a folder does not get in. So one entry is enough: the own group. Nobody has to forbid anything to the others.',
+        drives: 'The policy tells the PC after the sign-in: connect \\\\FS1\\Sales. Without it, everybody would have to know the path and type it.',
+        policy: 'With 7 characters and any number of attempts, a program only has to try long enough. Each additional character makes that many times harder, and the lock stops it after ten attempts.',
+        members: 'Only a PC in the domain can check passwords there and get policies. For that it needs an address, a way to DC1 and DC1 as its DNS server. That is why this step comes last.'
       }
     },
     net: {
@@ -368,6 +390,28 @@
         server: 'Die PCs suchen den Server über seinen Namen, und der Name führt zu einer Adresse. Diese darf sich nie ändern, und das DNS muss sie kennen.',
         wifi: 'Beide Netze kommen aus denselben Access Points. Das VLAN und ein zweites Passwort halten Besucher aus dem Büro fern.',
         firewall: 'Der Router verbindet alle fünf Netze, also muss er auch wissen, wer wohin darf. Das Intranet (Port 443) brauchen alle, die Ordner der Buchhaltung nur die Buchhaltung.'
+      },
+      p51: {
+        buy: '54 Dosen brauchen drei Switches mit 24 Ports. Windows Server Essentials hört bei 25 Benutzern auf, also muss es Standard sein, und Standard verlangt für jede der 50 Personen eine Zugriffslizenz. Zwei Server halten Domäne und Dateien auseinander.',
+        uplink: 'Die Kette verbindet jeden Switch mit dem Router. Ein Kabel vom letzten Switch zurück zum ersten ergäbe einen Kreis, und das Netz stünde still.',
+        patch: 'Eine Dose funktioniert erst, wenn ihr Port am Patchfeld zu einem Switch führt. Kein Switch hat genug Ports für alle Gruppen, deshalb verteilen sie sich auf drei.',
+        ports: 'Der Switch-Port entscheidet, zu welchem Netz ein Gerät gehört. Die Server bekommen ein eigenes Netz, deshalb muss jeder Zugriff auf sie durch die Firewall des Routers.',
+        trunk: 'Die Abteilungen sind auf drei Switches verteilt. Das eine Kabel zwischen zwei Switches muss alle Netze tragen, deshalb bekommt jedes seine Nummer (Tag).',
+        nets: 'Alles, was nicht im eigenen Netz liegt, schickt ein PC an den Router. Deshalb braucht der Router in jedem Netz eine Adresse. Die dritte Zahl ist das VLAN, so muss niemand nachschlagen.',
+        wifi: 'Beide Netze kommen aus denselben Access Points. Das VLAN und ein zweites Passwort halten Besucher aus dem Büro fern.',
+        rules: 'Eine Domäne braucht bestimmte Ports: 53 für Namen, 88 für Kerberos, 135 und 389 für das Verzeichnis, 445 für Richtlinien und Dateien. Echte Domänen nutzen dazu hohe Ports ab 49152 (RPC). Alles andere bleibt zu, zum Beispiel Remotedesktop. Die Regel, die alles sperrt, fängt den Rest ab, deshalb steht sie darunter.',
+        dc1: 'Die DNS-Einträge der Domäne führen zu dieser Adresse, und alle 50 PCs fragen dort. Würde sie sich ändern, fände kein PC mehr die Domäne. Als sein eigener DNS-Server findet DC1 die Einträge seiner eigenen Domäne.',
+        forest: 'Ohne Domäne hat jeder PC seine eigenen Konten: 50 Personen, 50 Listen. Der Domänencontroller führt eine Liste für alle. Die Rolle DNS kommt gleich mit, denn die PCs finden die Domäne über ihren Namen.',
+        fwd: 'Die PCs fragen nur DC1, denn nur DC1 kennt die Domäne. Also muss DC1 auch für den Rest der Welt antworten, und dafür fragt er einen öffentlichen Server.',
+        scopes: 'Jede Abteilung ist ein eigenes Netz, also braucht jede ihren eigenen Bereich und ihr eigenes Gateway. Der DNS-Server ist immer DC1, sonst findet der PC zwar Websites, aber keine Domäne. In einer Domäne lässt Windows nur autorisierte DHCP-Server arbeiten.',
+        relay: 'Ein PC ohne Adresse kann nur alle in seinem eigenen Netz rufen, und Router geben solche Rufe nicht weiter. Mit dem Relay nimmt der Router den Ruf an und bringt ihn zu DC1. Er sagt auch, aus welchem Netz er kam, so wählt DC1 den richtigen Bereich. Besucher bleiben den Servern fern, deshalb gibt ihnen der Router selbst Adressen.',
+        fs1: 'FS1 fragt beim Domänencontroller nach, wer jemand ist und in welchen Gruppen. Dafür muss er zur Domäne gehören, und für den Beitritt muss er die Domäne über DC1 als DNS-Server finden.',
+        ous: 'Eine Richtlinie wird mit einer OU verknüpft und gilt dann für alle darin. Drei Abteilungen brauchen drei verschiedene Laufwerke, also gibt es drei OUs.',
+        people: 'An den Gruppen hängen die Rechte, an den OUs die Laufwerke. Ein Konto am falschen Platz bekommt beides nicht. Der Import setzt alle sofort an die richtige Stelle.',
+        folders: 'Wer nicht auf der Liste eines Ordners steht, kommt nicht hinein. Deshalb genügt ein Eintrag: die eigene Gruppe. Den anderen muss niemand etwas verbieten.',
+        drives: 'Die Richtlinie sagt dem PC nach der Anmeldung: Verbinde \\\\FS1\\Sales. Ohne sie müssten alle den Pfad kennen und eintippen.',
+        policy: 'Bei 7 Zeichen und beliebig vielen Versuchen muss ein Programm nur lange genug probieren. Jedes weitere Zeichen macht das um ein Vielfaches schwerer, und die Sperre beendet es nach zehn Versuchen.',
+        members: 'Nur ein PC in der Domäne kann dort Passwörter prüfen und Richtlinien bekommen. Dafür braucht er eine Adresse, einen Weg zu DC1 und DC1 als DNS-Server. Deshalb kommt dieser Schritt zuletzt.'
       }
     },
     net: {

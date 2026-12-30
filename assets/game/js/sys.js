@@ -115,6 +115,7 @@
   const small = (w, v) => !!w.vm && +w.vm[v].ram < 16;                               // a virtual machine with far too little memory
   const goodCert = s => s.cert && s.cert.ok && s.cert.bound;
 
+  /* w.lan: the network of this company is a real one, see project-ad.js. pc, fs, srv = what keeps this PC or server away from the domain controller or the file server: [stage, code] or nothing, nets = the networks of the router */
   /* ===== Can this person do that? needs: signin, share:<name>, print, intranet, internet, mail, shop ===== */
   function reach(w, u, need) {
     const [kind, arg] = need.split(':'), no = (stage, code, at) => ({ ok: false, need, stage, code, at }), yes = at => ({ ok: true, need, stage: 8, at });
@@ -123,10 +124,11 @@
     const inside = pc.hw ? HW.look(pc).code : pc.on ? '' : 'pcoff'; if (inside) return no(1, inside); if (pc.lock) return no(1, 'bitlocker'); if (pc.virus) return no(1, 'virus');
     if (free(pc.vol.C) < 1) return no(1, 'pcdisk'); if (pc.hog) return no(1, 'hog'); if (pc.bad) return no(1, 'badupdate'); if (!pc.svc.net.on) return no(1, 'pcsvc');
     if (pc.cut) return no(2, 'cut');
-    if (!pc.ip) { const d = dhcp(w); if (d !== 'ok') return no(2, d, 'dhcp'); }
+    const far = w.lan && w.lan.pc[u]; if (far && far[0] === 2) return no(2, far[1], 'dhcp'); if (far && w.dom) return no(3, far[1], 'dns');
+    if (!pc.ip && !w.lan) { const d = dhcp(w); if (d !== 'ok') return no(2, d, 'dhcp'); }
     const web = kind === 'internet' || kind === 'mail';
     if (web && !pc.ip && w.dhcp.gw !== GW) return no(2, 'gwopt', 'dhcp');
-    const d = resolver(w, pc); if (d.code && !(d.code === 'dnsext' && kind === 'internet')) return no(3, d.code, 'dns');
+    const d = w.lan ? {} : resolver(w, pc); if (d.code && !(d.code === 'dnsext' && kind === 'internet')) return no(3, d.code, 'dns');
     if (!w.dom) return no(3, 'nodomain', 'dns');
     if (web && !d.code && !PUBLIC.includes(w.dns.fwd)) return no(3, 'nofwd', 'dns');
     if (!dcs(w).some(s => runs(w, s, 'ntds'))) return no(4, 'nodc', 'dc');
@@ -153,7 +155,7 @@
     if (!m || !S || (!dfs && (m[2].toLowerCase() !== arg.toLowerCase() || byName(w, m[1]) !== S.srv))) return no(5, 'wrongdrive', 'dc');
     const at = !dfs || up(w, S.srv) || !S.also ? S.srv : S.also, n = bind(at, at); if (n) return no(3, n, 'dns');
     const a = access(w, u, arg); if (a.right < 2) return no(6, a.why === 'deny' ? 'deny' : a.right ? 'readonly' : 'noaccess', at);
-    if (!up(w, at)) return no(7, 'srvoff', at); if (w.srv[at].hog) return no(7, 'srvslow', at); if (!w.srv[at].svc.files.on) return no(7, 'svcdown', at); if (!S.on) return no(7, 'sharegone', at); if (S.enc) return no(7, 'encrypted', at); if (S.lost) return no(7, 'lost', at);
+    if (!up(w, at)) return no(7, 'srvoff', at); if (w.lan && w.lan.fs[u]) return no(...w.lan.fs[u], at); if (w.srv[at].hog) return no(7, 'srvslow', at); if (!w.srv[at].svc.files.on) return no(7, 'svcdown', at); if (!S.on) return no(7, 'sharegone', at); if (S.enc) return no(7, 'encrypted', at); if (S.lost) return no(7, 'lost', at);
     return free(w.srv[at].vol[S.vol] || w.srv[at].vol.C) >= 1 ? yes(at) : no(7, 'volfull', at);
   }
   /* A customer from outside opens the web shop on the Linux server */
@@ -215,7 +217,7 @@
       if (!pc.trust) add('err', 'NETLOGON', 3210, 'trust', ''); if (Math.abs(pc.skew) > 5) add('warn', 'Time-Service', 36, 'clock', pc.skew); if (free(pc.vol.C) < 1) add('warn', 'srv', 2013, 'volfull', 'C:');
       if (pc.hog) add('warn', 'Monitoring', 0, 'hog', pc.hog); if (pc.bad) add('err', 'Application Error', 1000, 'badupdate', ''); if (pc.virus) add('warn', 'Windows Defender', 1116, 'virus', ''); if (!pc.svc.av.on) add('info', 'Windows Defender', 5001, 'avoff', '');
       for (const k of ['net', 'spool']) if (!pc.svc[k].on) add('info', 'Service Control Manager', 7036, 'svcoff', SERVICE[k]); if (pc.dns && PUBLIC.includes(pc.dns)) add('err', 'NETLOGON', 5719, 'nodcfound', pc.dns);
-      if (dhcp(w) !== 'ok' && !pc.ip) add('err', 'Dhcp-Client', 1001, 'noaddress', '');
+      if (w.lan ? (w.lan.pc[m] || [])[0] === 2 : dhcp(w) !== 'ok' && !pc.ip) add('err', 'Dhcp-Client', 1001, 'noaddress', '');
       const c = pc.hw && HW.look(pc).code; if (c === 'hwslow') add('err', 'disk', 7, 'hwdisk', ''); if (c === 'hwblue') add('err', 'BugCheck', 1001, 'hwcrash', ''); if (c === 'hwblue' || c === 'hwhot') add('crit', 'Kernel-Power', 41, 'hwpower', '');
     }
     return out;
@@ -235,7 +237,10 @@
     group(w, g) { g = String(g || '').trim(); if (!g || w.groups[g]) return 'exists'; w.groups[g] = { in: [] }; }, unit(w, n) { n = String(n || '').trim(); if (!n || w.ou[n]) return 'exists'; w.ou[n] = { up: 'root', block: false, links: [] }; }, delegate(w) { w.deleg = true; },
     compon(w, p) { w.pcs[p].acct = true; }, hours(w, u) { U(w, u).hours = ''; }, archive(w, u) { U(w, u).mbox = ''; }, krbtgt(w) { w.krb = Math.min(2, w.krb + 1); }, wake(w, p) { const pc = w.pcs[p]; if (pc.hw && pc.hw.pulled) return 'hwwake'; pc.on = true; if (pc.hw) pc.hw.good = HW.parts(pc.hw); },
     // a PC, by remote help
-    rejoin(w, p) { const pc = w.pcs[p], d = resolver(w, pc); if (!w.dom || d.code || pc.cut) return 'nodomfound'; if (Math.abs(pc.skew) > 5) return 'clockfirst'; pc.joined = pc.trust = true; },
+    rejoin(w, p) { const pc = w.pcs[p], d = w.lan ? { code: w.lan.pc[p] } : resolver(w, pc); if (!w.dom || d.code || pc.cut) return 'nodomfound'; if (Math.abs(pc.skew) > 5) return 'clockfirst'; pc.joined = pc.trust = true; },
+    // all PCs with one script, and a server
+    joinall(w) { if (!w.dom) return 'nodom'; let ok = 0, bad = ''; for (const p in w.pcs) if (!w.pcs[p].joined) { const e = ops.rejoin(w, p); if (e) bad = e; else ok++; } return ok ? undefined : bad || undefined; },
+    joinsrv(w, m) { const s = w.srv[m]; if (!w.dom) return 'nodom'; if (!s.ip || !s.mask) return 'srvaddr'; if (/^WIN-/.test(s.name)) return 'namefirst'; if (w.lan.srv[m]) return 'nodomfound'; s.joined = true; w.dns.rec[m] = s.ip; },
     sync(w, p) { w.pcs[p].skew = 0; }, autodns(w, p) { w.pcs[p].dns = ''; }, rollback(w, p) { w.pcs[p].bad = false; }, cut(w, p) { w.pcs[p].cut = true; }, plug(w, p) { w.pcs[p].cut = false; },
     key(w, p, n) { const l = w.pcs[p].lock; if (!l) return; if (l.keys[+n].id !== l.id) return 'wrongkey'; w.pcs[p].lock = null; },
     wipe(w, p) { const pc = w.pcs[p]; Object.assign(pc, { virus: false, hog: '', bad: false, joined: true, trust: true, skew: 0 }); pc.vol.C.used = Math.min(pc.vol.C.used, 90); },
@@ -253,10 +258,10 @@
     gmove(w, ou, i, by) { const l = w.ou[ou].links, n = +i + +by; if (n < 0 || n >= l.length) return; l.splice(n, 0, l.splice(+i, 1)[0]); }, gnew(w, name, set) { const id = 'x' + Object.keys(w.gpo).length; name = String(name || '').trim(); if (!name) return 'noname'; w.gpo[id] = { name, on: true, filter: '*', set: set || { drive: '' } }; },
     // names and addresses
     record(w, name, ip) { name = String(name || '').trim().toLowerCase().replace(/\.corp\.internal$/, ''); if (!/^[a-z0-9-]+$/.test(name)) return 'noname'; if (Net.num(String(ip).trim()) < 0) return 'ip'; w.dns.rec[name] = String(ip).trim(); }, unrecord(w, name) { delete w.dns.rec[name]; },
-    authorize(w) { w.dhcp.auth = true; }, partner(w, s) { if (!s || !w.srv[s]) return 'pick'; if (!w.srv[s].roles.includes('dhcp')) { w.srv[s].roles.push('dhcp'); w.srv[s].svc.dhcp = { on: true, auto: true }; } w.dhcp.partner = s; },
+    authorize(w) { if (w.lan && !(w.dom && w.srv[w.dhcp.srv].joined)) return 'nodom'; w.dhcp.auth = true; }, partner(w, s) { if (!s || !w.srv[s]) return 'pick'; if (!w.srv[s].roles.includes('dhcp')) { w.srv[s].roles.push('dhcp'); w.srv[s].svc.dhcp = { on: true, auto: true }; } w.dhcp.partner = s; },
     takedhcp(w, s) { if (!s || !w.srv[s]) return 'pick'; ops.partner(w, s); w.dhcp.srv = s; w.dhcp.partner = ''; w.dhcp.auth = true; },
     // files and printing
-    publish(w, name, srv) { const s = w.shares[name]; if (!w.srv[srv] || !w.srv[srv].roles.includes('files')) return 'nofiles'; name = String(name || '').trim(); if (!name) return 'noname'; if (s) { s.srv = srv; s.on = true; } else { share(w, name, srv); w.shares[name].np = { IT: 'read' }; } }, unshare(w, name) { w.shares[name].on = false; },
+    publish(w, name, srv) { const s = w.shares[name]; if (!w.srv[srv] || !w.srv[srv].roles.includes('files')) return 'nofiles'; name = String(name || '').trim(); if (!name) return 'noname'; if (s) { s.srv = srv; s.on = true; } else { share(w, name, srv); w.shares[name].np = w.lan ? {} : { IT: 'read' }; } }, unshare(w, name) { w.shares[name].on = false; },
     grant(w, name, list, g, right) { const l = w.shares[name][list]; if (right === 'none') delete l[g]; else l[g] = right; }, shadow(w, name, n) { const s = w.shares[name], v = s.vers[+n]; if (!v.good) return v.why; s.lost = false; },
     dfs(w, name, srv) { if (!srv || !w.srv[srv] || !w.srv[srv].roles.includes('files')) return 'nofiles'; if (srv === w.shares[name].srv) return 'exists'; w.dfs = true; w.shares[name].also = srv; }, dfsall(w, srv) { for (const s in w.shares) { const e = ops.dfs(w, s, srv); if (e) return e; } for (const g in w.gpo) if (w.gpo[g].set.drive) w.gpo[g].set.drive = '\\\\' + DOM + '\\files\\' + w.gpo[g].set.drive.split('\\').pop(); },
     dequeue(w) { w.prn.stuck = ''; }, unpause(w) { w.prn.paused = false; }, driver(w) { w.prn.driver = 'ok'; },
@@ -280,7 +285,7 @@
     rename(w, m, name) { name = String(name || '').trim().toUpperCase(); if (!/^[A-Z0-9-]{2,15}$/.test(name)) return 'noname'; if (isDc(w, m) && w.dom) return 'dcname'; w.srv[m].name = name; },
     role(w, m, r) { const s = w.srv[m], S = { ad: [], dns: ['dns'], dhcp: ['dhcp'], files: ['files'], print: ['spool'], iis: ['iis'] }[r]; if (!S) return 'pick'; if (s.roles.includes(r)) return 'exists'; s.roles.push(r); if (r === 'ad') s.bare = true; if (r === 'files' && !s.vol.D) s.vol.D = { size: 1000, used: 610, junk: [] }; S.forEach(k => { s.svc[k] = { on: true, auto: true }; }); if (r === 'dhcp') Object.assign(w.dhcp, w.dhcp.srv ? {} : { srv: m, auth: false }); },
     promote(w, m) {
-      const s = w.srv[m]; if (!s.roles.includes('ad')) return 'norole'; if (!s.ip || s.auto) return 'staticfirst'; if (/^WIN-/.test(s.name)) return 'namefirst'; s.bare = false; s.joined = true; s.skew = 0; for (const r of ['ntds', 'dns', 'time']) s.svc[r] = { on: true, auto: true }; if (!s.roles.includes('dns')) s.roles.push('dns');
+      const s = w.srv[m]; if (!s.roles.includes('ad')) return 'norole'; if (!s.ip || s.auto || (w.lan && !s.mask)) return 'staticfirst'; if (/^WIN-/.test(s.name)) return 'namefirst'; s.bare = false; s.joined = true; s.skew = 0; for (const r of ['ntds', 'dns', 'time']) s.svc[r] = { on: true, auto: true }; if (!s.roles.includes('dns')) s.roles.push('dns');
       if (!w.dom) { w.dom = true; w.holder = m; } else w.repl = true; w.dns.rec[m] = s.ip;
     }
   };
@@ -290,10 +295,12 @@
   function set(w, path, raw) {
     const k = path.split('|'), last = k.pop(), at = k.reduce((x, y) => x[y], w), v = typeof raw === 'string' ? raw.trim() : raw;
     if (PATHS.ip.test('|' + path) && !(v === '' && /dns|gw|ip/.test(last)) && Net.num(v) <= 0) return 'ip';
+    if (last === 'mask' && v && !Net.maskOk(v)) return 'mask'; if (/\|(ip|mask)$/.test(path) && w.lan && k[0] === 'srv') { const a = last === 'ip' ? v : at.ip, m = last === 'mask' ? v : at.mask; const c = a && m ? Net.check(a, m) : 'ok'; if (c !== 'ok') return c === 'range' ? 'ipnet' : c; }
+    if (k[1] === 'scopes' && (last === 'from' || last === 'to')) { const n = w.lan.nets[k[2]], a = Net.num(last === 'from' ? v : at.from), b = Net.num(last === 'to' ? v : at.to); if (!n || Net.check(n.ip, n.mask) !== 'ok') return 'nonet'; if (Net.check(v, n.mask) !== 'ok' || !Net.same(v, n.ip, n.mask)) return 'scopenet'; if (a > 0 && b > 0 && a > b) return 'order'; if (a > 0 && b > 0 && Net.num(n.ip) >= a && Net.num(n.ip) <= b) return 'rangehit'; }
     if (PATHS.num.test('|' + path) && !/^\d{1,4}$/.test(v)) return 'number';
-    if (k[0] === 'dhcp' && (last === 'from' || last === 'to')) { const a = Net.num(last === 'from' ? v : at.from), b = Net.num(last === 'to' ? v : at.to); if (a > b || !Net.same(v, GW, '255.255.255.0')) return 'range'; if ([GW, ...Object.values(w.srv).map(s => s.ip)].some(x => Net.num(x) >= a && Net.num(x) <= b)) return 'rangehit'; }
+    if (k[0] === 'dhcp' && !k[1] && (last === 'from' || last === 'to')) { const a = Net.num(last === 'from' ? v : at.from), b = Net.num(last === 'to' ? v : at.to); if (a > b || !Net.same(v, GW, '255.255.255.0')) return 'range'; if ([GW, ...Object.values(w.srv).map(s => s.ip)].some(x => Net.num(x) >= a && Net.num(x) <= b)) return 'rangehit'; }
     if (k[0] === 'vm' && last === 'ram') { if (+v < 8) return 'ramlow'; if (w.srv[k[1]].on) return 'vmrunning'; }
-    if (k[0] === 'srv' && last === 'ip') { if (v && byIp(w, v) && byIp(w, v) !== k[1]) return 'dup'; at.auto = !v; if (w.dom) w.dns.rec[k[1]] = v; }
+    if (k[0] === 'srv' && last === 'ip') { if (v && byIp(w, v) && byIp(w, v) !== k[1]) return 'dup'; at.auto = !v; if (w.dom && (!w.lan || at.joined)) w.dns.rec[k[1]] = v; }
     at[last] = v;
   }
 

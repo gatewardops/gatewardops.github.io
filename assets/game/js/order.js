@@ -38,7 +38,7 @@
   const path = []; SPECIAL.forEach((id, i) => { path.push(...rest.slice(i * 9, i * 9 + 9), all.find(l => l.id === id)); });
   path.forEach((l, i) => { l.n = i + 1; l.grade = Math.floor(i / 10); });
   /* What a level is about: the network, or a company of size 1 to 4. The level that builds a domain starts small, but it is about servers */
-  Kit.levels.forEach(l => { l.area = !l.sys ? 'net' : ['hw', 'ms', 'ps'].includes(l.grade) ? l.grade : l.special === 'build' ? 2 : l.size; });
+  Kit.levels.forEach(l => { l.area = l.ad ? 'both' : !l.sys ? 'net' : ['hw', 'ms', 'ps'].includes(l.grade) ? l.grade : l.special === 'build' ? 2 : l.size; });
   const Order = { path, score, SPECIAL, SYS, NET };
   if (node) module.exports = Order; else root.Order = Order;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

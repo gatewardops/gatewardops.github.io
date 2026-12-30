@@ -7,9 +7,9 @@
      links:  [ [jack, jack, metres] ]                                             fixed cables in the wall
      cables: { id: { a: port|null, b: port|null, len, ends: { a: {wires, bad}, b: {…} }, locked } }
      aps:    { id: { port, nets: [ {ssid, key, vlan, on} ] } }                    access points
-     hosts:  { id: { ifs: [ {port, tag, zone, mac, mode: 'static'|'dhcp', ip, mask, gw, dnsMode, dns, ssid, key, lease, pool: {on, from, to, gw, dns}} ],
-                     router, wan: true | {ip, mask, gw}, rules: [ {from, to, port, act} ], vpn: {peer, key, net, mask}, forwards: [ {port, to, inner, on} ],
-                     dns, names: {name: ip}, tcp: [ports], services: [ {id, port, on} ], cert: 'ok'|'old', clock: 'ok'|'old' } }
+     hosts:  { id: { ifs: [ {port, tag, zone, mac, mode: 'static'|'dhcp', ip, mask, gw, dnsMode, dns, ssid, key, lease, pool: {on, from, to, gw, dns, relay, server}} ],      relay = the router passes the requests on to this DHCP server
+                     router, wan: true | {ip, mask, gw}, rules: [ {from, to, port, act} ] (port: number | 'any' | 'ad' = everything a PC needs from a domain controller or a file server), vpn: {peer, key, net, mask}, forwards: [ {port, to, inner, on} ],
+                     dns, fwd: false = this DNS server knows no other one to ask, names: {name: ip}, tcp: [ports], services: [ {id, port, on} ], cert: 'ok'|'old', clock: 'ok'|'old' } }
      six:    true = IPv6 is used, too. Then ifs have v6: {on, net} on a router and no6 on a PC, hosts.router.wall6 is the firewall for IPv6,
              isp6: { router: prefix }, zone6: { name: address }
      isp:    { router: {ip, mask, gw} }                                           what the internet provider has given to each router
@@ -246,7 +246,7 @@
     if (f.lease) return { ...base, seg, src: 'dhcp', ...f.lease, dns: own || f.lease.dns };
     const servers = seg.storm ? [] : others.filter(k => iface(w, k).pool && iface(w, k).pool.on !== false).sort((a, b) => !!iface(w, b).pool.quick - !!iface(w, a).pool.quick);
     const s = servers[0] && iface(w, servers[0]), ip = s && leases(w, servers[0]).get(key);
-    return ip ? { ...base, seg, src: 'dhcp', ip, mask: s.mask, gw: s.pool.gw || s.ip, dns: own || s.pool.dns || s.ip, server: s.ip } : { ...auto, src: 'auto', full: !!s };
+    return ip ? { ...base, seg, src: 'dhcp', ip, mask: s.mask, gw: s.pool.gw || (s.pool.server ? '' : s.ip), dns: own || s.pool.dns || (s.pool.server ? '' : s.ip), server: s.pool.server || s.ip } : { ...auto, src: 'auto', full: !!s };
   });
 
   /* ===== The way of a packet ===== */
@@ -269,10 +269,12 @@
     if (!far || !online(w, far) || w.hosts[far].vpn.on === false || w.hosts[far].vpn.peer !== mine) return { why: 'peer' };
     return a.key && a.key === w.hosts[far].vpn.key ? { up: true, far } : { why: 'key' };
   }
+  /* DNS, Kerberos, RPC, LDAP, SMB, password change, global catalogue. (The high RPC ports belong to them, too, but the game doesn't use them) */
+  const AD = [53, 88, 135, 389, 445, 464, 636, 3268];
   /* First rule that fits decides. Without one, everything may pass. port: number, or nothing for ping */
   function pass(h, from, to, port) {
     const fits = (r, z) => r === z || (r === 'any' && z !== 'router') || (r === 'inside' && !['net', 'vpn', 'router'].includes(z));
-    const hit = (h.rules || []).find(r => fits(r.from, from) && fits(r.to, to) && (r.port === 'any' || r.port === port));
+    const hit = (h.rules || []).find(r => fits(r.from, from) && fits(r.to, to) && (r.port === 'any' || r.port === port || (r.port === 'ad' && AD.includes(port))));
     return !hit || hit.act === 'allow';
   }
   function route(w, id, dst) {
@@ -391,7 +393,7 @@
     if (!r.ok) return no('dnsdown', r.trail, { why: r.code });
     if (!r.host || !r.host.dns) return no('dnsdown', r.trail);
     const own = (r.host.names || {})[key];
-    if (own) return { ok: true, ip: own, server, trail: r.trail };
+    if (own) return { ok: true, ip: own, server, trail: r.trail }; if (r.host.fwd === false) return no('dnsdown', r.trail);
     if (r.host.ifs && !(r.host.router ? online(w, r.at || id) : send(w, r.at || id, '8.8.8.8').ok)) return no('dnsdown', r.trail);
     const new6 = w.six && (w.zone6 || {})[key]; return w.zone[key] ? { ok: true, ip: w.zone[key], server, trail: r.trail } : new6 ? { ok: true, ip: new6, six: true, server, trail: r.trail } : no('nxdomain', r.trail);
   }
@@ -435,7 +437,7 @@
     out.push({ state: 'ok', code: 'tcp' }, { state: 'ok', code: 'session' });
     const lock = g.name && tls(w, id, t.host);
     if (lock) return bad(lock);
-    out.push({ state: 'ok', code: g.name ? 'tls' : 'plain' });
+    out.push({ state: 'ok', code: g.id === 'dc' ? 'kerb' : g.name ? 'tls' : 'plain' });
     const h = reach(w, id, g);
     out.push(h.ok ? { state: 'ok', code: g.id || 'web' } : { state: 'bad', code: h.step === 'dns' ? h.code : 'wrongip' });
     return out;
@@ -447,7 +449,7 @@
     return first;
   }
 
-  const Net = { T568A, T568B, PAIRS, twist, pinout, cableSpeed, six, num, text, same, maskOk, check, bits };
+  const Net = { AD, T568A, T568B, PAIRS, twist, pinout, cableSpeed, six, num, text, same, maskOk, check, bits };
   Object.entries({ cableAt, channel, link, segment, way, iface, conf, conf6, trail, send, send6, tcp, outside, resolve, web, print, reach, layers, goals, online, tunnel, macTable, wild, inside, together: (w, fn) => fn() }).forEach(([k, fn]) => { Net[k] = open(fn); });
   if (typeof module !== 'undefined' && module.exports) module.exports = Net; else root.Net = Net;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

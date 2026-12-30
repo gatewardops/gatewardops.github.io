@@ -1,5 +1,6 @@
 /* Holds the state, draws the page and reacts to the player. All network answers come from net.js, the tickets from kit.js, levels-*.js and project.js.
-   Company levels (L.sys) play in a company with servers: answers from sys.js, tools from console.js, everything around them from desk.js. */
+   Company levels (L.sys) play in a company with servers: answers from sys.js, tools from console.js, everything around them from desk.js.
+   The project with the domain (project-ad.js) has both sides: S.part says which one is open, and L is the level as seen from this side. F() is always the whole level. */
 (function () {
   'use strict';
   const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -40,10 +41,11 @@
   function begin(level) {
     const order = Net.T568B.slice();
     do order.sort(() => Math.random() - .5); while (order.join() === Net.T568B.join());
+    const more = level.ad ? { part: 'net', need: null, ui: { tool: level.ad.tools[0] }, term: { ps: [], sh: [] }, hist: [], closed: [] } : {};
     if (level.sys) return { id: level.id, exam, w: level.world(), view: two() ? 'room' : 'calls', side: 'calls', host: level.pcs[0], need: null, ui: { tool: level.tools[0] }, term: { ps: [], sh: [] }, hist: [], closed: [], seed: level.seed, rank: level.rank, help: {}, open: null, hints: 0, solutions: 0, used: 0, since: 0, sel: null, won: null, run: 0, note: null };
-    return { id: level.id, exam, app: 'web', w: level.world(), view: 'room', side: 'pc', host: level.pcs[0], pcs: {}, dev: null, hand: null, slots: Array(8).fill(null), order, help: {}, open: null, hints: 0, solutions: 0, plugs: 0, used: 0, since: 0, sel: null, won: null, run: 0, note: null };
+    return { id: level.id, exam, app: 'web', w: level.world(), view: 'room', side: 'pc', host: level.pcs[0], ...more, pcs: {}, dev: null, hand: null, slots: Array(8).fill(null), order, help: {}, open: null, hints: 0, solutions: 0, plugs: 0, used: 0, since: 0, sel: null, won: null, run: 0, note: null };
   }
-  const W = () => S.w, nic = () => W().hosts[S.host].ifs[0], bench = () => W().cables[L.repair], textOf = l => l.sys ? Desk.texts(T, l) : T.tickets[l.id], X = () => textOf(L), together = fn => Net.together(W(), fn);
+  const F = () => L.full || L, W = () => L.full ? S.w.ad : S.w, nic = () => W().hosts[S.host].ifs[0], bench = () => W().cables[L.repair], textOf = l => l.sys ? Desk.texts(T, l) : T.tickets[l.id], X = () => textOf(L), together = fn => Net.together(W(), fn);
   const P = () => S.pcs[S.host] = S.pcs[S.host] || { term: [], hist: [], page: null, url: (Net.goals(W(), S.host).find(g => g.name) || { name: 'www.example.com' }).name, printed: null };
   const several = () => L.pcs.length > 1, floor = () => L.scene === 'floor', port0 = pc => W().hosts[pc].ifs[0].port, radio = pc => W().ports[port0(pc)].kind === 'radio';
   const nameOf = d => L.sys ? Desk.name(T, d) : T.dev[d] || (/^p\d+$/.test(d) ? 'PC ' + +d.slice(1) : d);
@@ -53,8 +55,10 @@
   const two = () => wide.matches;                                                     // room and tools side by side
   const views = () => L.sys ? ['room', 'calls', 'help'].filter(v => (v !== 'room' || !two()) && (v !== 'help' || !S.exam)) : VIEWS.filter(v => (v !== 'room' || !two()) && (v !== 'bench' || L.repair) && (v !== 'dev' || L.admin) && (v !== 'help' || !S.exam));
   const view = () => two() && S.view === 'room' ? S.side : S.view;                    // what the tool pane shows
-  const works = () => L.sys ? SysLevels.works(L, W()) : Kit.works(L, W()), gaps = () => L.sys ? SysLevels.gaps(L, W()) : Kit.gaps(L, W());
-  const here = s => !s.here || s.here(W()), step = () => L.steps.find(s => here(s) && !s.done(W())) || null, silent = () => L.special === 'silent';
+  /* On the side of the servers, six people speak for all, plus the one who was looked at last. On the side of the network, only the network counts */
+  const speakers = () => L.full && W().pcs[S.host] && !L.pcs.includes(S.host) ? { ...L, pcs: [...L.pcs, S.host] } : L, lanOnly = all => all.map(x => { const tests = x.tests.filter(t => !['signin', 'share'].includes(t.id)); return { pc: x.pc, tests, ok: tests.every(t => t.ok) }; });
+  const works = () => L.sys ? SysLevels.works(speakers(), W()) : L.ad ? lanOnly(Kit.works(L, W())) : Kit.works(L, W()), gaps = () => L.sys ? SysLevels.gaps(L, W()) : Kit.gaps(L, W());
+  const here = s => !s.here || s.here(S.w), step = () => F().steps.find(s => here(s) && !s.done(S.w)) || null, silent = () => L.special === 'silent';
   const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
   /* Draw a part again without losing the keyboard position */
@@ -141,17 +145,28 @@
     if (S) { S.run++; save(); S.since = 0; }
     L = levelOf(id);
     if (over || !running[id] || running[id].won) { const old = running[id]; running[id] = fresh(L); if (id === 'day') Object.assign(running[id], { exam: false, item: old.item, pos: old.pos }); }
-    S = running[id]; past = []; next = []; S.since = talking() ? 0 : Date.now(); if (!L.sys) Scene.use(L); roomBox.innerHTML = tool.innerHTML = ''; roomBox.scrollTop = tool.scrollTop = 0; $('#menu').hidden = true; $('#game').hidden = false;
-    if (![...views(), 'win'].includes(S.side)) S.side = L.sys ? 'calls' : 'pc'; if (!views().includes(view())) S.view = S.side; lookup = '';
+    S = running[id]; if (L.ad && S.part === 'ad') L = L.ad; past = []; next = []; S.since = talking() ? 0 : Date.now(); if (!L.sys) Scene.use(L); roomBox.innerHTML = tool.innerHTML = ''; roomBox.scrollTop = tool.scrollTop = 0; $('#menu').hidden = true; $('#game').hidden = false;
+    if (S.won) L = F(); if (![...views(), 'win'].includes(S.side)) S.side = L.sys ? 'calls' : 'pc'; if (!views().includes(view())) S.view = S.side; lookup = '';
     if (talking() && !S.talk.job && !S.back) Sound.play('ring');
     render(); if (talking()) say(''); else greet(); scrollTo(0, 0); soon();
+  }
+  /* The project with the domain: go to the other side. Each side remembers where the player was */
+  function part(p) {
+    if (!F().ad || (L.full ? 'ad' : 'net') === p) return; if (later) { down = false; flush(); }      // a field that was being filled in belongs to the old side
+    S.parts = { ...S.parts, [S.part]: { view: S.view, side: S.side, host: S.host } }; S.part = p; L = p === 'ad' ? F().ad : F(); Object.assign(S, { view: S.view === 'help' || S.view === 'win' ? S.view : 'room', side: S.side === 'help' || S.side === 'win' ? S.side : L.sys ? 'calls' : 'pc', host: L.pcs[0], need: null, sel: null, hand: null, note: null }, S.parts[p] && S.view !== 'help' ? S.parts[p] : S.parts[p] ? { host: S.parts[p].host } : {});
+    S.run++; past = []; next = []; why = null; if (!L.sys) Scene.use(L); roomBox.innerHTML = tool.innerHTML = ''; roomBox.scrollTop = tool.scrollTop = 0; if (!views().includes(view()) && view() !== 'win') S.view = S.side = L.sys ? 'calls' : 'pc'; render(); say(T.two[p === 'ad' ? 'toAd' : 'toNet']);
+  }
+  function renderParts() {
+    const box = $('#parts'), all = F().ad && !talking() && Kit.works(F(), S.w); box.hidden = !all; if (!all) { box.innerHTML = ''; return; }
+    const net = lanOnly(all), ad = all.filter(x => F().who[x.pc]), n = l => l.filter(x => x.ok).length;
+    box.innerHTML = [['net', 'sw', net, net.length], ['ad', 'dev', ad, ad.length]].map(([p, ic, l, of]) => `<button data-half="${p}" aria-pressed="${S.part === p}" aria-label="${T.two[p]}, ${T.two[p + 'Sub'](n(l), of)}" class="${n(l) === of ? 'ok' : ''}">${icon(PART[p])}<span><b>${T.two[p]}</b><small>${T.two[p + 'Sub'](n(l), of)}</small></span></button>`).join('');
   }
 
   /* ===== Ticket and tabs ===== */
   function renderFrame() {
     $('#tt').innerHTML = `<span class="tag">${num(L) ? T.sys.menu.level + ' ' + num(L) : L.gn ? T.sys.menu[L.grade + 'Name'] + ' ' + L.gn : S.pos ? T.skill.tag(...S.pos) : T.sys.menu.bonus}</span> <span>${X().title}</span>${S.exam ? ` <span class="tag">${T.menu.examTag}</span>` : ''}`; $('#story').textContent = X().story;
     $('#ask').textContent = S.won ? T.again : T.ask; $('#hint').hidden = !!S.won || S.exam || talking(); renderTalk(); $('#osi').hidden = S.exam || silent();
-    const now = view();
+    const now = view(); renderParts();
     $('#game').classList.toggle('exam-on', S.exam || silent()); $('#game').dataset.scene = L.sys ? 'desk' : L.scene || 'office';
     $('#tabs').innerHTML = views().map(v => `<button role="tab" data-view="${v}" aria-selected="${now === v}">${ICON[v]}<span>${L.sys ? T.sys.tabs[v] : T.tabs[v]}</span></button>`).join('');
     roomBox.hidden = !two() && S.view !== 'room'; tool.hidden = !two() && S.view === 'room';
@@ -178,6 +193,7 @@
     Sound.play(Talk.goodNote(n) ? 'win' : 'plug'); render(); say($('#talk .verdict').textContent); scrollTo(0, 0); if (!two()) toTalk('.verdict');
   }
 
+  const PART = { net: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4', ad: 'M4 3h16v7H4zM4 14h16v7H4zM8 6.500v.2M8 17.500v.2M12 6.500h4M12 17.500h4' };
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const ICON = { calls: icon('M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'), room: icon('M4 20V5h16v15M4 20h16M9 20v-7h6v7'), bench: icon('M5 4l6 8M19 4l-6 8M9 15a3 3 0 1 1-4 4 3 3 0 0 1 4-4l2-3M15 15a3 3 0 1 0 4 4 3 3 0 0 0-4-4l-2-3'), pc: icon('M3 5h18v11H3zM9 20h6M12 16v4'), dev: icon('M3 6h18v5H3zM3 14h18v5H3zM7 8.500v.2M7 16.500v.2M11 8.500h6M11 16.500h6'), plan: icon('M6 3h9l4 4v14H6zM9 11h7M9 15h7'), help: icon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 16.500v.2') };
 
@@ -192,7 +208,7 @@
     if (L.sys) { const p = Desk.path(T, W(), works(), S.host, S.need); $('#who').hidden = false; $('#who').innerHTML = p.who; $('#strip').innerHTML = p.strip; fitStations(); return; }
     const w = W(), first = Net.goals(w, S.host)[0], gate = first.router.split('.')[0], ports = Net.way(w, port0(S.host), first.router).ports, seen = ports.map(p => alias(w.ports[p].dev)), find = d => ports.find(p => alias(w.ports[p].dev) === d);
     const socket = find('wall') || L.socket, behind = Net.cableAt(w, socket.replace('wall', 'panel')), end = behind && behind.cable[behind.side === 'a' ? 'b' : 'a'];
-    const joined = { panel: true, sw: gate === 'r2' || seen.includes('sw') || (!!end && alias(end.split('.')[0]) === 'sw'), router: gate === 'r2' ? !!Net.tunnel(w, 'r2').up : Net.link(w, 'router.lan').up, srv: !!w.ports['srv.eth'] && Net.link(w, 'srv.eth').up, net: Net.online(w, gate) };
+    const srv = w.ports['srv.eth'] ? 'srv.eth' : w.ports['dc1.eth'] ? 'dc1.eth' : '', joined = { panel: true, sw: gate === 'r2' || seen.includes('sw') || (!!end && alias(end.split('.')[0]) === 'sw'), router: gate === 'r2' ? !!Net.tunnel(w, 'r2').up : Net.link(w, 'router.lan').up, srv: !!srv && Net.link(w, srv).up, net: Net.online(w, gate) };
     const no = d => { const p = find(d); if (!p || !/wall|panel|sw/.test(d)) return ''; const [dev, n] = p.split('.'); return ' ' + (alias(dev) !== dev ? dev.slice(1).toUpperCase() : n); };
     $('#who').hidden = !several();
     $('#who').innerHTML = !several() ? '' : floor() ? crowd().map(x => `<button data-host="${x.to}" aria-pressed="${x.on}" class="${x.ok ? 'ok' : 'bad'}">${x.name} <i>${x.n}</i></button>`).join('')
@@ -250,14 +266,14 @@
   function renderRoom() {
     if (L.sys) { renderConsole(); return; }
     if (!$('#scene')) roomBox.innerHTML = ['scene', 'rack'].map(id => `<svg id="${id}" viewBox="0 0 560 ${Scene.height()}"></svg>`).join('');
-    const state = {}; works().forEach(x => { state[x.pc] = status(x); });
+    const state = {}; works().forEach(x => { state[x.pc] = status(x); }); if (L.ad) Kit.works(L, W()).forEach(x => { state[x.pc].ready = x.ok && !!L.who[x.pc]; });
     const o = { t: T, world: W(), held: S.hand, light, on: p => !!Net.cableAt(W(), p), line: !!W().hosts.r2 && Net.online(W(), 'r2'), portName, status: state, host: several() ? S.host : null };
     keep(() => { $('#scene').innerHTML = Scene.room(o); $('#rack').innerHTML = Scene.rack(o); });
   }
 
   /* Everything that depends on the network, after a change. soft: a text field was changed, so the open page is not drawn again */
   function refresh(soft) {
-    if (L.sys) { together(() => { keep(renderPath); keep(renderOsi); if (!roomBox.hidden) renderRoom(); if (!tool.hidden) keep(renderTool); }); soon(); return; }
+    if (F().ad) keep(renderParts); if (L.sys) { together(() => { keep(renderPath); keep(renderOsi); if (!roomBox.hidden) renderRoom(); if (!tool.hidden) keep(renderTool); }); soon(); return; }
     together(() => {
       keep(renderPath); keep(renderOsi);
       if (!roomBox.hidden) renderRoom();
@@ -532,7 +548,7 @@
   function showTerm() { const o = $('#out'); if (!o) return; o.textContent = (termNow() === 'ps' ? 'Windows PowerShell\n' + T.cmd.hello + '\n\n' : 'Linux lx1\n' + T.cmd.hello + '\n\n') + S.term[termNow()].join('\n'); o.scrollTop = o.scrollHeight; }
   /* Runs something that changes the company, then tells what happened: a mistake, a person who can work again, or simply "done" */
   function admin(fn, text) {
-    const E = T.sys, before = works().filter(x => x.ok).map(x => x.pc), mistake = fn(W()); let note; if (mistake === null) return false;
+    const E = T.sys, before = works().filter(x => x.ok).map(x => x.pc), mistake = fn(W()); let note; if (mistake === null) return false; if (L.full) L.full.apply(S.w);
     if (mistake) { Sound.play('lost'); note = ['bad', E.err[mistake] || mistake]; }
     else {
       /* a call with a deadline is answered as soon as the service runs again, even if its start type is still missing */ const helped = s => s.done(W()) || (s.p.due && s.k === 'svcdown' && W().srv[s.p.m].svc[s.p.s].on);
@@ -580,8 +596,8 @@
   const planBox = $('#planwin'), pad = $('#pad'), planNow = () => S.plan = S.plan || { open: false, pins: [], note: true }; let lookup = '', planAt = {}; try { planAt = JSON.parse(store('ng-plan')) || {}; } catch (e) {}
   function renderPlan() {
     const off = !S || !L || $('#game').hidden || talking(), b = $('#plan'); b.hidden = off; if (off) { planBox.hidden = pad.hidden = true; if ($('#game').hidden) { planBox.innerHTML = pad.innerHTML = lookup = ''; } root.style.removeProperty('--stick'); return; }
-    const p = planNow(), rows = X().plan, key = [L.id, L.seed, L.rank, lang].join(), label = L.sys ? T.sys.tabs.plan : T.plan.title; p.pins = p.pins.filter(i => rows[i]);
-    if (key !== lookup) { lookup = key; planBox.innerHTML = Plan.html(T, label, rows, Desk.words(T, false)); b.innerHTML = Plan.button(L.sys ? T.sys.tabs.plan : T.tabs.plan); pad.innerHTML = ''; }
+    const p = planNow(), rows = X().plan, key = [L.id, L.seed, L.rank, lang].join(), book = L.sys && !L.full, label = book ? T.sys.tabs.plan : T.plan.title; p.pins = p.pins.filter(i => rows[i]);
+    if (key !== lookup) { lookup = key; planBox.innerHTML = Plan.html(T, label, rows, Desk.words(T, false)); b.innerHTML = Plan.button(book ? T.sys.tabs.plan : T.tabs.plan); pad.innerHTML = ''; }
     b.setAttribute('aria-expanded', p.open); planBox.hidden = !p.open; planBox.querySelectorAll('[data-pin]').forEach(x => { const on = p.pins.includes(+x.dataset.pin); x.setAttribute('aria-pressed', on); x.closest('tr').className = on ? 'on' : ''; }); planBox.querySelector('[data-plan=note]').hidden = p.note || !p.pins.length;
     pad.hidden = !p.note || !p.pins.length; if (!pad.hidden && pad.dataset.for !== key + p.pins) { pad.dataset.for = key + p.pins; pad.innerHTML = Plan.note(T, rows, p.pins); } if (pad.hidden) pad.dataset.for = '';
     placePlan();
@@ -621,11 +637,11 @@
   }
   function renderHelp() {
     const H = T.help, now = nearest(), open = S.open || (now && now.id), at = atSocket(), due = L.special === 'calls';
-    tool.innerHTML = `<div class="help"><div class="now">${due && now ? Desk.nextCall(T, L, S.closed, now) : `<b>${H.now}${several() ? ', ' + nameOf(S.host) : ''}</b><p>${diagnosis()}</p>`}</div><h2>${H.title}</h2><ol>` + L.steps.map((s, i) => {
+    tool.innerHTML = `<div class="help"><div class="now">${due && now ? Desk.nextCall(T, L, S.closed, now) : `<b>${H.now}${several() ? ', ' + nameOf(S.host) : ''}</b><p>${diagnosis()}</p>`}</div><h2>${H.title}</h2><ol>` + F().steps.map((s, i) => {
       if (!here(s)) return '';
-      const x = X().steps[s.id], done = s.done(W()), seen = S.help[s.id] || 0, is = open === s.id, first = is && !done && Kit.before(L, W(), s, S.closed);
-      return `<li class="${done ? 'done' : s === now ? 'cur' : ''}"><button class="head" data-step="${s.id}" aria-expanded="${is}"><b>${i + 1}</b><span>${at(x.title)}<small>${L.sys ? T.sys.layer : H.layer} ${s.layer}, ${done ? H.done : H.todo}${due ? ', ' + Desk.deadline(T, L, S.closed, s) : ''}</small></span><i>${done ? '✓' : is ? '–' : '+'}</i></button>` + (is ? `<div class="body">
-        ${first ? `<p class="first"><b>${H.first1}: ${at(X().steps[first.s.id].title)}.</b> ${H.firstWhy[first.why]}</p>` : ''}${seen > 0 ? `<p><b>${H.hintHead}:</b> ${at(x.hint)}</p>` : ''}${seen > 1 ? `<b>${H.solHead}:</b><ol class="sol">${x.solution.map(l => `<li>${at(l)}</li>`).join('')}</ol><p class="why"><b>${H.whyHead}:</b> ${at(Why.text(lang, L, s, x))}</p>` : ''}
+      const x = X().steps[s.id], done = s.done(S.w), seen = S.help[s.id] || 0, is = open === s.id, first = is && !done && Kit.before(F(), S.w, s, S.closed);
+      return `<li class="${done ? 'done' : s === now ? 'cur' : ''}"><button class="head" data-step="${s.id}" aria-expanded="${is}"><b>${i + 1}</b><span>${at(x.title)}<small>${F().ad ? T.two[s.sys ? 'ad' : 'net'] + ', ' : ''}${s.sys || (L.sys && !L.full) ? T.sys.layer : H.layer} ${s.layer}, ${done ? H.done : H.todo}${due ? ', ' + Desk.deadline(T, L, S.closed, s) : ''}</small></span><i>${done ? '✓' : is ? '–' : '+'}</i></button>` + (is ? `<div class="body">
+        ${first ? `<p class="first"><b>${H.first1}: ${at(X().steps[first.s.id].title)}.</b> ${H.firstWhy[first.why]}</p>` : ''}${seen > 0 ? `<p><b>${H.hintHead}:</b> ${at(x.hint)}</p>` : ''}${seen > 1 ? `<b>${H.solHead}:</b><ol class="sol">${x.solution.map(l => `<li>${at(l)}</li>`).join('')}</ol><p class="why"><b>${H.whyHead}:</b> ${at(Why.text(lang, F(), s, x))}</p>` : ''}
         <div class="row">${first ? `<button class="main" data-step="${first.s.id}">${H.toFirst}</button>` : ''}${seen < 1 ? `<button class="${first ? '' : 'main'}" data-reveal="1">${H.hint}</button>` : ''}${seen < 2 ? `<button class="${seen && !first ? 'main' : ''}" data-reveal="2">${H.solution}</button>` : done || first ? '' : `<button class="main" data-go="${s.id}">${H.go}</button><button data-solve="${s.id}">${H.doIt}</button>`}</div></div>` : '') + '</li>';
     }).join('') + '</ol></div>';
   }
@@ -637,11 +653,13 @@
   }
   /* The hint and the help section are about the fault that the chosen person has right now. Where the order counts (deadlines, an emergency, building something new, the tickets with a story), and if no single step helps this person, it is the next one in the list. Never one that another step has to come before */
   function nearest() {
+    if (F().ad) { const s = step(), x = s && Kit.before(F(), S.w, s, S.closed); return x ? x.s : s; }
     const first = s => { const x = s && Kit.before(L, W(), s, S.closed); return x ? x.s : s; }, code = w => { const x = (L.sys ? SysLevels.works(L, w) : Kit.works(L, w)).find(x => x.pc === S.host); return x && !x.ok ? JSON.stringify([L.sys ? x.bad.code : '', x.tests.map(t => t.ok), L.sys ? '' : x.tests.map(t => t.r && t.r.code)]) : ''; }, now = ['calls', 'build', 'spread', 'silent'].includes(L.special) || L.run || L.grade === 'hw' || !L.steps[0].k ? '' : code(W());
     if (now) for (const s of L.steps) if (here(s) && !s.done(W()) && !(s.kind && s.kind.wait && s.kind.wait(W()))) { const w = JSON.parse(JSON.stringify(W())); try { s.solve(w); if (s.done(w) && code(w) !== now) return first(s); } catch (e) { /* not possible yet */ } } return first(step());
   }
   function hint() { const s = nearest(); S.open = s ? s.id : null; show('help'); if (s && !S.help[s.id]) reveal(1); }
   function goTo(id) {
+    if (F().ad) part(F().steps.find(x => x.id === id).sys ? 'ad' : 'net');
     const s = L.steps.find(x => x.id === id);
     if (L.sys) { const u = s.p.u; if (u && L.pcs.includes(u)) { S.host = u; S.need = null; } leave(); S.ui = { ...S.ui, group: '', comp: '', gpo: '', ...s.ui, tool: s.tool, msg: null }; if (s.ui.user && W().users[s.ui.user] && W().users[s.ui.user].deleted) S.ui.user = ''; roomBox.scrollTop = 0; show('room'); toHeading(); return; }
     if (s.pc) S.host = s.pc;
@@ -651,6 +669,7 @@
     show(s.view);
   }
   function solve(id) {
+    if (F().ad) { const s = F().steps.find(x => x.id === id); s.solve(S.w); S.hand = null; S.open = null; if (!L.sys) forget(); else S.ui.msg = null; Sound.play(s.done(S.w) ? 'plug' : 'lost'); render(); soon(); say(s.done(S.w) ? T.help.did : T.help.first); const b = tool.querySelector('[aria-expanded=true]'); if (b) b.focus({ preventScroll: true }); return; }
     const s = L.steps.find(x => x.id === id);
     if (L.sys) { S.open = null; admin(w => { s.solve(w); return s.done(w) ? undefined : T.help.first; }, T.help.did); say(S.ui.msg[1]); return; }
     change(() => { s.solve(W()); S.hand = null; S.open = null; forget(); });
@@ -666,7 +685,7 @@
     if (Net.conf(W(), x.pc).seg.storm) return W().ports['ds.1'] ? R.storm : several() ? R.dead : R.none;
     if (['cert', 'clock'].includes(bad[0].r.code)) return R.cert;
     if (net) return net.r.step === 'dns' ? R.dns : failed('print') ? R.nothing : ok('print') ? R.noweb : R.none;
-    return failed('intranet') ? R.nointranet : failed('print') ? R.noprint : failed('six') ? R.nosix : R.nocam;
+    return failed('dc') ? R.nodc : failed('intranet') ? R.nointranet : failed('print') ? R.noprint : failed('six') ? R.nosix : R.nocam;
   }
   /* The button says that a test run is on its way: for screen readers and for tests/play.py */
   let asks = 0;
@@ -677,6 +696,7 @@
     await testRun(); if (me === asks) b.removeAttribute('aria-busy');
   }
   async function testRun() {
+    if (F().ad) { await testBoth(); return; }
     if (L.sys) {
       const me = ++S.run, all = works(), bad = all.filter(x => !x.ok), open = bad.length ? [] : gaps(), x = bad.find(y => y.pc === S.host) || bad[0] || all.find(y => y.pc === S.host), R = T.sys.reply;
       if (x.pc !== S.host || S.need) { S.host = x.pc; S.need = null; render(); }
@@ -694,6 +714,15 @@
     if (bad.length) { say((floor() ? T.reply.count(all.length - bad.length, all.length, nameOf(who)) + ' ' : several() ? nameOf(who) + ': ' : '') + complaint(bad[0])); return; }
     if (open.length) { Sound.play('lost'); say(X().never[open[0].id]); return; }
     finish();
+  }
+  /* First the network, then the domain, then what must not work. The game goes to the side with the problem */
+  async function testBoth() {
+    if (later) { down = false; flush(); } const me = ++S.run, G = F(), all = Kit.works(G, S.w), bad = all.filter(x => !x.ok), x = bad[0], t = x && x.tests.find(y => !y.ok), at = !x ? '' : ['signin', 'share'].includes(t.id) ? 'ad' : 'net', open = x ? [] : Kit.gaps(G, S.w), g = open[0];
+    if (x || (g && g.pc)) { part(at || 'net'); const h = at === 'ad' ? G.who[x.pc] : x ? x.pc : g.pc; if (S.host !== h || S.need) { S.host = h; S.need = null; render(); } }
+    if (at === 'ad') await fly(Desk.trail(S.host, t.r), false); else { const r = Kit.works(G, S.w).find(y => y.pc === (S.w.hosts[S.host] ? S.host : G.pcs[0])); if (!L.sys) await fly((x ? t : r.tests[0]).r.trail || [S.host], !x); } if (me !== S.run) return;
+    if (x) { say(T.reply.count(all.length - bad.length, all.length, at === 'ad' ? nameOf(S.host) : nameOf(x.pc)) + ' ' + (at === 'ad' ? T.sys.code[t.r.code][2] : complaint({ ...x, tests: x.tests.filter(y => !['signin', 'share'].includes(y.id)) }))); return; }
+    if (g) { Sound.play('lost'); say(X().never[g.id]); return; }
+    part('net'); finish();
   }
   function finish() {
     tick(); S.since = 0;
@@ -735,7 +764,7 @@
   const act = {
     question, area, practice, train, rate, hear: n => { if (!Sound.on) { Sound.on = true; store('ng-sound', 'on'); renderHeader(); keep(renderMenu); } Sound.play(n); }, topics: () => { allTopics = !allTopics; keep(() => { $('#skills').innerHTML = skillHtml(); }); }, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { if (x === 'back' || x === 'fwd') return wander(x === 'back'); leave(); setUi(x); renderRoom(); }, term, part: x => { setUi('part|' + x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
     random: r => { const seed = 10000 + Math.floor(Math.random() * 90000); running.rnd = { seed, rank: +r }; running.rnd = fresh(levelOf('rnd')); play('rnd'); },
-    play, over: id => play(id, true), view: show, plan, pin, port: onPort, step: id => { const next = nearest(), cur = S.open || (next && next.id); S.open = cur === id ? 'none' : id; keep(renderHelp); if (cur !== id) { const b = tool.querySelector(`.head[data-step="${id}"]`); b.closest('li').scrollIntoView({ block: 'nearest' }); if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } }, reveal: n => reveal(+n), go: goTo, solve,
+    play, over: id => play(id, true), view: show, half: part, plan, pin, port: onPort, step: id => { const next = nearest(), cur = S.open || (next && next.id); S.open = cur === id ? 'none' : id; keep(renderHelp); if (cur !== id) { const b = tool.querySelector(`.head[data-step="${id}"]`); b.closest('li').scrollIntoView({ block: 'nearest' }); if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } }, reveal: n => reveal(+n), go: goTo, solve,
     host: choose, open: pc => { S.host = pc; if (S.app === 'none') S.app = null; show('pc'); }, locked: k => say(k === 'wan' ? T.say.wan : T.say.locked[k]),
     layer: n => { S.sel = S.sel === +n ? null : +n; keep(renderOsi); }, close: () => { S.sel = null; renderOsi(); },
     app: a => { S.app = a; S.run++; keep(renderPc); }, quick: c => { if (L.sys) { shell(c); return; } const i = $('#cmd'); i.value = c; i.focus(); if (!/ $/.test(c)) { i.value = ''; command(c); } },
@@ -755,7 +784,7 @@
     })[k]()
   };
   document.addEventListener('click', e => {
-    const b = e.target.closest('button,[data-port],[data-plug],[data-open],[data-locked],[data-part]');
+    const b = e.target.closest('button,[data-port],[data-plug],[data-open],[data-locked],[data-part],[data-half]');
     if (!b) return;
     if (b.dataset.copy) copy(b.dataset.copy, b); else if (b.id === 'plan') plan(); else if (b.id === 'hint') hint(); else if (b.id === 'ask') ask(); else if (b.id === 'skip') onward(true); else if (b.id === 'tomenu') openMenu();
     else if (b.id === 'lang') { lang = lang === 'en' ? 'de' : 'en'; store('ng-lang', lang); T = Texts[lang]; if (S) S.run++; if ($('#game').hidden) { renderHeader(); renderMenu(); } else { render(); say(''); } }
@@ -787,7 +816,7 @@
   });
   document.addEventListener('keydown', e => {
     const g = e.target.closest && e.target.closest('svg [role=button]');
-    if ((e.key === 'Enter' || e.key === ' ') && g) { e.preventDefault(); const d = g.dataset; d.plug ? onPlug(d.plug) : d.port ? onPort(d.port) : act.open(d.open); }
+    if ((e.key === 'Enter' || e.key === ' ') && g) { e.preventDefault(); const d = g.dataset; d.half ? act.half(d.half) : d.plug ? onPlug(d.plug) : d.port ? onPort(d.port) : act.open(d.open); }
     if (e.key === 'Tab' && !e.shiftKey && e.target.id === 'cmd' && (L.sys ? complete() : cli() && ioKey('tab'))) e.preventDefault();
     if (e.target.id === 'cmd' && cli() && (e.key === '?' || (e.ctrlKey && e.key.toLowerCase() === 'z' && ios(devNow()).mode.length > 1 && !['user', 'exec'].includes(ios(devNow()).mode)))) { e.preventDefault(); tell(e.key === '?' ? e.target.value + '?' : 'end'); soon(); return; }
     if (e.target.id === 'cmd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); const pc = L.sys ? S : cli() ? ios(devNow()) : P(), h = pc.hist; pc.back = Math.max(0, Math.min(h.length, (pc.back || 0) + (e.key === 'ArrowUp' ? 1 : -1))); e.target.value = pc.back ? h[h.length - pc.back] : ''; }
@@ -802,5 +831,5 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && live()) save(); });
 
   openMenu();
-  window.Game = { groups: GROUPS, get state() { return S; }, get level() { return L; }, play, show, render, refresh, save, plan, pin, menu: openMenu };   // for the tests
+  window.Game = { groups: GROUPS, get state() { return S; }, get level() { return L && F(); }, play, show, render, refresh, save, plan, pin, menu: openMenu };   // for the tests
 })();

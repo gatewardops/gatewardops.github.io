@@ -26,7 +26,7 @@
 <link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
-<link rel="stylesheet" href="/assets/game/game.css?v=d1b9c56e">
+<link rel="stylesheet" href="/assets/game/game.css?v=56f52be7">
 <style>
   .home { display: flex; align-items: center; gap: 10px; margin-right: 12px; padding-right: 20px; border-right: 1px solid var(--line); color: var(--text); font: 600 23px/1 var(--head); text-decoration: none; }
   .home svg { width: 27px; height: 27px; }
@@ -51,7 +51,7 @@
   <section class="ticket" aria-labelledby="tt"><div class="about"><h2 id="tt"></h2><p id="story"></p></div><div class="acts"><button id="hint" data-t="hint"></button><button id="skip" hidden></button><button id="ask" class="main"></button></div></section>
   <section class="talkbox" id="talk" hidden></section>
   <section class="osi" id="osi"></section>
-  <section class="path"><div class="who" id="who" role="group"></div><div class="strip" id="strip"></div></section>
+  <section class="path"><div class="parts" id="parts" role="group" hidden></div><div class="who" id="who" role="group"></div><div class="strip" id="strip"></div></section>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div class="stick"><p class="say" id="say" role="status"></p><aside class="pad" id="pad" aria-labelledby="padhead" hidden></aside></div>
   <div class="pane" id="room"></div>
@@ -61,12 +61,12 @@
   <section class="planwin" id="planwin" role="dialog" aria-labelledby="planhead" hidden></section>
 </main>
 <script src="/assets/game/start.js?v=9fdb4a05"></script>
-<script src="/assets/game/js/net.js?v=0c436734"></script>
-<script src="/assets/game/js/kit.js?v=a9e986a5"></script>
+<script src="/assets/game/js/net.js?v=b37e2f27"></script>
+<script src="/assets/game/js/kit.js?v=7d444caa"></script>
 <script src="/assets/game/js/levels-1.js?v=ca9a0943"></script>
 <script src="/assets/game/js/levels-2.js?v=d2f0fefa"></script>
 <script src="/assets/game/js/levels-3.js?v=87df6005"></script>
-<script src="/assets/game/js/project.js?v=016f9b8f"></script>
+<script src="/assets/game/js/project.js?v=9a3dd56f"></script>
 <script src="/assets/game/js/net-kinds.js?v=f45abeca"></script>
 <script src="/assets/game/js/ios.js?v=392e4559"></script>
 <script src="/assets/game/js/nw-kinds.js?v=a58e89a5"></script>
@@ -77,19 +77,20 @@
 <script src="/assets/game/js/net-texts.js?v=c49894a5"></script>
 <script src="/assets/game/js/sound.js?v=78bc2107"></script>
 <script src="/assets/game/js/art.js?v=5b3f4995"></script>
-<script src="/assets/game/js/devices.js?v=75c7a3a9"></script>
+<script src="/assets/game/js/devices.js?v=28424849"></script>
 <script src="/assets/game/js/nw-view.js?v=cb7383e0"></script>
 <script src="/assets/game/js/commands.js?v=13c49942"></script>
-<script src="/assets/game/js/scene.js?v=aba62fc9"></script>
+<script src="/assets/game/js/scene.js?v=c97d3d6c"></script>
 <script src="/assets/game/js/hw.js?v=86f74a86"></script>
 <script src="/assets/game/js/ms.js?v=dbe5f0b9"></script>
-<script src="/assets/game/js/sys.js?v=dd74f412"></script>
-<script src="/assets/game/js/sys-kinds.js?v=ee392d54"></script>
+<script src="/assets/game/js/sys.js?v=36e9374b"></script>
+<script src="/assets/game/js/sys-kinds.js?v=be6b2d27"></script>
 <script src="/assets/game/js/cmds.js?v=facf9069"></script>
 <script src="/assets/game/js/sys-levels.js?v=412c810b"></script>
-<script src="/assets/game/js/order.js?v=b8b38950"></script>
-<script src="/assets/game/js/sys-texts-en.js?v=2b5efae1"></script>
-<script src="/assets/game/js/sys-texts-de.js?v=8ab30a5c"></script>
+<script src="/assets/game/js/project-ad.js?v=573bed65"></script>
+<script src="/assets/game/js/order.js?v=6f11b96d"></script>
+<script src="/assets/game/js/sys-texts-en.js?v=c37bd81c"></script>
+<script src="/assets/game/js/sys-texts-de.js?v=986fa084"></script>
 <script src="/assets/game/js/sys-texts-more.js?v=0706b286"></script>
 <script src="/assets/game/js/hw-texts.js?v=7b3d739e"></script>
 <script src="/assets/game/js/ms-texts.js?v=12532419"></script>
@@ -97,24 +98,25 @@
 <script src="/assets/game/js/nw-texts.js?v=fdc5bed4"></script>
 <script src="/assets/game/js/nw-words.js?v=e0aa5bdd"></script>
 <script src="/assets/game/js/sys-texts-levels.js?v=91d92f04"></script>
-<script src="/assets/game/js/why.js?v=a2ba5f57"></script>
+<script src="/assets/game/js/project-ad-texts.js?v=5d262ee4"></script>
+<script src="/assets/game/js/why.js?v=3b071024"></script>
 <script src="/assets/game/js/shell.js?v=50365480"></script>
 <script src="/assets/game/js/win.js?v=92da0e8c"></script>
 <script src="/assets/game/js/hw-view.js?v=512415d4"></script>
 <script src="/assets/game/js/ms-view.js?v=ad1c45a9"></script>
-<script src="/assets/game/js/console.js?v=a4e5ddb2"></script>
-<script src="/assets/game/js/desk.js?v=46f06716"></script>
-<script src="/assets/game/js/talk-kinds.js?v=b0fb9780"></script>
+<script src="/assets/game/js/console.js?v=8d4a3a66"></script>
+<script src="/assets/game/js/desk.js?v=90a17eb9"></script>
+<script src="/assets/game/js/talk-kinds.js?v=163708b1"></script>
 <script src="/assets/game/js/talk-texts.js?v=b34cd135"></script>
-<script src="/assets/game/js/talk.js?v=0dad2726"></script>
+<script src="/assets/game/js/talk.js?v=c9cd0fa8"></script>
 <script src="/assets/game/js/skill-texts.js?v=b902a240"></script>
-<script src="/assets/game/js/skill.js?v=548a9b1c"></script>
+<script src="/assets/game/js/skill.js?v=3e396c5e"></script>
 <script src="/assets/game/js/ask-en.js?v=377f56ed"></script>
 <script src="/assets/game/js/ask-de.js?v=7ca7067d"></script>
 <script src="/assets/game/js/ask.js?v=e9571cf4"></script>
 <script src="/assets/game/js/check.js?v=f52ee004"></script>
 <script src="/assets/game/js/keep.js?v=fc2ba99e"></script>
 <script src="/assets/game/js/plan.js?v=59e133e6"></script>
-<script src="/assets/game/js/game.js?v=1bde8e4c"></script>
+<script src="/assets/game/js/game.js?v=e8ab739d"></script>
 </body>
 </html>

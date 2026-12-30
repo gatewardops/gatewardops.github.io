@@ -39,6 +39,7 @@
   }
   const cache = {};
   function texts(T, L) {
+    if (L.full) return T.tickets[L.id];      // the project with two sides
     const id = [L.id, L.seed, L.rank, T.lang].join('|'); if (cache[id]) return cache[id];
     const M = T.sys.menu, t = L.card ? L.card(T) : L.id === 'rnd' ? [M.randomTitle(L.seed), M.randomTopics + ', ' + M.randomLevel[L.rank], M.randomStory(L.steps.length), M.randomQuote] : T.sys.level[L.id];
     if (['rnd', 'day'].includes(L.id)) for (const k in cache) if (k.startsWith(L.id + '|')) delete cache[k];
@@ -77,7 +78,7 @@
     if (L.limit) out += head(R.window(w.n, L.limit), R.windowSub);
     if (L.special === 'silent') out += head(R.silent, R.silentSub);
     if (L.special === 'calls') out += `<h2>${D.head}</h2><p class="dim">${D.sub}</p><ol class="dues">${L.steps.map(s => { const c = X.call(L, s), i = closed.includes(s.id), bad = miss.includes(s); return `<li class="${i && s.done(w) ? 'done' : ''}"><div><b>${s.p.all ? D.all : name(T, c.u)}</b><p>${c.code ? E.code[c.code][2] : t.steps[s.id].order}</p>${i && !s.done(w) ? `<p class="dim">${D.rest} ${t.steps[s.id].order}</p>` : ''}</div><span class="${bad ? 'shut' : i ? 'free' : ''}">${bad ? D.late : i ? '✓ ' + D.ok : D.by(s.p.due, L.steps.length)}</span></li>`; }).join('')}</ol>`;
-    out += `<h2>${L.special === 'silent' ? R.silentWho : E.people}</h2><ul class="calls">${all.map(x => {
+    out += `<h2>${L.special === 'silent' ? R.silentWho : E.people}</h2>${L.full ? `<p class="dim">${E.two.speak}</p>` : ''}<ul class="calls">${all.map(x => {
       const on = x.pc === u, r = shown(x, need);
       return `<li class="${x.ok ? 'done' : ''}"><button class="head" data-host="${x.pc}" aria-expanded="${on}"><span>${name(T, x.pc)}${PEOPLE[x.pc] ? `<small>${E.dept((w.users[x.pc] || {}).ou || PEOPLE[x.pc][1])}${w.pcs[x.pc] ? ', ' + w.pcs[x.pc].name : ''}</small>` : ''}</span><em>${said(T, x, L)}</em><i>${x.ok ? '✓' : '✕'}</i></button>` +
         (on ? `<div class="chips" role="group" aria-label="${E.look}">${x.tests.map(y => `<button data-need="${y.id}" aria-pressed="${y.r === r}" class="${y.ok ? 'ok' : 'bad'}">${needName(T, y.id)} <i>${y.ok ? '✓' : '✕'}</i></button>`).join('')}</div>` : '') + '</li>';
