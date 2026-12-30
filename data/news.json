@@ -1,38 +1,37 @@
 {
-  "updated": "2026-12-29T02:03:27Z",
+  "updated": "2026-12-30T07:05:07Z",
   "items": [
     {
-      "title": "Mistral AI discloses breach, asks users to rotate credentials",
-      "summary": "Paris-based artificial intelligence (AI) company Mistral AI notified customers of a security breach after attackers accessed their Vibe sandboxes in early November.",
-      "link": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
+      "title": "Happy 17th Birthday to KrebsOnSecurity.com",
+      "summary": "KrebsOnSecurity celebrates its 17th anniversary today! Congratulations on making it through a rather tumultuous year that ceaselessly tested us on nearly everything we've learned about security.",
+      "link": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/",
+      "source": "Krebs on Security",
+      "published": "2026-12-29T23:17:21Z",
+      "hn_points": 238,
+      "hn_comments": 23,
+      "also": []
+    },
+    {
+      "title": "Google confirms hackers stole Gemini 4 AI model code in breach",
+      "summary": "Google has disclosed a cybersecurity incident where a threat actor breached a cloud testing environment and stole code from two of its Gemini artificial intelligence models.",
+      "link": "https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/",
       "source": "BleepingComputer",
-      "published": "2026-12-28T15:45:22Z",
-      "hn_points": 144,
-      "hn_comments": 24,
+      "published": "2026-12-29T15:00:16Z",
+      "hn_points": 9,
+      "hn_comments": 1,
       "also": [
-        "SecurityWeek"
+        "SecurityWeek",
+        "The Hacker News"
       ]
     },
     {
-      "title": "Blackboard Breach Triggers Global Learning Platform Outage",
-      "summary": "The outage hit customers in the Americas, Europe, the Middle East, Africa, and Asia Pacific, and also affected the company’s US government cloud.",
-      "link": "https://www.securityweek.com/blackboard-breach-triggers-global-learning-platform-outage/",
-      "source": "SecurityWeek",
-      "published": "2026-12-28T09:04:53Z",
-      "hn_points": 0,
-      "hn_comments": 0,
-      "also": [
-        "BleepingComputer"
-      ]
-    },
-    {
-      "title": "2026 was the year that AI changed security forever",
-      "summary": "The good, the bad, and the hype of AI's role in today's security regimens.",
-      "link": "https://arstechnica.com/security/2026/12/2026-was-the-year-that-ai-changed-security-forever/",
-      "source": "Ars Technica",
-      "published": "2026-12-28T13:00:38Z",
-      "hn_points": 2,
-      "hn_comments": 0,
+      "title": "Anthropic under fire for hoovering up metadata on Claude users",
+      "summary": "The Claudefather is watching",
+      "link": "https://www.theregister.com/security/2026/12/28/anthropic-under-fire-for-hoovering-up-metadata-on-claude-users/5318502",
+      "source": "The Register",
+      "published": "2026-12-28T22:03:09Z",
+      "hn_points": 81,
+      "hn_comments": 1,
       "also": []
     }
   ]
