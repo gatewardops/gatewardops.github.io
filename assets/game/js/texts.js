@@ -6,7 +6,7 @@
   T.en = {
     title: 'IT Career',
     ask: 'Test everything', hint: 'Hint', again: 'Play again', lang: 'Deutsch', theme: 'Day or night',
-    tabs: { room: 'Room', bench: 'Cable bench', pc: 'Computer', plan: 'Network plan' },
+    tabs: { room: 'Room', bench: 'Cable bench', pc: 'Computer', plan: 'Plan' },
     strip: { pc: 'PC', wall: 'Socket', panel: 'Panel', sw: 'Switch', router: 'Router', net: 'Internet' },
     say: {
       start: 'Tap a plug to pull it out. Then tap a free port to plug it in. You can also drag plugs.',
@@ -30,7 +30,8 @@
     pc: {
       apps: { web: 'Browser', cmd: 'Command Prompt', net: 'Network settings' }, go: 'Go', address: 'Address', cmdLabel: 'Command', run: 'Enter',
       state: { down: 'Network cable unplugged', none: 'Connected, no internet', ok: s => 'Connected, ' + s },
-      auto: 'Get an IP address automatically (DHCP)', manual: 'Use this IP address', ip: 'IP address', mask: 'Subnet mask', gw: 'Default gateway', dnsAuto: 'Get the DNS server automatically (DHCP)', dnsManual: 'Use this DNS server', dns: 'DNS server', save: 'Save', saved: 'Saved.', now: 'In use now',
+      auto: 'Obtain an IP address automatically', manual: 'Use the following IP address', ip: 'IP address', mask: 'Subnet mask', gw: 'Default gateway', dnsAuto: 'Obtain DNS server address automatically', dnsManual: 'Use the following DNS server addresses', dns: 'DNS server', dns1: 'Preferred DNS server', saved: 'Saved.', now: 'In use now',
+      win: { eth: 'Ethernet Properties', items: 'This connection uses the following items:', v4: 'Internet Protocol Version 4 (TCP/IPv4)', props: 'Internet Protocol Version 4 (TCP/IPv4) Properties', general: 'General', about: 'You can get IP settings assigned automatically if your network supports this capability. Otherwise, you need to ask your network administrator for the appropriate IP settings.', ok: 'OK', cancel: 'Cancel', shut: 'Close', details: 'Network Connection Details', dhcp: 'DHCP Enabled', yes: 'Yes', no: 'No', tab: 'New tab', time: 'Internet Time' },
       err: { ip: 'The IP address is not valid.', mask: 'The subnet mask is not valid.', range: 'This is the first or last address of the network. PCs can’t use it.', gw: 'The default gateway is not a valid address.', dns: 'The DNS server is not a valid address.', gwnet: 'Saved, but the gateway is not in the same network as the IP address.', dup: 'Saved, but another device already uses this address.' },
       page: { title: 'This is the test page', text: name => 'You reached ' + name + '. Name lookup, connection and encryption all work.', router: 'Router', routerText: 'You reached the router. There is nothing to change here for this ticket.', printer: 'Printer', printerText: 'Ready. Paper: full.' },
       fail: {
@@ -51,7 +52,7 @@
       arpNone: 'No ARP Entries Found.', arpHead: ip => `Interface: ${ip}\n  Internet Address      Physical Address      Type`, dynamic: 'dynamic'
     },
     plan: {
-      title: 'Network plan', note: 'Kept in the cabinet by the IT department.'
+      title: 'Network plan', how: 'Press a line to put it on your yellow note. Press an address to copy it.', copy: 'Copy', copied: x => `Copied: ${x}`, nocopy: 'This browser doesn’t allow copying. Please type the address.', mine: 'My note', show: 'Show my note', away: 'Put the note away', close: 'Close', move: 'Move, also with the arrow keys'
     },
     osi: {
       title: 'OSI layers', sub: 'Work from 1 upwards.', state: { ok: 'works', warn: 'works, but not well', bad: 'problem', wait: 'waits for the layer below' }, tools: 'Check with', packet: 'In the packet now', none: 'Nothing gets this far yet.', close: 'Close',
@@ -83,7 +84,7 @@
   T.de = {
     title: 'IT-Laufbahn',
     ask: 'Alles testen', hint: 'Tipp', again: 'Noch einmal spielen', lang: 'English', theme: 'Tag oder Nacht',
-    tabs: { room: 'Raum', bench: 'Kabelwerkbank', pc: 'Computer', plan: 'Netzwerkplan' },
+    tabs: { room: 'Raum', bench: 'Kabelwerkbank', pc: 'Computer', plan: 'Plan' },
     strip: { pc: 'PC', wall: 'Dose', panel: 'Patchfeld', sw: 'Switch', router: 'Router', net: 'Internet' },
     say: {
       start: 'Tippen Sie auf einen Stecker, um ihn herauszuziehen, und dann auf einen freien Anschluss. Verschieben geht auch.',
@@ -107,7 +108,8 @@
     pc: {
       apps: { web: 'Browser', cmd: 'Eingabeaufforderung', net: 'Netzwerkeinstellungen' }, go: 'Öffnen', address: 'Adresse', cmdLabel: 'Befehl', run: 'Enter',
       state: { down: 'Netzwerkkabel nicht angeschlossen', none: 'Verbunden, kein Internet', ok: s => 'Verbunden, ' + s },
-      auto: 'IP-Adresse automatisch beziehen (DHCP)', manual: 'Folgende IP-Adresse verwenden', ip: 'IP-Adresse', mask: 'Subnetzmaske', gw: 'Standardgateway', dnsAuto: 'DNS-Server automatisch beziehen (DHCP)', dnsManual: 'Folgenden DNS-Server verwenden', dns: 'DNS-Server', save: 'Speichern', saved: 'Gespeichert.', now: 'Zurzeit in Benutzung',
+      auto: 'IP-Adresse automatisch beziehen', manual: 'Folgende IP-Adresse verwenden', ip: 'IP-Adresse', mask: 'Subnetzmaske', gw: 'Standardgateway', dnsAuto: 'DNS-Serveradresse automatisch beziehen', dnsManual: 'Folgende DNS-Serveradressen verwenden', dns: 'DNS-Server', dns1: 'Bevorzugter DNS-Server', saved: 'Gespeichert.', now: 'Zurzeit in Benutzung',
+      win: { eth: 'Eigenschaften von Ethernet', items: 'Diese Verbindung verwendet folgende Elemente:', v4: 'Internetprotokoll, Version 4 (TCP/IPv4)', props: 'Eigenschaften von Internetprotokoll, Version 4 (TCP/IPv4)', general: 'Allgemein', about: 'IP-Einstellungen können automatisch zugewiesen werden, wenn das Netzwerk diese Funktion unterstützt. Wenden Sie sich andernfalls an den Netzwerkadministrator, um die geeigneten IP-Einstellungen zu beziehen.', ok: 'OK', cancel: 'Abbrechen', shut: 'Schließen', details: 'Netzwerkverbindungsdetails', dhcp: 'DHCP-aktiviert', yes: 'Ja', no: 'Nein', tab: 'Neuer Tab', time: 'Internetzeit' },
       err: { ip: 'Die IP-Adresse ist ungültig.', mask: 'Die Subnetzmaske ist ungültig.', range: 'Das ist die erste oder letzte Adresse des Netzes. PCs können sie nicht benutzen.', gw: 'Das Standardgateway ist keine gültige Adresse.', dns: 'Der DNS-Server ist keine gültige Adresse.', gwnet: 'Gespeichert, aber das Gateway liegt nicht im selben Netz wie die IP-Adresse.', dup: 'Gespeichert, aber ein anderes Gerät benutzt diese Adresse schon.' },
       page: { title: 'Das ist die Testseite', text: name => 'Sie haben ' + name + ' erreicht. Namensauflösung, Verbindung und Verschlüsselung funktionieren.', router: 'Router', routerText: 'Sie haben den Router erreicht. Für dieses Ticket gibt es hier nichts zu ändern.', printer: 'Drucker', printerText: 'Bereit. Papier: voll.' },
       fail: {
@@ -128,7 +130,7 @@
       arpNone: 'Es wurden keine ARP-Einträge gefunden.', arpHead: ip => `Schnittstelle: ${ip}\n  Internetadresse       Physische Adresse     Typ`, dynamic: 'dynamisch'
     },
     plan: {
-      title: 'Netzwerkplan', note: 'Liegt im Schrank, gepflegt von der IT-Abteilung.'
+      title: 'Netzwerkplan', how: 'Drücken Sie auf eine Zeile, dann steht sie auf Ihrem gelben Zettel. Drücken Sie auf eine Adresse, dann ist sie kopiert.', copy: 'Kopieren', copied: x => `Kopiert: ${x}`, nocopy: 'Dieser Browser erlaubt kein Kopieren. Bitte tippen Sie die Adresse ab.', mine: 'Mein Zettel', show: 'Meinen Zettel zeigen', away: 'Zettel weglegen', close: 'Schließen', move: 'Verschieben, auch mit den Pfeiltasten'
     },
     osi: {
       title: 'OSI-Schichten', sub: 'Arbeiten Sie sich von 1 nach oben.', state: { ok: 'funktioniert', warn: 'funktioniert, aber nicht gut', bad: 'Problem', wait: 'wartet auf die Schicht darunter' }, tools: 'Prüfen mit', packet: 'Gerade im Paket', none: 'Bis hierher kommt noch nichts.', close: 'Schließen',

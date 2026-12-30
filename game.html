@@ -19,11 +19,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#e6eaec">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,t){try{t=localStorage.getItem('gw-theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.setAttribute('data-theme',t)})(document.documentElement)</script>
-<link rel="stylesheet" href="/assets/game/game.css?v=50506c55">
+<link rel="stylesheet" href="/assets/game/game.css?v=d1b9c56e">
 <style>
   .home { display: flex; align-items: center; gap: 10px; margin-right: 12px; padding-right: 20px; border-right: 1px solid var(--line); color: var(--text); font: 600 23px/1 var(--head); text-decoration: none; }
   .home svg { width: 27px; height: 27px; }
@@ -47,9 +49,12 @@
   <section class="osi" id="osi"></section>
   <section class="path"><div class="who" id="who" role="group"></div><div class="strip" id="strip"></div></section>
   <div class="tabs" id="tabs" role="tablist"></div>
-  <p class="say" id="say" role="status"></p>
+  <div class="stick"><p class="say" id="say" role="status"></p><aside class="pad" id="pad" aria-labelledby="padhead" hidden></aside></div>
   <div class="pane" id="room"></div>
   <div class="pane" id="tool"></div>
+  <p class="sr" id="told" role="status"></p>
+  <button class="fab" id="plan" aria-expanded="false" aria-controls="planwin"></button>
+  <section class="planwin" id="planwin" role="dialog" aria-labelledby="planhead" hidden></section>
 </main>
 <script src="/assets/game/start.js?v=9fdb4a05"></script>
 <script src="/assets/game/js/net.js?v=0c436734"></script>
@@ -61,16 +66,17 @@
 <script src="/assets/game/js/net-kinds.js?v=f45abeca"></script>
 <script src="/assets/game/js/ios.js?v=392e4559"></script>
 <script src="/assets/game/js/nw-kinds.js?v=a58e89a5"></script>
-<script src="/assets/game/js/texts.js?v=81d39541"></script>
-<script src="/assets/game/js/texts-tickets.js?v=271d9e80"></script>
-<script src="/assets/game/js/texts-2.js?v=313f331f"></script>
-<script src="/assets/game/js/texts-3.js?v=2aa45a0a"></script>
-<script src="/assets/game/js/net-texts.js?v=1111f632"></script>
+<script src="/assets/game/js/texts.js?v=fa04d3b6"></script>
+<script src="/assets/game/js/texts-tickets.js?v=4a9d7fb1"></script>
+<script src="/assets/game/js/texts-2.js?v=c652fb25"></script>
+<script src="/assets/game/js/texts-3.js?v=19ba507a"></script>
+<script src="/assets/game/js/net-texts.js?v=c49894a5"></script>
 <script src="/assets/game/js/sound.js?v=78bc2107"></script>
-<script src="/assets/game/js/devices.js?v=6ae0d96a"></script>
+<script src="/assets/game/js/art.js?v=5b3f4995"></script>
+<script src="/assets/game/js/devices.js?v=75c7a3a9"></script>
 <script src="/assets/game/js/nw-view.js?v=cb7383e0"></script>
 <script src="/assets/game/js/commands.js?v=13c49942"></script>
-<script src="/assets/game/js/scene.js?v=d17fa4c2"></script>
+<script src="/assets/game/js/scene.js?v=aba62fc9"></script>
 <script src="/assets/game/js/hw.js?v=86f74a86"></script>
 <script src="/assets/game/js/ms.js?v=dbe5f0b9"></script>
 <script src="/assets/game/js/sys.js?v=dd74f412"></script>
@@ -80,21 +86,22 @@
 <script src="/assets/game/js/order.js?v=b8b38950"></script>
 <script src="/assets/game/js/sys-texts-en.js?v=2b5efae1"></script>
 <script src="/assets/game/js/sys-texts-de.js?v=8ab30a5c"></script>
-<script src="/assets/game/js/sys-texts-more.js?v=ab2a1c76"></script>
+<script src="/assets/game/js/sys-texts-more.js?v=0706b286"></script>
 <script src="/assets/game/js/hw-texts.js?v=7b3d739e"></script>
 <script src="/assets/game/js/ms-texts.js?v=12532419"></script>
 <script src="/assets/game/js/cmds-texts.js?v=353b1f8e"></script>
-<script src="/assets/game/js/nw-texts.js?v=45d837da"></script>
+<script src="/assets/game/js/nw-texts.js?v=fdc5bed4"></script>
 <script src="/assets/game/js/nw-words.js?v=e0aa5bdd"></script>
 <script src="/assets/game/js/sys-texts-levels.js?v=91d92f04"></script>
 <script src="/assets/game/js/why.js?v=a2ba5f57"></script>
 <script src="/assets/game/js/shell.js?v=50365480"></script>
-<script src="/assets/game/js/hw-view.js?v=4f9f835f"></script>
+<script src="/assets/game/js/win.js?v=92da0e8c"></script>
+<script src="/assets/game/js/hw-view.js?v=512415d4"></script>
 <script src="/assets/game/js/ms-view.js?v=ad1c45a9"></script>
-<script src="/assets/game/js/console.js?v=e301a310"></script>
+<script src="/assets/game/js/console.js?v=a4e5ddb2"></script>
 <script src="/assets/game/js/desk.js?v=46f06716"></script>
 <script src="/assets/game/js/talk-kinds.js?v=b0fb9780"></script>
-<script src="/assets/game/js/talk-texts.js?v=84e50989"></script>
+<script src="/assets/game/js/talk-texts.js?v=b34cd135"></script>
 <script src="/assets/game/js/talk.js?v=0dad2726"></script>
 <script src="/assets/game/js/skill-texts.js?v=b902a240"></script>
 <script src="/assets/game/js/skill.js?v=548a9b1c"></script>
@@ -103,6 +110,7 @@
 <script src="/assets/game/js/ask.js?v=e9571cf4"></script>
 <script src="/assets/game/js/check.js?v=f52ee004"></script>
 <script src="/assets/game/js/keep.js?v=fc2ba99e"></script>
-<script src="/assets/game/js/game.js?v=346db063"></script>
+<script src="/assets/game/js/plan.js?v=59e133e6"></script>
+<script src="/assets/game/js/game.js?v=1bde8e4c"></script>
 </body>
 </html>

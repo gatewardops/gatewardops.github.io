@@ -5,6 +5,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports, Net = node ? require('./net.js') : root.Net, Kit = node ? require('./kit.js') : root.Kit;
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const { R, C, P, S, T, rim, box, grille, screw } = node ? require('./art.js') : root.Art, win = () => node ? require('./win.js') : root.Win;   // win.js is read after this file
   const MASKS = [16, 22, 23, 24, 25, 26, 27, 28, 29, 30].map(b => [b, Net.text((0xffffffff << (32 - b)) >>> 0)]);
   const read = (w, path) => path.split('|').reduce((x, k) => x && x[k], w);
   let id = 0; const more = {};      // more: messages of nw-view.js
@@ -94,10 +95,29 @@
     }
   };
 
+  /* The front of the device with its real lamps, as a small picture: green = connected, yellow = slow. Switches show every port they have */
+  const ICON = { sw: 'net', sa: 'net', sb: 'net', sc: 'net', f2: 'net', ap: 'wifi', ap1: 'wifi', srv: 'srv', shop: 'page', panel: 'list' };
+  function front(o, dev) {
+    const h = o.w.hosts[dev], light = p => o.light ? o.light(p) : '', ports = Object.keys(o.w.ports).filter(p => p.split('.')[0] === dev && !p.endsWith('.in')).map(p => [p, p.split('.')[1]]), many = ports.length > 12;
+    const led = (x, y, state, w = 9) => `<rect class="led ${state}" x="${x - w / 2}" y="${y - 2.5}" width="${w}" height="5" rx="1"/>`, up = t => t === 'eth' ? 'LAN' : t.toUpperCase();
+    const port = (x, y, state, name, k = 1) => R(x - 13 * k, y, 26 * k, 21 * k, 'frame', rim()) + P(`M${x - 10 * k} ${y + 3 * k}h${20 * k}v${10 * k}h${-4 * k}v${4 * k}h${-12 * k}v${-4 * k}h${-4 * k}z`, 'hole') + (state ? R(x - 6 * k, y + 5 * k, 12 * k, 12 * k, '#dfe8ee', rim('soft', .7)) : '') + (name === undefined ? '' : T(x, y + 33, name, '', 'middle'));
+    if (dev === 'shop' || dev === 'panel') return '';
+    let out, wide = 400;
+    if (ICON[dev] === 'wifi') { const on = o.w.aps && o.w.aps[dev] ? light(o.w.aps[dev].port) : ''; out = S('M150 41q50 24 100 0', 'soft', 1) + P('M136 20q0 30 64 30t64 -30z', 'devside', rim()) + `<ellipse cx="200" cy="20" rx="64" ry="13" fill="var(--d-dev)" ${rim()}/><ellipse cx="200" cy="19" rx="40" ry="7.500" fill="var(--d-devtop)" ${rim('soft', .7)}/>` + led(200, 40, on, 16) + (on ? `<path class="air" d="M118 14q-14 14 0 30M104 8q-20 20 0 42M282 14q14 14 0 30M296 8q20 20 0 42"/>` : ''); }
+    else if (h && !h.router) { const eth = ports[0]; out = box(8, 10, 376, 50, 'black', 7) + [0, 1, 2, 3].map(i => R(22 + i * 50, 17, 44, 36, 'blacktop', rim()) + grille(27 + i * 50, 20, 26, 28) + R(57 + i * 50, 22, 4, 26, 'soft', rim())).join('') + grille(232, 18, 60, 34) + (eth ? port(330, 20, light(eth[0]), undefined, 1.1) + led(330, 52, light(eth[0])) : '') + led(364, 24, 'on') + led(364, 36, 'on') + C(364, 48, 4, 'blacktop', rim('soft', 1)); }
+    else if (many) { const usual = ports.filter(([, n]) => !/^u/.test(n)), row = n => (n - 1) % 2; out = box(8, 10, 376, 54, 'dev', 7) + led(24, 24, 'on') + grille(16, 34, 34, 24) + usual.map(([p, n]) => { const x = 70 + Math.floor((n - 1) / 2) * 21.5, y = 23 + row(+n) * 19; return port(x, y, light(p), undefined, .72) + led(x, row(+n) ? 60.5 : 19.5, light(p), 7); }).join('') + ports.filter(([, n]) => /^u/.test(n)).map(([p, n], i) => port(338 + i * 28, 29, light(p), up(n), .85) + led(338 + i * 28, 24, light(p))).join(''); }
+    else {
+      const wan = h && h.router, list = wan ? [['', 'WAN', Net.online(o.w, dev) ? 'on' : ''], ...ports.map(([p, n]) => [p, up(n), light(p)])] : ports.map(([p, n]) => [p, up(n), light(p)]), gap = Math.min(40, 304 / list.length), from = 374 - gap * list.length + gap / 2;
+      out = box(8, 12, 376, 54, 'dev', 7) + led(24, 26, 'on') + (wan ? led(38, 26, list[0][2]) + led(52, 26, 'on') : '') + grille(18, 36, Math.max(30, from - gap / 2 - 30), 26) + list.map(([, n, s], i) => port(from + i * gap, 28, s, n) + led(from + i * gap, 22, s)).join('');
+    }
+    return `<svg viewBox="0 0 ${wide} 70" aria-hidden="true">${out}</svg>`;
+  }
+
   function html(o, dev) {
     const all = Object.keys(o.level.admin);
-    return `<div class="dev"><div class="chips" role="group">${all.map(d => button(o.t.dev[d], `data-dev="${d}" aria-pressed="${d === dev}"`)).join('')}</div><p class="dim">${o.t.adm.sub}</p>` +
-      o.level.admin[dev].map(s => { const [title, body] = sections[s](o, dev), h = 'sec-' + ++id; return `<section class="sec s-${s}" aria-labelledby="${h}"><h3 id="${h}">${title}</h3>${body}</section>`; }).join('') + '</div>';
+    const { icon, win: frame } = win(), pic = front(o, dev), ic = d => ICON[d] || 'net';
+    return `<div class="dev"><div class="apps devs" role="group">${all.map(d => button(icon(ic(d), 17) + o.t.dev[d], `data-dev="${d}" aria-pressed="${d === dev}"`)).join('')}</div>` + frame(ic(dev), o.t.dev[dev], `${pic && `<div class="tools"><p>${icon('lock', 14)}${o.t.adm.sub}</p></div><div class="front">${pic}</div>`}<div class="work">` +
+      o.level.admin[dev].map(s => { const [title, body] = sections[s](o, dev), h = 'sec-' + ++id; return `<section class="sec s-${s}" aria-labelledby="${h}"><h3 id="${h}">${title}</h3>${body}</section>`; }).join('') + '</div>', { cls: 'full' }) + '</div>';
   }
   /* The firewall rules alone, for the login page of the router in ticket 2 */
   const rules = (o, dev) => sections.rules(o, dev)[1];
@@ -136,6 +156,7 @@
       if (e.type === 'checkbox') e.checked = !!v; else if (e.value !== String(v === undefined || v === null ? '' : v)) e.value = v === undefined || v === null ? '' : v;
     });
     box.querySelectorAll('[data-note]').forEach(e => { const [c, t] = notes(o, e.dataset.note); e.className = 'note ' + c; e.textContent = t; });
+    const pic = box.querySelector('.dev .front'), now = box.querySelector('[data-dev][aria-pressed=true]'); if (pic && now) { const fresh = front(o, now.dataset.dev); if (pic.dataset.now !== fresh) { pic.dataset.now = fresh; pic.innerHTML = fresh; } }
   }
 
   const add = (pages, texts) => { Object.assign(sections, pages); Object.assign(more, texts); };

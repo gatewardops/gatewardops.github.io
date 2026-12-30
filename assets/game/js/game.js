@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); return true; } catch (e) { return null; } };
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 1051px)'), wait = ms => new Promise(r => setTimeout(r, ms));
-  const VIEWS = ['room', 'bench', 'pc', 'dev', 'plan', 'help'], Levels = Kit.levels, num = l => l.n || 0, Path = Order.path, GROUPS = { ...SysLevels.groups, nw: NwKinds.list }, root = document.documentElement;
+  const VIEWS = ['room', 'bench', 'pc', 'dev', 'help'], Levels = Kit.levels, num = l => l.n || 0, Path = Order.path, GROUPS = { ...SysLevels.groups, nw: NwKinds.list }, root = document.documentElement;
   const roomBox = $('#room'), tool = $('#tool');
   let lang = store('ng-lang') || ((navigator.language || '').startsWith('de') ? 'de' : 'en'), T = Texts[lang];
   let S = null, L = null;                       // the running ticket: its state and its description
@@ -41,7 +41,7 @@
     const order = Net.T568B.slice();
     do order.sort(() => Math.random() - .5); while (order.join() === Net.T568B.join());
     if (level.sys) return { id: level.id, exam, w: level.world(), view: two() ? 'room' : 'calls', side: 'calls', host: level.pcs[0], need: null, ui: { tool: level.tools[0] }, term: { ps: [], sh: [] }, hist: [], closed: [], seed: level.seed, rank: level.rank, help: {}, open: null, hints: 0, solutions: 0, used: 0, since: 0, sel: null, won: null, run: 0, note: null };
-    return { id: level.id, exam, app: 'web', w: level.world(), view: 'room', side: 'plan', host: level.pcs[0], pcs: {}, dev: null, hand: null, slots: Array(8).fill(null), order, help: {}, open: null, hints: 0, solutions: 0, plugs: 0, used: 0, since: 0, sel: null, won: null, run: 0, note: null };
+    return { id: level.id, exam, app: 'web', w: level.world(), view: 'room', side: 'pc', host: level.pcs[0], pcs: {}, dev: null, hand: null, slots: Array(8).fill(null), order, help: {}, open: null, hints: 0, solutions: 0, plugs: 0, used: 0, since: 0, sel: null, won: null, run: 0, note: null };
   }
   const W = () => S.w, nic = () => W().hosts[S.host].ifs[0], bench = () => W().cables[L.repair], textOf = l => l.sys ? Desk.texts(T, l) : T.tickets[l.id], X = () => textOf(L), together = fn => Net.together(W(), fn);
   const P = () => S.pcs[S.host] = S.pcs[S.host] || { term: [], hist: [], page: null, url: (Net.goals(W(), S.host).find(g => g.name) || { name: 'www.example.com' }).name, printed: null };
@@ -51,7 +51,7 @@
   const say = text => { $('#say').textContent = text; };
   const greet = () => { say(S.back ? T.say.restored : silent() ? T.sys.rule.silentStart : L.sys ? T.sys.say.start : T.say.start); S.back = false; };
   const two = () => wide.matches;                                                     // room and tools side by side
-  const views = () => L.sys ? ['room', 'calls', 'plan', 'help'].filter(v => (v !== 'room' || !two()) && (v !== 'help' || !S.exam)) : VIEWS.filter(v => (v !== 'room' || !two()) && (v !== 'bench' || L.repair) && (v !== 'dev' || L.admin) && (v !== 'help' || !S.exam));
+  const views = () => L.sys ? ['room', 'calls', 'help'].filter(v => (v !== 'room' || !two()) && (v !== 'help' || !S.exam)) : VIEWS.filter(v => (v !== 'room' || !two()) && (v !== 'bench' || L.repair) && (v !== 'dev' || L.admin) && (v !== 'help' || !S.exam));
   const view = () => two() && S.view === 'room' ? S.side : S.view;                    // what the tool pane shows
   const works = () => L.sys ? SysLevels.works(L, W()) : Kit.works(L, W()), gaps = () => L.sys ? SysLevels.gaps(L, W()) : Kit.gaps(L, W());
   const here = s => !s.here || s.here(W()), step = () => L.steps.find(s => here(s) && !s.done(W())) || null, silent = () => L.special === 'silent';
@@ -135,14 +135,14 @@
     merge() { const m = Keep.merge(solved, loaded.solved), ok = store('ng-solved', JSON.stringify(m.solved)); if (ok) { solved = m.solved; skill = Skill.merge(skill, loaded.skill || Skill.seed(loaded.solved, today())); keepSkill(); if (loaded.ask) { learned = Ask.merge(learned, loaded.ask); store('ng-ask', JSON.stringify(learned)); } } loaded = null; keepSay = ok ? ['done', m.better] : ['full']; renderMenu(); $('#keep').scrollIntoView({ block: 'nearest' }); drawKeep('choose'); }
   };
   async function readFile(f) { let o = null; try { if (f.size < 1e6) o = Keep.read(await f.text(), ids); } catch (e) { /* not readable: the same message */ } loaded = o; keepSay = o ? '' : ['bad']; if (!$('#keep')) return; drawKeep(o ? 'merge' : 'choose'); $('#keep').scrollIntoView({ block: 'nearest' }); }
-  function openMenu() { const from = asking; if (checking && !$('#menu').hidden) history.replaceState(null, '', location.pathname + location.search); checking = location.hash === Check.HASH; asking = false; asked = null; loaded = null; keepSay = ''; if (S) { S.run++; S.hand = null; save(); S.since = 0; } $('#menu').hidden = false; $('#game').hidden = true; renderHeader(); renderMenu(); scrollTo(0, 0); const b = from && $('[data-train]'); if (b) b.focus(); }
+  function openMenu() { const from = asking; if (checking && !$('#menu').hidden) history.replaceState(null, '', location.pathname + location.search); checking = location.hash === Check.HASH; asking = false; asked = null; loaded = null; keepSay = ''; if (S) { S.run++; S.hand = null; save(); S.since = 0; } $('#menu').hidden = false; $('#game').hidden = true; renderHeader(); renderMenu(); renderPlan(); scrollTo(0, 0); const b = from && $('[data-train]'); if (b) b.focus(); }
   function play(id, over) {
     asking = checking = false; asked = null;
     if (S) { S.run++; save(); S.since = 0; }
     L = levelOf(id);
     if (over || !running[id] || running[id].won) { const old = running[id]; running[id] = fresh(L); if (id === 'day') Object.assign(running[id], { exam: false, item: old.item, pos: old.pos }); }
-    S = running[id]; S.since = talking() ? 0 : Date.now(); if (!L.sys) Scene.use(L); roomBox.innerHTML = tool.innerHTML = ''; roomBox.scrollTop = tool.scrollTop = 0; $('#menu').hidden = true; $('#game').hidden = false;
-    if (!views().includes(view())) S.view = S.side = 'plan';
+    S = running[id]; past = []; next = []; S.since = talking() ? 0 : Date.now(); if (!L.sys) Scene.use(L); roomBox.innerHTML = tool.innerHTML = ''; roomBox.scrollTop = tool.scrollTop = 0; $('#menu').hidden = true; $('#game').hidden = false;
+    if (![...views(), 'win'].includes(S.side)) S.side = L.sys ? 'calls' : 'pc'; if (!views().includes(view())) S.view = S.side; lookup = '';
     if (talking() && !S.talk.job && !S.back) Sound.play('ring');
     render(); if (talking()) say(''); else greet(); scrollTo(0, 0); soon();
   }
@@ -245,7 +245,7 @@
   }
   function renderConsole() {
     const top = roomBox.scrollTop, input = $('#cmd'), typed = input ? input.value : '', typing = !!input && document.activeElement === input;
-    keep(() => { roomBox.innerHTML = Console.html({ t: T, w: W(), L, ui: S.ui }); }); roomBox.scrollTop = top; const c = $('#cmd'); if (c) { c.value = typed; showTerm(); if (typing) c.focus({ preventScroll: true }); }
+    keep(() => { roomBox.innerHTML = Console.html({ t: T, w: W(), L, ui: S.ui, past: past.length, next: next.length, exam: S.exam }); }); roomBox.scrollTop = top; const c = $('#cmd'); if (c) { c.value = typed; showTerm(); if (typing) c.focus({ preventScroll: true }); }
   }
   function renderRoom() {
     if (L.sys) { renderConsole(); return; }
@@ -257,7 +257,7 @@
 
   /* Everything that depends on the network, after a change. soft: a text field was changed, so the open page is not drawn again */
   function refresh(soft) {
-    if (L.sys) { together(() => { keep(renderPath); keep(renderOsi); if (!roomBox.hidden) renderRoom(); if (!tool.hidden && view() !== 'plan') keep(renderTool); }); soon(); return; }
+    if (L.sys) { together(() => { keep(renderPath); keep(renderOsi); if (!roomBox.hidden) renderRoom(); if (!tool.hidden) keep(renderTool); }); soon(); return; }
     together(() => {
       keep(renderPath); keep(renderOsi);
       if (!roomBox.hidden) renderRoom();
@@ -315,7 +315,7 @@
     }
     const [x, y] = place(drag.svg, e), other = Scene.spot(W(), id, side === 'a' ? 'b' : 'a');
     drag.svg.querySelector(`[data-plug="${drag.key}"]`).setAttribute('transform', `translate(${x} ${y})`);
-    drag.svg.querySelector(`[data-cable="${id}"]`).setAttribute('d', Scene.curve([x, y, 0, 1], other));
+    const d = Scene.curve([x, y, 0, 1], other); drag.svg.querySelectorAll(`[data-cable="${id}"]`).forEach(e => e.setAttribute('d', d));
   });
   const drop = e => {
     if (!drag) return;
@@ -338,7 +338,7 @@
       const c = wires && wires[i], name = `${T.bench.pin} ${i + 1}: ${c ? T.bench.wire[c] : T.bench.empty}`, inner = `<span class="gold"></span><span class="wire ${c || 'none'}"></span><span class="code">${c ? SHORT[lang][c] : ''}</span>`;
       return o.edit ? `<button data-slot="${i}" aria-label="${name}">${inner}</button>` : `<span role="img" aria-label="${name}">${inner}</span>`;
     };
-    return `<div class="end"><h3>${title}</h3><div class="big ${o.cls || ''}"><div class="nums">${EIGHT.map(n => `<span>${n + 1}</span>`).join('')}</div><div class="cells">${EIGHT.map(cell).join('')}</div><div class="jacket"></div></div></div>`;
+    return `<div class="end"><h3>${title}</h3><div class="big ${o.cls || ''}"><div class="nums">${EIGHT.map(n => `<span>${n + 1}</span>`).join('')}</div><div class="cells">${EIGHT.map(cell).join('')}</div><div class="jacket"></div>${o.cls === 'crushed' ? '<svg class="cracks" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14l13 7-5 9 11 5-4 12 9 13M58 0l-6 11 9 7-5 10M100 34l-12-4 4-9-10-6"/></svg>' : ''}</div></div>`;
   }
   function renderBench() {
     const B = T.bench, N = X().bench, c = bench(), e = c.ends.b, full = S.slots.every(Boolean);
@@ -369,7 +369,7 @@
 
   /* ===== Devices: router, switch, access point, server ===== */
   let why = null;
-  const devNow = () => L.admin[S.dev] ? S.dev : Object.keys(L.admin)[0], devInfo = () => ({ t: T, w: W(), level: L, why, session: ios });
+  const devNow = () => L.admin[S.dev] ? S.dev : Object.keys(L.admin)[0], devInfo = () => ({ t: T, w: W(), level: L, why, session: ios, light });
   function renderDev() {
     const top = tool.scrollTop, c = $('#cmd'), typed = c && c.name === devNow() ? c.value : '', on = !!c && document.activeElement === c; tool.innerHTML = Devices.html(devInfo(), devNow()); tool.scrollTop = top;
     const n = $('#cmd'), o = $('#out'); if (n) { n.name = devNow(); n.value = typed; o.scrollTop = o.scrollHeight; if (on) n.focus({ preventScroll: true }); }
@@ -399,23 +399,25 @@
     const h = S.host, w = W(), list = h === 'phone' ? ['info'] : h === 'guest' ? ['wifi', 'web'] : radio(h) ? ['wifi', 'web', 'cmd'] : floor() ? ['web', 'cmd'] : ['web', 'cmd', 'net'];
     return [...list, ...(h !== 'guest' && Net.goals(w, h).some(g => g.id === 'print') ? ['print'] : []), ...(w.hosts[h].clock ? ['clock'] : [])];
   }
-  const appNow = () => apps().includes(S.app) ? S.app : apps()[0];
+  const appNow = () => S.app === 'none' || apps().includes(S.app) ? S.app : apps()[0], kind = () => S.host === 'phone' ? 'tel' : S.host === 'guest' ? 'tab' : 'desktop';
   function pcState() {
     const A = Net.layers(W(), S.host), l = Net.link(W(), port0(S.host)), first = Net.goals(W(), S.host).find(g => !Net.reach(W(), S.host, g).ok);
     return !l.up ? ['down', radio(S.host) ? T.pc.state.radio : T.pc.state.down] : first ? ['none', first.id === 'web' ? T.pc.state.none : T.room.fail[first.id]] : [A.some(x => x.state === 'bad') ? 'none' : 'ok', T.pc.state.ok(T.speed(l.speed))];
   }
   function pcStatus() {
     const n = tool.querySelector('.pc .net');
-    if (n) { const [c, t] = pcState(); n.className = 'net ' + c; n.textContent = (several() ? nameOf(S.host) + ': ' : '') + t; }
+    if (n) { const [c, t] = pcState(); n.className = 'net ' + c; n.innerHTML = Win.link(c, S.host === 'phone' ? 'info' : radio(S.host) ? 'wifi' : 'net') + `<span>${(several() ? nameOf(S.host) + ': ' : '') + t}</span>`; }
     const f = tool.querySelector('.wifistate'); if (f) f.outerHTML = wifiState();
   }
-  const DRAW = { web: () => renderWeb(), cmd: () => renderCmd(), net: () => renderNet(), print: () => renderPrint(), wifi: () => renderWifi(), info: () => renderInfo(), clock: () => renderClock() };
+  const DRAW = { web: () => renderWeb(), cmd: () => renderCmd(), net: () => renderNet(), print: () => renderPrint(), wifi: () => renderWifi(), info: () => renderInfo(), clock: () => renderClock(), none: () => app('') };
+  const old = () => W().hosts[S.host].clock === 'old', hyph = t => t.replace(/^(Eingabe|Netzwerk)(?=\w{6})/, '$1&shy;');
+  function dayTime() { const d = old() ? new Date(2015, 0, 1, 0, 7) : new Date(), f = o => d.toLocaleString(lang === 'de' ? 'de-DE' : 'en-GB', o); return [f({ hour: '2-digit', minute: '2-digit' }), f({ day: '2-digit', month: '2-digit', year: 'numeric' })]; }
   function renderPc() {
     const now = appNow();
-    tool.innerHTML = `<div class="pc"><div class="bar"><div role="tablist" class="n${apps().length}">${apps().map(a => `<button role="tab" data-app="${a}" aria-selected="${now === a}">${T.pc.apps[a]}</button>`).join('')}</div><span class="net"></span></div><div class="app"></div></div>`;
+    tool.innerHTML = `<div class="pc ${kind()}"><div class="bar"><span class="start">${Win.start}</span><div role="tablist" class="n${apps().length}">${apps().map(a => `<button role="tab" data-app="${a}" aria-selected="${now === a}">${Win.icon(a, 20)}<span>${hyph(T.pc.apps[a])}</span></button>`).join('')}</div><span class="when">${dayTime().map(x => `<span>${x}</span>`).join('')}</span></div><p class="net"></p><div class="app"></div></div>`;
     DRAW[now](); pcStatus();
   }
-  const app = html => { tool.querySelector('.app').innerHTML = html; };
+  const app = html => { tool.querySelector('.app').innerHTML = html; }, wins = (a, body, cls = 'full') => app(Win.win(a, T.pc.apps[a], body, { shut: T.pc.win.shut, cls }));
   function renderWeb() {
     const C = T.pc, r = P().page, at = r && r.ok && r.at, router = at && W().hosts[at] && W().hosts[at].router, page = (good, title, text, more) => `<div class="page${good ? ' good' : ''}"><h3>${title}</h3><p>${text}</p>${more || ''}</div>`;
     let body = '';
@@ -428,7 +430,8 @@
       const f = C.fail[C.fail[r.code] && (r.step !== 'dns' || r.code === 'down') ? r.code : r.code === 'nxdomain' ? 'nx' : r.step === 'dns' ? 'dns' : 'time'];
       body = page(false, f[0], f[1], `<code>${f[2]}</code>`);
     }
-    app(`<form class="url" data-form="web"><label class="sr" for="url">${C.address}</label><input id="url" value="${esc(P().url)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main">${C.go}</button></form>${body}`);
+    const name = body ? /<h3>(.*?)<\/h3>/.exec(body)[1] : C.win.tab;
+    app(Win.win(body ? 'page' : 'web', name, `<form class="url" data-form="web"><span class="nav">${['back', 'fwd', 'again'].map(k => Win.icon(k, 17)).join('')}</span><label class="sr" for="url">${C.address}</label><input id="url" value="${esc(P().url)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="main">${C.go}</button></form>${body}`, { shut: C.win.shut, cls: 'full browser' }));
   }
   async function browse() {
     const name = $('#url').value.trim().replace(/^https?:\/\//i, '').replace(/[/?#].*$/, ''), me = ++S.run, pc = P();
@@ -440,7 +443,7 @@
   }
   function renderPrint() {
     const R = T.printApp, d = P().printed;
-    app(`<div class="page"><h3>${R.title}</h3><p>${R.text(W().goal.printer)}</p><p><button class="main" data-do="print">${R.btn}</button></p><p role="status" class="${d === null ? '' : d ? 'yes' : 'no'}">${d === null ? '' : d ? R.good : R.bad}</p></div>`);
+    wins('print', `<div class="page"><h3>${Win.icon('print', 30)}${R.title}</h3><p>${R.text(W().goal.printer)}</p><p><button class="main" data-do="print">${R.btn}</button></p><p role="status" class="${d === null ? '' : d ? 'yes' : 'no'}">${d === null ? '' : d ? R.good : R.bad}</p></div>`, '');
   }
   async function printPage() {
     const r = Net.print(W(), S.host), me = ++S.run, pc = P();
@@ -460,24 +463,24 @@
   function renderWifi() {
     const C = T.pc, f = nic(), live = Object.values(W().aps).filter(a => Net.link(W(), a.port).up), names = [...new Set(live.flatMap(a => a.nets.filter(n => n.on).map(n => n.ssid)))];
     if (names.length && !names.includes(f.ssid)) names.unshift(f.ssid);
-    app(`<div class="page">${floor() ? `<p>${C.wifiNet}: <b>${esc(f.ssid)}</b></p>` : names.length ? `<form class="dev" data-form="wifi"><div class="fs"><label class="f"><span>${C.wifiNet}</span><select id="ssid">${names.map(n => `<option ${n === f.ssid ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label><label class="f"><span>${C.wifiKey}</span><input id="wkey" value="${esc(f.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><button class="main">${C.wifiGo}</button></form>` : ''}${wifiState()}</div>`);
+    wins('wifi', `<div class="page">${floor() ? `<p>${C.wifiNet}: <b>${esc(f.ssid)}</b></p>` : names.length ? `<form class="dev" data-form="wifi"><div class="fs"><label class="f"><span>${C.wifiNet}</span><select id="ssid">${names.map(n => `<option ${n === f.ssid ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label><label class="f"><span>${C.wifiKey}</span><input id="wkey" value="${esc(f.key)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><button class="main">${C.wifiGo}</button></form>` : ''}${wifiState()}</div>`, '');
   }
   function renderInfo() {
     const ok = Net.goals(W(), S.host).every(g => Net.reach(W(), S.host, g).ok);
     app(`<div class="page"><h3>${nameOf(S.host)}</h3><p class="note ${ok ? 'ok' : 'bad'}">${ok ? T.pc.phoneOk : T.pc.phoneBad}</p>${inUse()}</div>`);
   }
   function renderClock() {
-    const old = W().hosts[S.host].clock === 'old', C = T.pc;
-    app(`<div class="page"><h3>${C.apps.clock}</h3><p class="note ${old ? 'bad' : 'ok'}">${old ? C.clockOld : C.clockOk}</p>${old ? `<p><button class="main" data-do="clock">${C.clockBtn}</button></p>` : ''}</div>`);
+    const C = T.pc, bad = old(), [h, m] = dayTime()[0].split(':').map(Number), hand = (deg, r) => `<path d="M50 50L${(50 + r * Math.sin(deg * Math.PI / 180)).toFixed(1)} ${(50 - r * Math.cos(deg * Math.PI / 180)).toFixed(1)}"/>`;
+    wins('clock', `<div class="page when2"><svg class="face" viewBox="0 0 100 100" width="104" height="104" aria-hidden="true"><circle cx="50" cy="50" r="46"/>${Array.from({ length: 12 }, (_, i) => `<path class="tick" d="M50 8v7" transform="rotate(${i * 30} 50 50)"/>`).join('')}${hand((h % 12) * 30 + m / 2, 24)}${hand(m * 6, 35)}</svg><p class="big2">${dayTime().join(', ')}</p><p class="note ${bad ? 'bad' : 'ok'}">${bad ? C.clockOld : C.clockOk}</p>${bad ? `<p><button class="main" data-do="clock">${C.clockBtn}</button></p>` : ''}</div>`, '');
   }
   function renderCmd() {
-    app(`<div class="term"><pre id="out" tabindex="0"></pre><form data-form="cmd"><label for="cmd">C:\\&gt;</label><input id="cmd" aria-label="${T.pc.cmdLabel}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>${T.pc.run}</button></form></div><div class="quick">${['ipconfig /all', 'ping ', 'tracert ', 'nslookup ', 'help'].map(c => `<button data-quick="${c}">${c.trim()}</button>`).join('')}</div>`);
+    wins('cmd', `<div class="term"><pre id="out" tabindex="0"></pre><form data-form="cmd"><label for="cmd">C:\\&gt;</label><input id="cmd" aria-label="${T.pc.cmdLabel}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button>${T.pc.run}</button></form></div><div class="quick">${['ipconfig /all', 'ping ', 'tracert ', 'nslookup ', 'help'].map(c => `<button data-quick="${c}">${c.trim()}</button>`).join('')}</div>`);
     print(); if (matchMedia('(hover: hover)').matches) $('#cmd').focus({ preventScroll: true });
   }
   const print = () => {
     const o = $('#out');
     if (!o) return;
-    let text = [T.cmd.hello, '', ...P().term].join('\n');
+    let text = ['Microsoft Windows [Version 10.0.22631.4460]', T.cmd.hello, '', ...P().term].join('\n');
     if (o.clientWidth < 560) text = text.replace(/ ?(?:\. ?){2,}:/g, ':').replace(/^ {20,}/gm, '      ');   // no room for the dotted lines of ipconfig
     o.textContent = text; o.scrollTop = o.scrollHeight;
   };
@@ -494,15 +497,16 @@
     pc.term.push(''); print(); refresh();
   }
   function renderNet() {
-    const C = T.pc, f = nic(), c = Net.conf(W(), S.host), field = (id, label, v, off) => `<label for="${id}">${label}</label><input id="${id}" value="${esc(v || '')}" inputmode="decimal" autocomplete="off" ${off ? 'disabled' : ''}>`;
-    const man = f.mode === 'static', dman = man || f.dnsMode === 'static', v6 = W().six ? Net.conf6(W(), S.host) : null;
-    app(`<form class="set" data-form="net"><fieldset>
-      <label class="pick"><input type="radio" name="mode" value="dhcp" ${man ? '' : 'checked'}>${C.auto}</label><label class="pick"><input type="radio" name="mode" value="static" ${man ? 'checked' : ''}>${C.manual}</label>
-      <div class="grid">${field('f-ip', C.ip, f.ip, !man)}${field('f-mask', C.mask, f.mask, !man)}${field('f-gw', C.gw, f.gw, !man)}</div></fieldset><fieldset>
-      <label class="pick"><input type="radio" name="dns" value="dhcp" ${dman ? '' : 'checked'} ${man ? 'disabled' : ''}>${C.dnsAuto}</label><label class="pick"><input type="radio" name="dns" value="static" ${dman ? 'checked' : ''}>${C.dnsManual}</label>
-      <div class="grid">${field('f-dns', C.dns, f.dns, !dman)}</div>
-      <div class="usage"><b>${C.now}</b><span>${C.ip}: ${c.ip || '–'}</span><span>${C.gw}: ${c.gw || '–'}</span><span>${C.dns}: ${c.dns || '–'}</span>${v6 ? `<span class="long">IPv6: ${v6.ip || v6.local || '–'}</span>` : ''}</div></fieldset>${v6 ? `<label class="pick row"><input type="checkbox" id="f-six" ${f.no6 ? '' : 'checked'}>${T.nw.proto}</label>` : ''}
-      <div class="row"><button class="main">${C.save}</button><p role="status" class="${S.note ? S.note[0] : ''}">${S.note ? S.note[1] : ''}</p></div></form>`);
+    const C = T.pc, V = C.win, f = nic(), c = Net.conf(W(), S.host), field = (id, label, v, off) => `<label for="${id}">${label}:</label><input id="${id}" value="${esc(v || '')}" inputmode="decimal" autocomplete="off" ${off ? 'disabled' : ''}>`;
+    const man = f.mode === 'static', dman = man || f.dnsMode === 'static', v6 = W().six ? Net.conf6(W(), S.host) : null, up = Net.link(W(), port0(S.host)).up;
+    app(`<form class="set" data-form="net">${Win.win('net', V.eth, v6 ? `<div class="items"><p id="f-items">${V.items}</p><div role="group" aria-labelledby="f-items"><label class="pick"><input type="checkbox" checked disabled>${V.v4}</label><label class="pick"><input type="checkbox" id="f-six" ${f.no6 ? '' : 'checked'}>${T.nw.proto}</label></div></div>` : '', { cls: 'behind' })}
+      ${Win.win('', V.props, `<div class="wtabs" aria-hidden="true"><span>${V.general}</span></div><div class="sheet"><p class="intro">${V.about}</p><fieldset>
+      <label class="pick"><input type="radio" name="mode" value="dhcp" ${man ? '' : 'checked'}>${C.auto}</label><div class="gbox"><label class="pick"><input type="radio" name="mode" value="static" ${man ? 'checked' : ''}>${C.manual}:</label>
+      <div class="grid">${field('f-ip', C.ip, f.ip, !man)}${field('f-mask', C.mask, f.mask, !man)}${field('f-gw', C.gw, f.gw, !man)}</div></div></fieldset><fieldset>
+      <label class="pick"><input type="radio" name="dns" value="dhcp" ${dman ? '' : 'checked'} ${man ? 'disabled' : ''}>${C.dnsAuto}</label><div class="gbox"><label class="pick"><input type="radio" name="dns" value="static" ${dman ? 'checked' : ''}>${C.dnsManual}:</label>
+      <div class="grid">${field('f-dns', C.dns1, f.dns, !dman)}</div></div></fieldset></div>
+      <div class="row"><p role="status" class="${S.note ? S.note[0] : ''}">${S.note ? S.note[1] : ''}</p><button class="main">${V.ok}</button><button type="button" data-do="undo">${V.cancel}</button></div>`, { shut: V.shut, dialog: true, cls: 'front' })}
+      ${Win.win('note', V.details, `<dl class="usage">${[[V.dhcp, man ? V.no : V.yes], ['IPv4: ' + C.ip, c.ip], ['IPv4: ' + C.mask, up && c.mask], ['IPv4: ' + C.gw, c.gw], ['IPv4: ' + C.dns, c.dns], ...(v6 ? [['IPv6: ' + C.ip, v6.ip || v6.local]] : [])].map(([k, v]) => `<dt>${k}</dt><dd>${v || '–'}</dd>`).join('')}</dl>`, { cls: 'details' })}</form>`);
   }
   function radios() {
     const man = tool.querySelector('[name=mode][value=static]').checked, auto = tool.querySelector('[name=dns][value=dhcp]');
@@ -554,10 +558,13 @@
     if (wrong) { Sound.play('lost'); S.ui.msg = ['bad', T.sys.err[wrong]]; box.className = 'msg note bad'; box.textContent = T.sys.err[wrong]; return; }
     later = () => admin(w => Console.set(w, e.dataset.cfg, v), T.sys.say.saved); if (!down) setTimeout(flush, 0);
   }
+  /* the arrows in the tools: where was I before? Not saved with the game */
+  let past = [], next = [];
+  const now2 = () => ({ ...S.ui, msg: null }), leave = () => { past.push(now2()); next = []; if (past.length > 40) past.shift(); }, wander = back => { const [a, b] = back ? [past, next] : [next, past]; if (!a.length) return; b.push(now2()); S.ui = a.pop(); renderRoom(); };
   function setUi(list) { for (const x of list.split(';')) { const i = x.indexOf('|'); S.ui[x.slice(0, i)] = x.slice(i + 1); } S.ui.msg = null; }
   /* On phones a long list of tools stands above the open one: go to its heading */
   function toHeading() { const h = $('.winbar'); if (h && !two() && L.tools.length > 10) h.scrollIntoView({ block: 'start' }); }
-  function openTool(t, more) { S.ui.tool = t; S.ui.msg = null; if (more) setUi(more); roomBox.scrollTop = 0; if (!two() && S.view !== 'room') show('room'); else renderRoom(); toHeading(); const c = $('#cmd'); if (c && matchMedia('(hover: hover)').matches) c.focus({ preventScroll: true }); }
+  function openTool(t, more) { leave(); S.ui.tool = t; S.ui.msg = null; if (more) setUi(more); roomBox.scrollTop = 0; if (!two() && S.view !== 'room') show('room'); else renderRoom(); toHeading(); const c = $('#cmd'); if (c && matchMedia('(hover: hover)').matches) c.focus({ preventScroll: true }); }
   function shell(line) {
     const t = termNow(), list = S.term[t]; if (line.trim()) S.hist.push(line); S.back = 0;
     list.push((t === 'ps' ? 'PS C:\\> ' : 'admin@lx1:~$ ') + line); let r;
@@ -569,8 +576,31 @@
   function term(k) { const c = $('#cmd'); if (k === 'up') { S.back = Math.min(S.hist.length, (S.back || 0) + 1); c.value = S.back ? S.hist[S.hist.length - S.back] : ''; } else complete(); c.focus({ preventScroll: true }); }
   function renderCalls() { tool.innerHTML = Desk.calls(T, L, W(), works(), S.host, S.need, S.closed, S.cmds); }
 
-  /* ===== Plan and help ===== */
-  function renderPlan() { tool.innerHTML = `<div class="plan"><h2>${L.sys ? T.sys.tabs.plan : T.plan.title}</h2><p>${T.plan.note}</p><table>${X().plan.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>${Desk.words(T, false)}</div>`; }
+  /* ===== The floating plan and the yellow note, see plan.js. S.plan = { open, pins, note }: is the window open, which lines are on the note, is the note on the page ===== */
+  const planBox = $('#planwin'), pad = $('#pad'), planNow = () => S.plan = S.plan || { open: false, pins: [], note: true }; let lookup = '', planAt = {}; try { planAt = JSON.parse(store('ng-plan')) || {}; } catch (e) {}
+  function renderPlan() {
+    const off = !S || !L || $('#game').hidden || talking(), b = $('#plan'); b.hidden = off; if (off) { planBox.hidden = pad.hidden = true; if ($('#game').hidden) { planBox.innerHTML = pad.innerHTML = lookup = ''; } root.style.removeProperty('--stick'); return; }
+    const p = planNow(), rows = X().plan, key = [L.id, L.seed, L.rank, lang].join(), label = L.sys ? T.sys.tabs.plan : T.plan.title; p.pins = p.pins.filter(i => rows[i]);
+    if (key !== lookup) { lookup = key; planBox.innerHTML = Plan.html(T, label, rows, Desk.words(T, false)); b.innerHTML = Plan.button(L.sys ? T.sys.tabs.plan : T.tabs.plan); pad.innerHTML = ''; }
+    b.setAttribute('aria-expanded', p.open); planBox.hidden = !p.open; planBox.querySelectorAll('[data-pin]').forEach(x => { const on = p.pins.includes(+x.dataset.pin); x.setAttribute('aria-pressed', on); x.closest('tr').className = on ? 'on' : ''; }); planBox.querySelector('[data-plan=note]').hidden = p.note || !p.pins.length;
+    pad.hidden = !p.note || !p.pins.length; if (!pad.hidden && pad.dataset.for !== key + p.pins) { pad.dataset.for = key + p.pins; pad.innerHTML = Plan.note(T, rows, p.pins); } if (pad.hidden) pad.dataset.for = '';
+    placePlan();
+  }
+  /* Network levels: over the room, because the settings are on the right. Company levels: over the calls, because the tools are on the left */
+  function placePlan() {
+    if (two()) { const a = (L.sys ? tool : roomBox).getBoundingClientRect(); Plan.place(planBox, pad, { left: a.left, right: a.right, top: a.top, bottom: L.sys ? $('#plan').getBoundingClientRect().top : a.bottom }, planAt); } else Plan.place(planBox, pad, null, planAt);
+    if (two() || pad.hidden) root.style.removeProperty('--stick'); else root.style.setProperty('--stick', pad.parentElement.offsetHeight + 68 + 'px');      // a field that gets the keyboard must not end up under the note
+  }
+  function plan(k) {
+    const p = planNow(), focus = e => e && e.focus({ preventScroll: true });
+    if (k === 'away') { p.note = false; renderPlan(); focus($('#plan')); } else if (k === 'note') { p.note = true; renderPlan(); focus(planBox.querySelector('[data-pin]')); } else { p.open = k === 'open' || (k !== 'close' && !p.open); renderPlan(); if (!p.open) focus($('#plan')); } soon();
+  }
+  function pin(i) { const p = planNow(); i = +i; p.pins = p.pins.includes(i) ? p.pins.filter(x => x !== i) : [...p.pins, i].sort((a, b) => a - b); p.note = true; Sound.play('plug'); renderPlan(); }
+  /* The tick shows for a moment that the address is in the clipboard */
+  async function copy(x, b) { const ok = await Plan.copy(x), told = $('#told'); told.textContent = ''; told.textContent = ok ? T.plan.copied(x) : T.plan.nocopy; if (!ok) { say(T.plan.nocopy); return; } b.classList.add('did'); clearTimeout(b.wait); b.wait = setTimeout(() => b.classList.remove('did'), 1600); }
+  for (const [e, what] of [[planBox, 'win'], [pad, 'pad']]) Plan.movable(e, what, two, (k, at) => { planAt[k] = at.map(Math.round); store('ng-plan', JSON.stringify(planAt)); });
+
+  /* ===== Help ===== */
   /* One sentence about the state of the chosen device. Also covers mistakes that no step describes */
   function diagnosis() {
     if (L.sys) return Desk.diagnosis(T, L, W(), works(), S.host, S.need);
@@ -613,7 +643,7 @@
   function hint() { const s = nearest(); S.open = s ? s.id : null; show('help'); if (s && !S.help[s.id]) reveal(1); }
   function goTo(id) {
     const s = L.steps.find(x => x.id === id);
-    if (L.sys) { const u = s.p.u; if (u && L.pcs.includes(u)) { S.host = u; S.need = null; } S.ui = { ...S.ui, group: '', comp: '', gpo: '', ...s.ui, tool: s.tool, msg: null }; if (s.ui.user && W().users[s.ui.user] && W().users[s.ui.user].deleted) S.ui.user = ''; roomBox.scrollTop = 0; show('room'); toHeading(); return; }
+    if (L.sys) { const u = s.p.u; if (u && L.pcs.includes(u)) { S.host = u; S.need = null; } leave(); S.ui = { ...S.ui, group: '', comp: '', gpo: '', ...s.ui, tool: s.tool, msg: null }; if (s.ui.user && W().users[s.ui.user] && W().users[s.ui.user].deleted) S.ui.user = ''; roomBox.scrollTop = 0; show('room'); toHeading(); return; }
     if (s.pc) S.host = s.pc;
     if (s.app) S.app = s.app;
     if (s.dev) S.dev = s.dev;
@@ -692,21 +722,21 @@
       <h3>${L.grade === 'project' ? V.built : V.head}</h3><ol>${L.steps.map(s => `<li><b>${L.sys ? T.sys.layer : V.layer} ${s.layer}</b><div>${X().steps[s.id].was}<small>${X().steps[s.id].learn}</small></div></li>`).join('')}</ol></div>`;
   }
 
-  const renderTool = () => ({ calls: renderCalls, bench: renderBench, pc: renderPc, dev: renderDev, plan: renderPlan, help: renderHelp, win: renderWin })[view()]();
-  function render() { together(() => { renderHeader(); renderFrame(); renderPath(); renderOsi(); if (!roomBox.hidden) renderRoom(); if (!tool.hidden) renderTool(); }); }
+  const renderTool = () => ({ calls: renderCalls, bench: renderBench, pc: renderPc, dev: renderDev, help: renderHelp, win: renderWin })[view()]();
+  function render() { together(() => { renderHeader(); renderFrame(); renderPath(); renderOsi(); if (!roomBox.hidden) renderRoom(); if (!tool.hidden) renderTool(); renderPlan(); }); }
   function show(v) {
     S.view = v; if (v !== 'room') S.side = v;
     S.run++; if (v !== 'room' && !two()) S.hand = null;
     why = null; tool.innerHTML = ''; tool.scrollTop = 0; render(); say(L.sys ? '' : v === 'room' ? (S.hand ? T.say.held : T.say.start) : '');
   }
-  function choose(pc) { if (pc === S.host) return; S.host = pc; if (L.sys && S.ui.tool === 'hw' && W().pcs[pc]) { S.ui.m = pc; S.ui.msg = null; } if (L.sys && !L.size) Object.assign(S.ui, { user: pc, mbox: '', msg: null }); S.need = null; S.run++; S.note = null; keep(render); }
+  function choose(pc) { if (pc === S.host) return; S.host = pc; if (S.app === 'none') S.app = null; if (L.sys && S.ui.tool === 'hw' && W().pcs[pc]) { S.ui.m = pc; S.ui.msg = null; } if (L.sys && !L.size) Object.assign(S.ui, { user: pc, mbox: '', msg: null }); S.need = null; S.run++; S.note = null; keep(render); }
 
   /* ===== Input ===== */
   const act = {
-    question, area, practice, train, rate, hear: n => { if (!Sound.on) { Sound.on = true; store('ng-sound', 'on'); renderHeader(); keep(renderMenu); } Sound.play(n); }, topics: () => { allTopics = !allTopics; keep(() => { $('#skills').innerHTML = skillHtml(); }); }, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { setUi(x); renderRoom(); }, term, part: x => { setUi('part|' + x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
+    question, area, practice, train, rate, hear: n => { if (!Sound.on) { Sound.on = true; store('ng-sound', 'on'); renderHeader(); keep(renderMenu); } Sound.play(n); }, topics: () => { allTopics = !allTopics; keep(() => { $('#skills').innerHTML = skillHtml(); }); }, file: k => files[k](), op: o => operate(o), tool: (t, b) => openTool(t, b.dataset.ui), ui: x => { if (x === 'back' || x === 'fwd') return wander(x === 'back'); leave(); setUi(x); renderRoom(); }, term, part: x => { setUi('part|' + x); renderRoom(); }, need: n => { S.need = n; S.run++; keep(render); },
     random: r => { const seed = 10000 + Math.floor(Math.random() * 90000); running.rnd = { seed, rank: +r }; running.rnd = fresh(levelOf('rnd')); play('rnd'); },
-    play, over: id => play(id, true), view: show, port: onPort, step: id => { const next = nearest(), cur = S.open || (next && next.id); S.open = cur === id ? 'none' : id; keep(renderHelp); if (cur !== id) { const b = tool.querySelector(`.head[data-step="${id}"]`); b.closest('li').scrollIntoView({ block: 'nearest' }); if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } }, reveal: n => reveal(+n), go: goTo, solve,
-    host: choose, open: pc => { S.host = pc; show('pc'); }, locked: k => say(k === 'wan' ? T.say.wan : T.say.locked[k]),
+    play, over: id => play(id, true), view: show, plan, pin, port: onPort, step: id => { const next = nearest(), cur = S.open || (next && next.id); S.open = cur === id ? 'none' : id; keep(renderHelp); if (cur !== id) { const b = tool.querySelector(`.head[data-step="${id}"]`); b.closest('li').scrollIntoView({ block: 'nearest' }); if (!document.activeElement || document.activeElement === document.body) b.focus({ preventScroll: true }); } }, reveal: n => reveal(+n), go: goTo, solve,
+    host: choose, open: pc => { S.host = pc; if (S.app === 'none') S.app = null; show('pc'); }, locked: k => say(k === 'wan' ? T.say.wan : T.say.locked[k]),
     layer: n => { S.sel = S.sel === +n ? null : +n; keep(renderOsi); }, close: () => { S.sel = null; renderOsi(); },
     app: a => { S.app = a; S.run++; keep(renderPc); }, quick: c => { if (L.sys) { shell(c); return; } const i = $('#cmd'); i.value = c; i.focus(); if (!/ $/.test(c)) { i.value = ''; command(c); } },
     wire: x => { S.slots[S.slots.indexOf(null)] = x; renderBench(); const b = tool.querySelector('.loose button:not(:disabled)') || tool.querySelector('[data-do=crimp]'); b.focus({ preventScroll: true }); },
@@ -721,13 +751,13 @@
     do: k => ({
       take() { Sound.play('unplug'); change(() => { bench().a = bench().b = null; S.hand = null; }); renderBench(); }, cut() { change(() => { bench().ends.b = { wires: null }; S.slots.fill(null); S.hand = null; }); renderBench(); },
       clear() { S.slots.fill(null); renderBench(); }, crimp() { S.plugs++; Sound.play('crimp'); bench().ends.b = { wires: S.slots.slice() }; refresh(); renderBench(); tool.querySelector('[data-do=test]').focus({ preventScroll: true }); },
-      test: testCable, back() { show('room'); }, print: printPage, menu: openMenu, clock() { press(w => { w.hosts[S.host].clock = 'ok'; }); }
+      test: testCable, back() { show('room'); }, print: printPage, menu: openMenu, clock() { press(w => { w.hosts[S.host].clock = 'ok'; }); }, undo() { keep(renderPc); }, shut() { S.app = 'none'; S.run++; renderPc(); tool.querySelector('[data-app]').focus({ preventScroll: true }); }
     })[k]()
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('button,[data-port],[data-plug],[data-open],[data-locked],[data-part]');
     if (!b) return;
-    if (b.id === 'hint') hint(); else if (b.id === 'ask') ask(); else if (b.id === 'skip') onward(true); else if (b.id === 'tomenu') openMenu();
+    if (b.dataset.copy) copy(b.dataset.copy, b); else if (b.id === 'plan') plan(); else if (b.id === 'hint') hint(); else if (b.id === 'ask') ask(); else if (b.id === 'skip') onward(true); else if (b.id === 'tomenu') openMenu();
     else if (b.id === 'lang') { lang = lang === 'en' ? 'de' : 'en'; store('ng-lang', lang); T = Texts[lang]; if (S) S.run++; if ($('#game').hidden) { renderHeader(); renderMenu(); } else { render(); say(''); } }
     else if (b.id === 'theme') { const n = root.dataset.theme === 'night' ? 'day' : 'night'; root.dataset.theme = n; store('ng-theme', n); }
     else if (b.id === 'sound') { Sound.on = !Sound.on; store('ng-sound', Sound.on ? 'on' : 'off'); renderHeader(); if (checking) renderMenu(); Sound.play('plug'); }
@@ -761,15 +791,16 @@
     if (e.key === 'Tab' && !e.shiftKey && e.target.id === 'cmd' && (L.sys ? complete() : cli() && ioKey('tab'))) e.preventDefault();
     if (e.target.id === 'cmd' && cli() && (e.key === '?' || (e.ctrlKey && e.key.toLowerCase() === 'z' && ios(devNow()).mode.length > 1 && !['user', 'exec'].includes(ios(devNow()).mode)))) { e.preventDefault(); tell(e.key === '?' ? e.target.value + '?' : 'end'); soon(); return; }
     if (e.target.id === 'cmd' && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); const pc = L.sys ? S : cli() ? ios(devNow()) : P(), h = pc.hist; pc.back = Math.max(0, Math.min(h.length, (pc.back || 0) + (e.key === 'ArrowUp' ? 1 : -1))); e.target.value = pc.back ? h[h.length - pc.back] : ''; }
+    if (e.key === 'Escape' && S && S.plan && S.plan.open && e.target.closest('#planwin, #plan')) { plan('close'); return; }
     if (e.key === 'Escape' && S && S.hand) { S.hand = null; renderRoom(); say(T.say.start); }
   });
   document.addEventListener('input', e => { if (e.target.id === 'find') Desk.find(e.target.closest('.words'), e.target.value); });
   document.addEventListener('toggle', e => { const d = e.target; if (!$('#menu').hidden && d.dataset && d.dataset.chapter) chapterOpen[d.dataset.chapter] = d.open; else if (!$('#menu').hidden && d.classList && d.classList.contains('words')) wordsOpen = d.open; }, true);
   wide.addEventListener('change', () => { if (!$('#game').hidden) { if (!views().includes(view()) && !S.won) S.view = S.side; render(); } });
-  addEventListener('hashchange', () => { if (location.hash === Check.HASH && !checking) openMenu(); }); addEventListener('resize', () => { if (checking && !$('#menu').hidden) keep(renderMenu); });
+  addEventListener('hashchange', () => { if (location.hash === Check.HASH && !checking) openMenu(); }); addEventListener('resize', () => { if (checking && !$('#menu').hidden) keep(renderMenu); if (S && !$('#game').hidden && !talking()) placePlan(); });
   addEventListener('pagehide', () => { if (live()) save(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && live()) save(); });
 
   openMenu();
-  window.Game = { groups: GROUPS, get state() { return S; }, get level() { return L; }, play, show, render, refresh, save, menu: openMenu };   // for the tests
+  window.Game = { groups: GROUPS, get state() { return S; }, get level() { return L; }, play, show, render, refresh, save, plan, pin, menu: openMenu };   // for the tests
 })();
