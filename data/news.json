@@ -1,34 +1,36 @@
 {
-  "updated": "2026-12-31T07:09:17Z",
+  "updated": "2027-01-01T07:31:33Z",
   "items": [
     {
-      "title": "Happy 17th Birthday to KrebsOnSecurity.com",
-      "summary": "KrebsOnSecurity celebrates its 17th anniversary today! Congratulations on making it through a rather tumultuous year that ceaselessly tested us on nearly everything we've learned about security.",
-      "link": "https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/",
-      "source": "Krebs on Security",
-      "published": "2026-12-29T23:17:21Z",
-      "hn_points": 378,
-      "hn_comments": 32,
-      "also": []
-    },
-    {
-      "title": "AI-free Haiku OS seeing lots of AI-related activity",
-      "summary": "Plus it has a whole new family of LLM-assisted forks",
-      "link": "https://www.theregister.com/os-platforms/2026/12/29/ai-free-haiku-os-seeing-lots-of-ai-related-activity/5318553",
+      "title": "Phishers created fake video conference to fool CEO into giving up his password",
+      "summary": "Be wary when someone asks you to download an update over Telegram",
+      "link": "https://www.theregister.com/security/2026/12/31/phishers-created-fake-video-conference-to-fool-ceo-into-giving-up-his-password/5318643",
       "source": "The Register",
-      "published": "2026-12-29T19:58:57Z",
+      "published": "2026-12-31T08:30:00Z",
       "hn_points": 5,
       "hn_comments": 0,
       "also": []
     },
     {
-      "title": "26-year-old Linux glibc flaw gives hackers root on most distros",
-      "summary": "A 26-year-old local privilege escalation flaw in the GNU C Library (glibc) allows unprivileged local attackers to gain root on default installations of major Linux distributions.",
-      "link": "https://www.bleepingcomputer.com/news/linux/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-distros/",
+      "title": "Zoho confirms data breach after hackers compromise employee accounts",
+      "summary": "Zoho has disclosed a data breach after hackers compromised the work accounts of two employees through a social engineering attack.",
+      "link": "https://www.bleepingcomputer.com/news/security/zoho-confirms-data-breach-after-hackers-compromise-employee-accounts/",
       "source": "BleepingComputer",
-      "published": "2026-12-30T12:51:52Z",
-      "hn_points": 1,
-      "hn_comments": 1,
+      "published": "2026-12-31T14:45:30Z",
+      "hn_points": 0,
+      "hn_comments": 0,
+      "also": [
+        "The Hacker News"
+      ]
+    },
+    {
+      "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
+      "summary": "Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications.",
+      "link": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html",
+      "source": "The Hacker News",
+      "published": "2027-01-01T07:02:29Z",
+      "hn_points": 0,
+      "hn_comments": 0,
       "also": []
     }
   ]
