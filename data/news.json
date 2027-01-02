@@ -1,34 +1,34 @@
 {
-  "updated": "2027-01-01T07:31:33Z",
+  "updated": "2027-01-02T06:58:38Z",
   "items": [
     {
-      "title": "Phishers created fake video conference to fool CEO into giving up his password",
-      "summary": "Be wary when someone asks you to download an update over Telegram",
-      "link": "https://www.theregister.com/security/2026/12/31/phishers-created-fake-video-conference-to-fool-ceo-into-giving-up-his-password/5318643",
+      "title": "New d0wnp0ur Exploit Kit Targets iOS 27 Users Through Hacked Websites Without User Interaction",
+      "summary": "The first known exploit chain targeting iOS 27 has emerged and threat actors are actively using it to infect targets via Apple's Safari web browser, according to new findings from iVerify and Report URI.",
+      "link": "https://thehackernews.com/2027/01/new-d0wnp0ur-exploit-kit-targets-ios-27.html",
+      "source": "The Hacker News",
+      "published": "2027-01-02T01:52:58Z",
+      "hn_points": 0,
+      "hn_comments": 0,
+      "also": [
+        "BleepingComputer"
+      ]
+    },
+    {
+      "title": "Meet Blood, an agent-first programming language coders actually enjoy",
+      "summary": "Anomaly's agent-first Blood draws 31k GitHub stars despite pre-alpha growing pains.",
+      "link": "https://www.theregister.com/devops/2027/01/01/meet-blood-an-agent-first-programming-language-coders-actually-enjoy/5318776",
       "source": "The Register",
-      "published": "2026-12-31T08:30:00Z",
-      "hn_points": 5,
+      "published": "2027-01-01T16:30:00Z",
+      "hn_points": 0,
       "hn_comments": 0,
       "also": []
     },
     {
-      "title": "Zoho confirms data breach after hackers compromise employee accounts",
-      "summary": "Zoho has disclosed a data breach after hackers compromised the work accounts of two employees through a social engineering attack.",
-      "link": "https://www.bleepingcomputer.com/news/security/zoho-confirms-data-breach-after-hackers-compromise-employee-accounts/",
-      "source": "BleepingComputer",
-      "published": "2026-12-31T14:45:30Z",
-      "hn_points": 0,
-      "hn_comments": 0,
-      "also": [
-        "The Hacker News"
-      ]
-    },
-    {
-      "title": "Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets",
-      "summary": "Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications.",
-      "link": "https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html",
-      "source": "The Hacker News",
-      "published": "2027-01-01T07:02:29Z",
+      "title": "Another site impersonating a legitimate software company to distribute malware, (Fri, Jan 1st)",
+      "summary": "Introduction",
+      "link": "https://isc.sans.edu/diary/rss/33666",
+      "source": "SANS ISC",
+      "published": "2027-01-01T13:20:57Z",
       "hn_points": 0,
       "hn_comments": 0,
       "also": []
